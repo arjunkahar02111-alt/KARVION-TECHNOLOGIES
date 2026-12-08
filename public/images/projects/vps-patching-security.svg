@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#090c10"/>
+  <path d="M0 100H800M0 200H800M0 300H800M0 400H800M200 0V500M400 0V500M600 0V500" stroke="#89AACC" stroke-opacity="0.07"/>
+  <rect x="80" y="75" width="640" height="350" rx="22" fill="#12161e" stroke="#89AACC" stroke-opacity="0.35"/>
+  <text x="115" y="118" fill="#89AACC" font-family="monospace" font-size="13">VPS_SECURITY_AND_PATCH_PIPELINE</text>
+  <rect x="115" y="145" width="175" height="240" rx="14" fill="#0b0e13" stroke="#34D399" stroke-opacity="0.45"/>
+  <text x="132" y="178" fill="#34D399" font-family="monospace" font-size="12">SSH &amp; FIREWALL</text>
+  <text x="132" y="210" fill="#d4d4d4" font-family="monospace" font-size="11">Key-only SSH</text>
+  <text x="132" y="236" fill="#d4d4d4" font-family="monospace" font-size="11">UFW + nftables</text>
+  <text x="132" y="262" fill="#d4d4d4" font-family="monospace" font-size="11">Fail2ban jails</text>
+  <rect x="312" y="145" width="175" height="240" rx="14" fill="#0b0e13" stroke="#89AACC" stroke-opacity="0.45"/>
+  <text x="330" y="178" fill="#89AACC" font-family="monospace" font-size="12">AUTO UPDATES</text>
+  <text x="330" y="210" fill="#d4d4d4" font-family="monospace" font-size="11">Unattended CVE</text>
+  <text x="330" y="236" fill="#d4d4d4" font-family="monospace" font-size="11">Docker image scan</text>
+  <text x="330" y="262" fill="#d4d4d4" font-family="monospace" font-size="11">Staged rollbacks</text>
+  <rect x="510" y="145" width="175" height="240" rx="14" fill="#0b0e13" stroke="#FBBF24" stroke-opacity="0.45"/>
+  <text x="528" y="178" fill="#FBBF24" font-family="monospace" font-size="12">SECURITY CHECKS</text>
+  <text x="528" y="210" fill="#d4d4d4" font-family="monospace" font-size="11">TLS &amp; Headers</text>
+  <text x="528" y="236" fill="#d4d4d4" font-family="monospace" font-size="11">Port surface audit</text>
+  <text x="528" y="262" fill="#d4d4d4" font-family="monospace" font-size="11">Integrity alerts</text>
+  <path d="M290 265H312M487 265H510" stroke="#89AACC" stroke-width="2"/>
+</svg>

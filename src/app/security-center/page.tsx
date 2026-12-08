@@ -1,0 +1,110 @@
+import Link from "next/link";
+import { AlertTriangle, ArrowUpRight, CheckCircle2, Shield } from "lucide-react";
+import { PageHeader } from "@/components/PageHeader";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata = buildMetadata({
+  title: "Cybersecurity Knowledge Centre & Hardening Guides | Karvion Technologies",
+  description:
+    "Defensive security checklists, API security controls, Linux hardening guides, responsible vulnerability disclosure, and authorized assessment requests.",
+  path: "/security-center/",
+});
+
+export default function SecurityCenterPage() {
+  const pillars = [
+    {
+      title: "Web & API Hardening Checklist",
+      items: [
+        "Enforce HTTPS + HSTS (`max-age=63072000`) + CSP + X-Frame-Options DENY",
+        "Validate every JSON payload on the server via Zod/Pydantic schemas",
+        "Verify object-level authorization (prevent BOLA/IDOR) on every endpoint",
+        "Apply sliding-window rate limits on auth, upload, and enquiry endpoints",
+      ],
+    },
+    {
+      title: "Linux Server & Container Hardening",
+      items: [
+        "Disable root SSH login and password authentication; use SSH keys only",
+        "Expose only ports 80/443 publicly; isolate Postgres & Redis in private networks",
+        "Verify file upload MIME types via magic-byte headers before writing to disk",
+        "Automate encrypted database backups and test restoration regularly",
+      ],
+    },
+    {
+      title: "Authentication & Session Hygiene",
+      items: [
+        "Hash passwords with Argon2id or bcrypt (cost >= 10)",
+        "Use HttpOnly, Secure, SameSite=Lax cookies for admin/portal sessions",
+        "Implement account lockouts and audit logs for failed login attempts",
+        "Never expose SMTP, database, or API secrets in frontend JS bundles",
+      ],
+    },
+    {
+      title: "Incident Response Readiness",
+      items: [
+        "Maintain immutable audit logs and centralized access telemetry",
+        "Document key-rotation and session-revocation runbooks ahead of incidents",
+        "Preserve forensic logs before wiping compromised containers",
+        "Keep emergency contact workflows outside primary compromised channels",
+      ],
+    },
+  ];
+
+  return (
+    <div className="bg-[#0a0a0a] min-h-screen pb-24">
+      <PageHeader
+        eyebrow="// CYBERSECURITY KNOWLEDGE CENTRE"
+        title="Security"
+        accentTitle="knowledge centre"
+        description="Practical defensive checklists, responsible vulnerability disclosure standards, and authorized security assessment intake."
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "Security Center", path: "/security-center/" },
+        ]}
+      />
+      <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-10 space-y-8">
+        <div className="p-5 rounded-3xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm text-amber-100 flex items-start gap-3">
+          <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+          <div>
+            <strong className="block text-amber-300 mb-1">Authorized Testing &amp; Responsible Disclosure Policy</strong>
+            All active security assessments require written authorization and signed Rules of Engagement. To report a security vulnerability affecting Karvion Technologies assets responsibly, email{" "}
+            <span className="text-white font-mono-tech">admin@karviontechnologies.in</span> with reproduction details and avoid accessing or modifying third-party data.
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {pillars.map((p) => (
+            <div key={p.title} className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+              <h2 className="text-xl font-display italic text-white flex items-center gap-2">
+                <Shield className="w-5 h-5 text-[#89AACC]" /> {p.title}
+              </h2>
+              <ul className="space-y-2.5">
+                {p.items.map((it) => (
+                  <li key={it} className="flex items-start gap-2 text-xs sm:text-sm text-neutral-300">
+                    <CheckCircle2 className="w-4 h-4 text-[#89AACC] shrink-0 mt-0.5" />
+                    <span>{it}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div className="liquid-glass-strong rounded-3xl p-8 border border-white/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div>
+            <h2 className="text-2xl font-display italic text-white">Request an Authorized Security Assessment</h2>
+            <p className="text-xs sm:text-sm text-neutral-300 mt-1 max-w-xl">
+              Need manual web, API, or server security testing with formal scope verification and remediation guidance?
+            </p>
+          </div>
+          <Link
+            href="/contact/?kind=Security%20Assessment&service=Penetration%20Testing%20Services"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full accent-gradient text-black font-semibold text-xs sm:text-sm shrink-0"
+          >
+            Request Security Assessment <ArrowUpRight className="w-4 h-4" />
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

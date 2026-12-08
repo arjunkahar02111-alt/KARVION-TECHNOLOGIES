@@ -1,0 +1,194 @@
+"use client";
+
+import React, { useState } from "react";
+import { Check, Download, Send } from "lucide-react";
+
+const FEATURE_OPTIONS = [
+  "Role-Based Admin Dashboard",
+  "REST / JSON API & Webhooks",
+  "User Authentication & MFA",
+  "PostgreSQL / MongoDB Database",
+  "AI Chatbot / RAG Knowledge Base",
+  "Payment / Billing Readiness",
+  "Automated Email Notifications",
+  "Penetration Testing / Security Audit",
+  "Docker & Ubuntu VPS Deployment",
+];
+
+export function ProjectPlannerClient() {
+  const [form, setForm] = useState({
+    projectType: "Custom Web Platform / SaaS",
+    businessCategory: "Startup / SaaS",
+    targetPlatform: "Web (Desktop + Mobile Responsive)",
+    techPreferences: "Next.js, TypeScript, PostgreSQL, Docker",
+    budget: "$1,000 – $5,000",
+    deadline: "1 – 2 Months",
+    integrations: "Transactional Email, Analytics",
+    notes: "",
+    fullName: "",
+    email: "",
+  });
+  const [features, setFeatures] = useState<string[]>(["Role-Based Admin Dashboard", "REST / JSON API & Webhooks"]);
+  const [submittedRef, setSubmittedRef] = useState("");
+  const [err, setErr] = useState("");
+
+  const toggleFeature = (f: string) =>
+    setFeatures((prev) => (prev.includes(f) ? prev.filter((x) => x !== f) : [...prev, f]));
+
+  const briefMarkdown = `# Karvion Technologies — Project Brief
+- **Project Type:** ${form.projectType}
+- **Business Category:** ${form.businessCategory}
+- **Target Platform:** ${form.targetPlatform}
+- **Preferred Stack:** ${form.techPreferences}
+- **Estimated Budget:** ${form.budget}
+- **Target Deadline:** ${form.deadline}
+- **Integrations:** ${form.integrations}
+
+## Selected Features
+${features.map((f) => `- ${f}`).join("\n")}
+
+## Additional Requirements
+${form.notes || "None specified."}
+`;
+
+  const downloadBrief = () => {
+    const blob = new Blob([briefMarkdown], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "karvion-project-brief.md";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const submitToKarvion = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErr("");
+    if (form.fullName.trim().length < 2) {
+      setErr("Please enter your full name (at least 2 characters).");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setErr("Please enter a valid business email address.");
+      return;
+    }
+    const res = await fetch("/api/enquiries/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        kind: "Project",
+        fullName: form.fullName,
+        email: form.email,
+        clientType: form.businessCategory,
+        requiredService: form.projectType,
+        projectTitle: `${form.projectType} (${form.targetPlatform})`,
+        projectDescription: briefMarkdown,
+        estimatedBudget: form.budget,
+        expectedTimeline: form.deadline,
+        preferredChannel: "Email",
+        privacyConsent: true,
+        sourcePath: "/project-planner/",
+      }),
+    });
+    const d = await res.json();
+    if (!res.ok || !d.ok) setErr(d.error?.message || "Submission failed.");
+    else setSubmittedRef(d.data.referenceCode);
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="lg:col-span-7 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">Project Type</label>
+            <select value={form.projectType} onChange={(e) => setForm({ ...form, projectType: e.target.value })} className="w-full bg-[#141414] border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
+              <option>Custom Web Platform / SaaS</option>
+              <option>Corporate Website</option>
+              <option>Android / iOS Mobile App</option>
+              <option>AI Chatbot / Agent System</option>
+              <option>REST API &amp; Gateway</option>
+              <option>Cybersecurity Assessment</option>
+              <option>Automation / Bot System</option>
+              <option>Game / Multiplayer Backend</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">Business Category</label>
+            <input type="text" value={form.businessCategory} onChange={(e) => setForm({ ...form, businessCategory: e.target.value })} className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">Target Platform</label>
+            <input type="text" value={form.targetPlatform} onChange={(e) => setForm({ ...form, targetPlatform: e.target.value })} className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">Technology Preferences</label>
+            <input type="text" value={form.techPreferences} onChange={(e) => setForm({ ...form, techPreferences: e.target.value })} className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">Estimated Budget</label>
+            <input type="text" value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })} className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">Target Deadline</label>
+            <input type="text" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-[11px] font-mono-tech text-neutral-400 mb-2">Required Capabilities</label>
+          <div className="flex flex-wrap gap-2">
+            {FEATURE_OPTIONS.map((f) => (
+              <button
+                key={f}
+                type="button"
+                onClick={() => toggleFeature(f)}
+                className={`px-3 py-1.5 rounded-full text-xs cursor-pointer ${
+                  features.includes(f) ? "bg-white text-black font-semibold" : "bg-white/5 border border-white/10 text-neutral-300"
+                }`}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">Integrations &amp; Notes</label>
+          <textarea rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Describe workflows, user roles, or security goals..." className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs text-white" />
+        </div>
+      </div>
+
+      <div className="lg:col-span-5 space-y-5">
+        <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-display italic text-white">Generated Project Brief</h2>
+            <button type="button" onClick={downloadBrief} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass text-xs text-[#89AACC] cursor-pointer">
+              <Download className="w-3.5 h-3.5" /> Download .MD
+            </button>
+          </div>
+          <pre className="p-4 rounded-2xl bg-black/60 border border-white/10 text-[11px] font-mono-tech text-neutral-200 whitespace-pre-wrap max-h-64 overflow-y-auto">
+            {briefMarkdown}
+          </pre>
+        </div>
+
+        <form onSubmit={submitToKarvion} className="liquid-glass-strong rounded-3xl p-6 border border-white/20 space-y-3">
+          <h3 className="text-base font-semibold text-white">Submit Brief Directly to Karvion</h3>
+          {submittedRef ? (
+            <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-300 flex items-center gap-2">
+              <Check className="w-4 h-4" /> Brief submitted! Reference: {submittedRef}
+            </div>
+          ) : (
+            <>
+              {err ? <p className="text-xs text-red-400">{err}</p> : null}
+              <input type="text" required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="Your Name *" className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              <input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Business Email *" className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              <button type="submit" className="w-full py-2.5 rounded-full accent-gradient text-black font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                Submit Project Brief <Send className="w-3.5 h-3.5" />
+              </button>
+            </>
+          )}
+        </form>
+      </div>
+    </div>
+  );
+}

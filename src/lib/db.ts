@@ -1,0 +1,1016 @@
+import { DatabaseSync } from "node:sqlite";
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import bcrypt from "bcryptjs";
+import {
+  DEFAULT_SITE_CONFIG,
+  INITIAL_BLOG_POSTS,
+  INITIAL_EMAIL_TEMPLATES,
+  INITIAL_FAQS,
+  INITIAL_KEYWORDS,
+  INITIAL_PRODUCTS,
+  INITIAL_PROJECTS,
+} from "@/data/company";
+import { INITIAL_SERVICES } from "@/data/services";
+import type {
+  BlogPost,
+  EnquiryStatus,
+  FaqItem,
+  KeywordEntry,
+  ProductItem,
+  ProjectItem,
+  ServiceItem,
+  SiteConfig,
+  TestimonialItem,
+  TicketStatus,
+} from "@/lib/types";
+
+let dbInstance: DatabaseSync | null = null;
+
+function getDbPath(): string {
+  const configured = process.env.SQLITE_DB_PATH || path.join(process.cwd(), "data", "karvion.db");
+  const abs = path.isAbsolute(configured) ? configured : path.join(process.cwd(), configured);
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  return abs;
+}
+
+export function getDb(): DatabaseSync {
+  if (dbInstance) return dbInstance;
+  const db = new DatabaseSync(getDbPath());
+  db.exec("PRAGMA busy_timeout = 15000;");
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      const hasCoreTable = db
+        .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='seo_audit_issues'")
+        .get();
+      if (!hasCoreTable) {
+        db.exec("PRAGMA journal_mode = WAL;");
+        db.exec("PRAGMA foreign_keys = ON;");
+        initSchema(db);
+        seedDefaults(db);
+      } else {
+        db.exec("PRAGMA foreign_keys = ON;");
+        syncCatalogDefaults(db);
+      }
+      break;
+    } catch (err) {
+      if (attempt === 4) throw err;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 150);
+    }
+  }
+  dbInstance = db;
+  return db;
+}
+
+function initSchema(db: DatabaseSync) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY,
+      email TEXT UNIQUE NOT NULL,
+      password_hash TEXT NOT NULL,
+      full_name TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'ADMIN',
+      is_active INTEGER NOT NULL DEFAULT 1,
+      failed_attempts INTEGER NOT NULL DEFAULT 0,
+      locked_until TEXT,
+      last_login_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS sessions (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      token_hash TEXT UNIQUE NOT NULL,
+      ip_address TEXT,
+      user_agent TEXT,
+      expires_at TEXT NOT NULL,
+      revoked_at TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS audit_logs (
+      id TEXT PRIMARY KEY,
+      actor_user_id TEXT,
+      action TEXT NOT NULL,
+      entity_type TEXT NOT NULL,
+      entity_id TEXT,
+      metadata_json TEXT,
+      ip_address TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS site_config (
+      id TEXT PRIMARY KEY,
+      config_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS services (
+      slug TEXT PRIMARY KEY,
+      division_slug TEXT NOT NULL,
+      title TEXT NOT NULL,
+      is_published INTEGER NOT NULL DEFAULT 1,
+      is_featured INTEGER NOT NULL DEFAULT 0,
+      data_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS products (
+      slug TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      status TEXT NOT NULL,
+      is_published INTEGER NOT NULL DEFAULT 1,
+      data_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS projects (
+      slug TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      category TEXT NOT NULL,
+      is_featured INTEGER NOT NULL DEFAULT 0,
+      is_published INTEGER NOT NULL DEFAULT 1,
+      data_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS blog_posts (
+      slug TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      category TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'Published',
+      is_featured INTEGER NOT NULL DEFAULT 0,
+      published_at TEXT NOT NULL,
+      data_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS faqs (
+      id TEXT PRIMARY KEY,
+      category TEXT NOT NULL,
+      question TEXT NOT NULL,
+      answer TEXT NOT NULL,
+      display_order INTEGER NOT NULL DEFAULT 0,
+      is_published INTEGER NOT NULL DEFAULT 1,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS testimonials (
+      id TEXT PRIMARY KEY,
+      client_name TEXT NOT NULL,
+      organization TEXT NOT NULL,
+      role TEXT NOT NULL,
+      feedback TEXT NOT NULL,
+      project_category TEXT NOT NULL,
+      has_permission INTEGER NOT NULL DEFAULT 0,
+      is_verified INTEGER NOT NULL DEFAULT 0,
+      is_published INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS uploaded_files (
+      id TEXT PRIMARY KEY,
+      original_name TEXT NOT NULL,
+      storage_key TEXT NOT NULL,
+      mime_type TEXT NOT NULL,
+      size_bytes INTEGER NOT NULL,
+      sha256 TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS enquiries (
+      id TEXT PRIMARY KEY,
+      reference_code TEXT UNIQUE NOT NULL,
+      kind TEXT NOT NULL DEFAULT 'Project',
+      full_name TEXT NOT NULL,
+      organization_name TEXT,
+      email TEXT NOT NULL,
+      phone_country_code TEXT,
+      phone_number TEXT,
+      country TEXT,
+      client_type TEXT NOT NULL,
+      required_service TEXT NOT NULL,
+      project_title TEXT NOT NULL,
+      project_description TEXT NOT NULL,
+      estimated_budget TEXT,
+      expected_timeline TEXT,
+      preferred_channel TEXT NOT NULL,
+      attachment_id TEXT REFERENCES uploaded_files(id),
+      privacy_consent INTEGER NOT NULL DEFAULT 1,
+      status TEXT NOT NULL DEFAULT 'New',
+      follow_up_at TEXT,
+      source_path TEXT,
+      ip_hash TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS enquiry_notes (
+      id TEXT PRIMARY KEY,
+      enquiry_id TEXT NOT NULL REFERENCES enquiries(id) ON DELETE CASCADE,
+      author_email TEXT NOT NULL,
+      note_text TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS support_tickets (
+      id TEXT PRIMARY KEY,
+      ticket_number TEXT UNIQUE NOT NULL,
+      requester_name TEXT NOT NULL,
+      requester_email TEXT NOT NULL,
+      category TEXT NOT NULL,
+      priority TEXT NOT NULL DEFAULT 'Medium',
+      status TEXT NOT NULL DEFAULT 'Open',
+      subject TEXT NOT NULL,
+      access_token_hash TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS ticket_messages (
+      id TEXT PRIMARY KEY,
+      ticket_id TEXT NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE,
+      sender_type TEXT NOT NULL,
+      sender_name TEXT NOT NULL,
+      message_text TEXT NOT NULL,
+      attachment_id TEXT REFERENCES uploaded_files(id),
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+      id TEXT PRIMARY KEY,
+      email TEXT UNIQUE NOT NULL,
+      status TEXT NOT NULL DEFAULT 'Pending',
+      confirm_token_hash TEXT,
+      consented_at TEXT NOT NULL,
+      confirmed_at TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS email_templates (
+      template_key TEXT PRIMARY KEY,
+      subject TEXT NOT NULL,
+      body TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS email_logs (
+      id TEXT PRIMARY KEY,
+      template_key TEXT NOT NULL,
+      recipient_email TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      status TEXT NOT NULL,
+      detail TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS seo_keywords (
+      id TEXT PRIMARY KEY,
+      keyword TEXT NOT NULL,
+      intent TEXT NOT NULL,
+      service_category TEXT NOT NULL,
+      target_url TEXT NOT NULL,
+      market TEXT NOT NULL DEFAULT 'Global',
+      priority TEXT NOT NULL DEFAULT 'Medium',
+      data_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS seo_redirects (
+      id TEXT PRIMARY KEY,
+      source_path TEXT UNIQUE NOT NULL,
+      destination_path TEXT NOT NULL,
+      status_code INTEGER NOT NULL DEFAULT 308,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS seo_audit_issues (
+      id TEXT PRIMARY KEY,
+      run_id TEXT NOT NULL,
+      severity TEXT NOT NULL,
+      affected_url TEXT NOT NULL,
+      issue_type TEXT NOT NULL,
+      description TEXT NOT NULL,
+      recommendation TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'Open',
+      detected_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS analytics_events (
+      id TEXT PRIMARY KEY,
+      event_type TEXT NOT NULL,
+      path TEXT NOT NULL,
+      referrer TEXT,
+      device_category TEXT,
+      created_at TEXT NOT NULL
+    );
+  `);
+}
+
+function syncCatalogDefaults(db: DatabaseSync) {
+  const now = new Date().toISOString();
+
+  const insSvc = db.prepare(
+    `INSERT OR IGNORE INTO services (slug, division_slug, title, is_published, is_featured, data_json, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`
+  );
+  for (const s of INITIAL_SERVICES) {
+    insSvc.run(s.slug, s.divisionSlug, s.title, s.isPublished !== false ? 1 : 0, s.isFeatured ? 1 : 0, JSON.stringify(s), now);
+  }
+
+  const insProj = db.prepare(
+    `INSERT OR IGNORE INTO projects (slug, title, category, is_featured, is_published, data_json, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)`
+  );
+  for (const p of INITIAL_PROJECTS) {
+    insProj.run(p.slug, p.title, p.category, p.isFeatured ? 1 : 0, p.isPublished ? 1 : 0, JSON.stringify(p), now);
+  }
+
+  const insKw = db.prepare(
+    `INSERT OR IGNORE INTO seo_keywords (id, keyword, intent, service_category, target_url, market, priority, data_json, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  );
+  for (const k of INITIAL_KEYWORDS) {
+    insKw.run(k.id, k.keyword, k.intent, k.serviceCategory, k.targetUrl, k.market, k.priority, JSON.stringify(k), now);
+  }
+}
+
+function seedDefaults(db: DatabaseSync) {
+  const now = new Date().toISOString();
+
+  const userCount = db.prepare("SELECT COUNT(*) as c FROM users").get() as { c: number };
+  if (userCount.c === 0) {
+    const email = (process.env.ADMIN_SEED_EMAIL || "admin@karviontechnologies.in").toLowerCase();
+    const pass = process.env.ADMIN_SEED_PASSWORD || "ChangeMe!Karvion2026";
+    const hash = bcrypt.hashSync(pass, 10);
+    db.prepare(
+      `INSERT INTO users (id, email, password_hash, full_name, role, is_active, created_at, updated_at)
+       VALUES (?, ?, ?, ?, 'SUPER_ADMIN', 1, ?, ?)`
+    ).run(crypto.randomUUID(), email, hash, "Karvion Administrator", now, now);
+  }
+
+  const cfgRow = db.prepare("SELECT id FROM site_config WHERE id = 'default'").get();
+  if (!cfgRow) {
+    db.prepare("INSERT INTO site_config (id, config_json, updated_at) VALUES ('default', ?, ?)").run(
+      JSON.stringify(DEFAULT_SITE_CONFIG),
+      now
+    );
+  }
+
+  const prodCount = db.prepare("SELECT COUNT(*) as c FROM products").get() as { c: number };
+  if (prodCount.c === 0) {
+    const ins = db.prepare(
+      `INSERT INTO products (slug, name, status, is_published, data_json, updated_at) VALUES (?, ?, ?, ?, ?, ?)`
+    );
+    for (const p of INITIAL_PRODUCTS) {
+      ins.run(p.slug, p.name, p.status, p.isPublished ? 1 : 0, JSON.stringify(p), now);
+    }
+  }
+
+  const blogCount = db.prepare("SELECT COUNT(*) as c FROM blog_posts").get() as { c: number };
+  if (blogCount.c === 0) {
+    const ins = db.prepare(
+      `INSERT INTO blog_posts (slug, title, category, status, is_featured, published_at, data_json, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    );
+    for (const b of INITIAL_BLOG_POSTS) {
+      ins.run(b.slug, b.title, b.category, b.status, b.isFeatured ? 1 : 0, b.publishedAt, JSON.stringify(b), now);
+    }
+  }
+
+  const faqCount = db.prepare("SELECT COUNT(*) as c FROM faqs").get() as { c: number };
+  if (faqCount.c === 0) {
+    const ins = db.prepare(
+      `INSERT INTO faqs (id, category, question, answer, display_order, is_published, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)`
+    );
+    for (const f of INITIAL_FAQS) {
+      ins.run(f.id, f.category, f.question, f.answer, f.displayOrder, f.isPublished ? 1 : 0, now);
+    }
+  }
+
+  const tplCount = db.prepare("SELECT COUNT(*) as c FROM email_templates").get() as { c: number };
+  if (tplCount.c === 0) {
+    const ins = db.prepare(
+      `INSERT INTO email_templates (template_key, subject, body, updated_at) VALUES (?, ?, ?, ?)`
+    );
+    for (const t of INITIAL_EMAIL_TEMPLATES) {
+      ins.run(t.key, t.subject, t.body, now);
+    }
+  }
+
+  syncCatalogDefaults(db);
+}
+
+// --- Site Config ---
+export function getSiteConfig(): SiteConfig {
+  try {
+    const db = getDb();
+    const row = db.prepare("SELECT config_json FROM site_config WHERE id = 'default'").get() as
+      | { config_json: string }
+      | undefined;
+    if (!row) return DEFAULT_SITE_CONFIG;
+    return { ...DEFAULT_SITE_CONFIG, ...JSON.parse(row.config_json) };
+  } catch {
+    return DEFAULT_SITE_CONFIG;
+  }
+}
+
+export function updateSiteConfig(next: Partial<SiteConfig>): SiteConfig {
+  const db = getDb();
+  const merged = { ...getSiteConfig(), ...next };
+  db.prepare("UPDATE site_config SET config_json = ?, updated_at = ? WHERE id = 'default'").run(
+    JSON.stringify(merged),
+    new Date().toISOString()
+  );
+  return merged;
+}
+
+// --- Services ---
+export function getAllServices(includeUnpublished = false): ServiceItem[] {
+  const db = getDb();
+  const rows = (
+    includeUnpublished
+      ? db.prepare("SELECT data_json FROM services ORDER BY is_featured DESC, title ASC").all()
+      : db.prepare("SELECT data_json FROM services WHERE is_published = 1 ORDER BY is_featured DESC, title ASC").all()
+  ) as { data_json: string }[];
+  return rows.map((r) => JSON.parse(r.data_json) as ServiceItem);
+}
+
+export function getServiceBySlug(slug: string): ServiceItem | null {
+  const db = getDb();
+  const row = db.prepare("SELECT data_json FROM services WHERE slug = ?").get(slug) as
+    | { data_json: string }
+    | undefined;
+  return row ? (JSON.parse(row.data_json) as ServiceItem) : null;
+}
+
+export function upsertService(svc: ServiceItem) {
+  const db = getDb();
+  const now = new Date().toISOString();
+  db.prepare(
+    `INSERT INTO services (slug, division_slug, title, is_published, is_featured, data_json, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(slug) DO UPDATE SET
+       division_slug = excluded.division_slug,
+       title = excluded.title,
+       is_published = excluded.is_published,
+       is_featured = excluded.is_featured,
+       data_json = excluded.data_json,
+       updated_at = excluded.updated_at`
+  ).run(svc.slug, svc.divisionSlug, svc.title, svc.isPublished !== false ? 1 : 0, svc.isFeatured ? 1 : 0, JSON.stringify(svc), now);
+}
+
+// --- Products ---
+export function getAllProducts(includeUnpublished = false): ProductItem[] {
+  const db = getDb();
+  const rows = (
+    includeUnpublished
+      ? db.prepare("SELECT data_json FROM products").all()
+      : db.prepare("SELECT data_json FROM products WHERE is_published = 1").all()
+  ) as { data_json: string }[];
+  return rows.map((r) => JSON.parse(r.data_json) as ProductItem);
+}
+
+export function getProductBySlug(slug: string): ProductItem | null {
+  const db = getDb();
+  const row = db.prepare("SELECT data_json FROM products WHERE slug = ?").get(slug) as
+    | { data_json: string }
+    | undefined;
+  return row ? (JSON.parse(row.data_json) as ProductItem) : null;
+}
+
+export function upsertProduct(prod: ProductItem) {
+  const db = getDb();
+  const now = new Date().toISOString();
+  db.prepare(
+    `INSERT INTO products (slug, name, status, is_published, data_json, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(slug) DO UPDATE SET
+       name = excluded.name,
+       status = excluded.status,
+       is_published = excluded.is_published,
+       data_json = excluded.data_json,
+       updated_at = excluded.updated_at`
+  ).run(prod.slug, prod.name, prod.status, prod.isPublished ? 1 : 0, JSON.stringify(prod), now);
+}
+
+// --- Projects ---
+export function getAllProjects(includeUnpublished = false): ProjectItem[] {
+  const db = getDb();
+  const rows = (
+    includeUnpublished
+      ? db.prepare("SELECT data_json FROM projects ORDER BY is_featured DESC, title ASC").all()
+      : db.prepare("SELECT data_json FROM projects WHERE is_published = 1 ORDER BY is_featured DESC, title ASC").all()
+  ) as { data_json: string }[];
+  return rows.map((r) => JSON.parse(r.data_json) as ProjectItem);
+}
+
+export function getProjectBySlug(slug: string): ProjectItem | null {
+  const db = getDb();
+  const row = db.prepare("SELECT data_json FROM projects WHERE slug = ?").get(slug) as
+    | { data_json: string }
+    | undefined;
+  return row ? (JSON.parse(row.data_json) as ProjectItem) : null;
+}
+
+export function upsertProject(proj: ProjectItem) {
+  const db = getDb();
+  const now = new Date().toISOString();
+  db.prepare(
+    `INSERT INTO projects (slug, title, category, is_featured, is_published, data_json, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(slug) DO UPDATE SET
+       title = excluded.title,
+       category = excluded.category,
+       is_featured = excluded.is_featured,
+       is_published = excluded.is_published,
+       data_json = excluded.data_json,
+       updated_at = excluded.updated_at`
+  ).run(proj.slug, proj.title, proj.category, proj.isFeatured ? 1 : 0, proj.isPublished ? 1 : 0, JSON.stringify(proj), now);
+}
+
+// --- Blog ---
+export function getAllBlogPosts(includeUnpublished = false): BlogPost[] {
+  const db = getDb();
+  const rows = (
+    includeUnpublished
+      ? db.prepare("SELECT data_json FROM blog_posts ORDER BY published_at DESC").all()
+      : db.prepare("SELECT data_json FROM blog_posts WHERE status = 'Published' ORDER BY published_at DESC").all()
+  ) as { data_json: string }[];
+  return rows.map((r) => JSON.parse(r.data_json) as BlogPost);
+}
+
+export function getBlogPostBySlug(slug: string): BlogPost | null {
+  const db = getDb();
+  const row = db.prepare("SELECT data_json FROM blog_posts WHERE slug = ?").get(slug) as
+    | { data_json: string }
+    | undefined;
+  return row ? (JSON.parse(row.data_json) as BlogPost) : null;
+}
+
+export function upsertBlogPost(post: BlogPost) {
+  const db = getDb();
+  const now = new Date().toISOString();
+  db.prepare(
+    `INSERT INTO blog_posts (slug, title, category, status, is_featured, published_at, data_json, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(slug) DO UPDATE SET
+       title = excluded.title,
+       category = excluded.category,
+       status = excluded.status,
+       is_featured = excluded.is_featured,
+       published_at = excluded.published_at,
+       data_json = excluded.data_json,
+       updated_at = excluded.updated_at`
+  ).run(post.slug, post.title, post.category, post.status, post.isFeatured ? 1 : 0, post.publishedAt, JSON.stringify(post), now);
+}
+
+// --- FAQs ---
+export function getAllFaqs(includeUnpublished = false): FaqItem[] {
+  const db = getDb();
+  const rows = (
+    includeUnpublished
+      ? db.prepare("SELECT * FROM faqs ORDER BY display_order ASC").all()
+      : db.prepare("SELECT * FROM faqs WHERE is_published = 1 ORDER BY display_order ASC").all()
+  ) as Array<{
+    id: string;
+    category: string;
+    question: string;
+    answer: string;
+    display_order: number;
+    is_published: number;
+  }>;
+  return rows.map((r) => ({
+    id: r.id,
+    category: r.category,
+    question: r.question,
+    answer: r.answer,
+    displayOrder: r.display_order,
+    isPublished: r.is_published === 1,
+  }));
+}
+
+export function upsertFaq(faq: FaqItem) {
+  const db = getDb();
+  db.prepare(
+    `INSERT INTO faqs (id, category, question, answer, display_order, is_published, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       category = excluded.category,
+       question = excluded.question,
+       answer = excluded.answer,
+       display_order = excluded.display_order,
+       is_published = excluded.is_published,
+       updated_at = excluded.updated_at`
+  ).run(
+    faq.id || `faq-${crypto.randomUUID().slice(0, 8)}`,
+    faq.category,
+    faq.question,
+    faq.answer,
+    faq.displayOrder,
+    faq.isPublished ? 1 : 0,
+    new Date().toISOString()
+  );
+}
+
+export function deleteFaq(id: string) {
+  getDb().prepare("DELETE FROM faqs WHERE id = ?").run(id);
+}
+
+// --- Testimonials ---
+export function getVerifiedTestimonials(includeUnpublished = false): TestimonialItem[] {
+  const db = getDb();
+  const rows = (
+    includeUnpublished
+      ? db.prepare("SELECT * FROM testimonials ORDER BY created_at DESC").all()
+      : db.prepare("SELECT * FROM testimonials WHERE is_published = 1 AND is_verified = 1 AND has_permission = 1 ORDER BY created_at DESC").all()
+  ) as Array<{
+    id: string;
+    client_name: string;
+    organization: string;
+    role: string;
+    feedback: string;
+    project_category: string;
+    has_permission: number;
+    is_verified: number;
+    is_published: number;
+  }>;
+  return rows.map((r) => ({
+    id: r.id,
+    clientName: r.client_name,
+    organization: r.organization,
+    role: r.role,
+    feedback: r.feedback,
+    projectCategory: r.project_category,
+    hasPermission: r.has_permission === 1,
+    isVerified: r.is_verified === 1,
+    isPublished: r.is_published === 1,
+  }));
+}
+
+// --- Enquiries CRM ---
+export interface CreateEnquiryInput {
+  kind: string;
+  fullName: string;
+  organizationName?: string;
+  email: string;
+  phoneCountryCode?: string;
+  phoneNumber?: string;
+  country?: string;
+  clientType: string;
+  requiredService: string;
+  projectTitle: string;
+  projectDescription: string;
+  estimatedBudget?: string;
+  expectedTimeline?: string;
+  preferredChannel: string;
+  attachmentId?: string;
+  privacyConsent: boolean;
+  sourcePath?: string;
+  ipHash?: string;
+}
+
+export function createEnquiry(input: CreateEnquiryInput) {
+  const db = getDb();
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+  const cntRow = db.prepare("SELECT COUNT(*) as c FROM enquiries").get() as { c: number };
+  const seq = String(cntRow.c + 1).padStart(4, "0");
+  const referenceCode = `KT-ENQ-${new Date().getFullYear()}-${seq}`;
+
+  db.prepare(
+    `INSERT INTO enquiries (
+      id, reference_code, kind, full_name, organization_name, email, phone_country_code, phone_number,
+      country, client_type, required_service, project_title, project_description, estimated_budget,
+      expected_timeline, preferred_channel, attachment_id, privacy_consent, status, source_path, ip_hash,
+      created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'New', ?, ?, ?, ?)`
+  ).run(
+    id,
+    referenceCode,
+    input.kind,
+    input.fullName,
+    input.organizationName || null,
+    input.email,
+    input.phoneCountryCode || null,
+    input.phoneNumber || null,
+    input.country || null,
+    input.clientType,
+    input.requiredService,
+    input.projectTitle,
+    input.projectDescription,
+    input.estimatedBudget || null,
+    input.expectedTimeline || null,
+    input.preferredChannel,
+    input.attachmentId || null,
+    input.privacyConsent ? 1 : 0,
+    input.sourcePath || "/contact/",
+    input.ipHash || null,
+    now,
+    now
+  );
+
+  return { id, referenceCode, createdAt: now };
+}
+
+export function listEnquiries(statusFilter?: string, query?: string) {
+  const db = getDb();
+  const rows = db.prepare("SELECT * FROM enquiries ORDER BY created_at DESC").all() as Array<
+    Record<string, string | number | null>
+  >;
+  return rows.filter((r) => {
+    if (statusFilter && statusFilter !== "All" && r.status !== statusFilter) return false;
+    if (query) {
+      const q = query.toLowerCase();
+      const hay = `${r.reference_code} ${r.full_name} ${r.email} ${r.required_service} ${r.project_title}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+export function updateEnquiryStatus(id: string, status: EnquiryStatus, followUpAt?: string | null) {
+  const db = getDb();
+  db.prepare("UPDATE enquiries SET status = ?, follow_up_at = COALESCE(?, follow_up_at), updated_at = ? WHERE id = ?").run(
+    status,
+    followUpAt ?? null,
+    new Date().toISOString(),
+    id
+  );
+}
+
+export function deleteEnquiry(id: string) {
+  getDb().prepare("DELETE FROM enquiries WHERE id = ?").run(id);
+}
+
+export function addEnquiryNote(enquiryId: string, authorEmail: string, noteText: string) {
+  const db = getDb();
+  const id = crypto.randomUUID();
+  db.prepare(
+    "INSERT INTO enquiry_notes (id, enquiry_id, author_email, note_text, created_at) VALUES (?, ?, ?, ?, ?)"
+  ).run(id, enquiryId, authorEmail, noteText, new Date().toISOString());
+  return id;
+}
+
+export function getEnquiryNotes(enquiryId: string) {
+  return getDb()
+    .prepare("SELECT * FROM enquiry_notes WHERE enquiry_id = ? ORDER BY created_at DESC")
+    .all(enquiryId);
+}
+
+// --- Support Tickets ---
+export function createSupportTicket(input: {
+  requesterName: string;
+  requesterEmail: string;
+  category: string;
+  priority: string;
+  subject: string;
+  messageText: string;
+  attachmentId?: string;
+}) {
+  const db = getDb();
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+  const cntRow = db.prepare("SELECT COUNT(*) as c FROM support_tickets").get() as { c: number };
+  const ticketNumber = `KT-TKT-${new Date().getFullYear()}-${String(cntRow.c + 1).padStart(4, "0")}`;
+  const rawToken = crypto.randomBytes(16).toString("hex");
+  const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
+
+  db.prepare(
+    `INSERT INTO support_tickets (id, ticket_number, requester_name, requester_email, category, priority, status, subject, access_token_hash, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, 'Open', ?, ?, ?, ?)`
+  ).run(
+    id,
+    ticketNumber,
+    input.requesterName,
+    input.requesterEmail.toLowerCase(),
+    input.category,
+    input.priority || "Medium",
+    input.subject,
+    tokenHash,
+    now,
+    now
+  );
+
+  db.prepare(
+    `INSERT INTO ticket_messages (id, ticket_id, sender_type, sender_name, message_text, attachment_id, created_at)
+     VALUES (?, ?, 'CLIENT', ?, ?, ?, ?)`
+  ).run(crypto.randomUUID(), id, input.requesterName, input.messageText, input.attachmentId || null, now);
+
+  return { id, ticketNumber, accessToken: rawToken, createdAt: now };
+}
+
+export function lookupSupportTicket(ticketNumber: string, email: string, token: string) {
+  const db = getDb();
+  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+  const ticket = db
+    .prepare(
+      "SELECT id, ticket_number, requester_name, requester_email, category, priority, status, subject, created_at, updated_at FROM support_tickets WHERE ticket_number = ? AND requester_email = ? AND access_token_hash = ?"
+    )
+    .get(ticketNumber, email.toLowerCase(), tokenHash) as Record<string, string> | undefined;
+  if (!ticket) return null;
+  const messages = db
+    .prepare("SELECT id, sender_type, sender_name, message_text, created_at FROM ticket_messages WHERE ticket_id = ? ORDER BY created_at ASC")
+    .all(ticket.id);
+  return { ticket, messages };
+}
+
+export function listAllTickets() {
+  return getDb()
+    .prepare(
+      "SELECT id, ticket_number, requester_name, requester_email, category, priority, status, subject, created_at, updated_at FROM support_tickets ORDER BY created_at DESC"
+    )
+    .all();
+}
+
+export function replyToTicket(
+  ticketId: string,
+  senderType: "CLIENT" | "ADMIN",
+  senderName: string,
+  messageText: string,
+  newStatus?: TicketStatus
+) {
+  const db = getDb();
+  const now = new Date().toISOString();
+  db.prepare(
+    "INSERT INTO ticket_messages (id, ticket_id, sender_type, sender_name, message_text, created_at) VALUES (?, ?, ?, ?, ?, ?)"
+  ).run(crypto.randomUUID(), ticketId, senderType, senderName, messageText, now);
+  if (newStatus) {
+    db.prepare("UPDATE support_tickets SET status = ?, updated_at = ? WHERE id = ?").run(newStatus, now, ticketId);
+  } else {
+    db.prepare("UPDATE support_tickets SET updated_at = ? WHERE id = ?").run(now, ticketId);
+  }
+}
+
+// --- Keywords, Redirects & SEO Audits ---
+export function getKeywords(): KeywordEntry[] {
+  const rows = getDb().prepare("SELECT data_json FROM seo_keywords ORDER BY priority ASC, keyword ASC").all() as {
+    data_json: string;
+  }[];
+  return rows.map((r) => JSON.parse(r.data_json) as KeywordEntry);
+}
+
+export function upsertKeyword(kw: KeywordEntry) {
+  const db = getDb();
+  const id = kw.id || `kw-${crypto.randomUUID().slice(0, 8)}`;
+  const entry = { ...kw, id };
+  db.prepare(
+    `INSERT INTO seo_keywords (id, keyword, intent, service_category, target_url, market, priority, data_json, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       keyword = excluded.keyword,
+       intent = excluded.intent,
+       service_category = excluded.service_category,
+       target_url = excluded.target_url,
+       market = excluded.market,
+       priority = excluded.priority,
+       data_json = excluded.data_json,
+       updated_at = excluded.updated_at`
+  ).run(id, entry.keyword, entry.intent, entry.serviceCategory, entry.targetUrl, entry.market, entry.priority, JSON.stringify(entry), new Date().toISOString());
+}
+
+export function listAuditIssues() {
+  return getDb().prepare("SELECT * FROM seo_audit_issues ORDER BY detected_at DESC, severity ASC LIMIT 100").all();
+}
+
+export function saveAuditRun(
+  issues: Array<{
+    severity: "Critical" | "High" | "Medium" | "Low";
+    affectedUrl: string;
+    issueType: string;
+    description: string;
+    recommendation: string;
+  }>
+) {
+  const db = getDb();
+  const runId = crypto.randomUUID();
+  const now = new Date().toISOString();
+  db.prepare("DELETE FROM seo_audit_issues").run();
+  const ins = db.prepare(
+    "INSERT INTO seo_audit_issues (id, run_id, severity, affected_url, issue_type, description, recommendation, status, detected_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'Open', ?)"
+  );
+  for (const iss of issues) {
+    ins.run(crypto.randomUUID(), runId, iss.severity, iss.affectedUrl, iss.issueType, iss.description, iss.recommendation, now);
+  }
+  return { runId, detectedAt: now, count: issues.length };
+}
+
+// --- Analytics & Newsletter ---
+export function recordAnalyticsEvent(eventType: string, pathUrl: string, referrer?: string, deviceCategory?: string) {
+  getDb()
+    .prepare("INSERT INTO analytics_events (id, event_type, path, referrer, device_category, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+    .run(crypto.randomUUID(), eventType, pathUrl, referrer || null, deviceCategory || "Desktop", new Date().toISOString());
+}
+
+export function subscribeNewsletter(email: string) {
+  const db = getDb();
+  const normalized = email.trim().toLowerCase();
+  const rawToken = crypto.randomBytes(16).toString("hex");
+  const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
+  const now = new Date().toISOString();
+  db.prepare(
+    `INSERT INTO newsletter_subscribers (id, email, status, confirm_token_hash, consented_at)
+     VALUES (?, ?, 'Pending', ?, ?)
+     ON CONFLICT(email) DO UPDATE SET confirm_token_hash = excluded.confirm_token_hash, consented_at = excluded.consented_at`
+  ).run(crypto.randomUUID(), normalized, tokenHash, now);
+  return rawToken;
+}
+
+export function confirmNewsletter(token: string): boolean {
+  const db = getDb();
+  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+  const row = db
+    .prepare("SELECT id FROM newsletter_subscribers WHERE confirm_token_hash = ?")
+    .get(tokenHash) as { id: string } | undefined;
+  if (!row) return false;
+  db.prepare("UPDATE newsletter_subscribers SET status = 'Confirmed', confirmed_at = ? WHERE id = ?").run(
+    new Date().toISOString(),
+    row.id
+  );
+  return true;
+}
+
+// --- Audit Logging & Admin Overview ---
+export function logAudit(actorUserId: string | null, action: string, entityType: string, entityId?: string, metadata?: unknown, ipAddress?: string) {
+  getDb()
+    .prepare(
+      "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, metadata_json, ip_address, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+    )
+    .run(
+      crypto.randomUUID(),
+      actorUserId,
+      action,
+      entityType,
+      entityId || null,
+      metadata ? JSON.stringify(metadata) : null,
+      ipAddress || null,
+      new Date().toISOString()
+    );
+}
+
+export function getAdminOverview() {
+  const db = getDb();
+  const totalEnquiries = (db.prepare("SELECT COUNT(*) as c FROM enquiries").get() as { c: number }).c;
+  const newEnquiries = (db.prepare("SELECT COUNT(*) as c FROM enquiries WHERE status = 'New'").get() as { c: number }).c;
+  const pendingEnquiries = (
+    db.prepare("SELECT COUNT(*) as c FROM enquiries WHERE status IN ('Under Review','Discussion','Proposal Sent','Negotiation')").get() as { c: number }
+  ).c;
+  const activeProjects = (db.prepare("SELECT COUNT(*) as c FROM projects WHERE is_published = 1").get() as { c: number }).c;
+  const publishedArticles = (db.prepare("SELECT COUNT(*) as c FROM blog_posts WHERE status = 'Published'").get() as { c: number }).c;
+  const publishedServices = (db.prepare("SELECT COUNT(*) as c FROM services WHERE is_published = 1").get() as { c: number }).c;
+  const publishedProducts = (db.prepare("SELECT COUNT(*) as c FROM products WHERE is_published = 1").get() as { c: number }).c;
+  const openTickets = (db.prepare("SELECT COUNT(*) as c FROM support_tickets WHERE status IN ('Open','In Progress')").get() as { c: number }).c;
+  const recentAudit = db.prepare("SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 12").all();
+  const topPages = db
+    .prepare("SELECT path, COUNT(*) as views FROM analytics_events WHERE event_type = 'PAGE_VIEW' GROUP BY path ORDER BY views DESC LIMIT 8")
+    .all();
+
+  return {
+    totalEnquiries,
+    newEnquiries,
+    pendingEnquiries,
+    activeProjects,
+    publishedArticles,
+    publishedServices,
+    publishedProducts,
+    openTickets,
+    recentAudit,
+    topPages,
+  };
+}
+
+// --- Global Search ---
+export function globalSearch(query: string) {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  const results: Array<{ type: string; title: string; subtitle: string; href: string }> = [];
+
+  for (const s of getAllServices()) {
+    if (`${s.title} ${s.tagline} ${s.primaryKeyword} ${s.capabilities.join(" ")}`.toLowerCase().includes(q)) {
+      results.push({ type: "Service", title: s.title, subtitle: s.tagline, href: `/services/${s.slug}/` });
+    }
+  }
+  for (const p of getAllProducts()) {
+    if (`${p.name} ${p.tagline} ${p.overview}`.toLowerCase().includes(q)) {
+      results.push({ type: "Product", title: p.name, subtitle: `${p.status} · ${p.tagline}`, href: `/products/${p.slug}/` });
+    }
+  }
+  for (const pr of getAllProjects()) {
+    if (`${pr.title} ${pr.subtitle} ${pr.category}`.toLowerCase().includes(q)) {
+      results.push({ type: "Project", title: pr.title, subtitle: pr.subtitle, href: `/projects/${pr.slug}/` });
+    }
+  }
+  for (const b of getAllBlogPosts()) {
+    if (`${b.title} ${b.excerpt} ${b.category} ${b.tags.join(" ")}`.toLowerCase().includes(q)) {
+      results.push({ type: "Article", title: b.title, subtitle: `${b.category} · ${b.readingTime}`, href: `/blog/${b.slug}/` });
+    }
+  }
+  for (const f of getAllFaqs()) {
+    if (`${f.question} ${f.answer}`.toLowerCase().includes(q)) {
+      results.push({ type: "FAQ", title: f.question, subtitle: f.category, href: `/faq/#${f.id}` });
+    }
+  }
+
+  return results.slice(0, 20);
+}

@@ -1,0 +1,51 @@
+import type { Metadata } from "next";
+import "./globals.css";
+import { SiteShell } from "@/components/SiteShell";
+import { getSiteConfig } from "@/lib/db";
+import { organizationJsonLd, SITE_URL, websiteJsonLd } from "@/lib/seo";
+
+export function generateMetadata(): Metadata {
+  const cfg = getSiteConfig();
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: `${cfg.companyName} | Software Development, Cybersecurity & AI Engineering`,
+      template: `%s`,
+    },
+    description:
+      "Karvion Technologies delivers custom software development, authorized cybersecurity & penetration testing, AI engineering, API development, mobile apps, and cloud infrastructure worldwide.",
+    icons: {
+      icon: "/favicon.svg",
+    },
+    verification: {
+      ...(cfg.googleVerification ? { google: cfg.googleVerification } : {}),
+      ...(cfg.bingVerification ? { other: { "msvalidate.01": cfg.bingVerification } } : {}),
+    },
+  };
+}
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const config = getSiteConfig();
+
+  return (
+    <html lang="en" className="bg-[#0a0a0a] text-white">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+          rel="stylesheet"
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify([organizationJsonLd(), websiteJsonLd()]),
+          }}
+        />
+      </head>
+      <body className="bg-[#0a0a0a] text-white antialiased overflow-x-hidden">
+        <SiteShell config={config}>{children}</SiteShell>
+      </body>
+    </html>
+  );
+}

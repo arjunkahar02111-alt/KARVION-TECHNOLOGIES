@@ -1,0 +1,318 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Activity,
+  ArrowRight,
+  CheckCircle2,
+  Cloud,
+  HardDrive,
+  RefreshCw,
+  Server,
+  ShieldCheck,
+  Terminal,
+} from "lucide-react";
+import { SplitTextSlideDown } from "@/components/MotionPrimitives";
+import { SpotlightTiltCard } from "@/components/SpotlightTiltCard";
+import { VPS_CLOUD_SKILLS } from "@/data/company";
+
+const VPS_MODES = [
+  {
+    id: "management",
+    label: "VPS Management",
+    icon: Server,
+    headline: "Provisioning, SSH Hardening & Container Isolation",
+    summary:
+      "Every Ubuntu/Debian VPS is provisioned with non-root sudo privileges, key-only SSH, UFW/nftables ingress filtering, Fail2ban intrusion bans, and isolated Docker bridge networks.",
+    terminalLines: [
+      "$ sudo ufw status verbose",
+      "Status: active  |  Default: deny (incoming), allow (outgoing)",
+      "80/tcp, 443/tcp -> ALLOW IN (Cloudflare / Edge Proxy)",
+      "$ fail2ban-client status sshd",
+      "|- Currently banned: blocked brute-force probes",
+      "|- Docker databases bound strictly to internal bridge (172.20.0.0/16)",
+    ],
+    checks: [
+      "Disable root password SSH login",
+      "Enforce UFW / nftables least-privilege ports",
+      "Isolate PostgreSQL & Redis from public interfaces",
+      "Configure systemd restart & log rotation caps",
+    ],
+  },
+  {
+    id: "updates",
+    label: "Updates & Patching",
+    icon: RefreshCw,
+    headline: "Automated OS, Kernel & Dependency Patch Lifecycle",
+    summary:
+      "Prevent silent CVE drift with unattended OS security updates, controlled kernel/reboot windows, Docker base-image rebuilds, and health-checked rollbacks.",
+    terminalLines: [
+      "$ unattended-upgrade --dry-run --debug",
+      "Checking security origins: Ubuntu ESM / security updates",
+      "Staging container rebuild -> image digest verified",
+      "Running pre-cutover /api/health/ probe -> HTTP 200 OK",
+      "Zero-downtime Nginx upstream swap complete · Previous image retained",
+    ],
+    checks: [
+      "Daily automated CVE security patch checks",
+      "Staged Node.js, Python & OpenSSL runtime updates",
+      "Health-checked Docker container rollouts",
+      "Instant rollback tag preserved on every deploy",
+    ],
+  },
+  {
+    id: "security-check",
+    label: "Security Checking",
+    icon: ShieldCheck,
+    headline: "Scheduled Server Security Checking & Posture Verification",
+    summary:
+      "Continuous verification of exposed TCP/UDP ports, TLS certificate expiry, Nginx security headers, suspicious SUID/file changes, and anomalous auth logs.",
+    terminalLines: [
+      "$ ss -tulnp | grep LISTEN",
+      "LISTEN 0.0.0.0:80, 0.0.0.0:443 (Nginx Reverse Proxy)",
+      "0 exposed database or Redis ports on public interface",
+      "TLS 1.3 valid · HSTS + X-Frame-Options + CSP enforced",
+      "Disk inode & memory headroom verified · No unauthorized keys",
+    ],
+    checks: [
+      "External & local listening-port audit",
+      "TLS/SSL expiry & cipher suite checks",
+      "Authorized SSH keys & sudoers diff review",
+      "Nginx rate-limit & security header audit",
+    ],
+  },
+  {
+    id: "backups",
+    label: "Backups & Recovery",
+    icon: HardDrive,
+    headline: "Encrypted Off-Site Snapshots & Restore Verification",
+    summary:
+      "Automated daily encrypted PostgreSQL/MongoDB dumps and volume snapshots shipped off-site via Restic to S3/R2, paired with periodic test restores.",
+    terminalLines: [
+      "$ pg_dump karvion_db | restic backup --stdin --stdin-filename db.sql",
+      "Encrypted snapshot created (AES-256) -> off-site vault",
+      "Retention policy applied: 7 daily, 4 weekly, 3 monthly",
+      "Restore drill verified in ephemeral container -> checksum OK",
+    ],
+    checks: [
+      "Client-side encrypted off-site backups",
+      "Automated retention & storage pruning",
+      "CPU, RAM, disk & HTTP uptime alert hooks",
+      "Documented RTO/RPO recovery runbook",
+    ],
+  },
+];
+
+export function VpsOperationsShowcase() {
+  const [modeId, setModeId] = useState("management");
+  const active = VPS_MODES.find((m) => m.id === modeId) || VPS_MODES[0];
+
+  return (
+    <section className="relative w-full bg-[#0a0a0a] text-white py-20 px-6 md:px-12 overflow-hidden">
+      <div className="laser-divider mb-16" aria-hidden="true" />
+      <div className="max-w-[1200px] mx-auto space-y-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <div className="text-xs font-mono-tech text-[#89AACC] uppercase tracking-[0.28em] mb-2">
+              // VPS MANAGEMENT, UPDATES &amp; SECURITY CHECKING
+            </div>
+            <h2 className="text-3xl sm:text-5xl font-medium tracking-tight">
+              <SplitTextSlideDown text="Cloud & VPS" trigger="inView" />{" "}
+              <SplitTextSlideDown
+                text="operations"
+                trigger="inView"
+                delay={0.18}
+                className="font-display italic"
+                letterClassName="accent-text-gradient"
+              />
+            </h2>
+            <p className="text-xs sm:text-sm text-neutral-400 mt-2 max-w-2xl">
+              From initial Ubuntu VPS setup and firewall hardening to automated security patching, server health
+              checking, and encrypted off-site backups.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3 shrink-0">
+            <Link
+              href="/services/vps-management/"
+              className="interactive-press px-4 py-2.5 rounded-full bg-white text-black font-semibold text-xs hover:bg-neutral-200 transition-colors"
+            >
+              VPS Management Service
+            </Link>
+            <Link
+              href="/vps-cloud/"
+              className="interactive-press px-4 py-2.5 rounded-full liquid-glass text-xs text-[#89AACC] hover:text-white"
+            >
+              Full VPS &amp; Cloud Hub →
+            </Link>
+          </div>
+        </div>
+
+        {/* Animated Traffic & Security Pipeline Strip */}
+        <div className="liquid-glass rounded-3xl p-5 sm:p-6 border border-white/10 overflow-hidden">
+          <div className="text-[10px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-4 flex items-center gap-2">
+            <Activity className="w-3.5 h-3.5 text-emerald-400" />
+            Hardened Production VPS Traffic &amp; Protection Flow
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 items-center text-center">
+            {[
+              { title: "Global Edge", sub: "Cloudflare WAF / DNS", color: "border-[#89AACC]/40 text-[#89AACC]" },
+              { title: "Reverse Proxy", sub: "Nginx TLS 1.3 + Headers", color: "border-white/20 text-white" },
+              { title: "App Containers", sub: "Docker + Health Probes", color: "border-emerald-400/35 text-emerald-300" },
+              { title: "Private Data", sub: "Postgres + Redis (Bridge)", color: "border-[#89AACC]/40 text-[#a8c6e5]" },
+              { title: "Patch & Vault", sub: "CVE Updates + Restic", color: "border-amber-400/35 text-amber-300" },
+            ].map((node, i) => (
+              <motion.div
+                key={node.title}
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.36, delay: i * 0.07 }}
+                className={`p-3.5 rounded-2xl bg-black/50 border ${node.color}`}
+              >
+                <div className="text-xs font-semibold text-white">{node.title}</div>
+                <div className="text-[11px] font-mono-tech opacity-85 mt-0.5">{node.sub}</div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+
+        {/* Interactive 4-Tab Operations Simulator */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-4 flex flex-col gap-2.5">
+            {VPS_MODES.map((m) => {
+              const Icon = m.icon;
+              const isSelected = m.id === modeId;
+              return (
+                <motion.button
+                  key={m.id}
+                  type="button"
+                  whileHover={{ x: 2 }}
+                  whileTap={{ scale: 0.985 }}
+                  transition={{ duration: 0.16 }}
+                  onClick={() => setModeId(m.id)}
+                  className={`relative p-4 rounded-2xl border text-left flex items-center gap-3.5 cursor-pointer transition-colors duration-200 ${
+                    isSelected
+                      ? "border-[#89AACC]/60 shadow-[0_0_24px_rgba(137,170,204,0.16)]"
+                      : "liquid-glass border-white/10 hover:border-white/25"
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="vpsModeActiveBg"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      className="absolute inset-0 rounded-2xl liquid-glass-strong -z-10 pointer-events-none"
+                    />
+                  )}
+                  <div
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 ${
+                      isSelected ? "accent-gradient text-black scale-105" : "bg-white/5 text-[#89AACC]"
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-white">{m.label}</div>
+                    <div className="text-[11px] text-neutral-400 truncate">{m.headline}</div>
+                  </div>
+                </motion.button>
+              );
+            })}
+          </div>
+
+          <div className="lg:col-span-8 liquid-glass-strong border-beam rounded-3xl p-6 sm:p-7 border border-white/15">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={active.id}
+                initial={{ opacity: 0, y: 8, filter: "blur(5px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+                transition={{ duration: 0.24 }}
+                className="space-y-5"
+              >
+                <div>
+                  <h3 className="text-2xl font-display italic text-white mb-2">{active.headline}</h3>
+                  <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">{active.summary}</p>
+                </div>
+
+                {/* Terminal Preview */}
+                <div className="rounded-2xl bg-black/75 border border-white/10 p-4 font-mono-tech text-[11px] space-y-1.5 overflow-x-auto">
+                  <div className="flex items-center gap-1.5 text-neutral-400 pb-2 border-b border-white/10 mb-2">
+                    <Terminal className="w-3.5 h-3.5 text-[#89AACC]" />
+                    <span>ops@karvion-vps:~# {active.id}</span>
+                  </div>
+                  {active.terminalLines.map((line, i) => (
+                    <div
+                      key={i}
+                      className={
+                        line.startsWith("$")
+                          ? "text-emerald-300"
+                          : line.includes("ALLOW") || line.includes("OK")
+                            ? "text-[#89AACC]"
+                            : "text-neutral-300"
+                      }
+                    >
+                      {line}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {active.checks.map((c) => (
+                    <div key={c} className="flex items-center gap-2 text-xs text-neutral-200 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/10">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <span>{c}</span>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* VPS & Cloud Skills Matrix */}
+        <div className="space-y-5">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xl sm:text-2xl font-display italic text-white flex items-center gap-2">
+              <Cloud className="w-5 h-5 text-[#89AACC]" /> VPS, Cloud &amp; Server Security Skills
+            </h3>
+            <Link
+              href="/contact/?service=VPS%20Management%2C%20Updates%20%26%20Security%20Checking"
+              className="text-xs font-mono-tech text-[#89AACC] hover:underline inline-flex items-center gap-1"
+            >
+              Request VPS Audit <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {VPS_CLOUD_SKILLS.map((sk, idx) => (
+              <SpotlightTiltCard key={sk.name} maxTilt={4}>
+                <div className="liquid-glass rounded-2xl p-5 border border-white/10 space-y-3 h-full flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span className="text-[10px] font-mono-tech uppercase text-[#89AACC]">{sk.category}</span>
+                      <span className="text-[10px] font-mono-tech text-neutral-400">{sk.level}%</span>
+                    </div>
+                    <h4 className="text-sm font-semibold text-white mb-1">{sk.name}</h4>
+                    <p className="text-xs text-neutral-400 leading-relaxed">{sk.detail}</p>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-white/5 overflow-hidden">
+                    <motion.div
+                      initial={{ scaleX: 0 }}
+                      whileInView={{ scaleX: 1 }}
+                      viewport={{ once: true, amount: 0.2 }}
+                      transition={{ duration: 0.45, delay: (idx % 3) * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                      style={{ width: `${sk.level}%` }}
+                      className="h-full origin-left rounded-full accent-gradient"
+                    />
+                  </div>
+                </div>
+              </SpotlightTiltCard>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

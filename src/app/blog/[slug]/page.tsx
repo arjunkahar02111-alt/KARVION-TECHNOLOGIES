@@ -1,0 +1,151 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowRight, ArrowUpRight, Calendar, Clock, User } from "lucide-react";
+import { NewsletterBox } from "@/components/NewsletterBox";
+import { PageHeader } from "@/components/PageHeader";
+import { getAllBlogPosts, getAllServices, getBlogPostBySlug } from "@/lib/db";
+import { buildMetadata, canonicalUrl } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const post = getBlogPostBySlug(slug);
+  if (!post || post.status !== "Published") {
+    return buildMetadata({ title: "Article Not Found", description: "", path: `/blog/${slug}/`, noindex: true });
+  }
+  return buildMetadata({ title: post.seoTitle, description: post.seoDescription, path: `/blog/${post.slug}/` });
+}
+
+export default async function BlogDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const post = getBlogPostBySlug(slug);
+  if (!post || post.status !== "Published") notFound();
+
+  const relatedServices = getAllServices().filter((s) => post.relatedServiceSlugs.includes(s.slug));
+  const relatedPosts = getAllBlogPosts().filter((p) => p.slug !== post.slug).slice(0, 3);
+
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.seoDescription,
+    datePublished: post.publishedAt,
+    dateModified: post.updatedAt,
+    author: { "@type": "Person", name: post.authorName },
+    publisher: { "@type": "Organization", name: "Karvion Technologies" },
+    mainEntityOfPage: canonicalUrl(`/blog/${post.slug}/`),
+  };
+
+  return (
+    <div className="bg-[#0a0a0a] min-h-screen pb-24">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
+      <PageHeader
+        eyebrow={`// ${post.category.toUpperCase()} · ${post.contentType.toUpperCase()}`}
+        title={post.title}
+        description={post.subtitle}
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "Blog", path: "/blog/" },
+          { name: post.title, path: `/blog/${post.slug}/` },
+        ]}
+      />
+
+      <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <article className="lg:col-span-8 space-y-6">
+          <div className="liquid-glass rounded-2xl px-5 py-3.5 border border-white/10 flex flex-wrap items-center gap-4 text-xs text-neutral-300">
+            <span className="inline-flex items-center gap-1.5">
+              <User className="w-3.5 h-3.5 text-[#89AACC]" /> {post.authorName}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-[#89AACC]" /> Published {post.publishedAt}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[#89AACC]" /> {post.readingTime}
+            </span>
+          </div>
+
+          <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-7">
+            {post.sections.map((sec, idx) => (
+              <section key={sec.heading} id={`sec-${idx}`} className="space-y-3">
+                <h2 className="text-2xl font-display italic text-white">{sec.heading}</h2>
+                {sec.paragraphs.map((para, pIdx) => (
+                  <p key={pIdx} className="text-sm sm:text-base text-neutral-200 font-light leading-relaxed">
+                    {para}
+                  </p>
+                ))}
+              </section>
+            ))}
+
+            {post.faqs && post.faqs.length > 0 && (
+              <div className="pt-6 border-t border-white/10 space-y-3">
+                <h2 className="text-xl font-semibold text-white">Frequently Asked Questions</h2>
+                {post.faqs.map((f) => (
+                  <div key={f.q} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10">
+                    <h3 className="text-sm font-medium text-white mb-1">{f.q}</h3>
+                    <p className="text-xs text-neutral-300 leading-relaxed">{f.a}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <NewsletterBox />
+        </article>
+
+        <aside className="lg:col-span-4 space-y-6">
+          <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">
+            <div className="text-xs font-mono-tech uppercase text-[#89AACC]">Table of Contents</div>
+            <ul className="space-y-2 text-xs text-neutral-300">
+              {post.sections.map((sec, idx) => (
+                <li key={sec.heading}>
+                  <a href={`#sec-${idx}`} className="hover:text-white transition-colors">
+                    {idx + 1}. {sec.heading}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {relatedServices.length > 0 && (
+            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">
+              <div className="text-xs font-mono-tech uppercase text-[#89AACC]">Related Services</div>
+              {relatedServices.map((s) => (
+                <Link
+                  key={s.slug}
+                  href={`/services/${s.slug}/`}
+                  className="flex items-center justify-between p-3 rounded-xl bg-white/[0.025] hover:bg-white/[0.06] border border-white/10 text-xs text-neutral-200"
+                >
+                  <span>{s.title}</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#89AACC]" />
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {relatedPosts.length > 0 && (
+            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">
+              <div className="text-xs font-mono-tech uppercase text-[#89AACC]">More Articles</div>
+              {relatedPosts.map((rp) => (
+                <Link key={rp.slug} href={`/blog/${rp.slug}/`} className="block text-xs text-neutral-300 hover:text-white">
+                  {rp.title}
+                </Link>
+              ))}
+            </div>
+          )}
+
+          <div className="liquid-glass-strong rounded-3xl p-6 border border-white/20 space-y-3">
+            <h3 className="text-lg font-display italic text-white">Need engineering help?</h3>
+            <p className="text-xs text-neutral-300">Speak with our team about your architecture or security goals.</p>
+            <Link
+              href="/contact/"
+              className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-5 rounded-full accent-gradient text-black font-semibold text-xs"
+            >
+              Start a Project <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}

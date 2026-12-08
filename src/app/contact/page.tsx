@@ -1,0 +1,112 @@
+import { Mail, Clock, Globe } from "lucide-react";
+import { EnquiryForm } from "@/components/EnquiryForm";
+import { PageHeader } from "@/components/PageHeader";
+import { SERVICE_DIVISIONS } from "@/data/services";
+import { getSiteConfig } from "@/lib/db";
+import { buildMetadata, canonicalUrl } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
+
+export const metadata = buildMetadata({
+  title: "Contact & Request a Quote | Karvion Technologies",
+  description:
+    "Contact Karvion Technologies (admin@karviontechnologies.in) to start a software, AI, API, mobile, cloud, or authorized cybersecurity project.",
+  path: "/contact/",
+});
+
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ service?: string; kind?: string }>;
+}) {
+  const sp = await searchParams;
+  const cfg = getSiteConfig();
+  const servicesList = [
+    ...SERVICE_DIVISIONS.map((d) => d.title),
+    "Penetration Testing Services",
+    "Web Application Security Testing",
+    "API Security Testing",
+    "Custom Software Development",
+    "SaaS Development",
+    "AI Chatbot Development",
+    "AI Agent Development",
+    "Telegram Bot Development",
+    "Discord Bot Development",
+    "Linux Server Administration",
+    "VPS Management, Updates & Security Checking",
+    "Business Automation",
+  ];
+
+  const defaultService = sp.service && servicesList.includes(sp.service) ? sp.service : sp.service || servicesList[0];
+  if (sp.service && !servicesList.includes(sp.service)) servicesList.unshift(sp.service);
+
+  const contactSchema = {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    name: "Contact Karvion Technologies",
+    url: canonicalUrl("/contact/"),
+    mainEntity: {
+      "@type": "Organization",
+      name: cfg.companyName,
+      email: cfg.officialEmail,
+    },
+  };
+
+  return (
+    <div className="bg-[#0a0a0a] min-h-screen pb-24">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(contactSchema) }} />
+      <PageHeader
+        eyebrow="// CLIENT ENQUIRY & QUOTATION"
+        title="Start your"
+        accentTitle="project"
+        description="Submit your requirements below. Every enquiry receives a unique tracking reference and automatic confirmation."
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "Contact Us", path: "/contact/" },
+        ]}
+      />
+
+      <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="lg:col-span-4 space-y-5">
+          <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+            <h2 className="text-xl font-display italic text-white">Official Channels</h2>
+            <div className="flex items-start gap-3">
+              <Mail className="w-4 h-4 text-[#89AACC] shrink-0 mt-1" />
+              <div>
+                <div className="text-[10px] font-mono-tech uppercase text-neutral-400">Business Email</div>
+                <a href={`mailto:${cfg.officialEmail}`} className="text-xs sm:text-sm text-white hover:text-[#89AACC]">
+                  {cfg.officialEmail}
+                </a>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <Clock className="w-4 h-4 text-[#89AACC] shrink-0 mt-1" />
+              <div>
+                <div className="text-[10px] font-mono-tech uppercase text-neutral-400">Business Hours</div>
+                <p className="text-xs text-neutral-300 leading-relaxed">{cfg.businessHours}</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <Globe className="w-4 h-4 text-[#89AACC] shrink-0 mt-1" />
+              <div>
+                <div className="text-[10px] font-mono-tech uppercase text-neutral-400">International Clients</div>
+                <p className="text-xs text-neutral-300 leading-relaxed">
+                  Serving individuals, startups, agencies, and enterprises globally.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="lg:col-span-8">
+          <EnquiryForm
+            defaultService={defaultService}
+            defaultKind={sp.kind || "Project"}
+            budgetTiers={cfg.budgetTiers}
+            servicesList={servicesList}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

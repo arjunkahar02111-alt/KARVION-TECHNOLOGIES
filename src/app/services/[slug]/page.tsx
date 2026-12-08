@@ -1,0 +1,239 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { AlertTriangle, ArrowRight, ArrowUpRight, CheckCircle2, Info } from "lucide-react";
+import { PageHeader } from "@/components/PageHeader";
+import { DELIVERY_PROCESS_STEPS } from "@/data/company";
+import { getAllBlogPosts, getAllServices, getServiceBySlug } from "@/lib/db";
+import { buildMetadata, serviceJsonLd } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const svc = getServiceBySlug(slug);
+  if (!svc || svc.isPublished === false) {
+    return buildMetadata({ title: "Service Not Found", description: "", path: `/services/${slug}/`, noindex: true });
+  }
+  return buildMetadata({
+    title: svc.seoTitle,
+    description: svc.seoDescription,
+    path: `/services/${svc.slug}/`,
+  });
+}
+
+export default async function ServiceDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const svc = getServiceBySlug(slug);
+  if (!svc || svc.isPublished === false) notFound();
+
+  const allServices = getAllServices();
+  const relatedServices = allServices.filter((s) => svc.relatedSlugs.includes(s.slug));
+  const relatedPosts = getAllBlogPosts().filter((p) => p.relatedServiceSlugs.includes(svc.slug));
+
+  return (
+    <div className="bg-[#0a0a0a] min-h-screen pb-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            serviceJsonLd({
+              name: svc.title,
+              description: svc.seoDescription,
+              path: `/services/${svc.slug}/`,
+            })
+          ),
+        }}
+      />
+
+      <PageHeader
+        eyebrow={`// ${svc.divisionTitle.toUpperCase()}`}
+        title={svc.title}
+        description={svc.tagline}
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "Services", path: "/services/" },
+          { name: svc.title, path: `/services/${svc.slug}/` },
+        ]}
+      />
+
+      <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-10">
+        {svc.requiresAuthorizationNotice && svc.authorizationNotice ? (
+          <div className="p-5 rounded-3xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm text-amber-100 flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+            <div>
+              <strong className="block text-amber-300 mb-1">Mandatory Authorization &amp; Legal Scope</strong>
+              {svc.authorizationNotice}
+            </div>
+          </div>
+        ) : null}
+
+        {svc.scopeClarityNotice ? (
+          <div className="p-5 rounded-3xl bg-[#89AACC]/10 border border-[#89AACC]/30 text-xs sm:text-sm text-neutral-200 flex items-start gap-3">
+            <Info className="w-5 h-5 text-[#89AACC] shrink-0 mt-0.5" />
+            <div>
+              <strong className="block text-[#89AACC] mb-1">AI Engineering Scope Clarity</strong>
+              {svc.scopeClarityNotice}
+            </div>
+          </div>
+        ) : null}
+
+        {/* 1-4: Overview, Problems Solved, Who Needs It, What We Provide */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-6">
+            <div>
+              <h2 className="text-2xl font-display italic text-white mb-2">1. What This Service Is</h2>
+              <p className="text-sm text-neutral-300 font-light leading-relaxed">{svc.whatItIs}</p>
+            </div>
+            <div>
+              <h2 className="text-2xl font-display italic text-white mb-2">2. What Karvion Technologies Provides</h2>
+              <p className="text-sm text-neutral-300 font-light leading-relaxed">{svc.whatWeProvide}</p>
+            </div>
+            <div>
+              <h2 className="text-xl font-semibold text-white mb-3">3. Problems It Solves</h2>
+              <ul className="space-y-2">
+                {svc.problemsSolved.map((p) => (
+                  <li key={p} className="flex items-start gap-2.5 text-xs sm:text-sm text-neutral-300">
+                    <CheckCircle2 className="w-4 h-4 text-[#89AACC] shrink-0 mt-0.5" />
+                    <span>{p}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 space-y-6">
+            <div className="liquid-glass rounded-3xl p-6 border border-white/10">
+              <h2 className="text-lg font-semibold text-white mb-3">4. Who Needs It</h2>
+              <div className="flex flex-wrap gap-2">
+                {svc.whoNeedsIt.map((w) => (
+                  <span key={w} className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-neutral-200">
+                    {w}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="liquid-glass rounded-3xl p-6 border border-white/10">
+              <h2 className="text-lg font-semibold text-white mb-3">5. Technologies Involved</h2>
+              <div className="flex flex-wrap gap-2">
+                {svc.technologies.map((t) => (
+                  <span key={t} className="px-3 py-1.5 rounded-full bg-[#89AACC]/10 border border-[#89AACC]/30 text-xs font-mono-tech text-[#a8c6e5]">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="liquid-glass-strong rounded-3xl p-6 border border-white/20 space-y-4">
+              <h2 className="text-xl font-display italic text-white">Ready to scope this engagement?</h2>
+              <p className="text-xs text-neutral-300 leading-relaxed">
+                Receive a scoped proposal, milestones, and quotation tailored to your technical goals.
+              </p>
+              <Link
+                href={`/contact/?service=${encodeURIComponent(svc.title)}`}
+                className="w-full inline-flex items-center justify-center gap-2 py-3 px-6 rounded-full accent-gradient text-black font-semibold text-xs sm:text-sm"
+              >
+                {svc.ctaLabel} <ArrowUpRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* 6 & 7: Capabilities & Deliverables */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10">
+            <h2 className="text-2xl font-display italic text-white mb-4">6. Key Capabilities</h2>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {svc.capabilities.map((c) => (
+                <li key={c} className="flex items-start gap-2 text-xs sm:text-sm text-neutral-300">
+                  <CheckCircle2 className="w-4 h-4 text-[#89AACC] shrink-0 mt-0.5" />
+                  <span>{c}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10">
+            <h2 className="text-2xl font-display italic text-white mb-4">7. Expected Deliverables</h2>
+            <ul className="space-y-2.5">
+              {svc.deliverables.map((d) => (
+                <li key={d} className="flex items-start gap-2.5 text-xs sm:text-sm text-neutral-200">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                  <span>{d}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* 8. Engagement Process */}
+        <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10">
+          <h2 className="text-2xl font-display italic text-white mb-6">8. Engagement Process</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {DELIVERY_PROCESS_STEPS.slice(0, 4).map((st) => (
+              <div key={st.step} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10">
+                <div className="text-[11px] font-mono-tech text-[#89AACC] mb-1">STEP {st.step}</div>
+                <div className="text-sm font-semibold text-white mb-1">{st.title}</div>
+                <p className="text-xs text-neutral-400">{st.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 9. Common Questions */}
+        <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+          <h2 className="text-2xl font-display italic text-white">9. Common Questions</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {svc.commonQuestions.map((qa) => (
+              <div key={qa.q} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10">
+                <h3 className="text-sm font-medium text-white mb-1.5">{qa.q}</h3>
+                <p className="text-xs text-neutral-300 leading-relaxed">{qa.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 10. Internal Linking Engine: Related Services & Articles */}
+        {(relatedServices.length > 0 || relatedPosts.length > 0) && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {relatedServices.length > 0 && (
+              <div className="liquid-glass rounded-3xl p-6 border border-white/10">
+                <h2 className="text-lg font-semibold text-white mb-4">Related Services</h2>
+                <div className="space-y-2.5">
+                  {relatedServices.map((rel) => (
+                    <Link
+                      key={rel.slug}
+                      href={`/services/${rel.slug}/`}
+                      className="flex items-center justify-between p-3 rounded-xl bg-white/[0.025] hover:bg-white/[0.06] border border-white/10 text-xs text-neutral-200"
+                    >
+                      <span>{rel.title}</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#89AACC]" />
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {relatedPosts.length > 0 && (
+              <div className="liquid-glass rounded-3xl p-6 border border-white/10">
+                <h2 className="text-lg font-semibold text-white mb-4">Related Technical Guides</h2>
+                <div className="space-y-2.5">
+                  {relatedPosts.map((post) => (
+                    <Link
+                      key={post.slug}
+                      href={`/blog/${post.slug}/`}
+                      className="flex items-center justify-between p-3 rounded-xl bg-white/[0.025] hover:bg-white/[0.06] border border-white/10 text-xs text-neutral-200"
+                    >
+                      <span>{post.title}</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#89AACC]" />
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

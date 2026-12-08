@@ -1,0 +1,110 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { PageHeader } from "@/components/PageHeader";
+import { getProjectBySlug } from "@/lib/db";
+import { buildMetadata } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const proj = getProjectBySlug(slug);
+  if (!proj || !proj.isPublished) {
+    return buildMetadata({ title: "Project Not Found", description: "", path: `/projects/${slug}/`, noindex: true });
+  }
+  return buildMetadata({
+    title: `${proj.title} | Case Study | Karvion Technologies`,
+    description: proj.description,
+    path: `/projects/${proj.slug}/`,
+  });
+}
+
+export default async function ProjectDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const proj = getProjectBySlug(slug);
+  if (!proj || !proj.isPublished) notFound();
+
+  return (
+    <div className="bg-[#0a0a0a] min-h-screen pb-24">
+      <PageHeader
+        eyebrow={`// ${proj.category.toUpperCase()} · ${proj.designation.toUpperCase()}`}
+        title={proj.title}
+        description={proj.subtitle}
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "Projects", path: "/projects/" },
+          { name: proj.title, path: `/projects/${proj.slug}/` },
+        ]}
+      />
+      <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-8">
+        <div className="liquid-glass rounded-3xl overflow-hidden border border-white/10">
+          <img src={proj.imageUrl} alt={proj.title} className="w-full max-h-[380px] object-cover bg-[#0c0e12]" />
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-8 space-y-6">
+            <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+              <h2 className="text-2xl font-display italic text-white">Problem Statement</h2>
+              <p className="text-sm text-neutral-300 font-light leading-relaxed">{proj.problemStatement}</p>
+              <h2 className="text-2xl font-display italic text-white pt-2">Engineered Solution</h2>
+              <p className="text-sm text-neutral-300 font-light leading-relaxed">{proj.solutionProvided}</p>
+            </div>
+
+            {proj.caseStudySections.map((sec) => (
+              <div key={sec.heading} className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10">
+                <h2 className="text-xl font-semibold text-white mb-2">{sec.heading}</h2>
+                <p className="text-sm text-neutral-300 font-light leading-relaxed">{sec.body}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="lg:col-span-4 space-y-6">
+            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">
+              <div className="text-xs font-mono-tech uppercase text-[#89AACC]">Key Features</div>
+              <ul className="space-y-2">
+                {proj.features.map((f) => (
+                  <li key={f} className="flex items-start gap-2 text-xs text-neutral-300">
+                    <CheckCircle2 className="w-4 h-4 text-[#89AACC] shrink-0 mt-0.5" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">
+              <div className="text-xs font-mono-tech uppercase text-[#89AACC]">Technologies</div>
+              <div className="flex flex-wrap gap-2">
+                {proj.technologies.map((t) => (
+                  <span key={t} className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs text-neutral-200">
+                    {t}
+                  </span>
+                ))}
+              </div>
+              {proj.liveUrl ? (
+                <a href={proj.liveUrl} target="_blank" rel="noopener noreferrer" className="block pt-2 text-xs text-[#89AACC] hover:underline">
+                  Live Demonstration →
+                </a>
+              ) : null}
+              {proj.githubUrl ? (
+                <a href={proj.githubUrl} target="_blank" rel="noopener noreferrer" className="block text-xs text-[#89AACC] hover:underline">
+                  Public Repository →
+                </a>
+              ) : null}
+            </div>
+
+            <div className="liquid-glass-strong rounded-3xl p-6 border border-white/20 space-y-3">
+              <h3 className="text-lg font-display italic text-white">Need a similar architecture?</h3>
+              <Link
+                href={`/contact/?service=${encodeURIComponent(proj.category)}`}
+                className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-5 rounded-full accent-gradient text-black font-semibold text-xs"
+              >
+                Discuss Similar Project <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

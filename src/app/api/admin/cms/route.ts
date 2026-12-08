@@ -1,0 +1,97 @@
+import { NextResponse } from "next/server";
+import { getAdminSession, getClientIp } from "@/lib/auth";
+import {
+  deleteFaq,
+  getAllBlogPosts,
+  getAllFaqs,
+  getAllProducts,
+  getAllProjects,
+  getAllServices,
+  getDb,
+  getKeywords,
+  getSiteConfig,
+  listAuditIssues,
+  logAudit,
+  updateSiteConfig,
+  upsertBlogPost,
+  upsertFaq,
+  upsertKeyword,
+  upsertProduct,
+  upsertProject,
+  upsertService,
+} from "@/lib/db";
+import { runAutomatedSeoAudit } from "@/lib/seo";
+
+export async function GET() {
+  const session = await getAdminSession();
+  if (!session) return NextResponse.json({ ok: false }, { status: 401 });
+
+  const emailLogs = getDb().prepare("SELECT * FROM email_logs ORDER BY created_at DESC LIMIT 25").all();
+  return NextResponse.json({
+    ok: true,
+    data: {
+      config: getSiteConfig(),
+      services: getAllServices(true),
+      products: getAllProducts(true),
+      projects: getAllProjects(true),
+      posts: getAllBlogPosts(true),
+      faqs: getAllFaqs(true),
+      keywords: getKeywords(),
+      auditIssues: listAuditIssues(),
+      emailLogs,
+    },
+  });
+}
+
+export async function POST(req: Request) {
+  const session = await getAdminSession();
+  if (!session) return NextResponse.json({ ok: false }, { status: 401 });
+
+  const body = await req.json().catch(() => null);
+  if (!body || !body.entity) return NextResponse.json({ ok: false }, { status: 400 });
+
+  const ip = getClientIp(req);
+  switch (body.entity) {
+    case "siteConfig":
+      updateSiteConfig(body.payload);
+      logAudit(session.userId, "SITE_CONFIG_UPDATED", "SiteConfig", "default", undefined, ip);
+      break;
+    case "service":
+      upsertService(body.payload);
+      logAudit(session.userId, "SERVICE_SAVED", "Service", body.payload?.slug, undefined, ip);
+      break;
+    case "product":
+      upsertProduct(body.payload);
+      logAudit(session.userId, "PRODUCT_SAVED", "Product", body.payload?.slug, undefined, ip);
+      break;
+    case "project":
+      upsertProject(body.payload);
+      logAudit(session.userId, "PROJECT_SAVED", "Project", body.payload?.slug, undefined, ip);
+      break;
+    case "blog":
+      upsertBlogPost(body.payload);
+      logAudit(session.userId, "BLOG_POST_SAVED", "BlogPost", body.payload?.slug, undefined, ip);
+      break;
+    case "faq":
+      upsertFaq(body.payload);
+      logAudit(session.userId, "FAQ_SAVED", "FAQ", body.payload?.id, undefined, ip);
+      break;
+    case "deleteFaq":
+      deleteFaq(body.id);
+      logAudit(session.userId, "FAQ_DELETED", "FAQ", body.id, undefined, ip);
+      break;
+    case "keyword":
+      upsertKeyword(body.payload);
+      logAudit(session.userId, "SEO_KEYWORD_SAVED", "Keyword", body.payload?.keyword, undefined, ip);
+      break;
+    case "runSeoAudit": {
+      const result = runAutomatedSeoAudit();
+      logAudit(session.userId, "SEO_AUDIT_EXECUTED", "SEOAudit", result.runId, { count: result.count }, ip);
+      return NextResponse.json({ ok: true, data: result });
+    }
+    default:
+      return NextResponse.json({ ok: false, error: { message: "Unknown entity" } }, { status: 400 });
+  }
+
+  return NextResponse.json({ ok: true });
+}

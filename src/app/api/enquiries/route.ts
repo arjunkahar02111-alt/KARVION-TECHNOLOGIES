@@ -1,0 +1,111 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { checkRateLimit, getClientIp, hashIp } from "@/lib/auth";
+import { createEnquiry, getSiteConfig, recordAnalyticsEvent } from "@/lib/db";
+import { sendTemplatedEmail } from "@/lib/email";
+
+const EnquirySchema = z.object({
+  kind: z.string().min(2).max(40).default("Project"),
+  fullName: z.string().trim().min(2, "Full name is required.").max(120),
+  organizationName: z.string().trim().max(140).optional().default(""),
+  email: z.string().trim().email("Valid email address is required.").max(160),
+  phoneCountryCode: z.string().trim().max(12).optional().default(""),
+  phoneNumber: z.string().trim().max(32).optional().default(""),
+  country: z.string().trim().max(80).optional().default(""),
+  clientType: z.string().trim().min(2).max(50),
+  requiredService: z.string().trim().min(2).max(160),
+  projectTitle: z.string().trim().min(2, "Project title is required.").max(180),
+  projectDescription: z.string().trim().min(4, "Please describe your project requirement (at least 4 characters).").max(6000),
+  estimatedBudget: z.string().trim().max(120).optional().default(""),
+  expectedTimeline: z.string().trim().max(120).optional().default(""),
+  preferredChannel: z.string().trim().min(2).max(40).default("Email"),
+  attachmentId: z
+    .string()
+    .uuid()
+    .nullish()
+    .or(z.literal(""))
+    .transform((v) => v || undefined),
+  privacyConsent: z.literal(true, { errorMap: () => ({ message: "Privacy policy consent is required." }) }),
+  sourcePath: z.string().trim().max(200).optional().default("/contact/"),
+  websiteHp: z.string().optional().default(""),
+});
+
+export async function POST(req: Request) {
+  const ip = getClientIp(req);
+  if (!checkRateLimit(`enq:${ip}`, 10, 60 * 60 * 1000)) {
+    return NextResponse.json(
+      { ok: false, error: { code: "RATE_LIMITED", message: "Too many enquiries. Please try again later." } },
+      { status: 429 }
+    );
+  }
+
+  const body = await req.json().catch(() => null);
+  const parsed = EnquirySchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: {
+          code: "VALIDATION_ERROR",
+          message: parsed.error.issues[0]?.message || "Invalid enquiry input.",
+        },
+      },
+      { status: 400 }
+    );
+  }
+
+  // Honeypot trap: silently accept bot spam without storing
+  if (parsed.data.websiteHp && parsed.data.websiteHp.trim().length > 0) {
+    return NextResponse.json({ ok: true, data: { referenceCode: "KT-ENQ-FILTERED" } });
+  }
+
+  const created = createEnquiry({
+    kind: parsed.data.kind,
+    fullName: parsed.data.fullName,
+    organizationName: parsed.data.organizationName,
+    email: parsed.data.email.toLowerCase(),
+    phoneCountryCode: parsed.data.phoneCountryCode,
+    phoneNumber: parsed.data.phoneNumber,
+    country: parsed.data.country,
+    clientType: parsed.data.clientType,
+    requiredService: parsed.data.requiredService,
+    projectTitle: parsed.data.projectTitle,
+    projectDescription: parsed.data.projectDescription,
+    estimatedBudget: parsed.data.estimatedBudget,
+    expectedTimeline: parsed.data.expectedTimeline,
+    preferredChannel: parsed.data.preferredChannel,
+    attachmentId: parsed.data.attachmentId,
+    privacyConsent: parsed.data.privacyConsent,
+    sourcePath: parsed.data.sourcePath,
+    ipHash: hashIp(ip),
+  });
+
+  recordAnalyticsEvent("ENQUIRY_SUBMIT", parsed.data.sourcePath || "/contact/");
+
+  const cfg = getSiteConfig();
+  const tplKey =
+    parsed.data.kind === "Quote"
+      ? "quote_acknowledgement"
+      : parsed.data.kind === "Consultation"
+        ? "consultation_acknowledgement"
+        : "enquiry_acknowledgement";
+
+  await sendTemplatedEmail(tplKey, parsed.data.email, {
+    referenceCode: created.referenceCode,
+    fullName: parsed.data.fullName,
+    requiredService: parsed.data.requiredService,
+    preferredChannel: parsed.data.preferredChannel,
+  });
+
+  await sendTemplatedEmail("enquiry_admin_alert", cfg.officialEmail, {
+    referenceCode: created.referenceCode,
+    fullName: parsed.data.fullName,
+    organization: parsed.data.organizationName || "Individual",
+    email: parsed.data.email,
+    requiredService: parsed.data.requiredService,
+    estimatedBudget: parsed.data.estimatedBudget || "Not specified",
+    adminUrl: `${cfg.domain}/admin/`,
+  });
+
+  return NextResponse.json({ ok: true, data: created }, { status: 201 });
+}

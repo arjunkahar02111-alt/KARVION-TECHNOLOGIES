@@ -1,0 +1,460 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
+import { Check, Loader2, Paperclip, Send, AlertCircle } from "lucide-react";
+
+export function EnquiryForm({
+  defaultService = "Custom Software Development",
+  defaultKind = "Project",
+  budgetTiers,
+  servicesList,
+}: {
+  defaultService?: string;
+  defaultKind?: string;
+  budgetTiers: string[];
+  servicesList: string[];
+}) {
+  const [form, setForm] = useState({
+    kind: defaultKind,
+    fullName: "",
+    organizationName: "",
+    email: "",
+    phoneCountryCode: "+91",
+    phoneNumber: "",
+    country: "",
+    clientType: "Startup",
+    requiredService: defaultService,
+    projectTitle: "",
+    projectDescription: "",
+    estimatedBudget: budgetTiers[1] || "Need Scope Assessment First",
+    expectedTimeline: "1 – 2 Months",
+    preferredChannel: "Email",
+    privacyConsent: false,
+    websiteHp: "",
+  });
+
+  const [attachmentId, setAttachmentId] = useState<string | undefined>(undefined);
+  const [attachmentName, setAttachmentName] = useState<string>("");
+  const [uploading, setUploading] = useState(false);
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [referenceCode, setReferenceCode] = useState("");
+
+  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setErrorMsg("");
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/uploads/", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setErrorMsg(data.error?.message || "Attachment upload failed.");
+      } else {
+        setAttachmentId(data.data.id);
+        setAttachmentName(data.data.originalName);
+      }
+    } catch {
+      setErrorMsg("Unable to upload attachment.");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg("");
+
+    if (form.fullName.trim().length < 2) {
+      setStatus("error");
+      setErrorMsg("Please enter your full name (at least 2 characters).");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setStatus("error");
+      setErrorMsg("Please enter a valid business email address.");
+      return;
+    }
+    if (form.projectTitle.trim().length < 2) {
+      setStatus("error");
+      setErrorMsg("Please enter a short project title (at least 2 characters).");
+      return;
+    }
+    if (form.projectDescription.trim().length < 4) {
+      setStatus("error");
+      setErrorMsg("Please briefly describe your project requirements.");
+      return;
+    }
+    if (!form.privacyConsent) {
+      setStatus("error");
+      setErrorMsg("Please accept the Privacy Policy before submitting.");
+      return;
+    }
+
+    setStatus("submitting");
+
+    try {
+      const res = await fetch("/api/enquiries/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...form,
+          attachmentId,
+          sourcePath: typeof window !== "undefined" ? window.location.pathname : "/contact/",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setStatus("error");
+        setErrorMsg(data.error?.message || "Please verify your details and try again.");
+        return;
+      }
+      setReferenceCode(data.data.referenceCode);
+      setStatus("success");
+    } catch {
+      setStatus("error");
+      setErrorMsg("Network error while submitting enquiry.");
+    }
+  };
+
+  if (status === "success") {
+    return (
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+        className="liquid-glass rounded-3xl p-8 border border-emerald-400/30 text-center space-y-4"
+      >
+        <motion.div
+          initial={{ scale: 0.6, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: "spring", stiffness: 360, damping: 22, delay: 0.08 }}
+          className="w-12 h-12 rounded-full accent-gradient flex items-center justify-center text-black mx-auto shadow-[0_0_24px_rgba(137,170,204,0.4)]"
+        >
+          <Check className="w-6 h-6" />
+        </motion.div>
+        <h3 className="text-2xl sm:text-3xl font-display italic text-white">
+          Enquiry Logged Successfully
+        </h3>
+        <p className="text-xs sm:text-sm text-neutral-300 max-w-md mx-auto leading-relaxed">
+          Your submission has been saved under reference{" "}
+          <span className="font-mono-tech text-[#89AACC] font-semibold">{referenceCode}</span>. An
+          acknowledgement has been queued for <span className="text-white">{form.email}</span>.
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setStatus("idle");
+            setReferenceCode("");
+            setForm((f) => ({ ...f, projectTitle: "", projectDescription: "" }));
+          }}
+          className="interactive-press px-5 py-2 rounded-full liquid-glass text-xs font-medium text-white hover:bg-white/10 cursor-pointer"
+        >
+          Submit Another Enquiry
+        </button>
+      </motion.div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-5">
+      <AnimatePresence>
+        {errorMsg && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2 }}
+            className="p-3.5 rounded-2xl bg-red-500/10 border border-red-500/25 text-red-300 text-xs flex items-center gap-2"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{errorMsg}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Honeypot anti-spam field */}
+      <input
+        type="text"
+        name="websiteHp"
+        tabIndex={-1}
+        autoComplete="off"
+        value={form.websiteHp}
+        onChange={(e) => setForm({ ...form, websiteHp: e.target.value })}
+        className="hidden"
+        aria-hidden="true"
+      />
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+            Enquiry Type *
+          </label>
+          <select
+            value={form.kind}
+            onChange={(e) => setForm({ ...form, kind: e.target.value })}
+            className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+          >
+            <option value="Project">Start a Project</option>
+            <option value="Quote">Request a Quote</option>
+            <option value="Consultation">Book Technical Consultation</option>
+            <option value="Security Assessment">Request Security Assessment</option>
+            <option value="Partnership">Partnership / Agency Collaboration</option>
+            <option value="Product Access">Product Early Access</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+            Client Type *
+          </label>
+          <select
+            value={form.clientType}
+            onChange={(e) => setForm({ ...form, clientType: e.target.value })}
+            className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+          >
+            {["Individual", "Startup", "Small Business", "Medium Business", "Enterprise", "Agency", "Developer", "Other"].map(
+              (c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              )
+            )}
+          </select>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+            Full Name *
+          </label>
+          <input
+            type="text"
+            required
+            value={form.fullName}
+            onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+            placeholder="Your full name"
+            className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
+          />
+        </div>
+        <div>
+          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+            Business / Organization
+          </label>
+          <input
+            type="text"
+            value={form.organizationName}
+            onChange={(e) => setForm({ ...form, organizationName: e.target.value })}
+            placeholder="Company or Individual"
+            className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+            Email Address *
+          </label>
+          <input
+            type="email"
+            required
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+            placeholder="you@company.com"
+            className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
+          />
+        </div>
+        <div>
+          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+            Phone (with Country Code)
+          </label>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={form.phoneCountryCode}
+              onChange={(e) => setForm({ ...form, phoneCountryCode: e.target.value })}
+              className="w-16 bg-white/5 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-white text-center"
+              aria-label="Country code"
+            />
+            <input
+              type="tel"
+              value={form.phoneNumber}
+              onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })}
+              placeholder="Phone number"
+              className="flex-1 bg-white/5 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white placeholder-neutral-500 min-w-0"
+            />
+          </div>
+        </div>
+        <div>
+          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+            Country
+          </label>
+          <input
+            type="text"
+            value={form.country}
+            onChange={(e) => setForm({ ...form, country: e.target.value })}
+            placeholder="e.g. India, USA, UK, UAE"
+            className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+            Required Service *
+          </label>
+          <select
+            value={form.requiredService}
+            onChange={(e) => setForm({ ...form, requiredService: e.target.value })}
+            className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+          >
+            {servicesList.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+            Project Title *
+          </label>
+          <input
+            type="text"
+            required
+            minLength={2}
+            data-gramm="false"
+            value={form.projectTitle}
+            onChange={(e) => setForm({ ...form, projectTitle: e.target.value })}
+            placeholder="Short title for your requirement"
+            className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+          Project Description &amp; Technical Requirements *
+        </label>
+        <textarea
+          rows={4}
+          required
+          minLength={4}
+          data-gramm="false"
+          value={form.projectDescription}
+          onChange={(e) => setForm({ ...form, projectDescription: e.target.value })}
+          placeholder="Describe your objectives, features, integrations, or security scope..."
+          className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
+        />
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+            Estimated Budget
+          </label>
+          <select
+            value={form.estimatedBudget}
+            onChange={(e) => setForm({ ...form, estimatedBudget: e.target.value })}
+            className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+          >
+            {budgetTiers.map((b) => (
+              <option key={b} value={b}>
+                {b}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+            Expected Timeline
+          </label>
+          <select
+            value={form.expectedTimeline}
+            onChange={(e) => setForm({ ...form, expectedTimeline: e.target.value })}
+            className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+          >
+            <option value="Immediate (1-2 Weeks)">Immediate (1–2 Weeks)</option>
+            <option value="1 – 2 Months">1 – 2 Months</option>
+            <option value="3 – 6 Months">3 – 6 Months</option>
+            <option value="Ongoing Retainer">Ongoing Retainer</option>
+            <option value="Flexible / Exploring">Flexible / Exploring</option>
+          </select>
+        </div>
+        <div>
+          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+            Preferred Communication
+          </label>
+          <select
+            value={form.preferredChannel}
+            onChange={(e) => setForm({ ...form, preferredChannel: e.target.value })}
+            className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+          >
+            <option value="Email">Email</option>
+            <option value="Video Call">Video Call</option>
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="Phone Call">Phone Call</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+          Optional Scope Document / Brief (PDF, PNG, JPG, DOCX, TXT · Max 10MB)
+        </label>
+        <label className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/5 border border-dashed border-white/20 hover:border-[#89AACC]/60 cursor-pointer text-xs text-neutral-300">
+          <Paperclip className="w-4 h-4 text-[#89AACC] shrink-0" />
+          <span className="truncate">
+            {uploading ? "Verifying & uploading..." : attachmentName || "Attach project brief or RFP (optional)"}
+          </span>
+          <input type="file" onChange={handleFile} className="sr-only" />
+        </label>
+      </div>
+
+      <label className="flex items-start gap-2.5 text-xs text-neutral-300 cursor-pointer">
+        <input
+          type="checkbox"
+          required
+          checked={form.privacyConsent}
+          onChange={(e) => setForm({ ...form, privacyConsent: e.target.checked })}
+          className="mt-0.5 accent-[#89AACC]"
+        />
+        <span>
+          I consent to Karvion Technologies processing this enquiry in accordance with the{" "}
+          <Link href="/privacy-policy/" className="text-[#89AACC] underline">
+            Privacy Policy
+          </Link>
+          .
+        </span>
+      </label>
+
+      <motion.button
+        type="submit"
+        disabled={status === "submitting" || uploading}
+        whileHover={{ y: -1 }}
+        whileTap={{ scale: 0.985 }}
+        transition={{ duration: 0.16 }}
+        className="w-full accent-gradient text-black font-semibold rounded-full py-3.5 px-6 text-sm hover:opacity-95 transition-opacity cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+      >
+        {status === "submitting" ? (
+          <>
+            <Loader2 className="w-4 h-4 animate-spin" />
+            Submitting Enquiry...
+          </>
+        ) : (
+          <>
+            Submit Business Enquiry
+            <Send className="w-4 h-4" />
+          </>
+        )}
+      </motion.button>
+    </form>
+  );
+}
