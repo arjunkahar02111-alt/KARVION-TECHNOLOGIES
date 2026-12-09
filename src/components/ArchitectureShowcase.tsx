@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
+import { AmbientBackdrop } from "@/components/AmbientBackdrop";
 import { ArrowRight, Cloud, Cpu, Lock, Shield, Sparkles, Webhook } from "lucide-react";
 
 const LAYERS = [
@@ -69,9 +70,10 @@ export function ArchitectureShowcase() {
   const current = LAYERS.find((l) => l.id === selectedId) || LAYERS[0];
 
   return (
-    <section className="relative w-full bg-[#0a0a0a] text-white py-20 px-6 md:px-12 overflow-hidden">
-      <div className="laser-divider mb-16" aria-hidden="true" />
-      <div className="max-w-[1200px] mx-auto">
+    <section className="relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
+      <AmbientBackdrop variant="subtle" />
+      <div className="relative z-10 max-w-[1200px] mx-auto">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div>
             <div className="text-xs font-mono-tech text-[#89AACC] uppercase tracking-[0.28em] mb-2">

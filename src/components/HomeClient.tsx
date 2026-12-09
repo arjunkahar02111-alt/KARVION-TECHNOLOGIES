@@ -375,8 +375,8 @@ export function HomeClient({
       <VpsOperationsShowcase />
 
       {/* 3. COMPANY OVERVIEW & CORE VALUES */}
-      <section className="relative w-full bg-[#0a0a0a] text-white py-20 md:py-24 px-6 md:px-12 overflow-hidden">
-        <div className="laser-divider mb-16" aria-hidden="true" />
+      <section className="relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+        <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="default" />
         <div className="relative z-10 max-w-[1200px] mx-auto">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
@@ -464,8 +464,8 @@ export function HomeClient({
       </section>
 
       {/* 4. 14-DIVISION SERVICES DIRECTORY WITH 3D TILT CARDS */}
-      <section className="relative w-full bg-[#0a0a0a] text-white py-20 md:py-24 px-6 md:px-12 overflow-hidden">
-        <div className="laser-divider mb-16" aria-hidden="true" />
+      <section className="relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+        <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="subtle" />
         <div className="relative z-10 max-w-[1200px] mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
@@ -566,8 +566,9 @@ export function HomeClient({
       </section>
 
       {/* 5. SOLUTIONS FOR EVERY NEED */}
-      <section className="relative w-full bg-[#0a0a0a] text-white py-20 px-6 md:px-12 overflow-hidden">
-        <div className="laser-divider mb-16" aria-hidden="true" />
+      <section className="relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+        <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
+        <AmbientBackdrop variant="subtle" />
         <div className="max-w-[1200px] mx-auto relative z-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
             <div>
@@ -616,9 +617,9 @@ export function HomeClient({
       </section>
 
       {/* 6. PROPRIETARY PRODUCTS */}
-      <section className="relative w-full bg-[#0a0a0a] text-white py-20 px-6 md:px-12 overflow-hidden">
-        <div className="laser-divider mb-16" aria-hidden="true" />
-        <AmbientBackdrop variant="subtle" />
+      <section className="relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+        <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
+        <AmbientBackdrop variant="default" />
         <div className="relative z-10 max-w-[1200px] mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
             <div>
@@ -669,9 +670,25 @@ export function HomeClient({
       </section>
 
       {/* 7. VERIFIED PROJECTS + INTERACTIVE 3D GSAP CARDSWAP PERSPECTIVE STACK */}
-      <section className="relative w-full bg-[#0a0a0a] text-white py-20 px-6 md:px-12 overflow-hidden">
-        <div className="laser-divider mb-16" aria-hidden="true" />
-        <div className="max-w-[1200px] mx-auto space-y-12">
+      <section className="relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+        <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
+        <AmbientBackdrop variant="intense" />
+        <LightRays
+          raysOrigin="top-right"
+          raysColor="#8b5cf6"
+          raysSpeed={0.75}
+          lightSpread={1.15}
+          rayLength={1.55}
+          pulsating={true}
+          fadeDistance={1.05}
+          saturation={1.1}
+          followMouse={true}
+          mouseInfluence={0.14}
+          noiseAmount={0.03}
+          distortion={0.04}
+          className="opacity-75 z-0"
+        />
+        <div className="relative z-10 max-w-[1200px] mx-auto space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
               <div className="flex items-center gap-2 text-xs text-neutral-400 uppercase tracking-[0.3em] mb-2">
@@ -716,14 +733,13 @@ export function HomeClient({
                     ))}
                   </div>
                   <div className="flex flex-wrap gap-3 pt-2">
-                    <button
-                      type="button"
+                    <LightBeamButton
                       onClick={() => swapRef.current?.swapNext()}
-                      className="interactive-press px-5 py-2.5 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer inline-flex items-center gap-2"
+                      innerClassName="accent-gradient text-black font-semibold px-5 py-2.5 text-xs min-h-[40px]"
                     >
                       <Repeat className="w-3.5 h-3.5" />
                       <span>Next Architecture</span>
-                    </button>
+                    </LightBeamButton>
                     {activeDeckProject ? (
                       <Link
                         href={`/projects/${activeDeckProject.slug}/`}
@@ -839,9 +855,10 @@ export function HomeClient({
       </section>
 
       {/* 8. WHY CHOOSE KARVION & PROCESS */}
-      <section className="relative w-full bg-[#0a0a0a] text-white py-20 px-6 md:px-12 overflow-hidden">
-        <div className="laser-divider mb-16" aria-hidden="true" />
-        <div className="max-w-[1200px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <section className="relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+        <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
+        <AmbientBackdrop variant="subtle" />
+        <div className="relative z-10 max-w-[1200px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-6 space-y-5">
             <div className="text-xs font-mono-tech uppercase tracking-[0.28em] text-[#89AACC]">
               // WHY KARVION TECHNOLOGIES
@@ -863,8 +880,11 @@ export function HomeClient({
           </div>
 
           <div className="lg:col-span-6 space-y-5">
-            <div className="text-xs font-mono-tech uppercase tracking-[0.28em] text-[#89AACC]">
-              // DELIVERY &amp; ENGAGEMENT
+            <div className="flex items-center justify-between gap-4">
+              <div className="text-xs font-mono-tech uppercase tracking-[0.28em] text-[#89AACC]">
+                // DELIVERY &amp; ENGAGEMENT
+              </div>
+              <FloatingAuroraCharacter size="sm" />
             </div>
             <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
               {DELIVERY_PROCESS_STEPS.slice(0, 4).map((st) => (
@@ -889,9 +909,10 @@ export function HomeClient({
       </section>
 
       {/* 9. TECHNICAL INSIGHTS & NEWSLETTER */}
-      <section className="relative w-full bg-[#0a0a0a] text-white py-20 px-6 md:px-12 overflow-hidden">
-        <div className="laser-divider mb-16" aria-hidden="true" />
-        <div className="max-w-[1200px] mx-auto space-y-12">
+      <section className="relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+        <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
+        <AmbientBackdrop variant="subtle" />
+        <div className="relative z-10 max-w-[1200px] mx-auto space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <div className="text-xs font-mono-tech uppercase tracking-[0.28em] text-[#89AACC] mb-2">
@@ -935,16 +956,16 @@ export function HomeClient({
       </section>
 
       {/* 10. FINAL CONVERSION CTA */}
-      <section className="relative w-full bg-[#0a0a0a] text-white py-24 px-6 md:px-12 overflow-hidden">
-        <div className="laser-divider mb-16 relative z-10" aria-hidden="true" />
+      <section className="relative w-full bg-[#0a0a0a] text-white py-16 md:py-20 px-6 md:px-12 overflow-hidden">
+        <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <LightRays
           raysOrigin="top-center"
-          raysColor="#38bdf8"
+          raysColor="#22d3ee"
           raysSpeed={0.95}
-          lightSpread={1.15}
-          rayLength={1.65}
+          lightSpread={1.25}
+          rayLength={1.75}
           pulsating={true}
-          fadeDistance={1.1}
+          fadeDistance={1.15}
           saturation={1.15}
           followMouse={true}
           mouseInfluence={0.18}

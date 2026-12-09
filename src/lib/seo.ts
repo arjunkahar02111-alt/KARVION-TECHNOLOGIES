@@ -27,7 +27,13 @@ export function buildMetadata(opts: {
   return {
     title: opts.title,
     description: opts.description,
-    alternates: { canonical },
+    alternates: {
+      canonical,
+      languages: {
+        en: canonical,
+        "x-default": canonical,
+      },
+    },
     robots: opts.noindex
       ? { index: false, follow: false }
       : {
@@ -71,6 +77,13 @@ export function organizationJsonLd() {
     logo: `${SITE_URL}/images/karvion-emblem.png`,
     email: cfg.officialEmail,
     description: cfg.tagline,
+    areaServed: "Worldwide",
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      email: cfg.officialEmail,
+      availableLanguage: ["English", "Hindi"],
+    },
     ...(sameAs.length > 0 ? { sameAs } : {}),
   };
 }

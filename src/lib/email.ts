@@ -243,6 +243,9 @@ export async function sendTemplatedEmail(
       port,
       secure,
       auth: { user, pass },
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 10000,
     });
     const info = await transporter.sendMail({
       from,

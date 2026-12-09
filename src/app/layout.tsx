@@ -14,6 +14,21 @@ export function generateMetadata(): Metadata {
     },
     description:
       "Karvion Technologies delivers custom software development, authorized cybersecurity & penetration testing, AI engineering, API development, mobile apps, and cloud infrastructure worldwide.",
+    keywords: [
+      "Karvion Technologies",
+      "custom software development",
+      "cybersecurity services",
+      "authorized penetration testing",
+      "AI agent and RAG engineering",
+      "REST API development",
+      "SaaS development",
+      "Linux VPS management and DevOps",
+      "mobile app development",
+    ],
+    authors: [{ name: cfg.companyName, url: SITE_URL }],
+    creator: cfg.companyName,
+    publisher: cfg.companyName,
+    category: "Technology",
     icons: {
       icon: [
         { url: "/images/karvion-logo.png", type: "image/png" },

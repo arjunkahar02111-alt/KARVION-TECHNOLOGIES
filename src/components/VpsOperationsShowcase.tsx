@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Terminal,
 } from "lucide-react";
+import { AmbientBackdrop } from "@/components/AmbientBackdrop";
 import { SplitTextSlideDown } from "@/components/MotionPrimitives";
 import { SecurityHeaderChecker } from "@/components/SecurityHeaderChecker";
 import { SpotlightTiltCard } from "@/components/SpotlightTiltCard";
@@ -111,9 +112,10 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
   const active = VPS_MODES.find((m) => m.id === modeId) || VPS_MODES[0];
 
   return (
-    <section className="relative w-full bg-[#0a0a0a] text-white py-20 px-6 md:px-12 overflow-hidden">
-      <div className="laser-divider mb-16" aria-hidden="true" />
-      <div className="max-w-[1200px] mx-auto space-y-12">
+    <section className="relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
+      <AmbientBackdrop variant="subtle" />
+      <div className="relative z-10 max-w-[1200px] mx-auto space-y-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
             <div className="text-xs font-mono-tech text-[#89AACC] uppercase tracking-[0.28em] mb-2">
