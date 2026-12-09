@@ -1,5 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
@@ -29,10 +30,25 @@ import type {
 let dbInstance: DatabaseSync | null = null;
 
 function getDbPath(): string {
-  const configured = process.env.SQLITE_DB_PATH || path.join(process.cwd(), "data", "karvion.db");
-  const abs = path.isAbsolute(configured) ? configured : path.join(process.cwd(), configured);
-  fs.mkdirSync(path.dirname(abs), { recursive: true });
-  return abs;
+  const configured = process.env.SQLITE_DB_PATH;
+  const preferred = configured
+    ? path.isAbsolute(configured)
+      ? configured
+      : path.join(process.cwd(), configured)
+    : process.env.VERCEL
+      ? path.join(os.tmpdir(), "karvion-data", "karvion.db")
+      : path.join(process.cwd(), "data", "karvion.db");
+
+  try {
+    const dir = path.dirname(preferred);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.accessSync(dir, fs.constants.W_OK);
+    return preferred;
+  } catch {
+    const fallback = path.join(os.tmpdir(), "karvion-data", "karvion.db");
+    fs.mkdirSync(path.dirname(fallback), { recursive: true });
+    return fallback;
+  }
 }
 
 export function getDb(): DatabaseSync {
@@ -72,6 +88,8 @@ function initSchema(db: DatabaseSync) {
       full_name TEXT NOT NULL,
       role TEXT NOT NULL DEFAULT 'ADMIN',
       is_active INTEGER NOT NULL DEFAULT 1,
+      totp_secret TEXT,
+      totp_enabled INTEGER NOT NULL DEFAULT 0,
       failed_attempts INTEGER NOT NULL DEFAULT 0,
       locked_until TEXT,
       last_login_at TEXT,
@@ -244,8 +262,21 @@ function initSchema(db: DatabaseSync) {
       email TEXT UNIQUE NOT NULL,
       status TEXT NOT NULL DEFAULT 'Pending',
       confirm_token_hash TEXT,
+      unsubscribe_token_hash TEXT,
       consented_at TEXT NOT NULL,
       confirmed_at TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS client_engagements (
+      id TEXT PRIMARY KEY,
+      client_email TEXT NOT NULL,
+      project_code TEXT UNIQUE NOT NULL,
+      title TEXT NOT NULL,
+      division TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'Active',
+      progress_pct INTEGER NOT NULL DEFAULT 0,
+      data_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS email_templates (
@@ -312,6 +343,79 @@ function initSchema(db: DatabaseSync) {
 function syncCatalogDefaults(db: DatabaseSync) {
   const now = new Date().toISOString();
 
+  // Safe incremental schema migration for existing SQLite databases
+  const userCols = db.prepare("PRAGMA table_info(users)").all() as Array<{ name: string }>;
+  const colNames = new Set(userCols.map((c) => c.name));
+  if (!colNames.has("totp_secret")) {
+    db.exec("ALTER TABLE users ADD COLUMN totp_secret TEXT;");
+  }
+  if (!colNames.has("totp_enabled")) {
+    db.exec("ALTER TABLE users ADD COLUMN totp_enabled INTEGER NOT NULL DEFAULT 0;");
+  }
+
+  const subCols = db.prepare("PRAGMA table_info(newsletter_subscribers)").all() as Array<{ name: string }>;
+  if (!subCols.some((c) => c.name === "unsubscribe_token_hash")) {
+    db.exec("ALTER TABLE newsletter_subscribers ADD COLUMN unsubscribe_token_hash TEXT;");
+  }
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS client_engagements (
+      id TEXT PRIMARY KEY,
+      client_email TEXT NOT NULL,
+      project_code TEXT UNIQUE NOT NULL,
+      title TEXT NOT NULL,
+      division TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'Active',
+      progress_pct INTEGER NOT NULL DEFAULT 0,
+      data_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+  `);
+
+  const clientEmail = (process.env.CLIENT_PORTAL_DEMO_EMAIL || "client@karviontechnologies.in").toLowerCase();
+  const hasClient = db.prepare("SELECT id FROM users WHERE email = ?").get(clientEmail);
+  if (!hasClient) {
+    const clientPass = process.env.CLIENT_PORTAL_DEMO_PASSWORD || "ClientPortal!2026";
+    const hash = bcrypt.hashSync(clientPass, 10);
+    db.prepare(
+      `INSERT INTO users (id, email, password_hash, full_name, role, is_active, created_at, updated_at)
+       VALUES (?, ?, ?, ?, 'CLIENT', 1, ?, ?)`
+    ).run(crypto.randomUUID(), clientEmail, hash, "Demo Enterprise Client", now, now);
+  }
+
+  const engCount = db.prepare("SELECT COUNT(*) as c FROM client_engagements").get() as { c: number };
+  if (engCount.c === 0) {
+    const sampleData = {
+      milestones: [
+        { title: "Architecture & Threat Model Sign-Off", state: "Completed", targetDate: "2026-11-18" },
+        { title: "Hardened Next.js + API Gateway Delivery", state: "Completed", targetDate: "2026-12-01" },
+        { title: "Ubuntu VPS + Nginx TLS + UFW Cutover", state: "In Progress", targetDate: "2026-12-14" },
+        { title: "Penetration Verification & Handover Docs", state: "Scheduled", targetDate: "2026-12-21" },
+      ],
+      deliverables: [
+        { name: "System Architecture & Data Flow Spec (v1.2)", type: "PDF / Markdown", status: "Approved" },
+        { name: "API Gateway & Sliding-Window Rate Limiter", type: "Git Repository", status: "Delivered" },
+        { name: "VPS Hardening & Restic Backup Playbook", type: "Runbook", status: "In Review" },
+      ],
+      invoices: [
+        { invoiceNo: "KT-INV-2026-0104", description: "Phase 1: Architecture & Core Platform", amount: "USD 4,500", status: "Paid" },
+        { invoiceNo: "KT-INV-2026-0118", description: "Phase 2: VPS Security & Production Rollout", amount: "USD 3,200", status: "Pending" },
+      ],
+    };
+    db.prepare(
+      `INSERT INTO client_engagements (id, client_email, project_code, title, division, status, progress_pct, data_json, updated_at)
+       VALUES (?, ?, ?, ?, ?, 'Active', 68, ?, ?)`
+    ).run(
+      crypto.randomUUID(),
+      clientEmail,
+      "KT-PRJ-2026-01",
+      "Hardened SaaS Platform & VPS Security Rollout",
+      "Cloud Computing, VPS Management & DevOps",
+      JSON.stringify(sampleData),
+      now
+    );
+  }
+
   const insSvc = db.prepare(
     `INSERT OR IGNORE INTO services (slug, division_slug, title, is_published, is_featured, data_json, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?)`
@@ -333,6 +437,13 @@ function syncCatalogDefaults(db: DatabaseSync) {
   );
   for (const k of INITIAL_KEYWORDS) {
     insKw.run(k.id, k.keyword, k.intent, k.serviceCategory, k.targetUrl, k.market, k.priority, JSON.stringify(k), now);
+  }
+
+  const insTpl = db.prepare(
+    `INSERT OR IGNORE INTO email_templates (template_key, subject, body, updated_at) VALUES (?, ?, ?, ?)`
+  );
+  for (const t of INITIAL_EMAIL_TEMPLATES) {
+    insTpl.run(t.key, t.subject, t.body, now);
   }
 }
 
@@ -906,15 +1017,21 @@ export function recordAnalyticsEvent(eventType: string, pathUrl: string, referre
 export function subscribeNewsletter(email: string) {
   const db = getDb();
   const normalized = email.trim().toLowerCase();
-  const rawToken = crypto.randomBytes(16).toString("hex");
-  const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
+  const confirmToken = crypto.randomBytes(16).toString("hex");
+  const unsubscribeToken = crypto.randomBytes(16).toString("hex");
+  const confirmHash = crypto.createHash("sha256").update(confirmToken).digest("hex");
+  const unsubHash = crypto.createHash("sha256").update(unsubscribeToken).digest("hex");
   const now = new Date().toISOString();
   db.prepare(
-    `INSERT INTO newsletter_subscribers (id, email, status, confirm_token_hash, consented_at)
-     VALUES (?, ?, 'Pending', ?, ?)
-     ON CONFLICT(email) DO UPDATE SET confirm_token_hash = excluded.confirm_token_hash, consented_at = excluded.consented_at`
-  ).run(crypto.randomUUID(), normalized, tokenHash, now);
-  return rawToken;
+    `INSERT INTO newsletter_subscribers (id, email, status, confirm_token_hash, unsubscribe_token_hash, consented_at)
+     VALUES (?, ?, 'Pending', ?, ?, ?)
+     ON CONFLICT(email) DO UPDATE SET
+       status = 'Pending',
+       confirm_token_hash = excluded.confirm_token_hash,
+       unsubscribe_token_hash = excluded.unsubscribe_token_hash,
+       consented_at = excluded.consented_at`
+  ).run(crypto.randomUUID(), normalized, confirmHash, unsubHash, now);
+  return { confirmToken, unsubscribeToken };
 }
 
 export function confirmNewsletter(token: string): boolean {
@@ -929,6 +1046,97 @@ export function confirmNewsletter(token: string): boolean {
     row.id
   );
   return true;
+}
+
+export function unsubscribeNewsletterByToken(token: string): boolean {
+  const db = getDb();
+  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+  const row = db
+    .prepare("SELECT id FROM newsletter_subscribers WHERE unsubscribe_token_hash = ? OR confirm_token_hash = ?")
+    .get(tokenHash, tokenHash) as { id: string } | undefined;
+  if (!row) return false;
+  db.prepare("UPDATE newsletter_subscribers SET status = 'Unsubscribed' WHERE id = ?").run(row.id);
+  return true;
+}
+
+export function unsubscribeNewsletterByEmail(email: string) {
+  getDb()
+    .prepare("UPDATE newsletter_subscribers SET status = 'Unsubscribed' WHERE email = ?")
+    .run(email.trim().toLowerCase());
+}
+
+// --- Team Users & Client Portal ---
+export function listUsersForAdmin() {
+  return getDb()
+    .prepare(
+      "SELECT id, email, full_name, role, is_active, totp_enabled, last_login_at, created_at FROM users ORDER BY created_at ASC"
+    )
+    .all() as Array<{
+    id: string;
+    email: string;
+    full_name: string;
+    role: string;
+    is_active: number;
+    totp_enabled: number;
+    last_login_at: string | null;
+    created_at: string;
+  }>;
+}
+
+export function createTeamUser(input: { email: string; fullName: string; password: string; role: string }) {
+  const db = getDb();
+  const normalized = input.email.trim().toLowerCase();
+  const existing = db.prepare("SELECT id FROM users WHERE email = ?").get(normalized);
+  if (existing) return { ok: false as const, reason: "A user with this email already exists." };
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+  const hash = bcrypt.hashSync(input.password, 10);
+  db.prepare(
+    `INSERT INTO users (id, email, password_hash, full_name, role, is_active, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, 1, ?, ?)`
+  ).run(id, normalized, hash, input.fullName.trim(), input.role, now, now);
+  return { ok: true as const, id };
+}
+
+export function setTeamUserActive(userId: string, isActive: boolean) {
+  getDb()
+    .prepare("UPDATE users SET is_active = ?, updated_at = ? WHERE id = ?")
+    .run(isActive ? 1 : 0, new Date().toISOString(), userId);
+}
+
+export function getClientEngagements(clientEmail: string, includeAll = false) {
+  const db = getDb();
+  const rows = (
+    includeAll
+      ? db.prepare("SELECT * FROM client_engagements ORDER BY updated_at DESC").all()
+      : db.prepare("SELECT * FROM client_engagements WHERE client_email = ? ORDER BY updated_at DESC").all(clientEmail.toLowerCase())
+  ) as Array<{
+    id: string;
+    client_email: string;
+    project_code: string;
+    title: string;
+    division: string;
+    status: string;
+    progress_pct: number;
+    data_json: string;
+    updated_at: string;
+  }>;
+
+  return rows.map((r) => ({
+    id: r.id,
+    clientEmail: r.client_email,
+    projectCode: r.project_code,
+    title: r.title,
+    division: r.division,
+    status: r.status,
+    progressPct: r.progress_pct,
+    details: JSON.parse(r.data_json) as {
+      milestones: Array<{ title: string; state: string; targetDate: string }>;
+      deliverables: Array<{ name: string; type: string; status: string }>;
+      invoices: Array<{ invoiceNo: string; description: string; amount: string; status: string }>;
+    },
+    updatedAt: r.updated_at,
+  }));
 }
 
 // --- Audit Logging & Admin Overview ---

@@ -15,6 +15,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { SplitTextSlideDown } from "@/components/MotionPrimitives";
+import { SecurityHeaderChecker } from "@/components/SecurityHeaderChecker";
 import { SpotlightTiltCard } from "@/components/SpotlightTiltCard";
 import { VPS_CLOUD_SKILLS } from "@/data/company";
 
@@ -105,7 +106,7 @@ const VPS_MODES = [
   },
 ];
 
-export function VpsOperationsShowcase() {
+export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChecker?: boolean }) {
   const [modeId, setModeId] = useState("management");
   const active = VPS_MODES.find((m) => m.id === modeId) || VPS_MODES[0];
 
@@ -312,6 +313,12 @@ export function VpsOperationsShowcase() {
             ))}
           </div>
         </div>
+
+        {showLiveChecker ? (
+          <div className="liquid-glass-strong rounded-3xl p-6 sm:p-8 border border-white/15">
+            <SecurityHeaderChecker />
+          </div>
+        ) : null}
       </div>
     </section>
   );

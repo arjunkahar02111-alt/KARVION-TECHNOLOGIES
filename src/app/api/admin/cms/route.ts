@@ -27,6 +27,7 @@ export async function GET() {
   if (!session) return NextResponse.json({ ok: false }, { status: 401 });
 
   const emailLogs = getDb().prepare("SELECT * FROM email_logs ORDER BY created_at DESC LIMIT 25").all();
+  const auditLogs = getDb().prepare("SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 30").all();
   return NextResponse.json({
     ok: true,
     data: {
@@ -39,6 +40,7 @@ export async function GET() {
       keywords: getKeywords(),
       auditIssues: listAuditIssues(),
       emailLogs,
+      auditLogs,
     },
   });
 }

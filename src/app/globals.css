@@ -16,6 +16,8 @@ body {
   background-color: #0a0a0a;
   color: hsl(var(--text));
   font-family: "Inter", "Barlow", system-ui, -apple-system, sans-serif;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   overflow-x: hidden;
@@ -26,6 +28,7 @@ body {
 .font-heading {
   font-family: "Instrument Serif", Georgia, serif;
   font-style: italic;
+  letter-spacing: -0.015em;
 }
 
 .font-body {
@@ -37,6 +40,12 @@ body {
 }
 
 @property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@property --lightbeam-angle {
   syntax: "<angle>";
   initial-value: 0deg;
   inherits: false;
@@ -235,6 +244,99 @@ body {
     box-shadow: 0 0 14px rgba(137, 170, 204, 0.65);
     animation: mote-float 9s ease-in-out infinite;
   }
+
+  .lightbeam-btn {
+    position: relative;
+    isolation: isolate;
+    border-radius: 9999px;
+    padding: 2px;
+    background: linear-gradient(115deg, #8b5cf6, #06b6d4, #89aacc);
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms ease;
+    will-change: transform;
+  }
+
+  @supports (background: conic-gradient(from var(--lightbeam-angle), red, blue)) {
+    .lightbeam-btn {
+      background: conic-gradient(
+        from var(--lightbeam-angle),
+        rgba(139, 92, 246, 0.25) 0deg,
+        #8b5cf6 95deg,
+        #06b6d4 175deg,
+        #a5f3fc 225deg,
+        rgba(137, 170, 204, 0.35) 285deg,
+        rgba(139, 92, 246, 0.25) 360deg
+      );
+      animation: lightbeam-rotate 3.2s linear infinite;
+    }
+  }
+
+  .lightbeam-btn::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: inherit;
+    background: radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.36), rgba(6, 182, 212, 0.24), transparent 72%);
+    opacity: 0.65;
+    z-index: -1;
+    pointer-events: none;
+    transition: opacity 240ms ease;
+  }
+
+  .lightbeam-btn:hover {
+    transform: translateY(-2px) scale(1.018);
+  }
+
+  .lightbeam-btn:hover::after {
+    opacity: 0.9;
+  }
+
+  .lightbeam-btn:active {
+    transform: translateY(0) scale(0.982);
+  }
+
+  .lightbeam-inner {
+    position: relative;
+    overflow: hidden;
+    border-radius: 9999px;
+  }
+
+  .lightbeam-shine {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.26) 50%, transparent 75%);
+    transform: translateX(-120%);
+    transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .lightbeam-btn:hover .lightbeam-shine {
+    transform: translateX(120%);
+  }
+
+  .typing-caret {
+    display: inline-block;
+    width: 2px;
+    height: 0.86em;
+    vertical-align: -0.08em;
+    background: #89aacc;
+    box-shadow: 0 0 10px rgba(137, 170, 204, 0.75);
+    animation: caret-blink 0.9s steps(2, start) infinite;
+  }
+
+  .aurora-orb-float {
+    animation: aurora-float 7.5s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .aurora-orb-glow {
+    animation: aurora-breathe 5.5s ease-in-out infinite;
+    will-change: opacity, transform;
+  }
+
+  .aurora-swirl {
+    animation: aurora-spin 16s linear infinite;
+    will-change: transform;
+  }
 }
 
 .animate-gradient-shift {
@@ -267,6 +369,51 @@ body {
 @keyframes beam-spin {
   to {
     --beam-angle: 360deg;
+  }
+}
+
+@keyframes lightbeam-rotate {
+  to {
+    --lightbeam-angle: 360deg;
+  }
+}
+
+@keyframes caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes aurora-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(1.8deg);
+  }
+}
+
+@keyframes aurora-breathe {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes aurora-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
@@ -383,7 +530,16 @@ body {
   .accent-text-gradient,
   .border-beam::before,
   .laser-divider::after,
-  .animate-pulse-slow {
+  .animate-pulse-slow,
+  .lightbeam-btn,
+  .typing-caret,
+  .aurora-orb-float,
+  .aurora-orb-glow,
+  .aurora-swirl {
     animation: none !important;
+  }
+  .lightbeam-btn,
+  .lightbeam-shine {
+    transition: none !important;
   }
 }

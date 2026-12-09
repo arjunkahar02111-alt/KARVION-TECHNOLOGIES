@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { checkRateLimit, getClientIp } from "@/lib/auth";
-import { createSupportTicket, lookupSupportTicket } from "@/lib/db";
+import { createSupportTicket, getSiteConfig, lookupSupportTicket } from "@/lib/db";
 import { sendTemplatedEmail } from "@/lib/email";
 
 const TicketSchema = z.object({
@@ -29,12 +29,27 @@ export async function POST(req: Request) {
   }
 
   const created = createSupportTicket(parsed.data);
+  const cfg = getSiteConfig();
   await sendTemplatedEmail("ticket_confirmation", parsed.data.requesterEmail, {
     requesterName: parsed.data.requesterName,
     ticketNumber: created.ticketNumber,
     subject: parsed.data.subject,
     category: parsed.data.category,
   });
+
+  await sendTemplatedEmail(
+    "ticket_admin_alert",
+    cfg.officialEmail,
+    {
+      ticketNumber: created.ticketNumber,
+      requesterName: parsed.data.requesterName,
+      email: parsed.data.requesterEmail,
+      category: parsed.data.category,
+      subject: parsed.data.subject,
+      adminUrl: `${cfg.domain}/admin/`,
+    },
+    { replyTo: parsed.data.requesterEmail }
+  );
 
   return NextResponse.json({ ok: true, data: created }, { status: 201 });
 }

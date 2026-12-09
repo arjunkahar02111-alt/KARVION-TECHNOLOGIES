@@ -15,7 +15,11 @@ export function generateMetadata(): Metadata {
     description:
       "Karvion Technologies delivers custom software development, authorized cybersecurity & penetration testing, AI engineering, API development, mobile apps, and cloud infrastructure worldwide.",
     icons: {
-      icon: "/favicon.svg",
+      icon: [
+        { url: "/images/karvion-logo.png", type: "image/png" },
+        { url: "/favicon.svg", type: "image/svg+xml" },
+      ],
+      apple: "/apple-touch-icon.png",
     },
     verification: {
       ...(cfg.googleVerification ? { google: cfg.googleVerification } : {}),

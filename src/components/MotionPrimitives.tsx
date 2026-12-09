@@ -173,3 +173,113 @@ export function StaggerItem({
     </motion.div>
   );
 }
+
+/**
+ * Character-by-character typing headline animation (50ms per character).
+ * Uses an invisible sizing layer to prevent layout shift across responsive breakpoints,
+ * hydrates cleanly without SSR mismatch, runs only once on initial mount, and honors
+ * `prefers-reduced-motion`.
+ */
+export function TypingHeadline({
+  prefix,
+  accent,
+  charDelayMs = 50,
+  className = "",
+  accentClassName = "",
+}: {
+  prefix: string;
+  accent?: string;
+  charDelayMs?: number;
+  className?: string;
+  accentClassName?: string;
+}) {
+  const fullText = accent ? `${prefix} ${accent}` : prefix;
+  const totalLen = fullText.length;
+
+  const [mounted, setMounted] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(totalLen);
+  const [cursorDone, setCursorDone] = useState(false);
+  const hasPlayedRef = useRef(false);
+
+  const prefersReduced = useReducedMotion();
+
+  useEffect(() => {
+    setMounted(true);
+    if (hasPlayedRef.current) return;
+    hasPlayedRef.current = true;
+
+    const reduce =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || prefersReduced) {
+      setVisibleCount(totalLen);
+      setCursorDone(true);
+      return;
+    }
+
+    setVisibleCount(0);
+    setCursorDone(false);
+
+    let count = 0;
+    let doneTimer: ReturnType<typeof setTimeout> | undefined;
+    const intervalId = setInterval(() => {
+      count += 1;
+      setVisibleCount(count);
+      if (count >= totalLen) {
+        clearInterval(intervalId);
+        doneTimer = setTimeout(() => setCursorDone(true), 1200);
+      }
+    }, charDelayMs);
+
+    return () => {
+      clearInterval(intervalId);
+      if (doneTimer) clearTimeout(doneTimer);
+    };
+  }, [totalLen, charDelayMs, prefersReduced]);
+
+  const showCount = !mounted ? totalLen : visibleCount;
+  const prefixCut = Math.min(showCount, prefix.length);
+  const hasSpace = showCount > prefix.length;
+  const accentCut = accent
+    ? Math.max(0, Math.min(accent.length, showCount - prefix.length - 1))
+    : 0;
+  const typedPrefix = prefix.slice(0, prefixCut);
+  const typedAccent = accent ? accent.slice(0, accentCut) : "";
+  const showCursor = mounted && !prefersReduced && !cursorDone;
+
+  return (
+    <span className={`relative inline-block ${className}`}>
+      <span className="sr-only">{fullText}</span>
+
+      {/* Invisible full-text placeholder reserves exact layout height & wrapping */}
+      <span aria-hidden="true" className="invisible select-none pointer-events-none">
+        <span>{prefix}</span>
+        {accent ? (
+          <>
+            {" "}
+            <span className={`block sm:inline ${accentClassName}`}>{accent}</span>
+          </>
+        ) : null}
+      </span>
+
+      {/* Live character-by-character revealed layer */}
+      <span aria-hidden="true" className="absolute inset-0">
+        <span>{typedPrefix}</span>
+        {!hasSpace && showCursor ? (
+          <span className="typing-caret ml-[0.04em]" aria-hidden="true" />
+        ) : null}
+        {accent && hasSpace ? (
+          <>
+            {" "}
+            <span className={`block sm:inline ${accentClassName}`}>
+              <span>{typedAccent}</span>
+              {showCursor ? (
+                <span className="typing-caret ml-[0.04em]" aria-hidden="true" />
+              ) : null}
+            </span>
+          </>
+        ) : null}
+      </span>
+    </span>
+  );
+}

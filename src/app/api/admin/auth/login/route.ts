@@ -5,6 +5,7 @@ import { ADMIN_COOKIE_NAME, authenticateAdmin, checkRateLimit, getClientIp } fro
 const LoginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
+  totpCode: z.string().optional(),
 });
 
 export async function POST(req: Request) {
@@ -19,12 +20,29 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   const parsed = LoginSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ ok: false, error: { code: "BAD_REQUEST", message: "Valid email and password required." } }, { status: 400 });
+    return NextResponse.json(
+      { ok: false, error: { code: "BAD_REQUEST", message: "Valid email and password required." } },
+      { status: 400 }
+    );
   }
 
-  const auth = await authenticateAdmin(parsed.data.email, parsed.data.password, ip, req.headers.get("user-agent") || "");
+  const auth = await authenticateAdmin(
+    parsed.data.email,
+    parsed.data.password,
+    ip,
+    req.headers.get("user-agent") || "",
+    parsed.data.totpCode
+  );
   if (!auth.ok) {
-    return NextResponse.json({ ok: false, error: { code: "UNAUTHORIZED", message: auth.reason } }, { status: 401 });
+    const mfaRequired = "mfaRequired" in auth && auth.mfaRequired;
+    return NextResponse.json(
+      {
+        ok: false,
+        mfaRequired: Boolean(mfaRequired),
+        error: { code: mfaRequired ? "MFA_REQUIRED" : "UNAUTHORIZED", message: auth.reason },
+      },
+      { status: 401 }
+    );
   }
 
   const isHttps =

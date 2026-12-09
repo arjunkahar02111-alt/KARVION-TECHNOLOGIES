@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
+import { ProjectCaseStudyInteractive } from "@/components/ProjectCaseStudyInteractive";
 import { getProjectBySlug } from "@/lib/db";
 import { buildMetadata } from "@/lib/seo";
 
@@ -41,6 +42,8 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         <div className="liquid-glass rounded-3xl overflow-hidden border border-white/10">
           <img src={proj.imageUrl} alt={proj.title} className="w-full max-h-[380px] object-cover bg-[#0c0e12]" />
         </div>
+
+        <ProjectCaseStudyInteractive project={proj} />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-8 space-y-6">

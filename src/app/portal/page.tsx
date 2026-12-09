@@ -1,16 +1,23 @@
 import Link from "next/link";
 import { Lock } from "lucide-react";
+import { ClientPortalClient } from "@/components/ClientPortalClient";
 import { buildMetadata } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = buildMetadata({
   title: "Client Portal | Karvion Technologies",
-  description: "Authenticated Client Portal workspace (gated pending client onboarding enablement).",
+  description: "Authenticated Client Portal workspace for active milestones, deliverables, and invoices.",
   path: "/portal/",
   noindex: true,
 });
 
 export default function ClientPortalGatePage() {
   const enabled = process.env.ENABLE_CLIENT_PORTAL === "true";
+
+  if (enabled) {
+    return <ClientPortalClient />;
+  }
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center px-6">
@@ -20,9 +27,8 @@ export default function ClientPortalGatePage() {
         </div>
         <h1 className="text-2xl font-display italic text-white">Karvion Client Portal</h1>
         <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
-          {enabled
-            ? "Client portal authentication is required to view milestones, deliverables, and invoices."
-            : "The private Client Portal is provisioned in our architecture and disabled until authorized client accounts are onboarded. Use the Support Center for active assistance."}
+          The private Client Portal is provisioned in our architecture and disabled until authorized client accounts are
+          onboarded. Use the Support Center for active assistance.
         </p>
         <div className="flex flex-wrap justify-center gap-3 pt-2">
           <Link href="/support/" className="px-5 py-2.5 rounded-full accent-gradient text-black font-semibold text-xs">

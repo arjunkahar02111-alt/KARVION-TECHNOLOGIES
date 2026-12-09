@@ -20,3 +20,15 @@ jobs:
       - run: pnpm install --frozen-lockfile || pnpm install
       - run: pnpm run typecheck
       - run: pnpm run build
+      - name: Run E2E Smoke Verification
+        run: |
+          pnpm run start &
+          SERVER_PID=$!
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/health/ >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          pnpm run test:e2e
+          kill $SERVER_PID || true

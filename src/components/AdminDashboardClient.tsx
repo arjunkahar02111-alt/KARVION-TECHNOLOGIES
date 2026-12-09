@@ -70,11 +70,18 @@ function computeLeadScore(enq: Record<string, unknown>): { label: string; score:
 type TabKey = "overview" | "enquiries" | "tickets" | "services" | "products" | "content" | "seo" | "config";
 
 export function AdminDashboardClient() {
-  const [user, setUser] = useState<{ email: string; fullName: string; role: string } | null>(null);
+  const [user, setUser] = useState<{ email: string; fullName: string; role: string; totpEnabled?: boolean } | null>(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPass, setLoginPass] = useState("");
+  const [loginTotp, setLoginTotp] = useState("");
+  const [mfaPrompt, setMfaPrompt] = useState(false);
   const [loginErr, setLoginErr] = useState("");
+
+  const [mfaSetup, setMfaSetup] = useState<{ secret: string; otpauthUri: string } | null>(null);
+  const [mfaVerifyCode, setMfaVerifyCode] = useState("");
+  const [mfaDisablePass, setMfaDisablePass] = useState("");
+  const [mfaFeedback, setMfaFeedback] = useState("");
 
   const [tab, setTab] = useState<TabKey>("overview");
   const [overview, setOverview] = useState<Record<string, unknown> | null>(null);
@@ -90,6 +97,7 @@ export function AdminDashboardClient() {
     keywords: KeywordEntry[];
     auditIssues: Array<Record<string, string>>;
     emailLogs: Array<Record<string, string>>;
+    auditLogs?: Array<Record<string, string>>;
   } | null>(null);
 
   const [statusMsg, setStatusMsg] = useState("");
@@ -99,18 +107,32 @@ export function AdminDashboardClient() {
   const [replyInputs, setReplyInputs] = useState<Record<string, string>>({});
   const [newFaq, setNewFaq] = useState({ category: "General", question: "", answer: "" });
   const [newKw, setNewKw] = useState({ keyword: "", intent: "Commercial investigation", serviceCategory: "Cybersecurity", targetUrl: "/services/cybersecurity/", priority: "High" });
+  const [teamUsers, setTeamUsers] = useState<Array<{ id: string; email: string; full_name: string; role: string; is_active: number; totp_enabled: number; last_login_at: string | null }>>([]);
+  const [newUser, setNewUser] = useState({ email: "", fullName: "", password: "", role: "EDITOR" });
+  const [userFeedback, setUserFeedback] = useState("");
+  const [smtpStatus, setSmtpStatus] = useState<{ configured: boolean; host: string | null; port: number; userMasked: string | null; adminNotificationEmail: string } | null>(null);
+  const [testEmailTo, setTestEmailTo] = useState("");
+  const [testEmailMsg, setTestEmailMsg] = useState("");
+  const [newService, setNewService] = useState({ slug: "", title: "", divisionSlug: "software-development", divisionTitle: "Software Development", tagline: "", whatItIs: "", whatWeProvide: "" });
+  const [newProduct, setNewProduct] = useState({ slug: "", name: "", tagline: "", status: "In Development" as ProductStatus, overview: "" });
+  const [newProject, setNewProject] = useState({ slug: "", title: "", subtitle: "", category: "Cloud & Infrastructure", description: "", problemStatement: "", solutionProvided: "" });
+  const [newPost, setNewPost] = useState({ slug: "", title: "", subtitle: "", category: "Cybersecurity", excerpt: "", body: "" });
 
   const loadAll = useCallback(async () => {
-    const [ovRes, enqRes, tktRes, cmsRes] = await Promise.all([
+    const [ovRes, enqRes, tktRes, cmsRes, usrRes, smtpRes] = await Promise.all([
       fetch("/api/admin/overview/"),
       fetch("/api/admin/enquiries/"),
       fetch("/api/admin/tickets/"),
       fetch("/api/admin/cms/"),
+      fetch("/api/admin/users/"),
+      fetch("/api/admin/email-test/"),
     ]);
     if (ovRes.ok) setOverview((await ovRes.json()).data);
     if (enqRes.ok) setEnquiries((await enqRes.json()).data);
     if (tktRes.ok) setTickets((await tktRes.json()).data);
     if (cmsRes.ok) setCms((await cmsRes.json()).data);
+    if (usrRes.ok) setTeamUsers((await usrRes.json()).data);
+    if (smtpRes.ok) setSmtpStatus((await smtpRes.json()).data);
   }, []);
 
   useEffect(() => {
@@ -131,15 +153,22 @@ export function AdminDashboardClient() {
     const res = await fetch("/api/admin/auth/login/", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: loginEmail, password: loginPass }),
+      body: JSON.stringify({
+        email: loginEmail,
+        password: loginPass,
+        totpCode: mfaPrompt ? loginTotp : undefined,
+      }),
     });
     const data = await res.json();
     if (!res.ok || !data.ok) {
+      if (data.mfaRequired) setMfaPrompt(true);
       setLoginErr(data.error?.message || "Authentication failed.");
       return;
     }
     setUser(data.data.user);
     setLoginPass("");
+    setLoginTotp("");
+    setMfaPrompt(false);
     loadAll();
   };
 
@@ -215,6 +244,24 @@ export function AdminDashboardClient() {
               className="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white"
             />
           </div>
+
+          {mfaPrompt ? (
+            <div>
+              <label className="block text-[11px] font-mono-tech uppercase text-[#89AACC] mb-1.5">
+                Authenticator 6-Digit Code (TOTP MFA)
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]{6}"
+                required
+                value={loginTotp}
+                onChange={(e) => setLoginTotp(e.target.value)}
+                placeholder="123456"
+                className="w-full bg-white/5 border border-[#89AACC]/40 rounded-xl px-4 py-2.5 text-xs font-mono-tech text-white tracking-widest"
+              />
+            </div>
+          ) : null}
 
           <button type="submit" className="w-full py-3 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer">
             Sign In to Dashboard
@@ -586,7 +633,79 @@ export function AdminDashboardClient() {
 
         {/* TAB 4: SERVICES & SEO METADATA */}
         {tab === "services" && cms && (
-          <div className="space-y-4">
+          <div className="space-y-6">
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!newService.slug.trim() || !newService.title.trim()) return;
+                const cleanSlug = newService.slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+                await saveCms("service", {
+                  slug: cleanSlug,
+                  title: newService.title.trim(),
+                  divisionSlug: newService.divisionSlug,
+                  divisionTitle: newService.divisionTitle,
+                  tagline: newService.tagline.trim() || newService.title.trim(),
+                  primaryKeyword: newService.title.trim().toLowerCase(),
+                  secondaryKeywords: [],
+                  seoTitle: `${newService.title.trim()} | Karvion Technologies`,
+                  seoDescription: newService.tagline.trim() || newService.whatItIs.trim() || newService.title.trim(),
+                  whatItIs: newService.whatItIs.trim() || newService.tagline.trim(),
+                  problemsSolved: ["Architectural complexity and security risks"],
+                  whoNeedsIt: ["Startups", "Growing Businesses", "Enterprises"],
+                  whatWeProvide: newService.whatWeProvide.trim() || newService.whatItIs.trim(),
+                  capabilities: ["Architecture", "Implementation", "Verification"],
+                  technologies: ["TypeScript", "Next.js", "PostgreSQL"],
+                  deliverables: ["Production source code", "Deployment runbook"],
+                  commonQuestions: [],
+                  ctaLabel: "Discuss This Service",
+                  relatedSlugs: [],
+                  isFeatured: false,
+                  isPublished: true,
+                });
+                setNewService({ slug: "", title: "", divisionSlug: "software-development", divisionTitle: "Software Development", tagline: "", whatItIs: "", whatWeProvide: "" });
+              }}
+              className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3"
+            >
+              <h2 className="text-base font-semibold flex items-center gap-2">
+                <Plus className="w-4 h-4 text-[#89AACC]" /> Create New Service Page
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input
+                  type="text"
+                  required
+                  value={newService.title}
+                  onChange={(e) => setNewService({ ...newService, title: e.target.value })}
+                  placeholder="Service Title"
+                  className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                />
+                <input
+                  type="text"
+                  required
+                  value={newService.slug}
+                  onChange={(e) => setNewService({ ...newService, slug: e.target.value })}
+                  placeholder="slug-name (e.g. cloud-waf-setup)"
+                  className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs font-mono-tech text-white"
+                />
+                <input
+                  type="text"
+                  value={newService.tagline}
+                  onChange={(e) => setNewService({ ...newService, tagline: e.target.value })}
+                  placeholder="Short tagline"
+                  className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                />
+              </div>
+              <textarea
+                rows={2}
+                value={newService.whatItIs}
+                onChange={(e) => setNewService({ ...newService, whatItIs: e.target.value })}
+                placeholder="Overview / What this service delivers..."
+                className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+              />
+              <button type="submit" className="px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer">
+                + Publish Service Page
+              </button>
+            </form>
+
             {cms.services.map((svc) => (
               <div key={svc.slug} className="liquid-glass rounded-2xl p-5 border border-white/10 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -636,6 +755,163 @@ export function AdminDashboardClient() {
         {/* TAB 5: PRODUCTS & PROJECTS */}
         {tab === "products" && cms && (
           <div className="space-y-8">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!newProduct.slug.trim() || !newProduct.name.trim()) return;
+                  const cleanSlug = newProduct.slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+                  await saveCms("product", {
+                    slug: cleanSlug,
+                    name: newProduct.name.trim(),
+                    tagline: newProduct.tagline.trim() || newProduct.name.trim(),
+                    status: newProduct.status,
+                    overview: newProduct.overview.trim() || newProduct.tagline.trim(),
+                    problemSolved: newProduct.overview.trim() || "Operational efficiency & security",
+                    capabilities: ["API-first architecture", "Hardened runtime"],
+                    features: ["Role-based access control", "Audit telemetry"],
+                    intendedUsers: ["Engineering teams", "Businesses"],
+                    techStack: ["TypeScript", "Next.js", "PostgreSQL"],
+                    seoTitle: `${newProduct.name.trim()} | Karvion Technologies`,
+                    seoDescription: newProduct.tagline.trim() || newProduct.overview.trim(),
+                    isPublished: true,
+                  });
+                  setNewProduct({ slug: "", name: "", tagline: "", status: "In Development", overview: "" });
+                }}
+                className="liquid-glass rounded-3xl p-5 border border-white/10 space-y-3"
+              >
+                <h2 className="text-base font-semibold flex items-center gap-2">
+                  <Plus className="w-4 h-4 text-[#89AACC]" /> Create New Product
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input
+                    type="text"
+                    required
+                    value={newProduct.name}
+                    onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })}
+                    placeholder="Product Name"
+                    className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                  />
+                  <input
+                    type="text"
+                    required
+                    value={newProduct.slug}
+                    onChange={(e) => setNewProduct({ ...newProduct, slug: e.target.value })}
+                    placeholder="product-slug"
+                    className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs font-mono-tech text-white"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input
+                    type="text"
+                    value={newProduct.tagline}
+                    onChange={(e) => setNewProduct({ ...newProduct, tagline: e.target.value })}
+                    placeholder="Tagline"
+                    className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                  />
+                  <select
+                    value={newProduct.status}
+                    onChange={(e) => setNewProduct({ ...newProduct, status: e.target.value as ProductStatus })}
+                    className="bg-[#141414] border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                  >
+                    {PRODUCT_STATUSES.map((st) => (
+                      <option key={st} value={st}>{st}</option>
+                    ))}
+                  </select>
+                </div>
+                <textarea
+                  rows={2}
+                  value={newProduct.overview}
+                  onChange={(e) => setNewProduct({ ...newProduct, overview: e.target.value })}
+                  placeholder="Product overview..."
+                  className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                />
+                <button type="submit" className="px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer">
+                  + Add Product
+                </button>
+              </form>
+
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!newProject.slug.trim() || !newProject.title.trim()) return;
+                  const cleanSlug = newProject.slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+                  await saveCms("project", {
+                    slug: cleanSlug,
+                    title: newProject.title.trim(),
+                    subtitle: newProject.subtitle.trim() || newProject.title.trim(),
+                    category: newProject.category,
+                    designation: "Verified Engineering Build",
+                    status: "Active",
+                    description: newProject.description.trim() || newProject.subtitle.trim(),
+                    problemStatement: newProject.problemStatement.trim() || newProject.description.trim(),
+                    solutionProvided: newProject.solutionProvided.trim() || newProject.description.trim(),
+                    features: ["Hardened architecture", "Automated verification"],
+                    technologies: ["TypeScript", "Next.js", "PostgreSQL", "Docker"],
+                    imageUrl: "/images/projects/cloud-devops.svg",
+                    caseStudySections: [
+                      {
+                        heading: "Architecture Summary",
+                        body: newProject.solutionProvided.trim() || newProject.description.trim(),
+                      },
+                    ],
+                    isFeatured: false,
+                    isPublished: true,
+                  });
+                  setNewProject({ slug: "", title: "", subtitle: "", category: "Cloud & Infrastructure", description: "", problemStatement: "", solutionProvided: "" });
+                }}
+                className="liquid-glass rounded-3xl p-5 border border-white/10 space-y-3"
+              >
+                <h2 className="text-base font-semibold flex items-center gap-2">
+                  <Plus className="w-4 h-4 text-[#89AACC]" /> Create New Project / Case Study
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input
+                    type="text"
+                    required
+                    value={newProject.title}
+                    onChange={(e) => setNewProject({ ...newProject, title: e.target.value })}
+                    placeholder="Project Title"
+                    className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                  />
+                  <input
+                    type="text"
+                    required
+                    value={newProject.slug}
+                    onChange={(e) => setNewProject({ ...newProject, slug: e.target.value })}
+                    placeholder="project-slug"
+                    className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs font-mono-tech text-white"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input
+                    type="text"
+                    value={newProject.subtitle}
+                    onChange={(e) => setNewProject({ ...newProject, subtitle: e.target.value })}
+                    placeholder="Subtitle"
+                    className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                  />
+                  <input
+                    type="text"
+                    value={newProject.category}
+                    onChange={(e) => setNewProject({ ...newProject, category: e.target.value })}
+                    placeholder="Category"
+                    className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                  />
+                </div>
+                <textarea
+                  rows={2}
+                  value={newProject.description}
+                  onChange={(e) => setNewProject({ ...newProject, description: e.target.value })}
+                  placeholder="Description & engineered solution..."
+                  className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                />
+                <button type="submit" className="px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer">
+                  + Publish Project
+                </button>
+              </form>
+            </div>
+
             <div className="space-y-3">
               <h2 className="text-lg font-semibold">Proprietary Products</h2>
               {cms.products.map((prod) => (
@@ -683,6 +959,91 @@ export function AdminDashboardClient() {
         {/* TAB 6: BLOG & FAQS */}
         {tab === "content" && cms && (
           <div className="space-y-8">
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!newPost.slug.trim() || !newPost.title.trim()) return;
+                const cleanSlug = newPost.slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+                const today = new Date().toISOString().slice(0, 10);
+                await saveCms("blog", {
+                  slug: cleanSlug,
+                  title: newPost.title.trim(),
+                  subtitle: newPost.subtitle.trim() || newPost.title.trim(),
+                  excerpt: newPost.excerpt.trim() || newPost.body.trim().slice(0, 160),
+                  category: newPost.category,
+                  contentType: "Technical Guide",
+                  tags: [newPost.category],
+                  authorName: user.fullName || "Karvion Engineering",
+                  authorRole: "Engineering Team",
+                  readingTime: "4 min read",
+                  publishedAt: today,
+                  updatedAt: today,
+                  status: "Published",
+                  isFeatured: false,
+                  relatedServiceSlugs: [],
+                  sections: [
+                    {
+                      heading: "Overview",
+                      paragraphs: newPost.body
+                        .split(/\n\n+/)
+                        .map((p) => p.trim())
+                        .filter(Boolean),
+                    },
+                  ],
+                  seoTitle: `${newPost.title.trim()} | Karvion Technologies`,
+                  seoDescription: newPost.excerpt.trim() || newPost.title.trim(),
+                });
+                setNewPost({ slug: "", title: "", subtitle: "", category: "Cybersecurity", excerpt: "", body: "" });
+              }}
+              className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3"
+            >
+              <h2 className="text-base font-semibold flex items-center gap-2">
+                <Plus className="w-4 h-4 text-[#89AACC]" /> Publish New Blog Article
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input
+                  type="text"
+                  required
+                  value={newPost.title}
+                  onChange={(e) => setNewPost({ ...newPost, title: e.target.value })}
+                  placeholder="Article Title"
+                  className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                />
+                <input
+                  type="text"
+                  required
+                  value={newPost.slug}
+                  onChange={(e) => setNewPost({ ...newPost, slug: e.target.value })}
+                  placeholder="article-url-slug"
+                  className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs font-mono-tech text-white"
+                />
+                <input
+                  type="text"
+                  value={newPost.category}
+                  onChange={(e) => setNewPost({ ...newPost, category: e.target.value })}
+                  placeholder="Category (e.g. Cybersecurity)"
+                  className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                />
+              </div>
+              <input
+                type="text"
+                value={newPost.excerpt}
+                onChange={(e) => setNewPost({ ...newPost, excerpt: e.target.value })}
+                placeholder="Short excerpt / meta summary..."
+                className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+              />
+              <textarea
+                rows={3}
+                value={newPost.body}
+                onChange={(e) => setNewPost({ ...newPost, body: e.target.value })}
+                placeholder="Article body paragraphs (separate paragraphs with blank line)..."
+                className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+              />
+              <button type="submit" className="px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer">
+                + Publish Article
+              </button>
+            </form>
+
             <div className="space-y-3">
               <h2 className="text-lg font-semibold">Blog Articles</h2>
               {cms.posts.map((post) => (
@@ -971,12 +1332,307 @@ export function AdminDashboardClient() {
                     className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white"
                   />
                 </div>
+                <div>
+                  <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">
+                    Announcement Banner Text
+                  </label>
+                  <input
+                    type="text"
+                    value={cms.config.announcementText}
+                    onChange={(e) => setCms({ ...cms, config: { ...cms.config, announcementText: e.target.value } })}
+                    placeholder="Optional top-bar announcement message"
+                    className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">
+                    Announcement Target Path
+                  </label>
+                  <input
+                    type="text"
+                    value={cms.config.announcementHref}
+                    onChange={(e) => setCms({ ...cms, config: { ...cms.config, announcementHref: e.target.value } })}
+                    placeholder="/contact/"
+                    className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white"
+                  />
+                </div>
               </div>
+
+              <label className="flex items-center gap-2.5 text-xs text-neutral-200 pt-1 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(cms.config.maintenanceMode)}
+                  onChange={(e) => setCms({ ...cms, config: { ...cms.config, maintenanceMode: e.target.checked } })}
+                  className="rounded border-white/20"
+                />
+                <span>
+                  Enable Public Maintenance Mode <span className="text-neutral-400">(keeps /admin/ accessible)</span>
+                </span>
+              </label>
 
               <button type="submit" className="px-6 py-2.5 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer">
                 Save Configuration
               </button>
             </form>
+
+            {/* Two-Factor Authentication (TOTP MFA) & Audit Logs */}
+            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-semibold flex items-center gap-2">
+                    <Shield className="w-4 h-4 text-[#89AACC]" /> Two-Factor Authentication (TOTP MFA)
+                  </h2>
+                  <p className="text-xs text-neutral-400 mt-0.5">
+                    Protect admin sign-ins using any RFC 6238 authenticator app (Google Authenticator, 1Password, Aegis).
+                  </p>
+                </div>
+                <span
+                  className={`px-3 py-1 rounded-full text-xs font-mono-tech ${
+                    user.totpEnabled
+                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                      : "bg-amber-500/15 text-amber-300 border border-amber-500/30"
+                  }`}
+                >
+                  {user.totpEnabled ? "MFA Enabled" : "MFA Not Enabled"}
+                </span>
+              </div>
+
+              {mfaFeedback ? (
+                <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-[#89AACC]">
+                  {mfaFeedback}
+                </div>
+              ) : null}
+
+              {!user.totpEnabled ? (
+                <div className="space-y-3">
+                  {!mfaSetup ? (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setMfaFeedback("");
+                        const res = await fetch("/api/admin/auth/mfa/", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ action: "setup" }),
+                        });
+                        const d = await res.json();
+                        if (res.ok && d.ok) setMfaSetup(d.data);
+                        else setMfaFeedback(d.error?.message || "Could not start MFA setup.");
+                      }}
+                      className="px-5 py-2.5 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer"
+                    >
+                      Generate TOTP Secret
+                    </button>
+                  ) : (
+                    <div className="p-4 rounded-2xl bg-black/50 border border-white/15 space-y-3 text-xs">
+                      <div>
+                        <span className="text-neutral-400 block mb-1">Manual Secret Key (Base32):</span>
+                        <code className="block p-2.5 rounded-xl bg-black/80 border border-white/10 font-mono-tech text-[#89AACC] select-all">
+                          {mfaSetup.secret}
+                        </code>
+                      </div>
+                      <div>
+                        <span className="text-neutral-400 block mb-1">OTPAuth URI:</span>
+                        <code className="block p-2.5 rounded-xl bg-black/80 border border-white/10 font-mono-tech text-[11px] text-neutral-300 break-all select-all">
+                          {mfaSetup.otpauthUri}
+                        </code>
+                      </div>
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          value={mfaVerifyCode}
+                          onChange={(e) => setMfaVerifyCode(e.target.value)}
+                          placeholder="Enter 6-digit verification code"
+                          className="bg-white/5 border border-white/15 rounded-full px-4 py-2 text-xs font-mono-tech text-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const res = await fetch("/api/admin/auth/mfa/", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ action: "enable", code: mfaVerifyCode }),
+                            });
+                            const d = await res.json();
+                            if (res.ok && d.ok) {
+                              setUser({ ...user, totpEnabled: true });
+                              setMfaSetup(null);
+                              setMfaVerifyCode("");
+                              setMfaFeedback("TOTP MFA enabled for this administrator account.");
+                              loadAll();
+                            } else {
+                              setMfaFeedback(d.error?.message || "Verification failed.");
+                            }
+                          }}
+                          className="px-5 py-2 rounded-full bg-emerald-500 text-black font-semibold text-xs cursor-pointer"
+                        >
+                          Verify &amp; Enable MFA
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="password"
+                    value={mfaDisablePass}
+                    onChange={(e) => setMfaDisablePass(e.target.value)}
+                    placeholder="Confirm admin password to disable MFA"
+                    className="bg-white/5 border border-white/15 rounded-full px-4 py-2 text-xs text-white min-w-[240px]"
+                  />
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const res = await fetch("/api/admin/auth/mfa/", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ action: "disable", password: mfaDisablePass }),
+                      });
+                      const d = await res.json();
+                      if (res.ok && d.ok) {
+                        setUser({ ...user, totpEnabled: false });
+                        setMfaDisablePass("");
+                        setMfaFeedback("TOTP MFA disabled.");
+                        loadAll();
+                      } else {
+                        setMfaFeedback(d.error?.message || "Could not disable MFA.");
+                      }
+                    }}
+                    className="px-4 py-2 rounded-full bg-red-500/20 border border-red-500/35 text-red-300 text-xs cursor-pointer"
+                  >
+                    Disable MFA
+                  </button>
+                </div>
+              )}
+
+              {cms.auditLogs && cms.auditLogs.length > 0 ? (
+                <div className="pt-3 border-t border-white/10 space-y-2">
+                  <div className="text-xs font-mono-tech uppercase text-neutral-400">
+                    Recent Security &amp; Admin Audit Logs
+                  </div>
+                  <div className="space-y-1.5 max-h-56 overflow-y-auto text-xs">
+                    {cms.auditLogs.map((log) => (
+                      <div key={log.id} className="p-2.5 rounded-xl bg-white/[0.025] flex flex-wrap justify-between gap-2">
+                        <div>
+                          <span className="font-mono-tech text-[#89AACC] mr-2">[{log.action}]</span>
+                          <span className="text-neutral-200">{log.entity_type}</span>
+                          {log.entity_id ? <span className="text-neutral-400 ml-1">({log.entity_id})</span> : null}
+                        </div>
+                        <span className="text-neutral-500 font-mono-tech">
+                          {log.created_at?.slice(0, 19).replace("T", " ")}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+              <h2 className="text-lg font-semibold">Team Accounts &amp; RBAC Management</h2>
+              <p className="text-xs text-neutral-400">
+                Manage Administrator, Editor, and Client Portal user accounts. Only SUPER_ADMIN and ADMIN roles can create or toggle accounts.
+              </p>
+              {userFeedback ? (
+                <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-[#89AACC]">{userFeedback}</div>
+              ) : null}
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setUserFeedback("");
+                  const res = await fetch("/api/admin/users/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(newUser),
+                  });
+                  const d = await res.json();
+                  if (res.ok && d.ok) {
+                    setNewUser({ email: "", fullName: "", password: "", role: "EDITOR" });
+                    setUserFeedback("Account created.");
+                    loadAll();
+                  } else {
+                    setUserFeedback(d.error?.message || "Could not create account.");
+                  }
+                }}
+                className="grid grid-cols-1 sm:grid-cols-5 gap-2.5"
+              >
+                <input
+                  type="text"
+                  required
+                  value={newUser.fullName}
+                  onChange={(e) => setNewUser({ ...newUser, fullName: e.target.value })}
+                  placeholder="Full Name"
+                  className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                />
+                <input
+                  type="email"
+                  required
+                  value={newUser.email}
+                  onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
+                  placeholder="user@karviontechnologies.in"
+                  className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                />
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={newUser.password}
+                  onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
+                  placeholder="Password (min 8 chars)"
+                  className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                />
+                <select
+                  value={newUser.role}
+                  onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}
+                  className="bg-[#141414] border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                >
+                  <option value="EDITOR">EDITOR</option>
+                  <option value="ADMIN">ADMIN</option>
+                  <option value="CLIENT">CLIENT (Portal)</option>
+                </select>
+                <button type="submit" className="px-4 py-2 rounded-xl accent-gradient text-black font-semibold text-xs cursor-pointer">
+                  + Create User
+                </button>
+              </form>
+
+              <div className="space-y-2 text-xs max-h-60 overflow-y-auto">
+                {teamUsers.map((u) => (
+                  <div key={u.id} className="p-3 rounded-xl bg-white/[0.025] flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <span className="font-semibold text-white">{u.full_name}</span>
+                      <span className="text-neutral-400 ml-2">{u.email}</span>
+                      <span className="ml-2 px-2 py-0.5 rounded-full bg-[#89AACC]/15 text-[#89AACC] font-mono-tech text-[10px]">
+                        {u.role}
+                      </span>
+                      {u.totp_enabled === 1 ? (
+                        <span className="ml-1.5 text-[10px] font-mono-tech text-emerald-300">MFA</span>
+                      ) : null}
+                    </div>
+                    <button
+                      type="button"
+                      disabled={u.email === user.email}
+                      onClick={async () => {
+                        await fetch("/api/admin/users/", {
+                          method: "PATCH",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ userId: u.id, isActive: u.is_active !== 1 }),
+                        });
+                        loadAll();
+                      }}
+                      className={`px-3 py-1 rounded-full text-[11px] cursor-pointer disabled:opacity-40 ${
+                        u.is_active === 1
+                          ? "bg-emerald-500/20 text-emerald-300"
+                          : "bg-red-500/20 text-red-300"
+                      }`}
+                    >
+                      {u.is_active === 1 ? "Active" : "Disabled"}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
 
             <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">
               <h2 className="text-lg font-semibold">External Integration Setup Checklist (Zero-Cost First)</h2>
@@ -999,8 +1655,86 @@ export function AdminDashboardClient() {
               </div>
             </div>
 
-            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">
-              <h2 className="text-lg font-semibold">Transactional Email Dispatch Log</h2>
+            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-semibold">Transactional Email &amp; Live SMTP Test</h2>
+                  <p className="text-xs text-neutral-400">
+                    All enquiry, support ticket, and newsletter emails dispatch with dark-obsidian HTML formatting.
+                  </p>
+                </div>
+                <span
+                  className={`px-3 py-1 rounded-full text-xs font-mono-tech ${
+                    smtpStatus?.configured
+                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                      : "bg-amber-500/15 text-amber-300 border border-amber-500/30"
+                  }`}
+                >
+                  {smtpStatus?.configured
+                    ? `SMTP Active (${smtpStatus.host}:${smtpStatus.port})`
+                    : "SMTP Not Set in .env"}
+                </span>
+              </div>
+
+              <div className="text-xs text-neutral-300 bg-black/40 p-3.5 rounded-2xl border border-white/10 space-y-1">
+                <div>
+                  Admin Alerts Destination:{" "}
+                  <span className="font-mono-tech text-[#89AACC]">
+                    {smtpStatus?.adminNotificationEmail || cms.config.officialEmail}
+                  </span>
+                </div>
+                {smtpStatus?.userMasked ? (
+                  <div>
+                    SMTP Auth User: <span className="font-mono-tech text-neutral-200">{smtpStatus.userMasked}</span>
+                  </div>
+                ) : (
+                  <div className="text-amber-300">
+                    Set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, and ADMIN_NOTIFICATION_EMAIL in .env to enable real delivery.
+                  </div>
+                )}
+              </div>
+
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setTestEmailMsg("");
+                  const res = await fetch("/api/admin/email-test/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ toEmail: testEmailTo }),
+                  });
+                  const d = await res.json();
+                  if (!res.ok || !d.ok) {
+                    setTestEmailMsg(d.error?.message || "Test email failed.");
+                  } else if (d.data?.sent) {
+                    setTestEmailMsg(`HTML test email delivered to ${d.data.recipient}!`);
+                  } else if (d.data?.logged) {
+                    setTestEmailMsg("SMTP not configured in .env yet — email was logged to database.");
+                  } else {
+                    setTestEmailMsg(`SMTP error: ${d.data?.error || "Check credentials."}`);
+                  }
+                  loadAll();
+                }}
+                className="flex flex-wrap gap-2.5"
+              >
+                <input
+                  type="email"
+                  required
+                  value={testEmailTo}
+                  onChange={(e) => setTestEmailTo(e.target.value)}
+                  placeholder="Enter recipient email to test HTML delivery"
+                  className="flex-1 min-w-[240px] bg-white/5 border border-white/15 rounded-full px-4 py-2 text-xs text-white"
+                />
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer"
+                >
+                  Send Test HTML Email
+                </button>
+              </form>
+              {testEmailMsg ? <div className="text-xs text-[#89AACC]">{testEmailMsg}</div> : null}
+
+              <h3 className="text-sm font-semibold pt-2">Transactional Email Dispatch Log</h3>
               <div className="space-y-2 text-xs max-h-64 overflow-y-auto">
                 {cms.emailLogs.length === 0 ? (
                   <p className="text-neutral-400">No email events logged yet.</p>

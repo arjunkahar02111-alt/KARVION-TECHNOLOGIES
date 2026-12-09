@@ -23,10 +23,11 @@ export async function POST(req: Request) {
     );
   }
 
-  const token = subscribeNewsletter(parsed.data.email);
+  const { confirmToken, unsubscribeToken } = subscribeNewsletter(parsed.data.email);
   const cfg = getSiteConfig();
   await sendTemplatedEmail("newsletter_confirmation", parsed.data.email, {
-    confirmUrl: `${cfg.domain}/api/newsletter/confirm?token=${token}`,
+    confirmUrl: `${cfg.domain}/api/newsletter/confirm/?token=${confirmToken}`,
+    unsubscribeUrl: `${cfg.domain}/api/newsletter/unsubscribe/?token=${unsubscribeToken}`,
   });
 
   return NextResponse.json({

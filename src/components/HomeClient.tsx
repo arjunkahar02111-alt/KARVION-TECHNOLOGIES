@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -31,13 +32,22 @@ import {
 import { AmbientBackdrop } from "@/components/AmbientBackdrop";
 import { ArchitectureShowcase } from "@/components/ArchitectureShowcase";
 import CardSwap, { Card, CardSwapHandle } from "@/components/CardSwap";
-import { CanvasThemeId, CyberMeshCanvas } from "@/components/CyberMeshCanvas";
-import { SplitTextSlideDown } from "@/components/MotionPrimitives";
+import { CyberMeshCanvas, CanvasThemeId } from "@/components/CyberMeshCanvas";
+import { FloatingAuroraCharacter } from "@/components/FloatingAuroraCharacter";
+import { LightBeamButton } from "@/components/LightBeamButton";
+import { SplitTextSlideDown, TypingHeadline } from "@/components/MotionPrimitives";
 import { NewsletterBox } from "@/components/NewsletterBox";
 import { SpotlightTiltCard } from "@/components/SpotlightTiltCard";
 import { TubesBackground } from "@/components/TubesBackground";
 import { VpsOperationsShowcase } from "@/components/VpsOperationsShowcase";
+
+const LightRays = dynamic(() => import("@/components/LightRays"), { ssr: false });
 import type { BlogPost, ProductItem, ProjectItem, ServiceDivision } from "@/lib/types";
+import {
+  DIVISION_CATEGORIES,
+  DivisionCategoryId,
+  filterDivisions,
+} from "@/data/divisionFilters";
 import {
   COMPANY_ABOUT,
   DELIVERY_PROCESS_STEPS,
@@ -130,8 +140,10 @@ export function HomeClient({
 }) {
   const [roleIdx, setRoleIdx] = useState(0);
   const [atmoIdx, setAtmoIdx] = useState(0);
+  const [divisionCategory, setDivisionCategory] = useState<DivisionCategoryId>("all");
   const [tubeColors, setTubeColors] = useState<string[]>(["#89aacc", "#a855f7", "#34d399"]);
   const isTubesActive = ATMOSPHERES[atmoIdx].id === "neon-tubes";
+  const filteredDivisions = filterDivisions(divisions, divisionCategory);
 
   const deckProjects = projects.slice(0, 5);
   const [activeCardIdx, setActiveCardIdx] = useState(0);
@@ -158,14 +170,11 @@ export function HomeClient({
         </div>
 
         <h1 className="text-5xl sm:text-7xl md:text-8xl font-display italic leading-[0.92] tracking-tight text-white mb-5 drop-shadow-2xl">
-          <SplitTextSlideDown text="Karvion" stagger={0.032} duration={0.42} />{" "}
-          <SplitTextSlideDown
-            text="Technologies"
-            delay={0.18}
-            stagger={0.026}
-            duration={0.42}
-            className="block sm:inline-flex"
-            letterClassName="accent-text-gradient"
+          <TypingHeadline
+            prefix="Karvion"
+            accent="Technologies"
+            charDelayMs={50}
+            accentClassName="accent-text-gradient"
           />
         </h1>
 
@@ -192,13 +201,10 @@ export function HomeClient({
         </p>
 
         <div className="flex flex-wrap items-center gap-3.5 mb-8 w-full pointer-events-auto">
-          <Link
-            href="/contact/"
-            className="border-beam interactive-press rounded-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold px-7 py-3.5 bg-white text-black hover:bg-[#141414] hover:text-white shadow-2xl min-h-[44px]"
-          >
+          <LightBeamButton href="/contact/">
             <span>Start a Project</span>
             <ArrowUpRight className="w-4 h-4" />
-          </Link>
+          </LightBeamButton>
           <Link
             href="/services/"
             className="liquid-glass interactive-press rounded-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium px-6 py-3.5 text-white hover:border-[#89AACC]/60 min-h-[44px]"
@@ -345,19 +351,19 @@ export function HomeClient({
         />
         {isTubesActive ? (
           <TubesBackground
-            className="min-h-[94vh] flex items-center pt-28 pb-16 px-6 md:px-12"
+            className="relative z-[6] min-h-[94vh] flex items-center pt-28 pb-16 px-6 md:px-12"
             onPaletteChange={setTubeColors}
           >
             {heroContent}
           </TubesBackground>
         ) : (
-          <div className="relative w-full min-h-[94vh] flex items-center pt-28 pb-16 px-6 md:px-12">
+          <div className="relative z-[6] w-full min-h-[94vh] flex items-center pt-28 pb-16 px-6 md:px-12">
             <CyberMeshCanvas theme={ATMOSPHERES[atmoIdx].id as CanvasThemeId} />
             <div className="relative z-10 w-full">{heroContent}</div>
           </div>
         )}
         <div
-          className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-[#0a0a0a] pointer-events-none z-[5]"
+          className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-[#0a0a0a] pointer-events-none z-[7]"
           aria-hidden="true"
         />
       </section>
@@ -373,21 +379,26 @@ export function HomeClient({
         <div className="laser-divider mb-16" aria-hidden="true" />
         <AmbientBackdrop variant="default" />
         <div className="relative z-10 max-w-[1200px] mx-auto">
-          <div className="flex flex-col gap-3 mb-12">
-            <div className="flex items-center gap-2 text-xs text-neutral-400 uppercase tracking-[0.3em]">
-              <span className="w-8 h-px bg-neutral-800" />
-              <span>// COMPANY PROFILE</span>
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center gap-2 text-xs text-neutral-400 uppercase tracking-[0.3em]">
+                <span className="w-8 h-px bg-neutral-800" />
+                <span>// COMPANY PROFILE</span>
+              </div>
+              <h2 className="text-4xl sm:text-5xl md:text-6xl font-display italic text-white tracking-tight">
+                <SplitTextSlideDown text="Engineering systems," trigger="inView" stagger={0.018} />{" "}
+                <SplitTextSlideDown
+                  text="securing digital infrastructure."
+                  trigger="inView"
+                  delay={0.2}
+                  stagger={0.015}
+                  letterClassName="accent-text-gradient"
+                />
+              </h2>
             </div>
-            <h2 className="text-4xl sm:text-5xl md:text-6xl font-display italic text-white tracking-tight">
-              <SplitTextSlideDown text="Engineering systems," trigger="inView" stagger={0.018} />{" "}
-              <SplitTextSlideDown
-                text="securing digital infrastructure."
-                trigger="inView"
-                delay={0.2}
-                stagger={0.015}
-                letterClassName="accent-text-gradient"
-              />
-            </h2>
+            <div className="flex justify-center md:justify-end shrink-0 md:pr-4">
+              <FloatingAuroraCharacter size="md" />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -487,8 +498,25 @@ export function HomeClient({
             </Link>
           </div>
 
+          <div className="flex flex-wrap gap-2 mb-8">
+            {DIVISION_CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setDivisionCategory(cat.id)}
+                className={`interactive-press px-4 py-2 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                  divisionCategory === cat.id
+                    ? "bg-white text-black font-semibold"
+                    : "liquid-glass text-neutral-300 hover:text-white border border-white/10"
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {divisions.map((div, idx) => {
+            {filteredDivisions.map((div, idx) => {
               const Icon = ICON_MAP[div.icon] || Layers;
               return (
                 <motion.div
@@ -908,8 +936,22 @@ export function HomeClient({
 
       {/* 10. FINAL CONVERSION CTA */}
       <section className="relative w-full bg-[#0a0a0a] text-white py-24 px-6 md:px-12 overflow-hidden">
-        <div className="laser-divider mb-16" aria-hidden="true" />
-        <AmbientBackdrop variant="default" />
+        <div className="laser-divider mb-16 relative z-10" aria-hidden="true" />
+        <LightRays
+          raysOrigin="top-center"
+          raysColor="#38bdf8"
+          raysSpeed={0.95}
+          lightSpread={1.15}
+          rayLength={1.65}
+          pulsating={true}
+          fadeDistance={1.1}
+          saturation={1.15}
+          followMouse={true}
+          mouseInfluence={0.18}
+          noiseAmount={0.04}
+          distortion={0.05}
+          className="opacity-95 z-0"
+        />
         <div className="relative z-10 max-w-[900px] mx-auto text-center space-y-6">
           <div className="text-xs font-mono-tech uppercase tracking-[0.3em] text-[#89AACC]">
             // READY TO ENGINEER OR SECURE YOUR SYSTEMS?
@@ -921,13 +963,10 @@ export function HomeClient({
             Share your requirements with {officialEmail} or submit our structured scoping form for a prompt engineering review.
           </p>
           <div className="flex flex-wrap justify-center gap-4 pt-2">
-            <Link
-              href="/contact/"
-              className="border-beam interactive-press px-7 py-3.5 rounded-full bg-white text-black font-semibold text-xs sm:text-sm hover:bg-[#141414] hover:text-white inline-flex items-center gap-2"
-            >
+            <LightBeamButton href="/contact/">
               <span>Request Project Quote</span>
               <ArrowUpRight className="w-4 h-4" />
-            </Link>
+            </LightBeamButton>
             <Link
               href="/consultation/"
               className="liquid-glass interactive-press px-7 py-3.5 rounded-full text-xs sm:text-sm text-white hover:border-[#89AACC]/60"

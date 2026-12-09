@@ -7,3 +7,6 @@ uploads/
 .env
 .env.local
 .DS_Store
+debug.log
+*.tsbuildinfo
+KARVION Technologies Emblem.png

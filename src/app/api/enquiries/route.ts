@@ -93,19 +93,27 @@ export async function POST(req: Request) {
   await sendTemplatedEmail(tplKey, parsed.data.email, {
     referenceCode: created.referenceCode,
     fullName: parsed.data.fullName,
+    projectTitle: parsed.data.projectTitle,
     requiredService: parsed.data.requiredService,
+    estimatedBudget: parsed.data.estimatedBudget || "Not specified",
     preferredChannel: parsed.data.preferredChannel,
   });
 
-  await sendTemplatedEmail("enquiry_admin_alert", cfg.officialEmail, {
-    referenceCode: created.referenceCode,
-    fullName: parsed.data.fullName,
-    organization: parsed.data.organizationName || "Individual",
-    email: parsed.data.email,
-    requiredService: parsed.data.requiredService,
-    estimatedBudget: parsed.data.estimatedBudget || "Not specified",
-    adminUrl: `${cfg.domain}/admin/`,
-  });
+  await sendTemplatedEmail(
+    "enquiry_admin_alert",
+    cfg.officialEmail,
+    {
+      referenceCode: created.referenceCode,
+      fullName: parsed.data.fullName,
+      organization: parsed.data.organizationName || "Individual",
+      email: parsed.data.email,
+      projectTitle: parsed.data.projectTitle,
+      requiredService: parsed.data.requiredService,
+      estimatedBudget: parsed.data.estimatedBudget || "Not specified",
+      adminUrl: `${cfg.domain}/admin/`,
+    },
+    { replyTo: parsed.data.email }
+  );
 
   return NextResponse.json({ ok: true, data: created }, { status: 201 });
 }

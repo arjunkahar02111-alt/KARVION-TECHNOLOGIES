@@ -4,7 +4,10 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, Check, Copy, Key, Shield, Wrench } from "lucide-react";
 
+import { SecurityHeaderChecker } from "@/components/SecurityHeaderChecker";
+
 type ToolId =
+  | "security-headers"
   | "password"
   | "json"
   | "jwt"
@@ -19,6 +22,7 @@ type ToolId =
   | "dns";
 
 const TOOL_TABS: Array<{ id: ToolId; label: string }> = [
+  { id: "security-headers", label: "Security Headers & TLS" },
   { id: "password", label: "Password Strength & Gen" },
   { id: "json", label: "JSON Formatter" },
   { id: "jwt", label: "JWT Decoder" },
@@ -83,7 +87,7 @@ function calcSubnet(cidrInput: string) {
 }
 
 export function FreeToolsClient() {
-  const [active, setActive] = useState<ToolId>("password");
+  const [active, setActive] = useState<ToolId>("security-headers");
   const [copied, setCopied] = useState(false);
 
   // Password
@@ -456,6 +460,8 @@ export function FreeToolsClient() {
             {csvOut ? <pre className="p-4 rounded-xl bg-black/50 border border-white/10 text-xs font-mono-tech text-emerald-300 overflow-x-auto">{csvOut}</pre> : null}
           </div>
         )}
+
+        {active === "security-headers" && <SecurityHeaderChecker />}
 
         {active === "dns" && (
           <div className="space-y-4">

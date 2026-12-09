@@ -37,6 +37,9 @@ export default function AboutPage() {
               <Link href="/services/" className="px-5 py-2.5 rounded-full bg-white text-black text-xs font-semibold">
                 Explore Services
               </Link>
+              <Link href="/company-profile/" className="px-5 py-2.5 rounded-full liquid-glass text-xs text-[#89AACC] hover:text-white">
+                Company Profile Brief
+              </Link>
               <Link href="/contact/" className="px-5 py-2.5 rounded-full liquid-glass text-xs text-white inline-flex items-center gap-1.5">
                 Start a Conversation <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>

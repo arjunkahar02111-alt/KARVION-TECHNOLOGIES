@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Rss } from "lucide-react";
 import { NewsletterBox } from "@/components/NewsletterBox";
 import { PageHeader } from "@/components/PageHeader";
 import { BLOG_CATEGORIES } from "@/data/company";
@@ -18,7 +18,7 @@ export const metadata = buildMetadata({
 export default async function BlogPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string; q?: string }>;
+  searchParams: Promise<{ category?: string; q?: string; subscribed?: string; unsubscribed?: string }>;
 }) {
   const sp = await searchParams;
   const activeCat = sp.category || "All";
@@ -43,26 +43,45 @@ export default async function BlogPage({
       />
 
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-10 space-y-10">
-        <div className="flex flex-wrap gap-2">
-          <Link
-            href="/blog/"
-            className={`px-3.5 py-1.5 rounded-full text-xs ${
-              activeCat === "All" ? "bg-white text-black font-semibold" : "liquid-glass text-neutral-300"
-            }`}
-          >
-            All Topics
-          </Link>
-          {BLOG_CATEGORIES.map((c) => (
+        {sp.subscribed === "1" ? (
+          <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-200">
+            Subscription confirmed! You will receive Karvion Technologies engineering briefings.
+          </div>
+        ) : null}
+        {sp.unsubscribed === "1" ? (
+          <div className="p-4 rounded-2xl bg-white/5 border border-white/15 text-xs text-neutral-300">
+            You have been unsubscribed from Karvion Technologies newsletter emails.
+          </div>
+        ) : null}
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-2">
             <Link
-              key={c}
-              href={`/blog/?category=${encodeURIComponent(c)}`}
+              href="/blog/"
               className={`px-3.5 py-1.5 rounded-full text-xs ${
-                activeCat === c ? "bg-white text-black font-semibold" : "liquid-glass text-neutral-300 hover:text-white"
+                activeCat === "All" ? "bg-white text-black font-semibold" : "liquid-glass text-neutral-300"
               }`}
             >
-              {c}
+              All Topics
             </Link>
-          ))}
+            {BLOG_CATEGORIES.map((c) => (
+              <Link
+                key={c}
+                href={`/blog/?category=${encodeURIComponent(c)}`}
+                className={`px-3.5 py-1.5 rounded-full text-xs ${
+                  activeCat === c ? "bg-white text-black font-semibold" : "liquid-glass text-neutral-300 hover:text-white"
+                }`}
+              >
+                {c}
+              </Link>
+            ))}
+          </div>
+          <a
+            href="/rss.xml"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs font-mono-tech text-[#89AACC] hover:text-white shrink-0"
+          >
+            <Rss className="w-3.5 h-3.5" /> RSS Feed
+          </a>
         </div>
 
         {posts.length === 0 ? (

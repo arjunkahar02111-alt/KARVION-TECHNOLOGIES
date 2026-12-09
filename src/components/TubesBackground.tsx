@@ -94,8 +94,9 @@ export function TubesBackground({
 
     const width = Math.max(container.clientWidth, 1);
     const height = Math.max(container.clientHeight, 1);
+    const maxDpr = width < 768 ? 1.25 : 1.75;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.setSize(width, height, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.25;
@@ -241,10 +242,14 @@ export function TubesBackground({
     resizeObserver.observe(container);
 
     let rafId = 0;
+    let isVisible = true;
+    let isTabVisible = typeof document !== "undefined" ? !document.hidden : true;
     const startMs = performance.now();
     const targetWorld = new THREE.Vector3();
+    const lightTarget = new THREE.Vector3();
 
     const renderFrame = () => {
+      rafId = 0;
       const elapsed = (performance.now() - startMs) * 0.001;
 
       if (!reduceMotion && !pointerActive) {
@@ -265,7 +270,8 @@ export function TubesBackground({
       pointLights.forEach((light, i) => {
         light.color.lerp(targetLightColors[i], 0.08);
         if (i === 0) {
-          light.position.lerp(new THREE.Vector3(worldX, worldY, 4.2), 0.12);
+          lightTarget.set(worldX, worldY, 4.2);
+          light.position.lerp(lightTarget, 0.12);
           light.intensity = 44 + clickPulse * 35;
         }
       });
@@ -311,16 +317,50 @@ export function TubesBackground({
 
       renderer.render(scene, camera);
 
-      if (!reduceMotion) {
+      if (!reduceMotion && isVisible && isTabVisible) {
         rafId = requestAnimationFrame(renderFrame);
       }
     };
+
+    const startLoopIfActive = () => {
+      if (!reduceMotion && isVisible && isTabVisible && rafId === 0) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
+    };
+
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        isVisible = entry.isIntersecting;
+        if (isVisible) {
+          startLoopIfActive();
+        } else if (rafId !== 0) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { threshold: 0.02 }
+    );
+    intersectionObserver.observe(container);
+
+    const onVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      if (isTabVisible) startLoopIfActive();
+      else if (rafId !== 0) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     renderFrame();
     setIsLoaded(true);
 
     return () => {
       cancelAnimationFrame(rafId);
+      intersectionObserver.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       resizeObserver.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
       container.removeEventListener("pointerleave", onPointerLeave);

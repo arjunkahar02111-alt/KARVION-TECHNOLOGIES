@@ -1345,6 +1345,11 @@ export const INITIAL_EMAIL_TEMPLATES = [
     body: "Hello {{requesterName}},\n\nYour support ticket {{ticketNumber}} ('{{subject}}') has been logged in category {{category}}.\n\nKarvion Support Team",
   },
   {
+    key: "ticket_admin_alert",
+    subject: "[New Ticket {{ticketNumber}}] {{category}} — {{requesterName}}",
+    body: "A new support ticket was submitted.\nTicket: {{ticketNumber}}\nRequester: {{requesterName}} ({{email}})\nCategory: {{category}}\nSubject: {{subject}}\n\nReview in Admin Console: {{adminUrl}}",
+  },
+  {
     key: "ticket_update",
     subject: "Update on Ticket {{ticketNumber}} — Karvion Technologies",
     body: "Hello {{requesterName}},\n\nYour ticket {{ticketNumber}} has been updated to status: {{status}}.\n\nLatest response:\n{{message}}\n\nKarvion Support Team",

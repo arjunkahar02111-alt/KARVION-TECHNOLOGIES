@@ -114,6 +114,38 @@ export function SiteShell({
     return <>{children}</>;
   }
 
+  if (config.maintenanceMode) {
+    return (
+      <div className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center px-6">
+        <div className="liquid-glass-strong rounded-3xl p-8 sm:p-10 border border-white/15 max-w-lg text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto text-[#89AACC]">
+            <Shield className="w-5 h-5" />
+          </div>
+          <div className="text-[11px] font-mono-tech uppercase tracking-widest text-[#89AACC]">
+            SCHEDULED MAINTENANCE
+          </div>
+          <h1 className="text-3xl font-display italic text-white">{config.companyName}</h1>
+          <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
+            Our public web platform is undergoing scheduled maintenance and security updates. Active clients and
+            urgent enquiries can reach our engineering team directly at{" "}
+            <a href={`mailto:${config.officialEmail}`} className="text-[#89AACC] hover:underline">
+              {config.officialEmail}
+            </a>
+            .
+          </p>
+          <div className="pt-2">
+            <Link
+              href="/admin/"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/5 border border-white/15 text-xs text-neutral-300 hover:text-white"
+            >
+              Operator Sign-In →
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const navItems = [
     { label: "Services", href: "/services/" },
     { label: "VPS & Cloud", href: "/vps-cloud/" },
@@ -164,10 +196,14 @@ export function SiteShell({
         <header className="fixed top-0 left-0 right-0 z-50 px-4 md:px-8 pt-4 md:pt-5 pointer-events-none">
           <PillNav
             logo={
-              <span className="w-7 h-7 rounded-full accent-gradient p-[1.5px] flex items-center justify-center">
-                <span className="w-full h-full rounded-full bg-[#0a0a0a] flex items-center justify-center font-mono-tech text-xs font-bold text-[#89AACC]">
-                  K
-                </span>
+              <span className="w-8 h-8 rounded-full p-[1px] bg-gradient-to-tr from-[#4e85bf]/80 via-[#06b6d4]/70 to-[#89aacc]/80 flex items-center justify-center shadow-[0_0_12px_rgba(56,189,248,0.3)]">
+                <img
+                  src="/images/karvion-logo.png"
+                  alt="Karvion Technologies"
+                  width={32}
+                  height={32}
+                  className="w-full h-full rounded-full object-cover pointer-events-none"
+                />
               </span>
             }
             logoHref="/"
@@ -331,11 +367,15 @@ export function SiteShell({
           <div className="max-w-[1200px] mx-auto px-6 md:px-10">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
               <div className="lg:col-span-4 space-y-4">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-full accent-gradient p-[1.5px] flex items-center justify-center">
-                    <span className="w-full h-full rounded-full bg-[#0a0a0a] flex items-center justify-center font-mono-tech text-xs font-bold text-[#89AACC]">
-                      K
-                    </span>
+                <div className="flex items-center gap-3">
+                  <span className="w-10 h-10 rounded-full p-[1px] bg-gradient-to-tr from-[#4e85bf]/80 via-[#06b6d4]/70 to-[#89aacc]/80 flex items-center justify-center shadow-[0_0_14px_rgba(56,189,248,0.28)] shrink-0">
+                    <img
+                      src="/images/karvion-logo.png"
+                      alt="Karvion Technologies"
+                      width={40}
+                      height={40}
+                      className="w-full h-full rounded-full object-cover"
+                    />
                   </span>
                   <span className="font-display italic text-2xl text-white">Karvion Technologies</span>
                 </div>
