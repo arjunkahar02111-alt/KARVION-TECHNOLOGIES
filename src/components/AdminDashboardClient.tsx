@@ -13,9 +13,12 @@ import {
   LifeBuoy,
   Lock,
   LogOut,
+  Mail,
   Play,
   Plus,
+  RefreshCw,
   Search,
+  Send,
   Settings,
   Shield,
   Trash2,
@@ -111,6 +114,39 @@ export function AdminDashboardClient() {
   const [newUser, setNewUser] = useState({ email: "", fullName: "", password: "", role: "EDITOR" });
   const [userFeedback, setUserFeedback] = useState("");
   const [smtpStatus, setSmtpStatus] = useState<{ configured: boolean; host: string | null; port: number; userMasked: string | null; adminNotificationEmail: string } | null>(null);
+  const [crmMail, setCrmMail] = useState<{
+    inbox: {
+      configured: boolean;
+      host: string | null;
+      userMasked: string | null;
+      totalInbox: number;
+      messages: Array<{
+        uid: number;
+        fromName: string;
+        fromEmail: string;
+        replyToEmail: string;
+        subject: string;
+        date: string;
+        preview: string;
+        seen: boolean;
+        referenceCode: string | null;
+      }>;
+      error?: string;
+    };
+    logs: Array<Record<string, string>>;
+    storage?: { isVercelTmp?: boolean };
+  } | null>(null);
+  const [inboxSyncing, setInboxSyncing] = useState(false);
+  const [replyComposer, setReplyComposer] = useState<{
+    key: string;
+    enquiryId?: string;
+    toEmail: string;
+    recipientName: string;
+    subject: string;
+    message: string;
+  } | null>(null);
+  const [replySending, setReplySending] = useState(false);
+  const [crmMailFeedback, setCrmMailFeedback] = useState("");
   const [testEmailTo, setTestEmailTo] = useState("");
   const [testEmailMsg, setTestEmailMsg] = useState("");
   const [pwdForm, setPwdForm] = useState({ currentPassword: "", newPassword: "", confirmPassword: "" });
@@ -121,15 +157,28 @@ export function AdminDashboardClient() {
   const [newProject, setNewProject] = useState({ slug: "", title: "", subtitle: "", category: "Cloud & Infrastructure", description: "", problemStatement: "", solutionProvided: "" });
   const [newPost, setNewPost] = useState({ slug: "", title: "", subtitle: "", category: "Cybersecurity", excerpt: "", body: "" });
 
+  const loadCrmMail = useCallback(async () => {
+    setInboxSyncing(true);
+    try {
+      const res = await fetch("/api/admin/crm-mail/");
+      if (res.ok) {
+        setCrmMail((await res.json()).data);
+      }
+    } finally {
+      setInboxSyncing(false);
+    }
+  }, []);
+
   const loadAll = useCallback(async (role?: string) => {
     const canManageUsers = role === "SUPER_ADMIN" || role === "ADMIN";
-    const [ovRes, enqRes, tktRes, cmsRes, usrRes, smtpRes] = await Promise.all([
+    const [ovRes, enqRes, tktRes, cmsRes, usrRes, smtpRes, mailRes] = await Promise.all([
       fetch("/api/admin/overview/"),
       fetch("/api/admin/enquiries/"),
       fetch("/api/admin/tickets/"),
       fetch("/api/admin/cms/"),
       canManageUsers ? fetch("/api/admin/users/") : Promise.resolve(null),
       fetch("/api/admin/email-test/"),
+      fetch("/api/admin/crm-mail/"),
     ]);
     if (ovRes.ok) setOverview((await ovRes.json()).data);
     if (enqRes.ok) setEnquiries((await enqRes.json()).data);
@@ -137,6 +186,7 @@ export function AdminDashboardClient() {
     if (cmsRes.ok) setCms((await cmsRes.json()).data);
     if (usrRes && usrRes.ok) setTeamUsers((await usrRes.json()).data);
     if (smtpRes.ok) setSmtpStatus((await smtpRes.json()).data);
+    if (mailRes.ok) setCrmMail((await mailRes.json()).data);
   }, []);
 
   useEffect(() => {
@@ -420,7 +470,209 @@ export function AdminDashboardClient() {
 
         {/* TAB 2: ENQUIRY CRM */}
         {tab === "enquiries" && (
-          <div className="space-y-5">
+          <div className="space-y-6">
+            {/* Client Mail & Inbox Sync Status */}
+            <div className="liquid-glass rounded-3xl p-5 border border-white/10 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Mail className="w-4 h-4 text-[#89AACC]" />
+                    <h2 className="text-sm sm:text-base font-semibold text-white">
+                      Business Mailbox Sync &amp; Client Mail ({smtpStatus?.adminNotificationEmail || "admin@karviontechnologies.in"})
+                    </h2>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono-tech border ${
+                        crmMail?.inbox?.configured && !crmMail?.inbox?.error
+                          ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                          : "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                      }`}
+                    >
+                      {crmMail?.inbox?.configured
+                        ? crmMail.inbox.error
+                          ? "IMAP Check Needed"
+                          : `Inbox Live (${crmMail.inbox.totalInbox} messages)`
+                        : "SMTP/IMAP Pending Env"}
+                    </span>
+                  </div>
+                  <p className="text-xs text-neutral-400">
+                    Client form submissions email <span className="text-neutral-200 font-mono-tech">admin@karviontechnologies.in</span> and sync here even across Vercel serverless cold starts.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={loadCrmMail}
+                  disabled={inboxSyncing}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full liquid-glass text-xs text-[#89AACC] hover:text-white cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${inboxSyncing ? "animate-spin" : ""}`} />
+                  {inboxSyncing ? "Syncing Inbox..." : "Sync Client Inbox"}
+                </button>
+              </div>
+
+              {crmMail?.storage?.isVercelTmp ? (
+                <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-200 leading-relaxed">
+                  Serverless /tmp storage detected: local SQLite rows reset between cold starts. Use <strong>Sync Client Inbox</strong> above to view and import any client enquiry emails sent to <span className="font-mono-tech">admin@karviontechnologies.in</span>, or connect a persistent external <span className="font-mono-tech">DATABASE_URL</span>.
+                </div>
+              ) : null}
+
+              {crmMailFeedback ? (
+                <div className="p-3 rounded-xl bg-white/5 border border-[#89AACC]/30 text-xs text-[#89AACC]">
+                  {crmMailFeedback}
+                </div>
+              ) : null}
+
+              {crmMail?.inbox?.error ? (
+                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-xs text-red-300">
+                  Inbox Sync Note: {crmMail.inbox.error} (Verify <span className="font-mono-tech">SMTP_HOST=smtpout.secureserver.net</span>, <span className="font-mono-tech">SMTP_USER</span>, and <span className="font-mono-tech">SMTP_PASS</span> in Vercel Environment Variables.)
+                </div>
+              ) : null}
+
+              {/* Synced Inbox Emails */}
+              {crmMail?.inbox?.messages && crmMail.inbox.messages.length > 0 ? (
+                <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                  {crmMail.inbox.messages.map((msg) => {
+                    const compKey = `inbox-${msg.uid}`;
+                    return (
+                      <div key={msg.uid} className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2 text-xs">
+                              <span className="font-semibold text-white">{msg.fromName}</span>
+                              {msg.replyToEmail ? (
+                                <a href={`mailto:${msg.replyToEmail}`} className="font-mono-tech text-[11px] text-[#89AACC] hover:underline">
+                                  &lt;{msg.replyToEmail}&gt;
+                                </a>
+                              ) : null}
+                              {msg.referenceCode ? (
+                                <span className="px-2 py-0.5 rounded-full bg-[#89AACC]/15 text-[#89AACC] font-mono-tech text-[10px]">
+                                  {msg.referenceCode}
+                                </span>
+                              ) : null}
+                            </div>
+                            <div className="text-xs font-medium text-neutral-100 mt-0.5">{msg.subject}</div>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                if (!msg.replyToEmail) return;
+                                setCrmMailFeedback("");
+                                const res = await fetch("/api/admin/crm-mail/", {
+                                  method: "POST",
+                                  headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify({
+                                    action: "import",
+                                    fromName: msg.fromName,
+                                    fromEmail: msg.replyToEmail,
+                                    subject: msg.subject,
+                                    preview: msg.preview,
+                                    date: msg.date,
+                                  }),
+                                });
+                                const d = await res.json();
+                                if (res.ok && d.ok) {
+                                  setCrmMailFeedback(
+                                    d.data?.alreadyExists
+                                      ? `Already tracked under ${d.data.referenceCode}.`
+                                      : `Imported client mail as CRM Lead ${d.data?.referenceCode}!`
+                                  );
+                                  loadAll(user.role);
+                                } else {
+                                  setCrmMailFeedback(d.error?.message || "Could not import email.");
+                                }
+                              }}
+                              className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] text-white cursor-pointer"
+                            >
+                              + Import Lead
+                            </button>
+                            {msg.replyToEmail ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setReplyComposer({
+                                    key: compKey,
+                                    toEmail: msg.replyToEmail,
+                                    recipientName: msg.fromName,
+                                    subject: msg.subject.startsWith("Re:") ? msg.subject : `Re: ${msg.subject}`,
+                                    message: "",
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full accent-gradient text-black font-semibold text-[11px] cursor-pointer"
+                              >
+                                <Send className="w-3 h-3" /> Reply
+                              </button>
+                            ) : null}
+                          </div>
+                        </div>
+                        {msg.preview ? (
+                          <p className="text-[11px] text-neutral-400 line-clamp-2">{msg.preview}</p>
+                        ) : null}
+                        {replyComposer?.key === compKey ? (
+                          <div className="pt-2 border-t border-white/10 space-y-2">
+                            <input
+                              type="text"
+                              value={replyComposer.subject}
+                              onChange={(e) => setReplyComposer({ ...replyComposer, subject: e.target.value })}
+                              placeholder="Email Subject"
+                              className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white"
+                            />
+                            <textarea
+                              rows={3}
+                              value={replyComposer.message}
+                              onChange={(e) => setReplyComposer({ ...replyComposer, message: e.target.value })}
+                              placeholder={`Write reply to ${replyComposer.toEmail}...`}
+                              className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                            />
+                            <div className="flex gap-2">
+                              <button
+                                type="button"
+                                disabled={replySending}
+                                onClick={async () => {
+                                  if (!replyComposer.message.trim()) return;
+                                  setReplySending(true);
+                                  setCrmMailFeedback("");
+                                  try {
+                                    const res = await fetch("/api/admin/enquiries/reply/", {
+                                      method: "POST",
+                                      headers: { "Content-Type": "application/json" },
+                                      body: JSON.stringify(replyComposer),
+                                    });
+                                    const d = await res.json();
+                                    if (res.ok && d.ok && d.data?.sent) {
+                                      setCrmMailFeedback(`HTML email reply delivered to ${replyComposer.toEmail}!`);
+                                      setReplyComposer(null);
+                                      loadAll(user.role);
+                                    } else if (res.ok && d.ok) {
+                                      setCrmMailFeedback(`Reply queued/logged (${d.data?.error || "SMTP not connected"}).`);
+                                    } else {
+                                      setCrmMailFeedback(d.error?.message || "Reply failed.");
+                                    }
+                                  } finally {
+                                    setReplySending(false);
+                                  }
+                                }}
+                                className="px-4 py-1.5 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer disabled:opacity-50"
+                              >
+                                {replySending ? "Sending..." : "Send Email Reply"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setReplyComposer(null)}
+                                className="px-3 py-1.5 rounded-full bg-white/10 text-xs text-neutral-300 cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
+
             <div className="flex flex-wrap gap-3 items-center justify-between">
               <div className="flex flex-wrap gap-2 items-center">
                 <input
@@ -459,12 +711,22 @@ export function AdminDashboardClient() {
                   const id = String(enq.id);
                   const notes = (enq.notes as Array<Record<string, string>>) || [];
                   const lead = computeLeadScore(enq);
+                  const enqEmail = String(enq.email || "");
+                  const enqRef = String(enq.reference_code || "");
+                  const phone = [enq.phone_country_code, enq.phone_number].filter(Boolean).join(" ").trim();
+                  const matchingLogs = (crmMail?.logs || []).filter(
+                    (l) =>
+                      (l.recipient_email && l.recipient_email.toLowerCase() === enqEmail.toLowerCase()) ||
+                      (l.subject && enqRef && l.subject.includes(enqRef))
+                  );
+                  const compKey = `enq-${id}`;
+
                   return (
                     <div key={id} className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
                       <div className="flex flex-wrap items-start justify-between gap-4">
                         <div>
                           <div className="flex flex-wrap items-center gap-2 text-xs font-mono-tech text-[#89AACC] mb-1">
-                            <span>{String(enq.reference_code)}</span>
+                            <span>{enqRef}</span>
                             <span>·</span>
                             <span>{String(enq.kind)}</span>
                             <span>·</span>
@@ -472,14 +734,55 @@ export function AdminDashboardClient() {
                             <span className={`px-2 py-0.5 rounded-full text-[10px] border ${lead.cls}`}>
                               Lead Score: {lead.score} ({lead.label})
                             </span>
+                            {matchingLogs.slice(0, 2).map((ml) => (
+                              <span
+                                key={ml.id}
+                                className={`px-2 py-0.5 rounded-full text-[10px] border ${
+                                  ml.status === "SENT"
+                                    ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                                    : "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                                }`}
+                                title={ml.detail || ml.subject}
+                              >
+                                {ml.template_key === "enquiry_admin_alert" ? "Admin Mail" : "Client Mail"}: {ml.status}
+                              </span>
+                            ))}
                           </div>
                           <h3 className="text-lg font-semibold text-white">{String(enq.project_title)}</h3>
-                          <p className="text-xs text-neutral-400">
-                            {String(enq.full_name)} ({String(enq.organization_name || "Individual")}) · {String(enq.email)} · Service: {String(enq.required_service)}
+                          <p className="text-xs text-neutral-400 flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span>{String(enq.full_name)} ({String(enq.organization_name || "Individual")})</span>
+                            <span>·</span>
+                            <a href={`mailto:${enqEmail}`} className="text-[#89AACC] font-mono-tech hover:underline">
+                              {enqEmail}
+                            </a>
+                            {phone ? (
+                              <>
+                                <span>·</span>
+                                <span className="font-mono-tech text-neutral-300">{phone}</span>
+                              </>
+                            ) : null}
+                            <span>·</span>
+                            <span>Service: {String(enq.required_service)}</span>
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setReplyComposer({
+                                key: compKey,
+                                enquiryId: id,
+                                toEmail: enqEmail,
+                                recipientName: String(enq.full_name || "Client"),
+                                subject: `Re: [${enqRef}] ${String(enq.project_title || "Your Enquiry")} — Karvion Technologies`,
+                                message: "",
+                              })
+                            }
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer"
+                          >
+                            <Send className="w-3 h-3" /> Email Client
+                          </button>
                           <select
                             value={String(enq.status)}
                             onChange={async (e) => {
@@ -488,7 +791,7 @@ export function AdminDashboardClient() {
                                 headers: { "Content-Type": "application/json" },
                                 body: JSON.stringify({ id, status: e.target.value }),
                               });
-                              loadAll();
+                              loadAll(user.role);
                             }}
                             className="bg-[#141414] border border-white/20 rounded-full px-3 py-1.5 text-xs text-white"
                           >
@@ -500,7 +803,7 @@ export function AdminDashboardClient() {
                             type="button"
                             onClick={async () => {
                               await fetch(`/api/admin/enquiries/?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-                              loadAll();
+                              loadAll(user.role);
                             }}
                             className="p-2 rounded-full bg-red-500/10 text-red-300 hover:bg-red-500/20 cursor-pointer"
                             title="Delete enquiry"
@@ -519,6 +822,71 @@ export function AdminDashboardClient() {
                         <span>Timeline: {String(enq.expected_timeline || "Unspecified")}</span>
                         <span>Channel: {String(enq.preferred_channel)}</span>
                       </div>
+
+                      {/* Inline Reply to Client via Email */}
+                      {replyComposer?.key === compKey ? (
+                        <div className="p-4 rounded-2xl bg-black/40 border border-[#89AACC]/30 space-y-2.5">
+                          <div className="text-xs font-mono-tech text-[#89AACC]">
+                            Sending HTML Email to {replyComposer.toEmail} (Reply-To: admin@karviontechnologies.in)
+                          </div>
+                          <input
+                            type="text"
+                            value={replyComposer.subject}
+                            onChange={(e) => setReplyComposer({ ...replyComposer, subject: e.target.value })}
+                            placeholder="Subject"
+                            className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                          />
+                          <textarea
+                            rows={3}
+                            value={replyComposer.message}
+                            onChange={(e) => setReplyComposer({ ...replyComposer, message: e.target.value })}
+                            placeholder="Write your engineering response to the client..."
+                            className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                          />
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              disabled={replySending}
+                              onClick={async () => {
+                                if (!replyComposer.message.trim()) return;
+                                setReplySending(true);
+                                setCrmMailFeedback("");
+                                try {
+                                  const res = await fetch("/api/admin/enquiries/reply/", {
+                                    method: "POST",
+                                    headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify(replyComposer),
+                                  });
+                                  const d = await res.json();
+                                  if (res.ok && d.ok && d.data?.sent) {
+                                    setCrmMailFeedback(`HTML email delivered to ${replyComposer.toEmail}!`);
+                                    setReplyComposer(null);
+                                    loadAll(user.role);
+                                  } else if (res.ok && d.ok) {
+                                    setCrmMailFeedback(`Email logged/not delivered (${d.data?.error || "SMTP offline"}).`);
+                                    setReplyComposer(null);
+                                    loadAll(user.role);
+                                  } else {
+                                    setCrmMailFeedback(d.error?.message || "Failed to send reply.");
+                                  }
+                                } finally {
+                                  setReplySending(false);
+                                }
+                              }}
+                              className="px-4 py-1.5 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer disabled:opacity-50"
+                            >
+                              {replySending ? "Sending..." : "Send HTML Email"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setReplyComposer(null)}
+                              className="px-3 py-1.5 rounded-full bg-white/10 text-xs text-neutral-300 cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : null}
 
                       {/* Internal Notes */}
                       <div className="pt-3 border-t border-white/10 space-y-2">
@@ -546,7 +914,7 @@ export function AdminDashboardClient() {
                                 body: JSON.stringify({ id, noteText: noteInputs[id] }),
                               });
                               setNoteInputs({ ...noteInputs, [id]: "" });
-                              loadAll();
+                              loadAll(user.role);
                             }}
                             className="px-4 py-1.5 rounded-full bg-white text-black font-semibold text-xs cursor-pointer"
                           >
@@ -559,6 +927,35 @@ export function AdminDashboardClient() {
                 })}
               </div>
             )}
+
+            {/* Client Mail Dispatch History inside CRM */}
+            {crmMail?.logs && crmMail.logs.length > 0 ? (
+              <div className="liquid-glass rounded-3xl p-5 border border-white/10 space-y-3">
+                <h3 className="text-sm font-semibold text-white">Recent Client Mail Dispatch History</h3>
+                <div className="space-y-1.5 text-xs max-h-56 overflow-y-auto">
+                  {crmMail.logs.slice(0, 15).map((l) => (
+                    <div key={l.id} className="p-2.5 rounded-xl bg-white/[0.025] flex flex-wrap items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <span
+                          className={`font-mono-tech text-[10px] mr-2 px-2 py-0.5 rounded-full ${
+                            l.status === "SENT"
+                              ? "bg-emerald-500/15 text-emerald-300"
+                              : "bg-amber-500/15 text-amber-300"
+                          }`}
+                        >
+                          {l.status}
+                        </span>
+                        <span className="text-white">{l.subject}</span>
+                        <span className="text-[#89AACC] font-mono-tech ml-2">→ {l.recipient_email}</span>
+                      </div>
+                      <span className="text-neutral-500 font-mono-tech text-[10px]">
+                        {l.created_at?.slice(0, 19).replace("T", " ")}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </div>
         )}
 

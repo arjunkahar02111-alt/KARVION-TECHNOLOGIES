@@ -55,10 +55,13 @@ function buildCoolHtmlEmail(opts: {
   if (vars.fullName) detailEntries.push(["Client Name", vars.fullName]);
   if (vars.requesterName) detailEntries.push(["Requester", vars.requesterName]);
   if (vars.organization) detailEntries.push(["Organization", vars.organization]);
+  if (vars.clientType) detailEntries.push(["Client Type", vars.clientType]);
   if (vars.email) detailEntries.push(["Client Email", vars.email]);
+  if (vars.phone) detailEntries.push(["Phone", vars.phone]);
   if (vars.requiredService) detailEntries.push(["Service Scope", vars.requiredService]);
   if (vars.projectTitle) detailEntries.push(["Project Title", vars.projectTitle]);
   if (vars.estimatedBudget) detailEntries.push(["Estimated Budget", vars.estimatedBudget]);
+  if (vars.expectedTimeline) detailEntries.push(["Expected Timeline", vars.expectedTimeline]);
   if (vars.category) detailEntries.push(["Category", vars.category]);
   if (vars.status) detailEntries.push(["Status", vars.status]);
   if (vars.preferredChannel) detailEntries.push(["Preferred Channel", vars.preferredChannel]);
@@ -195,8 +198,15 @@ export async function sendTemplatedEmail(
     .get(templateKey) as { subject: string; body: string } | undefined;
 
   const cfg = getSiteConfig();
-  const subject = tpl ? interpolate(tpl.subject, variables) : `Notification — ${cfg.companyName}`;
-  const text = tpl ? interpolate(tpl.body, variables) : JSON.stringify(variables, null, 2);
+  const subject = tpl ? interpolate(tpl.subject, variables) : variables.subject || `Notification — ${cfg.companyName}`;
+  let text = tpl ? interpolate(tpl.body, variables) : variables.message || JSON.stringify(variables, null, 2);
+  if (
+    templateKey === "enquiry_admin_alert" &&
+    variables.projectDescription &&
+    !text.includes(variables.projectDescription)
+  ) {
+    text = `${text}\n\nClient Message:\n${variables.projectDescription}`;
+  }
 
   const host = (process.env.SMTP_HOST || "").trim();
   const user = (process.env.SMTP_USER || "").trim();
@@ -210,7 +220,7 @@ export async function sendTemplatedEmail(
       ? process.env.ADMIN_NOTIFICATION_EMAIL.trim()
       : recipientEmail;
 
-  const from = process.env.EMAIL_FROM || `${cfg.companyName} <${user || cfg.officialEmail}>`;
+  const from = (process.env.EMAIL_FROM || "").trim() || `${cfg.companyName} <${user || cfg.officialEmail}>`;
   const replyTo = options?.replyTo || cfg.officialEmail;
 
   const html = buildCoolHtmlEmail({

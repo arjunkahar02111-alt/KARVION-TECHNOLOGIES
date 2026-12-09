@@ -105,7 +105,7 @@ export async function POST(req: Request) {
         ? "consultation_acknowledgement"
         : "enquiry_acknowledgement";
 
-  await sendTemplatedEmail(tplKey, parsed.data.email, {
+  const clientMailRes = await sendTemplatedEmail(tplKey, parsed.data.email, {
     referenceCode: created.referenceCode,
     fullName: parsed.data.fullName,
     projectTitle: parsed.data.projectTitle,
@@ -114,21 +114,41 @@ export async function POST(req: Request) {
     preferredChannel: parsed.data.preferredChannel,
   });
 
-  await sendTemplatedEmail(
+  const phoneFormatted = [parsed.data.phoneCountryCode, parsed.data.phoneNumber].filter(Boolean).join(" ").trim() || "Not provided";
+  const adminTargetEmail = (process.env.ADMIN_NOTIFICATION_EMAIL || cfg.officialEmail || "admin@karviontechnologies.in").trim();
+
+  const adminMailRes = await sendTemplatedEmail(
     "enquiry_admin_alert",
-    cfg.officialEmail,
+    adminTargetEmail,
     {
       referenceCode: created.referenceCode,
       fullName: parsed.data.fullName,
       organization: parsed.data.organizationName || "Individual",
+      clientType: parsed.data.clientType,
       email: parsed.data.email,
+      phone: phoneFormatted,
       projectTitle: parsed.data.projectTitle,
       requiredService: parsed.data.requiredService,
       estimatedBudget: parsed.data.estimatedBudget || "Not specified",
-      adminUrl: `${cfg.domain}/admin/`,
+      expectedTimeline: parsed.data.expectedTimeline || "Not specified",
+      preferredChannel: parsed.data.preferredChannel,
+      projectDescription: parsed.data.projectDescription,
+      adminUrl: `${cfg.domain.replace(/\/$/, "")}/admin/`,
     },
     { replyTo: parsed.data.email }
   );
 
-  return NextResponse.json({ ok: true, data: created }, { status: 201 });
+  return NextResponse.json(
+    {
+      ok: true,
+      data: {
+        ...created,
+        emailDispatch: {
+          adminAlertSent: Boolean(adminMailRes.sent),
+          clientAckSent: Boolean(clientMailRes.sent),
+        },
+      },
+    },
+    { status: 201 }
+  );
 }

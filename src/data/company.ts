@@ -1354,7 +1354,12 @@ export const INITIAL_EMAIL_TEMPLATES = [
   {
     key: "enquiry_admin_alert",
     subject: "[New Enquiry {{referenceCode}}] {{requiredService}} — {{fullName}}",
-    body: "New enquiry submitted.\nReference: {{referenceCode}}\nClient: {{fullName}} ({{organization}})\nEmail: {{email}}\nService: {{requiredService}}\nBudget: {{estimatedBudget}}\n\nReview in Admin CRM: {{adminUrl}}",
+    body: "New client enquiry submitted.\nReference: {{referenceCode}}\nClient: {{fullName}} ({{organization}})\nClient Type: {{clientType}}\nEmail: {{email}}\nPhone: {{phone}}\nService: {{requiredService}}\nBudget: {{estimatedBudget}}\nTimeline: {{expectedTimeline}}\nPreferred Channel: {{preferredChannel}}\n\nProject / Message:\n{{projectDescription}}\n\nReview in Admin CRM: {{adminUrl}}",
+  },
+  {
+    key: "crm_client_reply",
+    subject: "{{subject}}",
+    body: "Hello {{fullName}},\n\n{{message}}\n\nBest regards,\nKarvion Technologies\nadmin@karviontechnologies.in",
   },
   {
     key: "consultation_acknowledgement",
