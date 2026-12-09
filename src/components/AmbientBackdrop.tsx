@@ -40,7 +40,32 @@ export function AmbientBackdrop({ variant = "default" }: { variant?: "default" |
       <span className="ambient-mote bottom-[24%] left-[26%]" style={{ animationDelay: "4.5s" }} />
       <span className="ambient-mote bottom-[18%] right-[22%]" style={{ animationDelay: "1.4s" }} />
       <span className="ambient-mote top-[64%] right-[10%]" style={{ animationDelay: "5.2s" }} />
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/65 via-transparent to-[#0a0a0a]/65" />
+      {/* Minimal geometric orbital ring in corner whitespace */}
+      <svg
+        viewBox="0 0 240 240"
+        className="hidden sm:block absolute top-10 right-[6%] w-48 h-48 opacity-[0.14] animate-orbit-slow text-[#89AACC]"
+        fill="none"
+      >
+        <circle cx="120" cy="120" r="108" stroke="currentColor" strokeWidth="0.75" strokeDasharray="4 10" />
+        <circle cx="120" cy="120" r="76" stroke="rgba(139,92,246,0.7)" strokeWidth="0.75" strokeDasharray="18 14" />
+        <circle cx="120" cy="12" r="2.5" fill="#06b6d4" />
+      </svg>
+      <svg
+        viewBox="0 0 200 200"
+        className="hidden md:block absolute bottom-8 left-[5%] w-40 h-40 opacity-[0.11] animate-orbit-reverse text-[#4E85BF]"
+        fill="none"
+      >
+        <circle cx="100" cy="100" r="88" stroke="currentColor" strokeWidth="0.75" strokeDasharray="3 12" />
+        <circle cx="100" cy="12" r="2" fill="#8b5cf6" />
+      </svg>
+      {/* Subtle horizontal light streak */}
+      <div
+        className="backdrop-streak absolute top-[32%] left-0 w-72 h-px"
+        style={{
+          background: "linear-gradient(90deg, transparent, rgba(137,170,204,0.45), rgba(6,182,212,0.5), transparent)",
+        }}
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/30 via-transparent to-[#0a0a0a]/30" />
     </div>
   );
 }

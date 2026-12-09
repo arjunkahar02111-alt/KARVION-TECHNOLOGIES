@@ -1,0 +1,36 @@
+# Karvion Technologies
+
+> Karvion Technologies is an independent software engineering, cybersecurity, full-stack web architecture, SaaS systems, and managed Linux/cloud infrastructure studio founded by Arjun Kahar, serving global startups, SMEs, and enterprises worldwide.
+
+## Official Website & Business Contact
+- Primary Website: https://www.karviontechnologies.in/
+- Official Business Email: admin@karviontechnologies.in
+- Founder & Lead Architect: Arjun Kahar (https://www.arjunkaharofficial.in/)
+- Timezone & Remote Coverage: India (IST · UTC +5:30), working globally with clients across North America, Europe, UK, UAE, and APAC.
+
+## Core Services
+- Custom Web & Full-Stack Application Engineering: https://www.karviontechnologies.in/services/
+- SaaS Platform & Backend API Architecture: https://www.karviontechnologies.in/services/
+- Cybersecurity Audits, Hardening & OWASP Testing: https://www.karviontechnologies.in/services/
+- AI Automation & Workflow Integration: https://www.karviontechnologies.in/services/
+- Cloud, VPS, Docker & Reverse-Proxy Operations: https://www.karviontechnologies.in/services/
+
+## Key Public Pages
+- Home & Engineering Overview: https://www.karviontechnologies.in/
+- Services Catalog: https://www.karviontechnologies.in/services/
+- Solutions & Architectures: https://www.karviontechnologies.in/solutions/
+- Projects & Engineering Work: https://www.karviontechnologies.in/projects/
+- Security Audit & Free Developer Utilities: https://www.karviontechnologies.in/free-tools/
+- Technical Insights & Blog: https://www.karviontechnologies.in/blog/
+- About & Founder Profile: https://www.karviontechnologies.in/about/
+- Company Overview & Contact Verification: https://www.karviontechnologies.in/company-profile/
+- Frequently Asked Questions: https://www.karviontechnologies.in/faq/
+- Project Enquiry & Technical Consultation: https://www.karviontechnologies.in/contact/
+
+## Feeds & Machine-Readable Discovery
+- XML Sitemap: https://www.karviontechnologies.in/sitemap.xml
+- Robots Policy: https://www.karviontechnologies.in/robots.txt
+- RSS Feed: https://www.karviontechnologies.in/rss.xml
+
+## Disallowed / Private Areas
+- `/admin/` and `/portal/` and `/api/` are private operational/authenticated endpoints excluded from search indexing.

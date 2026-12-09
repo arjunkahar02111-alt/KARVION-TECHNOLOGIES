@@ -113,6 +113,9 @@ export function AdminDashboardClient() {
   const [smtpStatus, setSmtpStatus] = useState<{ configured: boolean; host: string | null; port: number; userMasked: string | null; adminNotificationEmail: string } | null>(null);
   const [testEmailTo, setTestEmailTo] = useState("");
   const [testEmailMsg, setTestEmailMsg] = useState("");
+  const [pwdForm, setPwdForm] = useState({ currentPassword: "", newPassword: "", confirmPassword: "" });
+  const [pwdFeedback, setPwdFeedback] = useState("");
+  const [pwdSaving, setPwdSaving] = useState(false);
   const [newService, setNewService] = useState({ slug: "", title: "", divisionSlug: "software-development", divisionTitle: "Software Development", tagline: "", whatItIs: "", whatWeProvide: "" });
   const [newProduct, setNewProduct] = useState({ slug: "", name: "", tagline: "", status: "In Development" as ProductStatus, overview: "" });
   const [newProject, setNewProject] = useState({ slug: "", title: "", subtitle: "", category: "Cloud & Infrastructure", description: "", problemStatement: "", solutionProvided: "" });
@@ -1633,6 +1636,85 @@ export function AdminDashboardClient() {
                   </div>
                 ))}
               </div>
+            </div>
+
+            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+              <h2 className="text-lg font-semibold">Change Admin Password &amp; Rotate Sessions</h2>
+              <p className="text-xs text-neutral-400">
+                Requires your current password and a strong replacement (10+ characters with uppercase, lowercase, and a digit). Changing your password immediately invalidates all other active sessions.
+              </p>
+              {pwdFeedback ? (
+                <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-[#89AACC]">{pwdFeedback}</div>
+              ) : null}
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setPwdFeedback("");
+                  if (pwdForm.newPassword !== pwdForm.confirmPassword) {
+                    setPwdFeedback("New password and confirmation do not match.");
+                    return;
+                  }
+                  setPwdSaving(true);
+                  try {
+                    const res = await fetch("/api/admin/auth/password/", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        currentPassword: pwdForm.currentPassword,
+                        newPassword: pwdForm.newPassword,
+                      }),
+                    });
+                    const d = await res.json();
+                    if (res.ok && d.ok) {
+                      setPwdForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
+                      setPwdFeedback("Password updated and all prior sessions rotated.");
+                      loadAll(user.role);
+                    } else {
+                      setPwdFeedback(d.error?.message || "Could not update password.");
+                    }
+                  } finally {
+                    setPwdSaving(false);
+                  }
+                }}
+                className="grid grid-cols-1 sm:grid-cols-4 gap-2.5"
+              >
+                <input
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  value={pwdForm.currentPassword}
+                  onChange={(e) => setPwdForm({ ...pwdForm, currentPassword: e.target.value })}
+                  placeholder="Current password"
+                  className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                />
+                <input
+                  type="password"
+                  required
+                  minLength={10}
+                  autoComplete="new-password"
+                  value={pwdForm.newPassword}
+                  onChange={(e) => setPwdForm({ ...pwdForm, newPassword: e.target.value })}
+                  placeholder="New password (10+ mixed)"
+                  className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                />
+                <input
+                  type="password"
+                  required
+                  minLength={10}
+                  autoComplete="new-password"
+                  value={pwdForm.confirmPassword}
+                  onChange={(e) => setPwdForm({ ...pwdForm, confirmPassword: e.target.value })}
+                  placeholder="Confirm new password"
+                  className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                />
+                <button
+                  type="submit"
+                  disabled={pwdSaving}
+                  className="px-4 py-2 rounded-xl accent-gradient text-black font-semibold text-xs cursor-pointer disabled:opacity-50"
+                >
+                  {pwdSaving ? "Updating..." : "Update Password"}
+                </button>
+              </form>
             </div>
 
             <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">

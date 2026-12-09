@@ -508,6 +508,56 @@ body {
   }
 }
 
+@keyframes orbit-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbit-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes streak-glide {
+  0% {
+    transform: translateX(-35%) translateY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.55;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateX(135%) translateY(0);
+    opacity: 0;
+  }
+}
+
+.animate-orbit-slow {
+  animation: orbit-slow 46s linear infinite;
+  will-change: transform;
+}
+
+.animate-orbit-reverse {
+  animation: orbit-reverse 62s linear infinite;
+  will-change: transform;
+}
+
+.backdrop-streak {
+  animation: streak-glide 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 :focus-visible {
   outline: 2px solid #89aacc;
   outline-offset: 2px;
@@ -535,7 +585,10 @@ body {
   .typing-caret,
   .aurora-orb-float,
   .aurora-orb-glow,
-  .aurora-swirl {
+  .aurora-swirl,
+  .animate-orbit-slow,
+  .animate-orbit-reverse,
+  .backdrop-streak {
     animation: none !important;
   }
   .lightbeam-btn,

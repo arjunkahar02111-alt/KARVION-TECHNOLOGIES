@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { CursorAura } from "@/components/CursorAura";
+import { AmbientBackdrop } from "@/components/AmbientBackdrop";
 import { PillNav } from "@/components/PillNav";
 import { LiveBottomTimer } from "@/components/RollingCounter";
 import type { SiteConfig } from "@/lib/types";
@@ -345,7 +346,8 @@ export function SiteShell({
 
         {/* Enterprise Footer */}
         <footer className="relative w-full bg-[#0a0a0a] text-white border-t border-white/10 pt-16 pb-14 overflow-hidden">
-          <div className="w-full overflow-hidden whitespace-nowrap mb-14 py-4 border-y border-white/10" aria-hidden="true">
+          <AmbientBackdrop variant="subtle" />
+          <div className="relative z-10 w-full overflow-hidden whitespace-nowrap mb-14 py-4 border-y border-white/10" aria-hidden="true">
             <div className="animate-marquee items-center gap-8 font-display italic text-2xl sm:text-4xl text-neutral-400">
               {[0, 1].map((dup) => (
                 <React.Fragment key={dup}>
@@ -364,7 +366,7 @@ export function SiteShell({
             </div>
           </div>
 
-          <div className="max-w-[1200px] mx-auto px-6 md:px-10">
+          <div className="relative z-10 max-w-[1200px] mx-auto px-6 md:px-10">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
               <div className="lg:col-span-4 space-y-4">
                 <div className="flex items-center gap-3">

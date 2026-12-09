@@ -59,6 +59,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, data: { referenceCode: "KT-ENQ-FILTERED" } });
   }
 
+  // Short-window duplicate submission prevention (same sender + project title within 2 minutes)
+  const dedupKey = `enq-dup:${parsed.data.email.toLowerCase()}:${parsed.data.projectTitle.toLowerCase()}`;
+  if (!checkRateLimit(dedupKey, 1, 2 * 60 * 1000)) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: {
+          code: "DUPLICATE_ENQUIRY",
+          message: "This enquiry was just submitted. Please wait a couple of minutes before resubmitting.",
+        },
+      },
+      { status: 409 }
+    );
+  }
+
   const created = createEnquiry({
     kind: parsed.data.kind,
     fullName: parsed.data.fullName,

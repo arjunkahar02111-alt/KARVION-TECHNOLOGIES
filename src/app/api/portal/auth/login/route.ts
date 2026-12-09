@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { authenticatePortalUser, checkRateLimit, getClientIp, PORTAL_COOKIE } from "@/lib/auth";
+import { authenticatePortalUser, checkRateLimit, getClientIp, PORTAL_COOKIE, verifySameOrigin } from "@/lib/auth";
 
 const PortalLoginSchema = z.object({
   email: z.string().email(),
@@ -8,6 +8,12 @@ const PortalLoginSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json(
+      { ok: false, error: { code: "CSRF_FORBIDDEN", message: "Forbidden cross-origin request." } },
+      { status: 403 }
+    );
+  }
   if (process.env.ENABLE_CLIENT_PORTAL !== "true") {
     return NextResponse.json(
       { ok: false, error: { code: "CLIENT_PORTAL_DISABLED", message: "Client Portal is currently disabled." } },

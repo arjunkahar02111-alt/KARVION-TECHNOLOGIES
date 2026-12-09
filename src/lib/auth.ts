@@ -9,13 +9,20 @@ const PORTAL_COOKIE_NAME = "karvion_portal_session";
 const ADMIN_ROLES = new Set(["SUPER_ADMIN", "ADMIN", "EDITOR"]);
 const RATE_LIMIT_MAP = new Map<string, { count: number; resetAt: number }>();
 
-interface SignedSessionPayload {
+const MAX_FAILED_ATTEMPTS = 4;
+const LOCKOUT_MINUTES = 15;
+const ABSOLUTE_SESSION_MS = 1000 * 60 * 60 * 12; // 12 hours
+const IDLE_TIMEOUT_MS = 1000 * 60 * 45; // 45 minutes inactivity timeout
+
+export interface SignedSessionPayload {
   sid: string;
   uid: string;
   email: string;
   fullName: string;
   role: string;
   totpEnabled: boolean;
+  iat: number;
+  lastActive: number;
   exp: number;
 }
 
@@ -23,13 +30,13 @@ function getSessionSecret(): string {
   return process.env.SESSION_SECRET || "karvion-dev-ip-salt";
 }
 
-function signSessionToken(payload: SignedSessionPayload): string {
+export function signSessionToken(payload: SignedSessionPayload): string {
   const body = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
   const sig = crypto.createHmac("sha256", getSessionSecret()).update(body).digest("base64url");
   return `${body}.${sig}`;
 }
 
-function verifySignedSessionToken(token: string): SignedSessionPayload | null {
+export function verifySignedSessionToken(token: string): SignedSessionPayload | null {
   const parts = token.split(".");
   if (parts.length !== 2) return null;
   const [body, sig] = parts;
@@ -44,11 +51,26 @@ function verifySignedSessionToken(token: string): SignedSessionPayload | null {
 
   try {
     const parsed = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as SignedSessionPayload;
-    if (!parsed || typeof parsed.exp !== "number" || parsed.exp <= Date.now()) return null;
+    const now = Date.now();
+    if (!parsed || typeof parsed.exp !== "number" || parsed.exp <= now) return null;
+    if (typeof parsed.lastActive === "number" && now - parsed.lastActive > IDLE_TIMEOUT_MS) return null;
     if (!parsed.uid || !parsed.email || !parsed.role) return null;
     return parsed;
   } catch {
     return null;
+  }
+}
+
+export function verifySameOrigin(req: Request): boolean {
+  const origin = req.headers.get("origin");
+  const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
+  if (!origin) return true; // same-origin navigation/non-browser client
+  if (!host) return false;
+  try {
+    const originHost = new URL(origin).host.toLowerCase();
+    return originHost === host.toLowerCase();
+  } catch {
+    return false;
   }
 }
 
@@ -72,6 +94,38 @@ export function getClientIp(req: Request): string {
   const xff = req.headers.get("x-forwarded-for");
   if (xff) return xff.split(",")[0].trim();
   return req.headers.get("x-real-ip") || "127.0.0.1";
+}
+
+export function issueAdminSessionForUser(
+  user: { id: string; email: string; fullName: string; role: string; totpEnabled: boolean },
+  ip: string,
+  userAgent: string
+) {
+  const sessionId = crypto.randomUUID();
+  const now = Date.now();
+  const expMs = now + ABSOLUTE_SESSION_MS;
+  const expiresAt = new Date(expMs).toISOString();
+
+  const signedToken = signSessionToken({
+    sid: sessionId,
+    uid: user.id,
+    email: user.email,
+    fullName: user.fullName,
+    role: user.role,
+    totpEnabled: user.totpEnabled,
+    iat: now,
+    lastActive: now,
+    exp: expMs,
+  });
+  const tokenHash = crypto.createHash("sha256").update(signedToken).digest("hex");
+
+  getDb()
+    .prepare(
+      "INSERT INTO sessions (id, user_id, token_hash, ip_address, user_agent, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+    )
+    .run(sessionId, user.id, tokenHash, ip, userAgent.slice(0, 200), expiresAt, new Date(now).toISOString());
+
+  return { sessionId, token: signedToken, expiresAt };
 }
 
 export async function authenticateAdmin(
@@ -101,35 +155,57 @@ export async function authenticateAdmin(
 
   if (!user) {
     logAudit(null, "LOGIN_FAILED_UNKNOWN_EMAIL", "User", normalized, undefined, ip);
-    return { ok: false as const, reason: "Invalid credentials." };
+    return { ok: false as const, status: 401 as const, reason: "Invalid credentials." };
   }
 
   if (!ADMIN_ROLES.has(user.role)) {
-    logAudit(user.id, "LOGIN_DENIED_NON_ADMIN_ROLE", "User", user.id, { role: user.role }, ip);
-    return { ok: false as const, reason: "This account does not have administrator console permissions." };
+    logAudit(user.id, "SUSPICIOUS_ACCESS_NON_ADMIN_ROLE", "User", user.id, { role: user.role }, ip);
+    return { ok: false as const, status: 403 as const, reason: "This account does not have administrator permissions." };
   }
 
   if (user.locked_until && new Date(user.locked_until).getTime() > Date.now()) {
-    return { ok: false as const, reason: "Account temporarily locked due to repeated failed attempts." };
+    logAudit(user.id, "LOGIN_BLOCKED_LOCKED_ACCOUNT", "User", user.id, undefined, ip);
+    return {
+      ok: false as const,
+      status: 423 as const,
+      locked: true as const,
+      reason: `Account temporarily locked for ${LOCKOUT_MINUTES} minutes due to ${MAX_FAILED_ATTEMPTS} failed login attempts.`,
+    };
   }
 
   const valid = await bcrypt.compare(password, user.password_hash);
   if (!valid) {
     const nextAttempts = (user.failed_attempts || 0) + 1;
-    const lockedUntil = nextAttempts >= 5 ? new Date(Date.now() + 15 * 60 * 1000).toISOString() : null;
+    const isNowLocked = nextAttempts >= MAX_FAILED_ATTEMPTS;
+    const lockedUntil = isNowLocked ? new Date(Date.now() + LOCKOUT_MINUTES * 60 * 1000).toISOString() : null;
     db.prepare("UPDATE users SET failed_attempts = ?, locked_until = ? WHERE id = ?").run(
       nextAttempts,
       lockedUntil,
       user.id
     );
-    logAudit(user.id, "LOGIN_FAILED_BAD_PASSWORD", "User", user.id, { attempts: nextAttempts }, ip);
-    return { ok: false as const, reason: "Invalid credentials." };
+    logAudit(
+      user.id,
+      isNowLocked ? "LOGIN_ACCOUNT_LOCKED" : "LOGIN_FAILED_BAD_PASSWORD",
+      "User",
+      user.id,
+      { attempts: nextAttempts, maxAttempts: MAX_FAILED_ATTEMPTS },
+      ip
+    );
+    return {
+      ok: false as const,
+      status: isNowLocked ? (423 as const) : (401 as const),
+      locked: isNowLocked,
+      reason: isNowLocked
+        ? `Too many failed login attempts (${MAX_FAILED_ATTEMPTS}). Account locked for ${LOCKOUT_MINUTES} minutes.`
+        : `Invalid credentials. ${MAX_FAILED_ATTEMPTS - nextAttempts} attempt(s) remaining before temporary lockout.`,
+    };
   }
 
   if (user.totp_enabled === 1 && user.totp_secret) {
     if (!totpCode || !totpCode.trim()) {
       return {
         ok: false as const,
+        status: 401 as const,
         mfaRequired: true as const,
         reason: "Enter the 6-digit code from your authenticator app.",
       };
@@ -138,42 +214,37 @@ export async function authenticateAdmin(
       logAudit(user.id, "LOGIN_FAILED_BAD_TOTP", "User", user.id, undefined, ip);
       return {
         ok: false as const,
+        status: 401 as const,
         mfaRequired: true as const,
         reason: "Invalid authenticator code.",
       };
     }
   }
 
-  const sessionId = crypto.randomUUID();
-  const now = new Date();
-  const expMs = now.getTime() + 1000 * 60 * 60 * 12;
-  const expiresAt = new Date(expMs).toISOString();
-
-  const signedToken = signSessionToken({
-    sid: sessionId,
-    uid: user.id,
-    email: user.email,
-    fullName: user.full_name,
-    role: user.role,
-    totpEnabled: user.totp_enabled === 1,
-    exp: expMs,
-  });
-  const tokenHash = crypto.createHash("sha256").update(signedToken).digest("hex");
-
   db.prepare("UPDATE users SET failed_attempts = 0, locked_until = NULL, last_login_at = ? WHERE id = ?").run(
-    now.toISOString(),
+    new Date().toISOString(),
     user.id
   );
-  db.prepare(
-    "INSERT INTO sessions (id, user_id, token_hash, ip_address, user_agent, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
-  ).run(sessionId, user.id, tokenHash, ip, userAgent.slice(0, 200), expiresAt, now.toISOString());
 
-  logAudit(user.id, "LOGIN_SUCCESS", "Session", user.id, { mfa: user.totp_enabled === 1 }, ip);
+  // Rotate into a fresh session on every authentication (prevents session fixation)
+  const issued = issueAdminSessionForUser(
+    {
+      id: user.id,
+      email: user.email,
+      fullName: user.full_name,
+      role: user.role,
+      totpEnabled: user.totp_enabled === 1,
+    },
+    ip,
+    userAgent
+  );
+
+  logAudit(user.id, "LOGIN_SUCCESS", "Session", issued.sessionId, { mfa: user.totp_enabled === 1 }, ip);
 
   return {
     ok: true as const,
-    token: signedToken,
-    expiresAt,
+    token: issued.token,
+    expiresAt: issued.expiresAt,
     user: {
       id: user.id,
       email: user.email,
@@ -192,13 +263,13 @@ export async function getAdminSession() {
   const verified = verifySignedSessionToken(token);
   if (!verified || !ADMIN_ROLES.has(verified.role)) return null;
 
-  // Check local DB revocation/active status if present in this container
   try {
     const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
     const row = getDb()
-      .prepare("SELECT revoked_at FROM sessions WHERE token_hash = ?")
-      .get(tokenHash) as { revoked_at: string | null } | undefined;
+      .prepare("SELECT revoked_at, expires_at FROM sessions WHERE token_hash = ?")
+      .get(tokenHash) as { revoked_at: string | null; expires_at: string } | undefined;
     if (row && row.revoked_at) return null;
+    if (row && new Date(row.expires_at).getTime() <= Date.now()) return null;
 
     const userRow = getDb()
       .prepare("SELECT is_active, totp_enabled FROM users WHERE id = ?")
@@ -237,16 +308,34 @@ export async function authenticatePortalUser(email: string, password: string, ip
         password_hash: string;
         full_name: string;
         role: string;
+        failed_attempts: number;
+        locked_until: string | null;
       }
     | undefined;
 
   if (!user) return { ok: false as const, reason: "Invalid client portal credentials." };
+  if (user.locked_until && new Date(user.locked_until).getTime() > Date.now()) {
+    return { ok: false as const, reason: "Portal account temporarily locked due to repeated failed attempts." };
+  }
+
   const valid = await bcrypt.compare(password, user.password_hash);
-  if (!valid) return { ok: false as const, reason: "Invalid client portal credentials." };
+  if (!valid) {
+    const nextAttempts = (user.failed_attempts || 0) + 1;
+    const lockedUntil =
+      nextAttempts >= MAX_FAILED_ATTEMPTS ? new Date(Date.now() + LOCKOUT_MINUTES * 60 * 1000).toISOString() : null;
+    db.prepare("UPDATE users SET failed_attempts = ?, locked_until = ? WHERE id = ?").run(
+      nextAttempts,
+      lockedUntil,
+      user.id
+    );
+    return { ok: false as const, reason: "Invalid client portal credentials." };
+  }
+
+  db.prepare("UPDATE users SET failed_attempts = 0, locked_until = NULL WHERE id = ?").run(user.id);
 
   const sessionId = crypto.randomUUID();
-  const now = new Date();
-  const expMs = now.getTime() + 1000 * 60 * 60 * 12;
+  const now = Date.now();
+  const expMs = now + ABSOLUTE_SESSION_MS;
   const expiresAt = new Date(expMs).toISOString();
 
   const signedToken = signSessionToken({
@@ -256,15 +345,17 @@ export async function authenticatePortalUser(email: string, password: string, ip
     fullName: user.full_name,
     role: user.role,
     totpEnabled: false,
+    iat: now,
+    lastActive: now,
     exp: expMs,
   });
   const tokenHash = crypto.createHash("sha256").update(signedToken).digest("hex");
 
   db.prepare(
     "INSERT INTO sessions (id, user_id, token_hash, ip_address, user_agent, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
-  ).run(sessionId, user.id, tokenHash, ip, userAgent.slice(0, 200), expiresAt, now.toISOString());
+  ).run(sessionId, user.id, tokenHash, ip, userAgent.slice(0, 200), expiresAt, new Date(now).toISOString());
 
-  logAudit(user.id, "PORTAL_LOGIN_SUCCESS", "Session", user.id, { role: user.role }, ip);
+  logAudit(user.id, "PORTAL_LOGIN_SUCCESS", "Session", sessionId, { role: user.role }, ip);
 
   return {
     ok: true as const,
@@ -285,9 +376,10 @@ export async function getPortalSession() {
   try {
     const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
     const row = getDb()
-      .prepare("SELECT revoked_at FROM sessions WHERE token_hash = ?")
-      .get(tokenHash) as { revoked_at: string | null } | undefined;
+      .prepare("SELECT revoked_at, expires_at FROM sessions WHERE token_hash = ?")
+      .get(tokenHash) as { revoked_at: string | null; expires_at: string } | undefined;
     if (row && row.revoked_at) return null;
+    if (row && new Date(row.expires_at).getTime() <= Date.now()) return null;
   } catch {
     // allow verified stateless token on serverless cold instance
   }
@@ -309,6 +401,12 @@ export async function revokeCurrentSession() {
   getDb()
     .prepare("UPDATE sessions SET revoked_at = ? WHERE token_hash = ?")
     .run(new Date().toISOString(), tokenHash);
+}
+
+export function revokeAllUserSessions(userId: string) {
+  getDb()
+    .prepare("UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL")
+    .run(new Date().toISOString(), userId);
 }
 
 export async function revokePortalSession() {

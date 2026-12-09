@@ -90,7 +90,7 @@ export const FOUNDER_PROFILE = {
   role: "Founder & Lead Full-Stack / Cybersecurity Architect",
   location: "India (IST · UTC +5:30)",
   website: "https://www.arjunkaharofficial.in/",
-  email: "kahararjun537@gmail.com",
+  email: "admin@karviontechnologies.in",
   bio: "Full-Stack Developer, System Architect, and Cybersecurity Practitioner specializing in modern Next.js/TypeScript web platforms, scalable backend APIs, Linux/Docker cloud infrastructure, and OWASP security auditing.",
   philosophy:
     "Code is poetry written in logic. Every system should balance clean architecture, security-first engineering, and effortless user experience.",

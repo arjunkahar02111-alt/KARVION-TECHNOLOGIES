@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getAdminSession, getClientIp } from "@/lib/auth";
+import { getAdminSession, getClientIp, verifySameOrigin } from "@/lib/auth";
 import {
   addEnquiryNote,
   deleteEnquiry,
@@ -25,6 +25,9 @@ export async function GET(req: Request) {
 }
 
 export async function PATCH(req: Request) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ ok: false, error: { message: "Forbidden cross-origin request." } }, { status: 403 });
+  }
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ ok: false }, { status: 401 });
 
@@ -43,6 +46,9 @@ export async function PATCH(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ ok: false, error: { message: "Forbidden cross-origin request." } }, { status: 403 });
+  }
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ ok: false }, { status: 401 });
 

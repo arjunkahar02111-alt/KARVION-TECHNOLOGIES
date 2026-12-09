@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getAdminSession, getClientIp } from "@/lib/auth";
+import { getAdminSession, getClientIp, verifySameOrigin } from "@/lib/auth";
 import { createTeamUser, listUsersForAdmin, logAudit, setTeamUserActive } from "@/lib/db";
 
 const CreateUserSchema = z.object({
@@ -25,6 +25,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ ok: false, error: { message: "Forbidden cross-origin request." } }, { status: 403 });
+  }
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ ok: false }, { status: 401 });
   if (session.role !== "SUPER_ADMIN" && session.role !== "ADMIN") {
@@ -50,6 +53,9 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ ok: false, error: { message: "Forbidden cross-origin request." } }, { status: 403 });
+  }
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ ok: false }, { status: 401 });
   if (session.role !== "SUPER_ADMIN" && session.role !== "ADMIN") {

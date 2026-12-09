@@ -30,10 +30,6 @@ export function buildMetadata(opts: {
     description: opts.description,
     alternates: {
       canonical,
-      languages: {
-        en: canonical,
-        "x-default": canonical,
-      },
     },
     robots: opts.noindex
       ? { index: false, follow: false }

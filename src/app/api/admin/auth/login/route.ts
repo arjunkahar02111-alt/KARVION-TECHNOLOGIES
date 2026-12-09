@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { ADMIN_COOKIE_NAME, authenticateAdmin, checkRateLimit, getClientIp } from "@/lib/auth";
+import { ADMIN_COOKIE_NAME, authenticateAdmin, checkRateLimit, getClientIp, verifySameOrigin } from "@/lib/auth";
 
 const LoginSchema = z.object({
   email: z.string().email(),
@@ -9,10 +9,14 @@ const LoginSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ ok: false, error: { code: "FORBIDDEN", message: "Cross-origin login rejected." } }, { status: 403 });
+  }
+
   const ip = getClientIp(req);
-  if (!checkRateLimit(`admin-login:${ip}`, 15, 15 * 60 * 1000)) {
+  if (!checkRateLimit(`admin-login:${ip}`, 25, 15 * 60 * 1000)) {
     return NextResponse.json(
-      { ok: false, error: { code: "RATE_LIMITED", message: "Too many login attempts. Wait 15 minutes." } },
+      { ok: false, error: { code: "RATE_LIMITED", message: "Too many login attempts from this network. Wait 15 minutes." } },
       { status: 429 }
     );
   }
@@ -35,13 +39,18 @@ export async function POST(req: Request) {
   );
   if (!auth.ok) {
     const mfaRequired = "mfaRequired" in auth && auth.mfaRequired;
+    const locked = "locked" in auth && auth.locked;
     return NextResponse.json(
       {
         ok: false,
         mfaRequired: Boolean(mfaRequired),
-        error: { code: mfaRequired ? "MFA_REQUIRED" : "UNAUTHORIZED", message: auth.reason },
+        locked: Boolean(locked),
+        error: {
+          code: locked ? "ACCOUNT_LOCKED" : mfaRequired ? "MFA_REQUIRED" : "UNAUTHORIZED",
+          message: auth.reason,
+        },
       },
-      { status: 401 }
+      { status: auth.status }
     );
   }
 
