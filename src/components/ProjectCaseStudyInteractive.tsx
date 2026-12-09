@@ -27,7 +27,7 @@ function buildProjectBlueprint(project: ProjectItem): BlueprintNode[] {
         role: "Terminates TLS 1.3, enforces payload size caps, and forwards clean client IP headers.",
         tech: tech.find((t) => t.toLowerCase().includes("nginx")) || "Nginx / TLS 1.3",
         control: "Strict request body bounds & HSTS enforcement",
-        samplePayload: "GET /v1/telemetry/usage HTTP/2\nAuthorization: Bearer kv_live_9f8a...c31\nX-Forwarded-Proto: https",
+        samplePayload: "GET /v1/telemetry/usage HTTP/2\nAuthorization: Bearer <scoped-api-token>\nX-Forwarded-Proto: https",
       },
       {
         id: "auth",

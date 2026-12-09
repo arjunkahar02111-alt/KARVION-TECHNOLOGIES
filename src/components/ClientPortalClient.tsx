@@ -40,7 +40,7 @@ export function ClientPortalClient() {
     fetch("/api/portal/auth/me/")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (d?.ok) {
+        if (d?.ok && d?.data?.user) {
           setUser(d.data.user);
           loadWorkspace();
         }
@@ -115,7 +115,7 @@ export function ClientPortalClient() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="ClientPortal!2026"
+              placeholder="Enter portal password"
               className="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white"
             />
           </div>

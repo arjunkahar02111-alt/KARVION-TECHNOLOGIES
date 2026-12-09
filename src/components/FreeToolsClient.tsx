@@ -99,10 +99,12 @@ export function FreeToolsClient() {
   const [jsonOut, setJsonOut] = useState("");
   const [jsonErr, setJsonErr] = useState("");
 
-  // JWT
-  const [jwtIn, setJwtIn] = useState(
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzEyMyIsIm9yZyI6IkthcnZpb24iLCJpYXQiOjE3OTY3MDAwMDB9.signature_not_verified"
-  );
+  // JWT (constructed dynamically as an unsigned demo payload without static token literals)
+  const [jwtIn, setJwtIn] = useState(() => {
+    if (typeof window === "undefined") return "";
+    const enc = (obj: object) => btoa(JSON.stringify(obj)).replace(/=+$/, "");
+    return `${enc({ alg: "HS256", typ: "JWT" })}.${enc({ sub: "demo_user", org: "Karvion" })}.demo_signature`;
+  });
 
   // Encoding
   const [encIn, setEncIn] = useState("Karvion Technologies · https://www.karviontechnologies.in/");

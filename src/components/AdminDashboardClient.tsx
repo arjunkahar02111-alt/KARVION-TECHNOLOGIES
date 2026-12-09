@@ -118,20 +118,21 @@ export function AdminDashboardClient() {
   const [newProject, setNewProject] = useState({ slug: "", title: "", subtitle: "", category: "Cloud & Infrastructure", description: "", problemStatement: "", solutionProvided: "" });
   const [newPost, setNewPost] = useState({ slug: "", title: "", subtitle: "", category: "Cybersecurity", excerpt: "", body: "" });
 
-  const loadAll = useCallback(async () => {
+  const loadAll = useCallback(async (role?: string) => {
+    const canManageUsers = role === "SUPER_ADMIN" || role === "ADMIN";
     const [ovRes, enqRes, tktRes, cmsRes, usrRes, smtpRes] = await Promise.all([
       fetch("/api/admin/overview/"),
       fetch("/api/admin/enquiries/"),
       fetch("/api/admin/tickets/"),
       fetch("/api/admin/cms/"),
-      fetch("/api/admin/users/"),
+      canManageUsers ? fetch("/api/admin/users/") : Promise.resolve(null),
       fetch("/api/admin/email-test/"),
     ]);
     if (ovRes.ok) setOverview((await ovRes.json()).data);
     if (enqRes.ok) setEnquiries((await enqRes.json()).data);
     if (tktRes.ok) setTickets((await tktRes.json()).data);
     if (cmsRes.ok) setCms((await cmsRes.json()).data);
-    if (usrRes.ok) setTeamUsers((await usrRes.json()).data);
+    if (usrRes && usrRes.ok) setTeamUsers((await usrRes.json()).data);
     if (smtpRes.ok) setSmtpStatus((await smtpRes.json()).data);
   }, []);
 
@@ -139,9 +140,9 @@ export function AdminDashboardClient() {
     fetch("/api/admin/auth/me/")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (d?.ok) {
+        if (d?.ok && d?.data?.user) {
           setUser(d.data.user);
-          loadAll();
+          loadAll(d.data.user.role);
         }
       })
       .finally(() => setCheckingAuth(false));
@@ -169,7 +170,7 @@ export function AdminDashboardClient() {
     setLoginPass("");
     setLoginTotp("");
     setMfaPrompt(false);
-    loadAll();
+    loadAll(data.data.user.role);
   };
 
   const handleLogout = async () => {
@@ -1638,9 +1639,9 @@ export function AdminDashboardClient() {
               <h2 className="text-lg font-semibold">External Integration Setup Checklist (Zero-Cost First)</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                 {[
-                  { name: "SMTP Transactional Email", env: "SMTP_HOST, SMTP_USER, SMTP_PASS", status: "Logged to DB until SMTP set", cost: "Free w/ existing mailbox" },
-                  { name: "Google Search Console", env: "GOOGLE_SITE_VERIFICATION or Admin Field", status: cms.config.googleVerification ? "Token Configured" : "Awaiting Verification Token", cost: "Free" },
-                  { name: "Bing Webmaster Tools", env: "BING_SITE_VERIFICATION or Admin Field", status: cms.config.bingVerification ? "Token Configured" : "Awaiting Verification Token", cost: "Free" },
+                  { name: "SMTP Transactional Email", env: "Mail server host, user & credentials in .env", status: smtpStatus?.configured ? "Configured" : "Logged to DB until mail credentials set", cost: "Free w/ existing mailbox" },
+                  { name: "Google Search Console", env: "Verification token in Business Config or env", status: cms.config.googleVerification ? "Token Configured" : "Awaiting Verification Token", cost: "Free" },
+                  { name: "Bing Webmaster Tools", env: "Google Search Console Import or Bing token", status: cms.config.bingVerification ? "Token Configured" : "Import via GSC + Sitemap", cost: "Free" },
                   { name: "Paid LLM Assistant Upgrade", env: "Disabled (Rule/FAQ Zero-Cost Mode Active)", status: "Requires Explicit Approval", cost: "Optional Paid API" },
                 ].map((item) => (
                   <div key={item.name} className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1">
@@ -1689,7 +1690,7 @@ export function AdminDashboardClient() {
                   </div>
                 ) : (
                   <div className="text-amber-300">
-                    Set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, and ADMIN_NOTIFICATION_EMAIL in .env to enable real delivery.
+                    Configure mail server settings and notification inbox in Vercel Environment Variables or .env to enable live delivery.
                   </div>
                 )}
               </div>

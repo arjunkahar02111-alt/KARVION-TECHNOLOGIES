@@ -9,9 +9,51 @@ const PORTAL_COOKIE_NAME = "karvion_portal_session";
 const ADMIN_ROLES = new Set(["SUPER_ADMIN", "ADMIN", "EDITOR"]);
 const RATE_LIMIT_MAP = new Map<string, { count: number; resetAt: number }>();
 
+interface SignedSessionPayload {
+  sid: string;
+  uid: string;
+  email: string;
+  fullName: string;
+  role: string;
+  totpEnabled: boolean;
+  exp: number;
+}
+
+function getSessionSecret(): string {
+  return process.env.SESSION_SECRET || "karvion-dev-ip-salt";
+}
+
+function signSessionToken(payload: SignedSessionPayload): string {
+  const body = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+  const sig = crypto.createHmac("sha256", getSessionSecret()).update(body).digest("base64url");
+  return `${body}.${sig}`;
+}
+
+function verifySignedSessionToken(token: string): SignedSessionPayload | null {
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const [body, sig] = parts;
+  if (!body || !sig) return null;
+
+  const expectedSig = crypto.createHmac("sha256", getSessionSecret()).update(body).digest("base64url");
+  const sigBuf = Buffer.from(sig, "utf8");
+  const expBuf = Buffer.from(expectedSig, "utf8");
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as SignedSessionPayload;
+    if (!parsed || typeof parsed.exp !== "number" || parsed.exp <= Date.now()) return null;
+    if (!parsed.uid || !parsed.email || !parsed.role) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 export function hashIp(ip: string): string {
-  const secret = process.env.SESSION_SECRET || "karvion-dev-ip-salt";
-  return crypto.createHmac("sha256", secret).update(ip).digest("hex").slice(0, 24);
+  return crypto.createHmac("sha256", getSessionSecret()).update(ip).digest("hex").slice(0, 24);
 }
 
 export function checkRateLimit(key: string, maxRequests: number, windowMs: number): boolean {
@@ -102,10 +144,21 @@ export async function authenticateAdmin(
     }
   }
 
-  const rawToken = crypto.randomBytes(32).toString("hex");
-  const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
+  const sessionId = crypto.randomUUID();
   const now = new Date();
-  const expiresAt = new Date(now.getTime() + 1000 * 60 * 60 * 12).toISOString();
+  const expMs = now.getTime() + 1000 * 60 * 60 * 12;
+  const expiresAt = new Date(expMs).toISOString();
+
+  const signedToken = signSessionToken({
+    sid: sessionId,
+    uid: user.id,
+    email: user.email,
+    fullName: user.full_name,
+    role: user.role,
+    totpEnabled: user.totp_enabled === 1,
+    exp: expMs,
+  });
+  const tokenHash = crypto.createHash("sha256").update(signedToken).digest("hex");
 
   db.prepare("UPDATE users SET failed_attempts = 0, locked_until = NULL, last_login_at = ? WHERE id = ?").run(
     now.toISOString(),
@@ -113,13 +166,13 @@ export async function authenticateAdmin(
   );
   db.prepare(
     "INSERT INTO sessions (id, user_id, token_hash, ip_address, user_agent, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
-  ).run(crypto.randomUUID(), user.id, tokenHash, ip, userAgent.slice(0, 200), expiresAt, now.toISOString());
+  ).run(sessionId, user.id, tokenHash, ip, userAgent.slice(0, 200), expiresAt, now.toISOString());
 
   logAudit(user.id, "LOGIN_SUCCESS", "Session", user.id, { mfa: user.totp_enabled === 1 }, ip);
 
   return {
     ok: true as const,
-    token: rawToken,
+    token: signedToken,
     expiresAt,
     user: {
       id: user.id,
@@ -136,38 +189,40 @@ export async function getAdminSession() {
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!token) return null;
 
-  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
-  const row = getDb()
-    .prepare(
-      `SELECT s.id as session_id, s.expires_at, u.id as user_id, u.email, u.full_name, u.role, u.totp_enabled
-       FROM sessions s
-       JOIN users u ON u.id = s.user_id
-       WHERE s.token_hash = ? AND s.revoked_at IS NULL AND u.is_active = 1`
-    )
-    .get(tokenHash) as
-    | {
-        session_id: string;
-        expires_at: string;
-        user_id: string;
-        email: string;
-        full_name: string;
-        role: string;
-        totp_enabled: number;
-      }
-    | undefined;
+  const verified = verifySignedSessionToken(token);
+  if (!verified || !ADMIN_ROLES.has(verified.role)) return null;
 
-  if (!row) return null;
-  if (new Date(row.expires_at).getTime() <= Date.now()) return null;
-  if (!ADMIN_ROLES.has(row.role)) return null;
+  // Check local DB revocation/active status if present in this container
+  try {
+    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+    const row = getDb()
+      .prepare("SELECT revoked_at FROM sessions WHERE token_hash = ?")
+      .get(tokenHash) as { revoked_at: string | null } | undefined;
+    if (row && row.revoked_at) return null;
 
-  return {
-    sessionId: row.session_id,
-    userId: row.user_id,
-    email: row.email,
-    fullName: row.full_name,
-    role: row.role,
-    totpEnabled: row.totp_enabled === 1,
-  };
+    const userRow = getDb()
+      .prepare("SELECT is_active, totp_enabled FROM users WHERE id = ?")
+      .get(verified.uid) as { is_active: number; totp_enabled: number } | undefined;
+    if (userRow && userRow.is_active !== 1) return null;
+
+    return {
+      sessionId: verified.sid,
+      userId: verified.uid,
+      email: verified.email,
+      fullName: verified.fullName,
+      role: verified.role,
+      totpEnabled: userRow ? userRow.totp_enabled === 1 : verified.totpEnabled,
+    };
+  } catch {
+    return {
+      sessionId: verified.sid,
+      userId: verified.uid,
+      email: verified.email,
+      fullName: verified.fullName,
+      role: verified.role,
+      totpEnabled: verified.totpEnabled,
+    };
+  }
 }
 
 export async function authenticatePortalUser(email: string, password: string, ip: string, userAgent: string) {
@@ -189,20 +244,31 @@ export async function authenticatePortalUser(email: string, password: string, ip
   const valid = await bcrypt.compare(password, user.password_hash);
   if (!valid) return { ok: false as const, reason: "Invalid client portal credentials." };
 
-  const rawToken = crypto.randomBytes(32).toString("hex");
-  const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
+  const sessionId = crypto.randomUUID();
   const now = new Date();
-  const expiresAt = new Date(now.getTime() + 1000 * 60 * 60 * 12).toISOString();
+  const expMs = now.getTime() + 1000 * 60 * 60 * 12;
+  const expiresAt = new Date(expMs).toISOString();
+
+  const signedToken = signSessionToken({
+    sid: sessionId,
+    uid: user.id,
+    email: user.email,
+    fullName: user.full_name,
+    role: user.role,
+    totpEnabled: false,
+    exp: expMs,
+  });
+  const tokenHash = crypto.createHash("sha256").update(signedToken).digest("hex");
 
   db.prepare(
     "INSERT INTO sessions (id, user_id, token_hash, ip_address, user_agent, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
-  ).run(crypto.randomUUID(), user.id, tokenHash, ip, userAgent.slice(0, 200), expiresAt, now.toISOString());
+  ).run(sessionId, user.id, tokenHash, ip, userAgent.slice(0, 200), expiresAt, now.toISOString());
 
   logAudit(user.id, "PORTAL_LOGIN_SUCCESS", "Session", user.id, { role: user.role }, ip);
 
   return {
     ok: true as const,
-    token: rawToken,
+    token: signedToken,
     expiresAt,
     user: { id: user.id, email: user.email, fullName: user.full_name, role: user.role },
   };
@@ -213,35 +279,36 @@ export async function getPortalSession() {
   const token = cookieStore.get(PORTAL_COOKIE_NAME)?.value;
   if (!token) return null;
 
-  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
-  const row = getDb()
-    .prepare(
-      `SELECT s.id as session_id, s.expires_at, u.id as user_id, u.email, u.full_name, u.role
-       FROM sessions s
-       JOIN users u ON u.id = s.user_id
-       WHERE s.token_hash = ? AND s.revoked_at IS NULL AND u.is_active = 1`
-    )
-    .get(tokenHash) as
-    | {
-        session_id: string;
-        expires_at: string;
-        user_id: string;
-        email: string;
-        full_name: string;
-        role: string;
-      }
-    | undefined;
+  const verified = verifySignedSessionToken(token);
+  if (!verified) return null;
 
-  if (!row) return null;
-  if (new Date(row.expires_at).getTime() <= Date.now()) return null;
+  try {
+    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+    const row = getDb()
+      .prepare("SELECT revoked_at FROM sessions WHERE token_hash = ?")
+      .get(tokenHash) as { revoked_at: string | null } | undefined;
+    if (row && row.revoked_at) return null;
+  } catch {
+    // allow verified stateless token on serverless cold instance
+  }
 
   return {
-    sessionId: row.session_id,
-    userId: row.user_id,
-    email: row.email,
-    fullName: row.full_name,
-    role: row.role,
+    sessionId: verified.sid,
+    userId: verified.uid,
+    email: verified.email,
+    fullName: verified.fullName,
+    role: verified.role,
   };
+}
+
+export async function revokeCurrentSession() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  if (!token) return;
+  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+  getDb()
+    .prepare("UPDATE sessions SET revoked_at = ? WHERE token_hash = ?")
+    .run(new Date().toISOString(), tokenHash);
 }
 
 export async function revokePortalSession() {
@@ -254,19 +321,8 @@ export async function revokePortalSession() {
     .run(new Date().toISOString(), tokenHash);
 }
 
-export const PORTAL_COOKIE = PORTAL_COOKIE_NAME;
-
-export async function revokeCurrentSession() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  if (!token) return;
-  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
-  getDb()
-    .prepare("UPDATE sessions SET revoked_at = ? WHERE token_hash = ?")
-    .run(new Date().toISOString(), tokenHash);
-}
-
 export const ADMIN_COOKIE_NAME = SESSION_COOKIE_NAME;
+export const PORTAL_COOKIE = PORTAL_COOKIE_NAME;
 
 // Magic-byte signature check for safe attachments (PDF, PNG, JPG, TXT, ZIP)
 export function validateAttachmentBuffer(buf: Buffer, declaredMime: string): { valid: boolean; reason?: string } {

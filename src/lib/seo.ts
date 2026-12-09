@@ -211,17 +211,17 @@ export function runAutomatedSeoAudit() {
       severity: "Medium",
       affectedUrl: "/",
       issueType: "Search Console Verification Pending",
-      description: "GOOGLE_SITE_VERIFICATION token is not configured in Business Settings or environment.",
-      recommendation: "Add your Google Search Console verification token in Admin > Business Config.",
+      description: "Google Search Console verification token is not configured in Business Settings or environment.",
+      recommendation: "Add your Google Search Console verification token in Vercel Environment Variables or Admin Config.",
     });
   }
-  if (!cfg.bingVerification) {
+  if (!cfg.bingVerification && !cfg.googleVerification) {
     issues.push({
       severity: "Low",
       affectedUrl: "/",
       issueType: "Bing Webmaster Verification Pending",
-      description: "BING_SITE_VERIFICATION token is not configured.",
-      recommendation: "Add Bing Webmaster Tools verification meta token for multi-engine discovery.",
+      description: "Neither Google Search Console nor Bing Webmaster verification token is configured yet.",
+      recommendation: "Verify via Google Search Console import + sitemap.xml or add a Bing msvalidate.01 token.",
     });
   }
 
