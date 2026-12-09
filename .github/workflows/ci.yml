@@ -21,9 +21,13 @@ jobs:
       - run: pnpm run typecheck
       - run: pnpm run build
       - name: Run E2E Smoke Verification
+        env:
+          ENABLE_CLIENT_PORTAL: "true"
+          SESSION_SECRET: "ci-verification-secret-only"
         run: |
           pnpm run start &
           SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:3000/api/health/ >/dev/null; then
               break
@@ -31,4 +35,3 @@ jobs:
             sleep 1
           done
           pnpm run test:e2e
-          kill $SERVER_PID || true

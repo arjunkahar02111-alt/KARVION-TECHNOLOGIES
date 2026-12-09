@@ -21,7 +21,7 @@ async function main() {
   await checkRoute("/free-tools/", 200, "Security Headers");
   await checkRoute("/projects/api-management-platform/", 200, "System Topology");
   await checkRoute("/admin/", 200, "Verifying admin session");
-  await checkRoute("/portal/", 200, "Verifying client portal");
+  await checkRoute("/portal/", 200, "Client Portal");
   await checkRoute("/rss.xml", 200, "<rss version=\"2.0\"");
   await checkRoute("/sitemap.xml", 200, "/company-profile/");
   await checkRoute("/robots.txt", 200, "Sitemap:");
@@ -73,7 +73,7 @@ async function main() {
     headers: { Cookie: cookieHeader },
   });
 
-  // Verify Client Portal login, workspace overview, and role isolation from admin APIs
+  // Verify Client Portal login, workspace overview, and role isolation (when enabled) or 403 gate (when disabled)
   const portalLoginRes = await fetch(`${BASE}/api/portal/auth/login/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -82,26 +82,30 @@ async function main() {
       password: process.env.CLIENT_PORTAL_DEMO_PASSWORD || "ClientPortal!2026",
     }),
   });
-  assert.equal(portalLoginRes.status, 200, "Expected seeded client portal login to succeed");
-  const portalCookie = (portalLoginRes.headers.get("set-cookie") || "").split(";")[0];
+  if (process.env.ENABLE_CLIENT_PORTAL === "true") {
+    assert.equal(portalLoginRes.status, 200, "Expected seeded client portal login to succeed");
+    const portalCookie = (portalLoginRes.headers.get("set-cookie") || "").split(";")[0];
 
-  const portalOvRes = await fetch(`${BASE}/api/portal/overview/`, {
-    headers: { Cookie: portalCookie },
-  });
-  assert.equal(portalOvRes.status, 200, "Expected portal overview to return 200");
-  const portalOvData = await portalOvRes.json();
-  assert.ok((portalOvData?.data?.engagements || []).length >= 1, "Expected seeded engagement in portal");
+    const portalOvRes = await fetch(`${BASE}/api/portal/overview/`, {
+      headers: { Cookie: portalCookie },
+    });
+    assert.equal(portalOvRes.status, 200, "Expected portal overview to return 200");
+    const portalOvData = await portalOvRes.json();
+    assert.ok((portalOvData?.data?.engagements || []).length >= 1, "Expected seeded engagement in portal");
 
-  // Client cookie must NOT grant access to admin endpoints
-  const clientToAdmin = await fetch(`${BASE}/api/admin/users/`, {
-    headers: { Cookie: portalCookie },
-  });
-  assert.equal(clientToAdmin.status, 401, "Expected client session to be rejected on admin route");
+    // Client cookie must NOT grant access to admin endpoints
+    const clientToAdmin = await fetch(`${BASE}/api/admin/users/`, {
+      headers: { Cookie: portalCookie },
+    });
+    assert.equal(clientToAdmin.status, 401, "Expected client session to be rejected on admin route");
 
-  await fetch(`${BASE}/api/portal/auth/logout/`, {
-    method: "POST",
-    headers: { Cookie: portalCookie },
-  });
+    await fetch(`${BASE}/api/portal/auth/logout/`, {
+      method: "POST",
+      headers: { Cookie: portalCookie },
+    });
+  } else {
+    assert.equal(portalLoginRes.status, 403, "Expected disabled client portal login to return 403");
+  }
 
   console.log("All Karvion E2E verification checks passed!");
 }
