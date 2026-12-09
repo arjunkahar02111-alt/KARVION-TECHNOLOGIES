@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FOUNDER_PROFILE } from "@/data/company";
 import {
   getAllBlogPosts,
   getAllProducts,
@@ -78,6 +79,20 @@ export function organizationJsonLd() {
     email: cfg.officialEmail,
     description: cfg.tagline,
     areaServed: "Worldwide",
+    founder: {
+      "@type": "Person",
+      name: FOUNDER_PROFILE.name,
+      url: FOUNDER_PROFILE.website,
+      jobTitle: FOUNDER_PROFILE.role,
+      sameAs: [
+        FOUNDER_PROFILE.socials.portfolio,
+        FOUNDER_PROFILE.socials.github,
+        FOUNDER_PROFILE.socials.x,
+        FOUNDER_PROFILE.socials.instagram,
+        FOUNDER_PROFILE.socials.telegram,
+        FOUNDER_PROFILE.socials.youtube,
+      ],
+    },
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "customer support",

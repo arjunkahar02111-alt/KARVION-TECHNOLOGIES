@@ -470,6 +470,14 @@ export function SiteShell({
             <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono-tech text-neutral-400">
               <p>© {new Date().getFullYear()} {config.companyName}. All rights reserved.</p>
               <div className="flex flex-wrap items-center gap-4">
+                <a
+                  href="https://www.arjunkaharofficial.in/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-neutral-400 hover:text-[#89AACC] transition-colors"
+                >
+                  Lead Architect: Arjun Kahar
+                </a>
                 {config.socialLinks.linkedin ? (
                   <a href={config.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-white">
                     LinkedIn

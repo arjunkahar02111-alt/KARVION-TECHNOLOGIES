@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, CheckCircle2, Globe, Mail, Shield } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { PrintProfileButton } from "@/components/PrintProfileButton";
-import { COMPANY_ABOUT, DELIVERY_PROCESS_STEPS, ENGAGEMENT_MODELS } from "@/data/company";
+import { COMPANY_ABOUT, DELIVERY_PROCESS_STEPS, ENGAGEMENT_MODELS, FOUNDER_PROFILE } from "@/data/company";
 import { SERVICE_DIVISIONS } from "@/data/services";
 import { getSiteConfig } from "@/lib/db";
 import { buildMetadata } from "@/lib/seo";
@@ -158,13 +158,29 @@ export default function CompanyProfilePage() {
             </div>
           </section>
 
-          <footer className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 flex items-start gap-2.5 print:text-black print:border-neutral-400">
-            <Shield className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-            <span>
-              Governance &amp; Authorization Policy: All penetration testing, security auditing, and reverse
-              engineering engagements are performed strictly under signed written authorization, agreed scope, and
-              lawful research guidelines.
-            </span>
+          <footer className="space-y-3">
+            <div className="p-4 rounded-2xl bg-white/[0.025] border border-white/10 text-xs text-neutral-300 flex flex-wrap items-center justify-between gap-2 print:text-black print:border-neutral-300">
+              <span>
+                <strong className="text-white print:text-black">Lead Architect:</strong> {FOUNDER_PROFILE.name} —{" "}
+                {FOUNDER_PROFILE.role}
+              </span>
+              <a
+                href={FOUNDER_PROFILE.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono-tech text-[#89AACC] hover:underline print:text-black"
+              >
+                arjunkaharofficial.in
+              </a>
+            </div>
+            <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 flex items-start gap-2.5 print:text-black print:border-neutral-400">
+              <Shield className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <span>
+                Governance &amp; Authorization Policy: All penetration testing, security auditing, and reverse
+                engineering engagements are performed strictly under signed written authorization, agreed scope, and
+                lawful research guidelines.
+              </span>
+            </div>
           </footer>
         </article>
       </div>

@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowUpRight, Shield } from "lucide-react";
+import { ArrowUpRight, ExternalLink, Shield, Terminal } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
-import { COMPANY_ABOUT } from "@/data/company";
+import { COMPANY_ABOUT, FOUNDER_PROFILE } from "@/data/company";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
@@ -71,6 +71,64 @@ export default function AboutPage() {
             ))}
           </div>
         </div>
+
+        {/* Founder & Lead Architect Profile */}
+        <section className="liquid-glass-strong rounded-3xl p-6 sm:p-8 border border-white/15 space-y-5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-5">
+            <div>
+              <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC] flex items-center gap-2">
+                <Terminal className="w-3.5 h-3.5" /> Founder &amp; Lead Architect
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-display italic text-white mt-1">
+                {FOUNDER_PROFILE.name}
+              </h2>
+              <p className="text-xs text-neutral-400 mt-0.5">
+                {FOUNDER_PROFILE.role} · {FOUNDER_PROFILE.location}
+              </p>
+            </div>
+            <a
+              href={FOUNDER_PROFILE.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full accent-gradient text-black font-semibold text-xs shrink-0 self-start"
+            >
+              Developer Portfolio <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+
+          <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
+            {FOUNDER_PROFILE.bio}
+          </p>
+          <blockquote className="p-4 rounded-2xl bg-black/45 border border-white/10 text-xs italic text-[#a8c6e5]">
+            &ldquo;{FOUNDER_PROFILE.philosophy}&rdquo;
+          </blockquote>
+
+          <div className="flex flex-wrap gap-2">
+            {FOUNDER_PROFILE.specializations.map((sp) => (
+              <span
+                key={sp}
+                className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono-tech text-neutral-200"
+              >
+                {sp}
+              </span>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap gap-4 pt-2 text-xs text-neutral-400">
+            <a href={FOUNDER_PROFILE.socials.github} target="_blank" rel="noopener noreferrer" className="hover:text-[#89AACC]">
+              GitHub ↗
+            </a>
+            <a href={FOUNDER_PROFILE.socials.x} target="_blank" rel="noopener noreferrer" className="hover:text-[#89AACC]">
+              X / Twitter ↗
+            </a>
+            <a href={FOUNDER_PROFILE.socials.instagram} target="_blank" rel="noopener noreferrer" className="hover:text-[#89AACC]">
+              Instagram ↗
+            </a>
+            <a href={FOUNDER_PROFILE.socials.telegram} target="_blank" rel="noopener noreferrer" className="hover:text-[#89AACC]">
+              Telegram ↗
+            </a>
+          </div>
+        </section>
       </div>
     </div>
   );

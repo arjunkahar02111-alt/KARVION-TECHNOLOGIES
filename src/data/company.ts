@@ -17,9 +17,9 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   businessHours: "Monday – Saturday · 09:30 – 19:00 IST (UTC +5:30) · Global Async Support",
   socialLinks: {
     linkedin: "",
-    github: "",
-    instagram: "",
-    x: "",
+    github: "https://github.com/arjunkahar02111-alt",
+    instagram: "https://www.instagram.com/arjunnn021/",
+    x: "https://x.com/ArjunKahar021",
   },
   maintenanceMode: false,
   announcementText: "",
@@ -83,6 +83,33 @@ export const COMPANY_ABOUT = {
       detail: "Strict adherence to authorization, privacy, and ethical software & security practices.",
     },
   ],
+};
+
+export const FOUNDER_PROFILE = {
+  name: "Arjun Kahar",
+  role: "Founder & Lead Full-Stack / Cybersecurity Architect",
+  location: "India (IST · UTC +5:30)",
+  website: "https://www.arjunkaharofficial.in/",
+  email: "kahararjun537@gmail.com",
+  bio: "Full-Stack Developer, System Architect, and Cybersecurity Practitioner specializing in modern Next.js/TypeScript web platforms, scalable backend APIs, Linux/Docker cloud infrastructure, and OWASP security auditing.",
+  philosophy:
+    "Code is poetry written in logic. Every system should balance clean architecture, security-first engineering, and effortless user experience.",
+  specializations: [
+    "React / Next.js & TypeScript",
+    "Node.js & Python (FastAPI)",
+    "PostgreSQL, Redis & Docker",
+    "Cybersecurity & OWASP Auditing",
+    "Three.js / WebGL & Motion UI",
+    "CI/CD & Linux Server Hardening",
+  ],
+  socials: {
+    portfolio: "https://www.arjunkaharofficial.in/",
+    github: "https://github.com/arjunkahar02111-alt",
+    x: "https://x.com/ArjunKahar021",
+    instagram: "https://www.instagram.com/arjunnn021/",
+    telegram: "https://t.me/hackerzxarjunnnn",
+    youtube: "https://www.youtube.com/@gamingarjun368",
+  },
 };
 
 export const INDUSTRIES_LIST = [
