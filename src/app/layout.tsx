@@ -21,6 +21,11 @@ export function generateMetadata(): Metadata {
       ],
       apple: "/apple-touch-icon.png",
     },
+    alternates: {
+      types: {
+        "application/rss+xml": `${SITE_URL}/rss.xml`,
+      },
+    },
     verification: {
       ...(cfg.googleVerification ? { google: cfg.googleVerification } : {}),
       ...(cfg.bingVerification ? { other: { "msvalidate.01": cfg.bingVerification } } : {}),

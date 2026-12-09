@@ -42,12 +42,20 @@ export function buildMetadata(opts: {
       siteName: "Karvion Technologies",
       type: "website",
       locale: "en_US",
-      images: [{ url: `${SITE_URL}/favicon.svg`, alt: "Karvion Technologies" }],
+      images: [
+        {
+          url: `${SITE_URL}/images/karvion-emblem.png`,
+          width: 512,
+          height: 512,
+          alt: "Karvion Technologies",
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: opts.title,
       description: opts.description,
+      images: [`${SITE_URL}/images/karvion-emblem.png`],
     },
   };
 }
@@ -60,7 +68,7 @@ export function organizationJsonLd() {
     "@type": "Organization",
     name: cfg.companyName,
     url: SITE_URL,
-    logo: `${SITE_URL}/favicon.svg`,
+    logo: `${SITE_URL}/images/karvion-emblem.png`,
     email: cfg.officialEmail,
     description: cfg.tagline,
     ...(sameAs.length > 0 ? { sameAs } : {}),

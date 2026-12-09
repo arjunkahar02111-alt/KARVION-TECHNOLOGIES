@@ -30,10 +30,18 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
     "@type": "BlogPosting",
     headline: post.title,
     description: post.seoDescription,
+    image: "https://www.karviontechnologies.in/images/karvion-emblem.png",
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
     author: { "@type": "Person", name: post.authorName },
-    publisher: { "@type": "Organization", name: "Karvion Technologies" },
+    publisher: {
+      "@type": "Organization",
+      name: "Karvion Technologies",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://www.karviontechnologies.in/images/karvion-emblem.png",
+      },
+    },
     mainEntityOfPage: canonicalUrl(`/blog/${post.slug}/`),
   };
 
