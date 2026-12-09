@@ -515,16 +515,23 @@ function seedDefaults(db: DatabaseSync) {
 
 // --- Site Config ---
 export function getSiteConfig(): SiteConfig {
+  let merged: SiteConfig = { ...DEFAULT_SITE_CONFIG };
   try {
     const db = getDb();
     const row = db.prepare("SELECT config_json FROM site_config WHERE id = 'default'").get() as
       | { config_json: string }
       | undefined;
-    if (!row) return DEFAULT_SITE_CONFIG;
-    return { ...DEFAULT_SITE_CONFIG, ...JSON.parse(row.config_json) };
+    if (row) {
+      merged = { ...DEFAULT_SITE_CONFIG, ...JSON.parse(row.config_json) };
+    }
   } catch {
-    return DEFAULT_SITE_CONFIG;
+    // fallback to defaults + env
   }
+  return {
+    ...merged,
+    googleVerification: merged.googleVerification || (process.env.GOOGLE_SITE_VERIFICATION || "").trim(),
+    bingVerification: merged.bingVerification || (process.env.BING_SITE_VERIFICATION || "").trim(),
+  };
 }
 
 export function updateSiteConfig(next: Partial<SiteConfig>): SiteConfig {
