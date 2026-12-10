@@ -3,6 +3,7 @@ import "./globals.css";
 import { SiteShell } from "@/components/SiteShell";
 import { getSiteConfig } from "@/lib/db";
 import { organizationJsonLd, SITE_URL, websiteJsonLd } from "@/lib/seo";
+import { Analytics } from "@vercel/analytics/next";
 
 export function generateMetadata(): Metadata {
   const cfg = getSiteConfig();
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="bg-[#0a0a0a] text-white antialiased overflow-x-hidden">
         <SiteShell config={config}>{children}</SiteShell>
+        <Analytics />
       </body>
     </html>
   );
