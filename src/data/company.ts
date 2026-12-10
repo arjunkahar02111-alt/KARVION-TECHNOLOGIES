@@ -34,7 +34,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     "Need Scope Assessment First",
   ],
   googleVerification: "",
-  bingVerification: "",
+  bingVerification: "320CE42DD68E43ED0E321B23B28739B8",
   yandexVerification: "82aecea65538b62d",
 };
 

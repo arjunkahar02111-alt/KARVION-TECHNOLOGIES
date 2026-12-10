@@ -545,7 +545,9 @@ export function getSiteConfig(): SiteConfig {
   return {
     ...merged,
     googleVerification: merged.googleVerification || (process.env.GOOGLE_SITE_VERIFICATION || "").trim(),
-    bingVerification: merged.bingVerification || (process.env.BING_SITE_VERIFICATION || "").trim(),
+    bingVerification:
+      merged.bingVerification ||
+      (process.env.BING_SITE_VERIFICATION || DEFAULT_SITE_CONFIG.bingVerification).trim(),
     yandexVerification:
       merged.yandexVerification ||
       (process.env.YANDEX_SITE_VERIFICATION || DEFAULT_SITE_CONFIG.yandexVerification).trim(),
