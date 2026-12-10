@@ -217,6 +217,64 @@ function inspectTlsAndHttp(
   });
 }
 
+async function resolvePublicTarget(rawInput: string): Promise<{
+  hostname: string;
+  targetIp: string;
+  targetPath: string;
+  canonicalUrl: string;
+}> {
+  let parsedUrl: URL;
+  try {
+    const withScheme = /^https?:\/\//i.test(rawInput) ? rawInput : `https://${rawInput}`;
+    parsedUrl = new URL(withScheme);
+  } catch {
+    throw new Error("Invalid domain or URL format.");
+  }
+
+  if (parsedUrl.protocol !== "https:") {
+    throw new Error("Only HTTPS targets are permitted for security inspection.");
+  }
+
+  const hostname = parsedUrl.hostname.toLowerCase();
+  if (
+    !hostname ||
+    hostname.length > 253 ||
+    net.isIP(hostname) !== 0 ||
+    !DOMAIN_REGEX.test(hostname) ||
+    hostname === "localhost" ||
+    hostname.endsWith(".local") ||
+    hostname.endsWith(".internal") ||
+    hostname.endsWith(".localhost")
+  ) {
+    throw new Error("Only valid public domain names are permitted.");
+  }
+
+  const port = parsedUrl.port ? Number(parsedUrl.port) : 443;
+  if (port !== 443) {
+    throw new Error("Only standard HTTPS port 443 targets are permitted.");
+  }
+
+  let resolvedIps: string[] = [];
+  try {
+    const records = await dns.lookup(hostname, { all: true, verbatim: true });
+    resolvedIps = records.map((r) => r.address);
+  } catch {
+    throw new Error(`Could not resolve public DNS records for ${hostname}.`);
+  }
+
+  if (resolvedIps.length === 0 || resolvedIps.some((addr) => isPrivateOrReservedIp(addr))) {
+    throw new Error("Resolved target points to a private or reserved network range.");
+  }
+
+  const targetPath = `${parsedUrl.pathname || "/"}${parsedUrl.search || ""}`;
+  return {
+    hostname,
+    targetIp: resolvedIps[0],
+    targetPath,
+    canonicalUrl: `https://${hostname}${targetPath}`,
+  };
+}
+
 export async function GET(req: Request) {
   const ip = getClientIp(req);
   if (!checkRateLimit(`sec-headers:${ip}`, 20, 15 * 60 * 1000)) {
@@ -235,61 +293,32 @@ export async function GET(req: Request) {
     );
   }
 
-  let parsedUrl: URL;
+  let current: Awaited<ReturnType<typeof resolvePublicTarget>>;
   try {
-    const withScheme = /^https?:\/\//i.test(rawInput) ? rawInput : `https://${rawInput}`;
-    parsedUrl = new URL(withScheme);
-  } catch {
-    return NextResponse.json({ ok: false, error: { message: "Invalid domain or URL format." } }, { status: 400 });
-  }
-
-  const hostname = parsedUrl.hostname.toLowerCase();
-  if (
-    !hostname ||
-    hostname.length > 253 ||
-    net.isIP(hostname) !== 0 ||
-    !DOMAIN_REGEX.test(hostname) ||
-    hostname === "localhost" ||
-    hostname.endsWith(".local") ||
-    hostname.endsWith(".internal") ||
-    hostname.endsWith(".localhost")
-  ) {
-    return NextResponse.json(
-      { ok: false, error: { message: "Only valid public domain names are permitted." } },
-      { status: 400 }
-    );
-  }
-
-  const port = parsedUrl.port ? Number(parsedUrl.port) : 443;
-  if (port !== 443) {
-    return NextResponse.json(
-      { ok: false, error: { message: "Only standard HTTPS port 443 targets are permitted." } },
-      { status: 400 }
-    );
-  }
-
-  let resolvedIps: string[] = [];
-  try {
-    const records = await dns.lookup(hostname, { all: true, verbatim: true });
-    resolvedIps = records.map((r) => r.address);
-  } catch {
-    return NextResponse.json(
-      { ok: false, error: { message: `Could not resolve public DNS records for ${hostname}.` } },
-      { status: 400 }
-    );
-  }
-
-  if (resolvedIps.length === 0 || resolvedIps.some((addr) => isPrivateOrReservedIp(addr))) {
-    return NextResponse.json(
-      { ok: false, error: { message: "Resolved target points to a private or reserved network range." } },
-      { status: 400 }
-    );
+    current = await resolvePublicTarget(rawInput);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Invalid domain or URL format.";
+    return NextResponse.json({ ok: false, error: { message } }, { status: 400 });
   }
 
   try {
-    const targetIp = resolvedIps[0];
-    const targetPath = `${parsedUrl.pathname || "/"}${parsedUrl.search || ""}`;
-    const result = await inspectTlsAndHttp(hostname, targetIp, 443, targetPath);
+    const redirects: Array<{ status: number; from: string; to: string }> = [];
+    let result = await inspectTlsAndHttp(current.hostname, current.targetIp, 443, current.targetPath);
+
+    for (let hop = 0; hop < 5; hop++) {
+      const location = result.headers["location"];
+      if (!location || ![301, 302, 303, 307, 308].includes(result.statusCode)) break;
+
+      const nextUrl = new URL(location, current.canonicalUrl).toString();
+      const nextTarget = await resolvePublicTarget(nextUrl);
+      redirects.push({
+        status: result.statusCode,
+        from: current.canonicalUrl,
+        to: nextTarget.canonicalUrl,
+      });
+      current = nextTarget;
+      result = await inspectTlsAndHttp(current.hostname, current.targetIp, 443, current.targetPath);
+    }
 
     let score = 0;
     const headerChecks = SECURITY_HEADER_RULES.map((rule) => {
@@ -326,10 +355,11 @@ export async function GET(req: Request) {
     return NextResponse.json({
       ok: true,
       data: {
-        target: `https://${hostname}${targetPath}`,
-        hostname,
-        resolvedIp: targetIp,
+        target: current.canonicalUrl,
+        hostname: current.hostname,
+        resolvedIp: current.targetIp,
         httpStatus: result.statusCode,
+        redirects,
         score,
         grade: gradeFromScore(score),
         tls: result.tlsInfo,

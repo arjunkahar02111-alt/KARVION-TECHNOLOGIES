@@ -16,6 +16,7 @@ interface SecurityHeaderReport {
   hostname: string;
   resolvedIp: string;
   httpStatus: number;
+  redirects?: Array<{ status: number; from: string; to: string }>;
   score: number;
   grade: "A+" | "A" | "B" | "C" | "D" | "F";
   tls: {
@@ -39,10 +40,10 @@ interface SecurityHeaderReport {
   checkedAt: string;
 }
 
-const PRESET_DOMAINS = ["karviontechnologies.in", "cloudflare.com", "github.com"];
+const PRESET_DOMAINS = ["www.karviontechnologies.in", "karviontechnologies.in", "cloudflare.com", "github.com"];
 
 export function SecurityHeaderChecker({ compact = false }: { compact?: boolean }) {
-  const [target, setTarget] = useState("karviontechnologies.in");
+  const [target, setTarget] = useState("www.karviontechnologies.in");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [report, setReport] = useState<SecurityHeaderReport | null>(null);
@@ -198,6 +199,12 @@ export function SecurityHeaderChecker({ compact = false }: { compact?: boolean }
               </div>
             </div>
           </div>
+
+          {report.redirects && report.redirects.length > 0 ? (
+            <div className="p-3 rounded-2xl bg-[#89AACC]/10 border border-[#89AACC]/25 text-[11px] font-mono-tech text-[#a8c6e5]">
+              Followed {report.redirects.map((r) => `HTTP ${r.status} → ${r.to}`).join(" · ")}
+            </div>
+          ) : null}
 
           {report.warnings.length > 0 ? (
             <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 space-y-1 text-xs text-amber-200">
