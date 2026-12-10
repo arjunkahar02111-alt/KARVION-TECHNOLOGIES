@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, Check, Copy, Key, Shield, Wrench } from "lucide-react";
+import { AlertTriangle, Key, Shield, Wrench } from "lucide-react";
 
 import { SecurityHeaderChecker } from "@/components/SecurityHeaderChecker";
 

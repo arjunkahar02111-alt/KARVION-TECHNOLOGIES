@@ -119,7 +119,7 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
             <div className="text-xs font-mono-tech text-[#89AACC] uppercase tracking-[0.28em] mb-2">
-              // VPS MANAGEMENT, UPDATES &amp; SECURITY CHECKING
+              {"// VPS MANAGEMENT, UPDATES & SECURITY CHECKING"}
             </div>
             <h2 className="text-3xl sm:text-5xl font-medium tracking-tight">
               <SplitTextSlideDown text="Cloud & VPS" trigger="inView" />{" "}

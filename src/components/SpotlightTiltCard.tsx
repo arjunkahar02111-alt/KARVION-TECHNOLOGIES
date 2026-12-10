@@ -40,14 +40,16 @@ export function SpotlightTiltCard({
       style={{ transform, transition: "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)" }}
       className={`relative will-change-transform ${className}`}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[inherit] z-20 transition-opacity duration-300"
-        style={{
-          opacity: glare.opacity,
-          background: `radial-gradient(280px circle at ${glare.x}% ${glare.y}%, rgba(255,255,255,0.12), transparent 60%)`,
-        }}
-      />
+      {glare.opacity > 0 ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-[inherit] z-20 transition-opacity duration-300"
+          style={{
+            opacity: glare.opacity,
+            background: `radial-gradient(280px circle at ${glare.x}% ${glare.y}%, rgba(255,255,255,0.12), transparent 60%)`,
+          }}
+        />
+      ) : null}
       {children}
     </div>
   );

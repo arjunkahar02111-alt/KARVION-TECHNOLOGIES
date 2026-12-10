@@ -131,12 +131,16 @@ export const PillNav: React.FC<PillNavProps> = ({
       void setupGsapHover();
     }, 3200);
 
+    const tls = tlRefs.current;
+    const tweens = activeTweenRefs.current;
+    const logoTw = logoTweenRef.current;
+
     return () => {
       window.clearTimeout(idleTimer);
       window.removeEventListener("resize", onResize);
-      tlRefs.current.forEach((tl) => tl?.kill());
-      activeTweenRefs.current.forEach((tw) => tw?.kill());
-      logoTweenRef.current?.kill();
+      tls.forEach((tl) => tl?.kill());
+      tweens.forEach((tw) => tw?.kill());
+      logoTw?.kill();
     };
   }, [items, initialLoadAnimation, setupGsapHover]);
 

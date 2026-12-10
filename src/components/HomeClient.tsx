@@ -10,7 +10,6 @@ import {
   Binary,
   Bot,
   Calculator,
-  CheckCircle2,
   Cloud,
   Compass,
   Cpu,
@@ -374,7 +373,7 @@ export function HomeClient({
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-2 text-xs text-neutral-400 uppercase tracking-[0.3em]">
                 <span className="w-8 h-px bg-neutral-800" />
-                <span>// COMPANY PROFILE</span>
+                <span>{"// COMPANY PROFILE"}</span>
               </div>
               <h2 className="text-4xl sm:text-5xl md:text-6xl font-display italic text-white tracking-tight">
                 <SplitTextSlideDown text="Engineering systems," trigger="inView" stagger={0.018} />{" "}
@@ -463,7 +462,7 @@ export function HomeClient({
             <div>
               <div className="flex items-center gap-2 text-xs text-neutral-400 uppercase tracking-[0.3em] mb-2">
                 <span className="w-8 h-px bg-neutral-800" />
-                <span>// SERVICES DIRECTORY</span>
+                <span>{"// SERVICES DIRECTORY"}</span>
               </div>
               <h2 className="text-4xl sm:text-5xl md:text-6xl font-medium tracking-tight">
                 <SplitTextSlideDown text="Engineering" trigger="inView" stagger={0.02} />{" "}
@@ -533,7 +532,7 @@ export function HomeClient({
                         </div>
                         <h3 className="font-display italic text-2xl text-white mb-2 flex items-center justify-between gap-2">
                           <span>{div.title}</span>
-                          <ArrowRight className="w-4 h-4 text-neutral-400 group-hover:text-white group-hover:translate-x-1 transition-all shrink-0" />
+                          <span aria-hidden="true" className="text-neutral-400 group-hover:text-white group-hover:translate-x-1 transition-all shrink-0 text-base">→</span>
                         </h3>
                         <p className="text-xs sm:text-sm font-light text-neutral-300 leading-relaxed">
                           {div.summary}
@@ -541,7 +540,7 @@ export function HomeClient({
                       </div>
 
                       <div className="flex flex-wrap gap-1.5 pt-5 mt-4 border-t border-white/10">
-                        {div.technologies.slice(0, 4).map((t) => (
+                        {div.technologies.slice(0, 2).map((t) => (
                           <span key={t} className="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] text-neutral-300">
                             {t}
                           </span>
@@ -565,7 +564,7 @@ export function HomeClient({
             <div>
               <div className="flex items-center gap-2 text-xs text-neutral-400 uppercase tracking-[0.3em] mb-2">
                 <span className="w-8 h-px bg-neutral-800" />
-                <span>// SOLUTIONS BY REQUIREMENT</span>
+                <span>{"// SOLUTIONS BY REQUIREMENT"}</span>
               </div>
               <h2 className="text-3xl sm:text-5xl font-medium tracking-tight">
                 <SplitTextSlideDown text="Solutions for" trigger="inView" stagger={0.02} />{" "}
@@ -585,7 +584,7 @@ export function HomeClient({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {SOLUTIONS_FOR_EVERY_NEED.slice(0, 12).map((sol) => (
+            {SOLUTIONS_FOR_EVERY_NEED.slice(0, 9).map((sol) => (
               <Link
                 key={sol.need}
                 href={`/services/${sol.targetServiceSlug}/`}
@@ -616,7 +615,7 @@ export function HomeClient({
             <div>
               <div className="flex items-center gap-2 text-xs text-neutral-400 uppercase tracking-[0.3em] mb-2">
                 <span className="w-8 h-px bg-neutral-800" />
-                <span>// PROPRIETARY PLATFORMS</span>
+                <span>{"// PROPRIETARY PLATFORMS"}</span>
               </div>
               <h2 className="text-3xl sm:text-5xl font-medium tracking-tight">
                 Products &amp; <span className="font-display italic accent-text-gradient">R&amp;D</span>
@@ -647,7 +646,7 @@ export function HomeClient({
                     <p className="text-xs text-neutral-300 leading-relaxed mb-4">{prod.tagline}</p>
                   </div>
                   <div className="flex flex-wrap gap-1.5 pt-3 border-t border-white/10">
-                    {prod.techStack.slice(0, 4).map((t) => (
+                    {prod.techStack.slice(0, 3).map((t) => (
                       <span key={t} className="px-2 py-0.5 rounded-full bg-white/5 text-[10px] text-neutral-300">
                         {t}
                       </span>
@@ -684,7 +683,7 @@ export function HomeClient({
             <div>
               <div className="flex items-center gap-2 text-xs text-neutral-400 uppercase tracking-[0.3em] mb-2">
                 <span className="w-8 h-px bg-neutral-800" />
-                <span>// DEPLOYED ARCHITECTURES &amp; CLOUD BUILDS</span>
+                <span>{"// DEPLOYED ARCHITECTURES & CLOUD BUILDS"}</span>
               </div>
               <h2 className="text-3xl sm:text-5xl font-medium tracking-tight">
                 Featured <span className="font-display italic accent-text-gradient">engineering builds</span>
@@ -705,7 +704,7 @@ export function HomeClient({
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div className="lg:col-span-5 space-y-5">
                   <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC]">
-                    // 0{activeCardIdx + 1} OF 0{deckProjects.length} · INTERACTIVE 3D ARCHITECTURE DECK
+                    {"// 0"}{activeCardIdx + 1} OF 0{deckProjects.length} · INTERACTIVE 3D ARCHITECTURE DECK
                   </div>
                   <h3 className="text-3xl sm:text-4xl font-display italic text-white leading-tight">
                     {activeDeckProject?.title}
@@ -810,7 +809,7 @@ export function HomeClient({
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {projects.slice(0, 6).map((proj) => (
+            {projects.slice(0, 3).map((proj) => (
               <SpotlightTiltCard key={proj.slug} maxTilt={4}>
                 <Link
                   href={`/projects/${proj.slug}/`}
@@ -839,7 +838,7 @@ export function HomeClient({
                       <p className="text-xs text-neutral-400 mt-1">{proj.subtitle}</p>
                     </div>
                     <div className="flex flex-wrap gap-1.5 pt-2">
-                      {proj.technologies.slice(0, 4).map((t) => (
+                      {proj.technologies.slice(0, 3).map((t) => (
                         <span key={t} className="px-2 py-0.5 rounded-full bg-white/5 text-[10px] text-neutral-300">
                           {t}
                         </span>
@@ -860,7 +859,7 @@ export function HomeClient({
         <div className="relative z-10 max-w-[1200px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-6 space-y-5">
             <div className="text-xs font-mono-tech uppercase tracking-[0.28em] text-[#89AACC]">
-              // WHY KARVION TECHNOLOGIES
+              {"// WHY KARVION TECHNOLOGIES"}
             </div>
             <h2 className="text-3xl sm:text-4xl font-display italic text-white">
               Security-first engineering from discovery to production
@@ -868,9 +867,8 @@ export function HomeClient({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {WHY_CHOOSE_POINTS.slice(0, 6).map((pt) => (
                 <div key={pt.title} className="liquid-glass rounded-2xl p-4 border border-white/10">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-white mb-1">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                    <span>{pt.title}</span>
+                  <div className="flex items-center gap-2 text-xs font-semibold text-white mb-1 before:content-[''] before:w-2 before:h-2 before:rounded-full before:bg-emerald-400 before:shrink-0">
+                    {pt.title}
                   </div>
                   <p className="text-[11px] text-neutral-400 leading-relaxed">{pt.description}</p>
                 </div>
@@ -881,7 +879,7 @@ export function HomeClient({
           <div className="lg:col-span-6 space-y-5">
             <div className="flex items-center justify-between gap-4">
               <div className="text-xs font-mono-tech uppercase tracking-[0.28em] text-[#89AACC]">
-                // DELIVERY &amp; ENGAGEMENT
+                {"// DELIVERY & ENGAGEMENT"}
               </div>
               <FloatingAuroraCharacter size="sm" />
             </div>
@@ -915,7 +913,7 @@ export function HomeClient({
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <div className="text-xs font-mono-tech uppercase tracking-[0.28em] text-[#89AACC] mb-2">
-                // KNOWLEDGE &amp; RESEARCH
+                {"// KNOWLEDGE & RESEARCH"}
               </div>
               <h2 className="text-3xl sm:text-4xl font-display italic text-white">
                 Latest engineering notes &amp; guides
@@ -974,7 +972,7 @@ export function HomeClient({
         />
         <div className="relative z-10 max-w-[900px] mx-auto text-center space-y-6">
           <div className="text-xs font-mono-tech uppercase tracking-[0.3em] text-[#89AACC]">
-            // READY TO ENGINEER OR SECURE YOUR SYSTEMS?
+            {"// READY TO ENGINEER OR SECURE YOUR SYSTEMS?"}
           </div>
           <h2 className="text-4xl sm:text-6xl font-display italic text-white leading-tight">
             Let&apos;s build something <span className="accent-text-gradient">reliable together</span>

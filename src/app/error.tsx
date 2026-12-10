@@ -11,7 +11,7 @@ export default function GlobalError({ reset }: { error: Error; reset: () => void
           An unexpected error occurred while rendering this view. Please try again or contact admin@karviontechnologies.in.
         </p>
         <div className="flex justify-center gap-3">
-          <button onClick={reset} className="px-5 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer">
+          <button type="button" onClick={reset} className="px-5 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer">
             Retry
           </button>
           <Link href="/" className="px-5 py-2 rounded-full liquid-glass text-xs text-white">

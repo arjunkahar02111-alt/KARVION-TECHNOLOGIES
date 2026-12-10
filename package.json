@@ -40,6 +40,8 @@
     "@types/nodemailer": "^6.4.17",
     "@types/react": "^19.1.4",
     "@types/react-dom": "^19.1.5",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.29",
     "tailwindcss": "^4.1.7",
     "typescript": "^5.8.3"
   }

@@ -47,8 +47,19 @@ interface DigitProps {
 
 function Digit({ place, value, height, digitStyle }: DigitProps) {
   const prefersReduced = useReducedMotion();
+  const isDot = place === ".";
+  const valueRoundedToPlace = isDot ? 0 : Math.floor(value / place);
+  const animatedValue = useSpring(valueRoundedToPlace, {
+    damping: prefersReduced ? 100 : 22,
+    stiffness: prefersReduced ? 1000 : 180,
+    mass: 0.7,
+  });
 
-  if (place === ".") {
+  useEffect(() => {
+    if (!isDot) animatedValue.set(valueRoundedToPlace);
+  }, [animatedValue, isDot, valueRoundedToPlace]);
+
+  if (isDot) {
     return (
       <span
         className="relative inline-flex items-center justify-center"
@@ -58,17 +69,6 @@ function Digit({ place, value, height, digitStyle }: DigitProps) {
       </span>
     );
   }
-
-  const valueRoundedToPlace = Math.floor(value / place);
-  const animatedValue = useSpring(valueRoundedToPlace, {
-    damping: prefersReduced ? 100 : 22,
-    stiffness: prefersReduced ? 1000 : 180,
-    mass: 0.7,
-  });
-
-  useEffect(() => {
-    animatedValue.set(valueRoundedToPlace);
-  }, [animatedValue, valueRoundedToPlace]);
 
   return (
     <span

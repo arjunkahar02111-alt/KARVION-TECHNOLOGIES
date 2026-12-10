@@ -238,7 +238,7 @@ export function ProjectCaseStudyInteractive({ project }: { project: ProjectItem 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-5">
         <div>
           <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC]">
-            // INTERACTIVE ARCHITECTURE BLUEPRINT
+            {"// INTERACTIVE ARCHITECTURE BLUEPRINT"}
           </div>
           <h2 className="text-2xl font-display italic text-white mt-1">
             System Topology &amp; Execution Flow
@@ -370,7 +370,7 @@ export function ProjectCaseStudyInteractive({ project }: { project: ProjectItem 
           </div>
 
           <div className="rounded-2xl bg-black/75 border border-white/10 p-5 font-mono-tech text-xs space-y-2">
-            <div className="text-neutral-400">// Simulated Execution Envelope — {activeTraceNode.stage}</div>
+            <div className="text-neutral-400">{"// Simulated Execution Envelope — "}{activeTraceNode.stage}</div>
             <div className="text-emerald-300">{activeTraceNode.control}</div>
             <pre className="text-[#a8c6e5] whitespace-pre-wrap break-words pt-1">{activeTraceNode.samplePayload}</pre>
           </div>

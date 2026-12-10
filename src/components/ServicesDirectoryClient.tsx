@@ -134,7 +134,7 @@ export function ServicesDirectoryClient({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
             <div>
               <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC]">
-                // SERVICE COMPARISON MATRIX
+                {"// SERVICE COMPARISON MATRIX"}
               </div>
               <h2 className="text-2xl font-display italic text-white mt-1">
                 Compare Engineering Capabilities Side-by-Side
@@ -301,17 +301,16 @@ export function ServicesDirectoryClient({
                   <h3 className="text-xs font-mono-tech uppercase tracking-wider text-neutral-400 mb-3">
                     Included Service Capabilities
                   </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                     {div.subServices.map((item) => (
-                      <div
+                      <li
                         key={item}
-                        className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.025] border border-white/10 text-xs text-neutral-200"
+                        className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.025] border border-white/10 text-xs text-neutral-200 before:content-[''] before:w-1.5 before:h-1.5 before:rounded-full before:bg-[#89AACC] before:shrink-0"
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#89AACC] shrink-0" />
-                        <span>{item}</span>
-                      </div>
+                        {item}
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
 
                 {matchingPages.length > 0 ? (
@@ -326,8 +325,7 @@ export function ServicesDirectoryClient({
                           href={`/services/${p.slug}/`}
                           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#141414] border border-white/15 hover:border-[#89AACC] text-xs text-white transition-colors"
                         >
-                          <span>{p.title}</span>
-                          <ArrowRight className="w-3 h-3 text-[#89AACC]" />
+                          {p.title} <span aria-hidden="true" className="text-[#89AACC]">→</span>
                         </Link>
                       ))}
                     </div>

@@ -77,7 +77,7 @@ export function ArchitectureShowcase() {
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div>
             <div className="text-xs font-mono-tech text-[#89AACC] uppercase tracking-[0.28em] mb-2">
-              // INTERACTIVE ARCHITECTURE BLUEPRINT
+              {"// INTERACTIVE ARCHITECTURE BLUEPRINT"}
             </div>
             <h2 className="text-3xl sm:text-5xl font-medium tracking-tight">
               Four-layer <span className="font-display italic accent-text-gradient">system design</span>
