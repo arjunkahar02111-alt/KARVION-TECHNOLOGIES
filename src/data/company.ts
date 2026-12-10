@@ -208,6 +208,24 @@ export const SOLUTIONS_FOR_EVERY_NEED = [
     enquiryService: "AI Chatbot Development",
   },
   {
+    need: "I need a custom Telegram or Discord bot.",
+    summary: "Custom Telegram & Discord bots for automated storefronts, payments, ticketing, moderation, and API sync.",
+    targetServiceSlug: "telegram-bot-development",
+    enquiryService: "Custom Telegram Bot Development",
+  },
+  {
+    need: "I want to buy or manage a VPS server.",
+    summary: "NVMe Linux VPS selling & provisioning plus automated OS updates, security checking, and backups.",
+    targetServiceSlug: "vps-selling-hosting",
+    enquiryService: "VPS Selling, Provisioning & Managed Cloud Servers",
+  },
+  {
+    need: "I need a third-party selling or reseller platform.",
+    summary: "Authorized third-party digital reselling portals, automated fulfillment APIs, and multi-channel sales bots.",
+    targetServiceSlug: "digital-commerce-reselling",
+    enquiryService: "Third-Party Reselling, Digital Storefronts & Fulfillment Systems",
+  },
+  {
     need: "I want to automate my business.",
     summary: "Eliminate manual tasks with custom workflow engines, API webhooks, and bots.",
     targetServiceSlug: "business-automation",
@@ -770,6 +788,7 @@ export const INITIAL_PROJECTS: ProjectItem[] = [
 ];
 
 export const VPS_CLOUD_SKILLS = [
+  { name: "VPS Provisioning & Cloud Selling", category: "Hosting & Provisioning", level: 94, detail: "Custom-sized NVMe Linux VPS sales, multi-region deployment, root SSH setup, and reseller provisioning." },
   { name: "Ubuntu / Debian Linux", category: "OS & Hardening", level: 95, detail: "Server provisioning, systemd, sysctl kernel tuning, and non-root privilege isolation." },
   { name: "VPS Patch & Update Lifecycle", category: "Updates & Maintenance", level: 92, detail: "Unattended security upgrades, staged dependency updates, and safe kernel/container rollbacks." },
   { name: "Server Security Checking", category: "Security & Auditing", level: 90, detail: "Open-port auditing, SSH/PAM hardening, Fail2ban jails, Lynis/CVE checks, and header verification." },
@@ -978,6 +997,64 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: "architecting-custom-telegram-discord-bots-and-reseller-apis",
+    title: "Architecting Custom Telegram & Discord Bots with Reseller APIs and Payment Webhooks",
+    subtitle:
+      "How to engineer high-uptime commerce bots, automated digital fulfillment pipelines, and secure custom REST APIs.",
+    excerpt:
+      "A production blueprint for custom Telegram and Discord bots connected to payment webhooks, reseller inventories, and rate-limited backend APIs.",
+    category: "Automation",
+    contentType: "Technical Guide",
+    tags: ["Telegram Bots", "Discord Bots", "Custom APIs", "Reseller Commerce"],
+    authorName: "Karvion Automation & API Team",
+    authorRole: "Bots, APIs & Commerce Systems",
+    readingTime: "7 min read",
+    publishedAt: "2026-12-08",
+    updatedAt: "2026-12-10",
+    status: "Published",
+    isFeatured: true,
+    relatedServiceSlugs: [
+      "telegram-bot-development",
+      "discord-bot-development",
+      "api-development",
+      "digital-commerce-reselling",
+    ],
+    seoTitle: "Custom Telegram & Discord Bots with Reseller APIs | Karvion Technologies",
+    seoDescription:
+      "Learn how to build production Telegram and Discord bots integrated with custom REST APIs, idempotent payment webhooks, and automated digital fulfillment.",
+    sections: [
+      {
+        heading: "Separate Bot Interface from Fulfillment Business Logic",
+        paragraphs: [
+          "Never embed pricing rules, license inventory, or payment verification directly inside Telegram or Discord command handlers. Route every order through a versioned REST API backed by PostgreSQL transactions and Redis idempotency keys.",
+          "When web storefronts, Telegram inline keyboards, and Discord slash commands share the same backend API, inventory counts, reseller balances, and audit logs stay synchronized across every selling channel.",
+        ],
+      },
+      {
+        heading: "Verify Payment Webhooks Cryptographically",
+        paragraphs: [
+          "Every third-party payment or supplier webhook must validate HMAC signatures, reject replayed timestamps, and lock order rows atomically before dispatching digital credentials, VPS provisioning requests, or Discord subscriber roles.",
+        ],
+      },
+      {
+        heading: "Host Bots on Hardened Containerized VPS Infrastructure",
+        paragraphs: [
+          "Run bot workers inside isolated Docker containers on hardened Linux VPS nodes with systemd/restart policies, health endpoints, structured error alerting, and automated encrypted database backups.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Can one backend power both a website storefront and Telegram/Discord bots?",
+        a: "Yes. Karvion Technologies builds unified REST APIs so your web store, reseller portal, Telegram bot, and Discord bot share one inventory, wallet, and order database.",
+      },
+      {
+        q: "Do you handle hosting and VPS maintenance for custom bots?",
+        a: "Yes. We both provision/sell managed Linux VPS servers and handle ongoing patching, security checking, and uptime monitoring.",
+      },
+    ],
+  },
 ];
 
 export const INITIAL_FAQS: FaqItem[] = [
@@ -1161,6 +1238,33 @@ export const INITIAL_FAQS: FaqItem[] = [
     displayOrder: 20,
     isPublished: true,
   },
+  {
+    id: "faq-21",
+    category: "Automation & Bots",
+    question: "Do you build custom Telegram bots and Discord bots with custom APIs?",
+    answer:
+      "Yes. Karvion Technologies engineers production custom Telegram bots, Discord slash-command bots, and bespoke REST/webhook APIs for business automation, ticketing, payment workflows, AI assistants, and automated digital selling.",
+    displayOrder: 21,
+    isPublished: true,
+  },
+  {
+    id: "faq-22",
+    category: "VPS & Cloud",
+    question: "Do you sell VPS servers as well as manage existing VPS infrastructure?",
+    answer:
+      "Yes. We provide both custom-sized NVMe Linux VPS provisioning/selling and full-lifecycle VPS management, including OS hardening, automated security updates, server security checking, Docker isolation, and encrypted backups.",
+    displayOrder: 22,
+    isPublished: true,
+  },
+  {
+    id: "faq-23",
+    category: "Digital Commerce",
+    question: "Can you build third-party selling and reseller platforms?",
+    answer:
+      "Yes. We engineer authorized third-party product and service selling platforms, multi-tier reseller portals, supplier API integrations, automated digital delivery systems, and unified Web, Telegram, and Discord storefronts.",
+    displayOrder: 23,
+    isPublished: true,
+  },
 ];
 
 export const INITIAL_KEYWORDS: KeywordEntry[] = [
@@ -1342,6 +1446,60 @@ export const INITIAL_KEYWORDS: KeywordEntry[] = [
     clicks: null,
     conversionValue: "Automation Builds",
     lastReviewedDate: "2026-12-08",
+    dataSource: "Initial Editorial Seed (Awaiting Search Console)",
+  },
+  {
+    id: "kw-11",
+    keyword: "custom discord bot development services",
+    intent: "Transactional",
+    serviceCategory: "Automation",
+    targetUrl: "/services/discord-bot-development/",
+    market: "Global",
+    monthlyVolume: null,
+    difficulty: null,
+    competition: "Not sourced",
+    priority: "High",
+    currentRanking: null,
+    impressions: null,
+    clicks: null,
+    conversionValue: "Discord Bot & Community Builds",
+    lastReviewedDate: "2026-12-10",
+    dataSource: "Initial Editorial Seed (Awaiting Search Console)",
+  },
+  {
+    id: "kw-12",
+    keyword: "vps selling and managed linux hosting",
+    intent: "Transactional",
+    serviceCategory: "Infrastructure and DevOps",
+    targetUrl: "/services/vps-selling-hosting/",
+    market: "India & Global",
+    monthlyVolume: null,
+    difficulty: null,
+    competition: "Not sourced",
+    priority: "High",
+    currentRanking: null,
+    impressions: null,
+    clicks: null,
+    conversionValue: "Managed VPS & Hosting Sales",
+    lastReviewedDate: "2026-12-10",
+    dataSource: "Initial Editorial Seed (Awaiting Search Console)",
+  },
+  {
+    id: "kw-13",
+    keyword: "third party digital product reselling platform",
+    intent: "Commercial investigation",
+    serviceCategory: "Digital Commerce",
+    targetUrl: "/services/digital-commerce-reselling/",
+    market: "Global",
+    monthlyVolume: null,
+    difficulty: null,
+    competition: "Not sourced",
+    priority: "High",
+    currentRanking: null,
+    impressions: null,
+    clicks: null,
+    conversionValue: "Reseller & Storefront Systems",
+    lastReviewedDate: "2026-12-10",
     dataSource: "Initial Editorial Seed (Awaiting Search Console)",
   },
 ];

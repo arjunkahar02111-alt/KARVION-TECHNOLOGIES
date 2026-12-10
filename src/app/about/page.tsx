@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, ExternalLink, Shield, Terminal } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { COMPANY_ABOUT, FOUNDER_PROFILE } from "@/data/company";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, personJsonLd } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   title: "About Us | Karvion Technologies",
@@ -14,6 +14,10 @@ export const metadata = buildMetadata({
 export default function AboutPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd()) }}
+      />
       <PageHeader
         eyebrow="// ABOUT KARVION TECHNOLOGIES"
         title="Engineering secure,"

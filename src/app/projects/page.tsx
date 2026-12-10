@@ -34,7 +34,15 @@ export default function ProjectsPage() {
             className="liquid-glass rounded-3xl overflow-hidden border border-white/10 hover:border-white/25 transition-all flex flex-col group"
           >
             <div className="h-48 w-full bg-[#0d1016] overflow-hidden relative">
-              <img src={p.imageUrl} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <img
+                src={p.imageUrl}
+                alt={`${p.title} architecture diagram`}
+                width={800}
+                height={450}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
               <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/75 border border-white/15 text-[10px] font-mono-tech uppercase text-neutral-200">
                 {p.status}
               </span>

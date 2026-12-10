@@ -136,9 +136,65 @@ export function serviceJsonLd(opts: { name: string; description: string; path: s
       name: "Karvion Technologies",
       url: SITE_URL,
     },
-    areaServed: "Worldwide",
+    areaServed: ["India", "United States", "United Kingdom", "Canada", "Australia", "Worldwide"],
     description: opts.description,
     url: canonicalUrl(opts.path),
+  };
+}
+
+export function personJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: FOUNDER_PROFILE.name,
+    url: FOUNDER_PROFILE.website,
+    jobTitle: FOUNDER_PROFILE.role,
+    worksFor: {
+      "@type": "Organization",
+      name: "Karvion Technologies",
+      url: SITE_URL,
+    },
+    sameAs: [
+      FOUNDER_PROFILE.socials.portfolio,
+      FOUNDER_PROFILE.socials.github,
+      FOUNDER_PROFILE.socials.x,
+      FOUNDER_PROFILE.socials.instagram,
+      FOUNDER_PROFILE.socials.telegram,
+      FOUNDER_PROFILE.socials.youtube,
+    ].filter((v) => v && v.startsWith("http")),
+  };
+}
+
+export function techArticleJsonLd(opts: {
+  title: string;
+  description: string;
+  path: string;
+  imageUrl?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: opts.title,
+    description: opts.description,
+    image: opts.imageUrl
+      ? opts.imageUrl.startsWith("http")
+        ? opts.imageUrl
+        : `${SITE_URL}${opts.imageUrl.startsWith("/") ? "" : "/"}${opts.imageUrl}`
+      : `${SITE_URL}/images/karvion-emblem.png`,
+    author: {
+      "@type": "Organization",
+      name: "Karvion Technologies",
+      url: SITE_URL,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Karvion Technologies",
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/images/karvion-emblem.png`,
+      },
+    },
+    mainEntityOfPage: canonicalUrl(opts.path),
   };
 }
 
@@ -246,6 +302,15 @@ export function runAutomatedSeoAudit() {
       issueType: "Bing Webmaster Verification Pending",
       description: "Neither Google Search Console nor Bing Webmaster verification token is configured yet.",
       recommendation: "Verify via Google Search Console import + sitemap.xml or add a Bing msvalidate.01 token.",
+    });
+  }
+  if (!cfg.yandexVerification) {
+    issues.push({
+      severity: "Low",
+      affectedUrl: "/",
+      issueType: "Yandex Webmaster Verification Pending",
+      description: "Yandex Webmaster verification token is not configured in Business Settings or environment.",
+      recommendation: "Add your Yandex verification token in Admin Config or YANDEX_SITE_VERIFICATION env variable.",
     });
   }
 

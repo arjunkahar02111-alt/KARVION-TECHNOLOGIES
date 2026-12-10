@@ -9,11 +9,15 @@
 - Timezone & Remote Coverage: India (IST · UTC +5:30), working globally with clients across North America, Europe, UK, UAE, and APAC.
 
 ## Core Services
-- Custom Web & Full-Stack Application Engineering: https://www.karviontechnologies.in/services/
-- SaaS Platform & Backend API Architecture: https://www.karviontechnologies.in/services/
-- Cybersecurity Audits, Hardening & OWASP Testing: https://www.karviontechnologies.in/services/
-- AI Automation & Workflow Integration: https://www.karviontechnologies.in/services/
-- Cloud, VPS, Docker & Reverse-Proxy Operations: https://www.karviontechnologies.in/services/
+- Custom Web & Full-Stack Application Engineering: https://www.karviontechnologies.in/services/software-development/
+- Custom API Development, Gateways & Webhooks: https://www.karviontechnologies.in/services/api-development/
+- Custom Telegram Bot Development: https://www.karviontechnologies.in/services/telegram-bot-development/
+- Custom Discord Bot Development: https://www.karviontechnologies.in/services/discord-bot-development/
+- VPS Selling, Provisioning & Managed Cloud Servers: https://www.karviontechnologies.in/services/vps-selling-hosting/
+- VPS Management, Updates & Security Checking: https://www.karviontechnologies.in/services/vps-management/
+- Third-Party Reselling, Digital Storefronts & Fulfillment Systems: https://www.karviontechnologies.in/services/digital-commerce-reselling/
+- Cybersecurity Audits, Hardening & Penetration Testing: https://www.karviontechnologies.in/services/cybersecurity/
+- AI Agents, Chatbots & Workflow Automation: https://www.karviontechnologies.in/services/ai-development/
 
 ## Key Public Pages
 - Home & Engineering Overview: https://www.karviontechnologies.in/

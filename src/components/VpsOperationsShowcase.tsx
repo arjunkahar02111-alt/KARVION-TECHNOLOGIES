@@ -132,11 +132,17 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
               />
             </h2>
             <p className="text-xs sm:text-sm text-neutral-400 mt-2 max-w-2xl">
-              From initial Ubuntu VPS setup and firewall hardening to automated security patching, server health
-              checking, and encrypted off-site backups.
+              From custom-sized NVMe VPS selling and initial Ubuntu provisioning to automated security patching, server
+              health checking, and encrypted off-site backups.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
+            <Link
+              href="/services/vps-selling-hosting/"
+              className="interactive-press px-4 py-2.5 rounded-full accent-gradient text-black font-semibold text-xs hover:opacity-95 transition-opacity"
+            >
+              VPS Selling &amp; Plans
+            </Link>
             <Link
               href="/services/vps-management/"
               className="interactive-press px-4 py-2.5 rounded-full bg-white text-black font-semibold text-xs hover:bg-neutral-200 transition-colors"

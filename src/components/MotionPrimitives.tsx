@@ -38,6 +38,15 @@ export function SplitTextSlideDown({
   const containerRef = useRef<HTMLSpanElement>(null);
   const inView = useInView(containerRef, { once: true, amount: 0.05 });
   const shouldAnimate = trigger === "mount" ? true : inView;
+
+  if (!mounted || shouldReduce) {
+    return (
+      <span ref={containerRef} className={`inline-flex flex-wrap items-baseline ${className}`}>
+        <span className={letterClassName}>{text}</span>
+      </span>
+    );
+  }
+
   const words = text.split(" ");
   let runningIndex = 0;
 
@@ -198,7 +207,9 @@ export function TypingHeadline({
 
   const [mounted, setMounted] = useState(false);
   const [visibleCount, setVisibleCount] = useState(totalLen);
-  const [cursorDone, setCursorDone] = useState(false);
+  const [cursorDone, setCursorDone] = useState(true);
+  const [lockedHeight, setLockedHeight] = useState<number | null>(null);
+  const containerRef = useRef<HTMLSpanElement>(null);
   const hasPlayedRef = useRef(false);
 
   const prefersReduced = useReducedMotion();
@@ -214,7 +225,13 @@ export function TypingHeadline({
     if (reduce || prefersReduced) {
       setVisibleCount(totalLen);
       setCursorDone(true);
+      setLockedHeight(null);
       return;
+    }
+
+    if (containerRef.current) {
+      const rect = containerRef.current.getBoundingClientRect();
+      if (rect.height > 0) setLockedHeight(Math.ceil(rect.height));
     }
 
     setVisibleCount(0);
@@ -227,7 +244,10 @@ export function TypingHeadline({
       setVisibleCount(count);
       if (count >= totalLen) {
         clearInterval(intervalId);
-        doneTimer = setTimeout(() => setCursorDone(true), 1200);
+        doneTimer = setTimeout(() => {
+          setCursorDone(true);
+          setLockedHeight(null);
+        }, 1200);
       }
     }, charDelayMs);
 
@@ -237,22 +257,9 @@ export function TypingHeadline({
     };
   }, [totalLen, charDelayMs, prefersReduced]);
 
-  const showCount = !mounted ? totalLen : visibleCount;
-  const prefixCut = Math.min(showCount, prefix.length);
-  const hasSpace = showCount > prefix.length;
-  const accentCut = accent
-    ? Math.max(0, Math.min(accent.length, showCount - prefix.length - 1))
-    : 0;
-  const typedPrefix = prefix.slice(0, prefixCut);
-  const typedAccent = accent ? accent.slice(0, accentCut) : "";
-  const showCursor = mounted && !prefersReduced && !cursorDone;
-
-  return (
-    <span className={`relative inline-block ${className}`}>
-      <span className="sr-only">{fullText}</span>
-
-      {/* Invisible full-text placeholder reserves exact layout height & wrapping */}
-      <span aria-hidden="true" className="invisible select-none pointer-events-none">
+  if (!mounted || prefersReduced || cursorDone) {
+    return (
+      <span ref={containerRef} className={`relative inline-block ${className}`}>
         <span>{prefix}</span>
         {accent ? (
           <>
@@ -261,9 +268,29 @@ export function TypingHeadline({
           </>
         ) : null}
       </span>
+    );
+  }
 
-      {/* Live character-by-character revealed layer */}
-      <span aria-hidden="true" className="absolute inset-0">
+  const showCount = visibleCount;
+  const prefixCut = Math.min(showCount, prefix.length);
+  const hasSpace = showCount > prefix.length;
+  const accentCut = accent
+    ? Math.max(0, Math.min(accent.length, showCount - prefix.length - 1))
+    : 0;
+  const typedPrefix = prefix.slice(0, prefixCut);
+  const typedAccent = accent ? accent.slice(0, accentCut) : "";
+  const showCursor = !cursorDone;
+
+  return (
+    <span
+      ref={containerRef}
+      style={lockedHeight ? { minHeight: `${lockedHeight}px` } : undefined}
+      className={`relative inline-block w-full ${className}`}
+    >
+      <span className="sr-only">{fullText}</span>
+
+      {/* Live character-by-character revealed layer while typing */}
+      <span aria-hidden="true" className="block">
         <span>{typedPrefix}</span>
         {!hasSpace && showCursor ? (
           <span className="typing-caret ml-[0.04em]" aria-hidden="true" />

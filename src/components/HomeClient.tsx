@@ -92,10 +92,11 @@ const ATMOSPHERES: Array<{ id: HeroThemeId; label: string; gradient: string }> =
 ];
 
 const ROTATING_PRACTICES = [
-  "Cybersecurity & Pentesting",
   "Custom Software & SaaS",
+  "Telegram, Discord Bots & APIs",
+  "VPS Selling & Cloud Ops",
+  "Cybersecurity & Pentesting",
   "AI Agents & RAG Systems",
-  "API Gateways & Cloud Mesh",
 ];
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -169,10 +170,10 @@ export function HomeClient({
           <span>KARVION TECHNOLOGIES · GLOBAL ENGINEERING</span>
         </div>
 
-        <h1 className="text-5xl sm:text-7xl md:text-8xl font-display italic leading-[0.92] tracking-tight text-white mb-5 drop-shadow-2xl">
+        <h1 className="text-4xl sm:text-6xl lg:text-[64px] font-display italic leading-[0.98] tracking-tight text-white mb-5 drop-shadow-2xl">
           <TypingHeadline
-            prefix="Karvion"
-            accent="Technologies"
+            prefix="Engineering Secure, Intelligent"
+            accent="Digital Solutions"
             charDelayMs={50}
             accentClassName="accent-text-gradient"
           />
@@ -196,8 +197,8 @@ export function HomeClient({
         </p>
 
         <p className="text-sm sm:text-base text-neutral-300 max-w-xl font-light leading-relaxed mb-8">
-          We help individuals, startups, agencies, and enterprises build custom software, secure
-          applications against modern threats, automate operations with AI, and scale cloud APIs.
+          We build custom software, Telegram &amp; Discord bots, REST APIs, AI automation, and
+          third-party selling platforms—backed by hardened VPS selling, management, and authorized cybersecurity.
         </p>
 
         <div className="flex flex-wrap items-center gap-3.5 mb-8 w-full pointer-events-auto">
@@ -594,7 +595,7 @@ export function HomeClient({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {SOLUTIONS_FOR_EVERY_NEED.slice(0, 9).map((sol) => (
+            {SOLUTIONS_FOR_EVERY_NEED.slice(0, 12).map((sol) => (
               <Link
                 key={sol.need}
                 href={`/services/${sol.targetServiceSlug}/`}
@@ -778,7 +779,11 @@ export function HomeClient({
                           <div className="h-36 bg-[#0b0d12] border-b border-white/10 overflow-hidden relative">
                             <img
                               src={proj.imageUrl}
-                              alt={proj.title}
+                              alt={`${proj.title} architecture diagram`}
+                              width={800}
+                              height={450}
+                              loading="lazy"
+                              decoding="async"
                               className="w-full h-full object-cover"
                             />
                             <span className={`absolute top-3 left-3 px-2.5 py-0.5 rounded-full font-mono-tech text-[10px] border ${statusBadgeClass(proj.status)}`}>
@@ -824,7 +829,11 @@ export function HomeClient({
                   <div className="h-44 bg-[#0b0d12] relative overflow-hidden">
                     <img
                       src={proj.imageUrl}
-                      alt={proj.title}
+                      alt={`${proj.title} architecture diagram`}
+                      width={800}
+                      height={450}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <span className={`absolute top-3 right-3 px-2.5 py-0.5 rounded-full text-[10px] font-mono-tech border ${statusBadgeClass(proj.status)}`}>

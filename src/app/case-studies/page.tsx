@@ -35,7 +35,15 @@ export default function CaseStudiesPage() {
             className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 hover:border-white/25 transition-all grid grid-cols-1 md:grid-cols-12 gap-6 items-center group"
           >
             <div className="md:col-span-4 rounded-2xl overflow-hidden bg-[#0c0e12] h-44">
-              <img src={p.imageUrl} alt={p.title} className="w-full h-full object-cover" />
+              <img
+                src={p.imageUrl}
+                alt={`${p.title} architecture diagram`}
+                width={800}
+                height={450}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover"
+              />
             </div>
             <div className="md:col-span-8 space-y-2">
               <div className="text-[11px] font-mono-tech uppercase text-[#89AACC]">

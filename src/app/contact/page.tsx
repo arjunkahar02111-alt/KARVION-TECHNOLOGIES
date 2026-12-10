@@ -27,13 +27,16 @@ export default async function ContactPage({
     "Web Application Security Testing",
     "API Security Testing",
     "Custom Software Development",
+    "Custom API Development",
     "SaaS Development",
     "AI Chatbot Development",
     "AI Agent Development",
-    "Telegram Bot Development",
-    "Discord Bot Development",
+    "Custom Telegram Bot Development",
+    "Custom Discord Bot Development",
+    "Third-Party Reselling, Digital Storefronts & Fulfillment Systems",
     "Linux Server Administration",
     "VPS Management, Updates & Security Checking",
+    "VPS Selling, Provisioning & Managed Cloud Servers",
     "Business Automation",
   ];
 

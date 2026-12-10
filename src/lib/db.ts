@@ -439,6 +439,21 @@ function syncCatalogDefaults(db: DatabaseSync) {
     insKw.run(k.id, k.keyword, k.intent, k.serviceCategory, k.targetUrl, k.market, k.priority, JSON.stringify(k), now);
   }
 
+  const insBlog = db.prepare(
+    `INSERT OR IGNORE INTO blog_posts (slug, title, category, status, is_featured, published_at, data_json, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  );
+  for (const b of INITIAL_BLOG_POSTS) {
+    insBlog.run(b.slug, b.title, b.category, b.status, b.isFeatured ? 1 : 0, b.publishedAt, JSON.stringify(b), now);
+  }
+
+  const insFaq = db.prepare(
+    `INSERT OR IGNORE INTO faqs (id, category, question, answer, display_order, is_published, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)`
+  );
+  for (const f of INITIAL_FAQS) {
+    insFaq.run(f.id, f.category, f.question, f.answer, f.displayOrder, f.isPublished ? 1 : 0, now);
+  }
+
   const insTpl = db.prepare(
     `INSERT OR IGNORE INTO email_templates (template_key, subject, body, updated_at) VALUES (?, ?, ?, ?)`
   );

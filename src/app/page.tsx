@@ -6,9 +6,9 @@ import { buildMetadata } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 export const metadata = buildMetadata({
-  title: "Karvion Technologies | Software Development, Cybersecurity & AI Engineering",
+  title: "Karvion Technologies | Software, AI, APIs, Bots, VPS & Cybersecurity",
   description:
-    "Karvion Technologies delivers custom software development, authorized cybersecurity & penetration testing, AI engineering, API development, mobile apps, and cloud infrastructure worldwide.",
+    "Custom software, REST APIs, Telegram & Discord bots, AI systems, cybersecurity, VPS selling & management, and third-party commerce built worldwide.",
   path: "/",
 });
 

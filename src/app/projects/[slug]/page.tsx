@@ -4,7 +4,7 @@ import { ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { ProjectCaseStudyInteractive } from "@/components/ProjectCaseStudyInteractive";
 import { getProjectBySlug } from "@/lib/db";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, techArticleJsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +28,19 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            techArticleJsonLd({
+              title: proj.title,
+              description: proj.description,
+              path: `/projects/${proj.slug}/`,
+              imageUrl: proj.imageUrl,
+            })
+          ),
+        }}
+      />
       <PageHeader
         eyebrow={`// ${proj.category.toUpperCase()} · ${proj.designation.toUpperCase()}`}
         title={proj.title}
@@ -40,7 +53,14 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
       />
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-8">
         <div className="liquid-glass rounded-3xl overflow-hidden border border-white/10">
-          <img src={proj.imageUrl} alt={proj.title} className="w-full max-h-[380px] object-cover bg-[#0c0e12]" />
+          <img
+            src={proj.imageUrl}
+            alt={`${proj.title} architecture diagram`}
+            width={1200}
+            height={675}
+            decoding="async"
+            className="w-full max-h-[380px] object-cover bg-[#0c0e12]"
+          />
         </div>
 
         <ProjectCaseStudyInteractive project={proj} />

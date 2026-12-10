@@ -15,7 +15,7 @@ html,
 body {
   background-color: #0a0a0a;
   color: hsl(var(--text));
-  font-family: "Inter", "Barlow", system-ui, -apple-system, sans-serif;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
   text-rendering: optimizeLegibility;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-tap-highlight-color: transparent;
@@ -32,7 +32,7 @@ body {
 }
 
 .font-body {
-  font-family: "Inter", "Barlow", system-ui, -apple-system, sans-serif;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
 }
 
 .font-mono-tech {
