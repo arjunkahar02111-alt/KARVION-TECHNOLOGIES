@@ -35,6 +35,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   ],
   googleVerification: "",
   bingVerification: "",
+  yandexVerification: "82aecea65538b62d",
 };
 
 export const COMPANY_ABOUT = {

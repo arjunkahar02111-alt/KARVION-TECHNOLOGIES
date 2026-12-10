@@ -198,4 +198,5 @@ export interface SiteConfig {
   budgetTiers: string[];
   googleVerification: string;
   bingVerification: string;
+  yandexVerification: string;
 }

@@ -1706,6 +1706,16 @@ export function AdminDashboardClient() {
                   />
                 </div>
                 <div>
+                  <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">Yandex Webmaster Token</label>
+                  <input
+                    type="text"
+                    value={cms.config.yandexVerification || ""}
+                    onChange={(e) => setCms({ ...cms, config: { ...cms.config, yandexVerification: e.target.value } })}
+                    placeholder="yandex-verification content token"
+                    className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white"
+                  />
+                </div>
+                <div>
                   <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">LinkedIn URL</label>
                   <input
                     type="text"
@@ -2121,6 +2131,7 @@ export function AdminDashboardClient() {
                   { name: "SMTP Transactional Email", env: "Mail server host, user & credentials in .env", status: smtpStatus?.configured ? "Configured" : "Logged to DB until mail credentials set", cost: "Free w/ existing mailbox" },
                   { name: "Google Search Console", env: "Verification token in Business Config or env", status: cms.config.googleVerification ? "Token Configured" : "Awaiting Verification Token", cost: "Free" },
                   { name: "Bing Webmaster Tools", env: "Google Search Console Import or Bing token", status: cms.config.bingVerification ? "Token Configured" : "Import via GSC + Sitemap", cost: "Free" },
+                  { name: "Yandex Webmaster", env: "Verification token in Business Config or env", status: cms.config.yandexVerification ? "Token Configured" : "Awaiting Verification Token", cost: "Free" },
                   { name: "Paid LLM Assistant Upgrade", env: "Disabled (Rule/FAQ Zero-Cost Mode Active)", status: "Requires Explicit Approval", cost: "Optional Paid API" },
                 ].map((item) => (
                   <div key={item.name} className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1">

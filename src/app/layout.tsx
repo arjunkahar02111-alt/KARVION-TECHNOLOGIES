@@ -43,6 +43,7 @@ export function generateMetadata(): Metadata {
     },
     verification: {
       ...(cfg.googleVerification ? { google: cfg.googleVerification } : {}),
+      ...(cfg.yandexVerification ? { yandex: cfg.yandexVerification } : {}),
       ...(cfg.bingVerification ? { other: { "msvalidate.01": cfg.bingVerification } } : {}),
     },
   };
