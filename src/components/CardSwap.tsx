@@ -14,7 +14,7 @@ import React, {
   useMemo,
   useRef,
 } from "react";
-import gsap from "gsap";
+import type gsapType from "gsap";
 
 export interface CardSwapProps {
   width?: number | string;
@@ -64,8 +64,8 @@ const makeSlot = (i: number, distX: number, distY: number, total: number): Slot 
   zIndex: total - i,
 });
 
-const placeNow = (el: HTMLElement, slot: Slot, skew: number) =>
-  gsap.set(el, {
+const placeNow = (gsapLib: typeof gsapType, el: HTMLElement, slot: Slot, skew: number) =>
+  gsapLib.set(el, {
     x: slot.x,
     y: slot.y,
     z: slot.z,
@@ -122,20 +122,22 @@ export const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
       [childArr.length]
     );
     const order = useRef<number[]>(Array.from({ length: childArr.length }, (_, i) => i));
-    const tlRef = useRef<gsap.core.Timeline | null>(null);
+    const gsapRef = useRef<typeof gsapType | null>(null);
+    const tlRef = useRef<ReturnType<typeof gsapType.timeline> | null>(null);
     const intervalRef = useRef<number>(0);
     const container = useRef<HTMLDivElement>(null);
     const onActiveChangeRef = useRef(onActiveChange);
     onActiveChangeRef.current = onActiveChange;
 
     const runSwap = useCallback(() => {
-      if (order.current.length < 2) return;
+      const gsapLib = gsapRef.current;
+      if (!gsapLib || order.current.length < 2) return;
       if (tlRef.current && tlRef.current.isActive()) return;
       const [front, ...rest] = order.current;
       const elFront = refs[front]?.current;
       if (!elFront) return;
 
-      const tl = gsap.timeline();
+      const tl = gsapLib.timeline();
       tlRef.current = tl;
 
       tl.to(elFront, {
@@ -169,7 +171,7 @@ export const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
       tl.addLabel("return", `promote+=${config.durMove * config.returnDelay}`);
       tl.call(
         () => {
-          gsap.set(elFront, { zIndex: backSlot.zIndex });
+          gsapRef.current?.set(elFront, { zIndex: backSlot.zIndex });
         },
         undefined,
         "return"
@@ -195,42 +197,65 @@ export const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
     useImperativeHandle(ref, () => ({ swapNext: runSwap }), [runSwap]);
 
     useEffect(() => {
+      let disposed = false;
       order.current = Array.from({ length: childArr.length }, (_, i) => i);
       const total = refs.length;
-      refs.forEach((r, i) => {
-        if (r.current) {
-          placeNow(r.current, makeSlot(i, cardDistance, verticalDistance, total), skewAmount);
-        }
-      });
+      const node = container.current;
+      if (!node) return;
 
       const reduceMotion =
         typeof window !== "undefined" &&
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      if (!reduceMotion && delay > 0) {
-        intervalRef.current = window.setInterval(runSwap, delay);
-      }
-
-      const node = container.current;
       const pause = () => {
         tlRef.current?.pause();
         window.clearInterval(intervalRef.current);
       };
       const resume = () => {
         tlRef.current?.play();
+        if (!reduceMotion && delay > 0 && gsapRef.current) {
+          window.clearInterval(intervalRef.current);
+          intervalRef.current = window.setInterval(runSwap, delay);
+        }
+      };
+
+      const initGsap = async () => {
+        if (gsapRef.current || disposed) return;
+        const mod = await import("gsap");
+        if (disposed) return;
+        const gsapLib = mod.default;
+        gsapRef.current = gsapLib;
+        refs.forEach((r, i) => {
+          if (r.current) {
+            placeNow(gsapLib, r.current, makeSlot(i, cardDistance, verticalDistance, total), skewAmount);
+          }
+        });
         if (!reduceMotion && delay > 0) {
           window.clearInterval(intervalRef.current);
           intervalRef.current = window.setInterval(runSwap, delay);
         }
       };
 
-      if (pauseOnHover && node) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]?.isIntersecting) {
+            void initGsap();
+            io.disconnect();
+          }
+        },
+        { rootMargin: "200px" }
+      );
+      io.observe(node);
+
+      if (pauseOnHover) {
         node.addEventListener("mouseenter", pause);
         node.addEventListener("mouseleave", resume);
       }
 
       return () => {
-        if (pauseOnHover && node) {
+        disposed = true;
+        io.disconnect();
+        if (pauseOnHover) {
           node.removeEventListener("mouseenter", pause);
           node.removeEventListener("mouseleave", resume);
         }

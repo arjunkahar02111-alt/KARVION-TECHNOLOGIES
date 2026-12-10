@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Mesh, Program, Renderer, Triangle } from "ogl";
+import type { Mesh, Renderer } from "ogl";
 
 export type RaysOrigin =
   | "top-center"
@@ -188,7 +188,9 @@ export function LightRays({
 
     let disposed = false;
     let initialized = false;
+    let initializing = false;
     let rafId = 0;
+    let lastFrameMs = 0;
     let isVisible = false;
     let isTabVisible = !document.hidden;
 
@@ -201,7 +203,7 @@ export function LightRays({
       if (!renderer || !uniforms || !container) return;
       const wCss = Math.max(container.clientWidth, 1);
       const hCss = Math.max(container.clientHeight, 1);
-      const dpr = Math.min(window.devicePixelRatio || 1, wCss < 768 ? 1.0 : 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, wCss < 768 ? 0.85 : 1.35);
       renderer.dpr = dpr;
       renderer.setSize(wCss, hCss);
       const w = wCss * dpr;
@@ -215,6 +217,11 @@ export function LightRays({
     const renderLoop = (now: number) => {
       rafId = 0;
       if (disposed || !renderer || !mesh || !uniforms || !isVisible || !isTabVisible) return;
+      if (lastFrameMs !== 0 && now - lastFrameMs < 33) {
+        rafId = requestAnimationFrame(renderLoop);
+        return;
+      }
+      lastFrameMs = now;
 
       uniforms.iTime.value = now * 0.001;
       if (followMouse && mouseInfluence > 0) {
@@ -248,11 +255,14 @@ export function LightRays({
       }
     };
 
-    const initWebGl = () => {
-      if (initialized || disposed || !container) return;
+    const initWebGl = async () => {
+      if (initialized || initializing || disposed || !container) return;
+      initializing = true;
       try {
-        renderer = new Renderer({
-          dpr: Math.min(window.devicePixelRatio || 1, container.clientWidth < 768 ? 1.0 : 1.5),
+        const { Mesh: OglMesh, Program, Renderer: OglRenderer, Triangle } = await import("ogl");
+        if (disposed || !container) return;
+        renderer = new OglRenderer({
+          dpr: Math.min(window.devicePixelRatio || 1, container.clientWidth < 768 ? 0.85 : 1.35),
           alpha: true,
           premultipliedAlpha: true,
         });
@@ -288,14 +298,17 @@ export function LightRays({
           uniforms,
           transparent: true,
         });
-        mesh = new Mesh(gl, { geometry, program });
+        mesh = new OglMesh(gl, { geometry, program });
         initialized = true;
         updateSize();
 
         resizeObserver = new ResizeObserver(updateSize);
         resizeObserver.observe(container);
+        startLoop();
       } catch {
         setFallbackActive(true);
+      } finally {
+        initializing = false;
       }
     };
 
@@ -321,8 +334,8 @@ export function LightRays({
         if (!entry) return;
         isVisible = entry.isIntersecting;
         if (isVisible) {
-          if (!initialized) initWebGl();
-          startLoop();
+          if (!initialized) void initWebGl();
+          else startLoop();
         } else {
           stopLoop();
         }

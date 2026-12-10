@@ -5,6 +5,13 @@
   "engines": {
     "node": ">=22.5.0 <25"
   },
+  "browserslist": [
+    "Chrome >= 105",
+    "Edge >= 105",
+    "Firefox >= 105",
+    "Safari >= 16",
+    "iOS >= 16"
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",

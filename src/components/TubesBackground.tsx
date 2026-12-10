@@ -80,8 +80,11 @@ export function TubesBackground({
 
     let isCancelled = false;
     let cleanupFn: (() => void) | undefined;
+    let idleTimer: number | undefined;
+    let idleHandle: number | undefined;
 
-    void (async () => {
+    const startThree = async () => {
+      if (isCancelled) return;
       const THREE = await import("three");
       if (isCancelled) return;
 
@@ -90,7 +93,7 @@ export function TubesBackground({
       try {
         renderer = new THREE.WebGLRenderer({
           canvas,
-          antialias: true,
+          antialias: false,
           alpha: true,
           powerPreference: "high-performance",
         });
@@ -101,7 +104,8 @@ export function TubesBackground({
 
       const width = Math.max(container.clientWidth, 1);
       const height = Math.max(container.clientHeight, 1);
-      const maxDpr = width < 768 ? 1.25 : 1.75;
+      const isCompact = width < 768 || (navigator.hardwareConcurrency || 8) <= 4;
+      const maxDpr = isCompact ? 1.0 : 1.5;
 
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
       renderer.setSize(width, height, false);
@@ -133,9 +137,9 @@ export function TubesBackground({
         targetLightColors.push(col.clone());
       }
 
-      const SEGMENTS = 26;
-      const radialSegments = 10;
-      const tubularSegments = 56;
+      const SEGMENTS = isCompact ? 18 : 22;
+      const radialSegments = isCompact ? 6 : 7;
+      const tubularSegments = isCompact ? 22 : 30;
       const rigs: TubeRig[] = [];
 
       const tubeConfigs = [
@@ -252,13 +256,22 @@ export function TubesBackground({
       let isVisible = true;
       let isTabVisible = typeof document !== "undefined" ? !document.hidden : true;
       const startMs = performance.now();
+      let lastFrameMs = 0;
+      const minFrameMs = isCompact ? 45 : 33;
       const targetWorld = new THREE.Vector3();
       const lightTarget = new THREE.Vector3();
 
-      const renderFrame = () => {
+      const renderFrame = (nowMs = performance.now()) => {
         rafId = 0;
         if (isCancelled) return;
-        const elapsed = (performance.now() - startMs) * 0.001;
+        if (lastFrameMs !== 0 && nowMs - lastFrameMs < minFrameMs) {
+          if (!reduceMotion && isVisible && isTabVisible) {
+            rafId = requestAnimationFrame(renderFrame);
+          }
+          return;
+        }
+        lastFrameMs = nowMs;
+        const elapsed = (nowMs - startMs) * 0.001;
 
         if (!reduceMotion && !pointerActive) {
           pointer.x = Math.sin(elapsed * 0.55) * 0.52 + Math.cos(elapsed * 0.31) * 0.18;
@@ -381,10 +394,30 @@ export function TubesBackground({
         renderer.dispose();
         engineRef.current = null;
       };
-    })();
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === "function") {
+      idleHandle = win.requestIdleCallback(() => {
+        void startThree();
+      }, { timeout: 1800 });
+    } else {
+      idleTimer = window.setTimeout(() => {
+        void startThree();
+      }, 1100);
+    }
 
     return () => {
       isCancelled = true;
+      if (idleHandle !== undefined && typeof win.cancelIdleCallback === "function") {
+        win.cancelIdleCallback(idleHandle);
+      }
+      if (idleTimer !== undefined) {
+        window.clearTimeout(idleTimer);
+      }
       cleanupFn?.();
     };
   }, [initialTubeColors, initialLightColors]);

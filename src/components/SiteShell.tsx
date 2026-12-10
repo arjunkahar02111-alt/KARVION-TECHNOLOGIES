@@ -91,6 +91,10 @@ export function SiteShell({
   }, []);
 
   useEffect(() => {
+    const fontLink = document.getElementById("karvion-google-fonts") as HTMLLinkElement | null;
+    if (fontLink && fontLink.media !== "all") {
+      fontLink.media = "all";
+    }
     const saved = localStorage.getItem("karvion_cookie_consent");
     setCookieChoice(saved);
   }, []);
@@ -199,10 +203,11 @@ export function SiteShell({
             logo={
               <span className="w-8 h-8 rounded-full p-[1px] bg-gradient-to-tr from-[#4e85bf]/80 via-[#06b6d4]/70 to-[#89aacc]/80 flex items-center justify-center shadow-[0_0_12px_rgba(56,189,248,0.3)]">
                 <img
-                  src="/images/karvion-logo.png"
+                  src="/images/karvion-logo-sm.webp"
                   alt="Karvion Technologies"
                   width={32}
                   height={32}
+                  decoding="async"
                   className="w-full h-full rounded-full object-cover pointer-events-none"
                 />
               </span>
@@ -372,10 +377,12 @@ export function SiteShell({
                 <div className="flex items-center gap-3">
                   <span className="w-10 h-10 rounded-full p-[1px] bg-gradient-to-tr from-[#4e85bf]/80 via-[#06b6d4]/70 to-[#89aacc]/80 flex items-center justify-center shadow-[0_0_14px_rgba(56,189,248,0.28)] shrink-0">
                     <img
-                      src="/images/karvion-logo.png"
+                      src="/images/karvion-logo-sm.webp"
                       alt="Karvion Technologies"
                       width={40}
                       height={40}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full rounded-full object-cover"
                     />
                   </span>

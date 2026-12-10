@@ -58,11 +58,9 @@ body {
 
   .accent-text-gradient {
     background: linear-gradient(90deg, #a9c9e8, #5b93cf, #89aacc);
-    background-size: 200% auto;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    animation: text-shimmer 6s linear infinite;
   }
 
   .liquid-glass {
@@ -171,10 +169,15 @@ body {
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
-    animation: beam-spin 4.5s linear infinite;
     pointer-events: none;
     opacity: 0.75;
     transition: opacity 0.3s ease;
+  }
+
+  @media (min-width: 768px) {
+    .border-beam::before {
+      animation: beam-spin 4.5s linear infinite;
+    }
   }
 
   .border-beam:hover::before {
@@ -255,18 +258,20 @@ body {
     will-change: transform;
   }
 
-  @supports (background: conic-gradient(from var(--lightbeam-angle), red, blue)) {
-    .lightbeam-btn {
-      background: conic-gradient(
-        from var(--lightbeam-angle),
-        rgba(139, 92, 246, 0.25) 0deg,
-        #8b5cf6 95deg,
-        #06b6d4 175deg,
-        #a5f3fc 225deg,
-        rgba(137, 170, 204, 0.35) 285deg,
-        rgba(139, 92, 246, 0.25) 360deg
-      );
-      animation: lightbeam-rotate 3.2s linear infinite;
+  @media (min-width: 768px) {
+    @supports (background: conic-gradient(from var(--lightbeam-angle), red, blue)) {
+      .lightbeam-btn {
+        background: conic-gradient(
+          from var(--lightbeam-angle),
+          rgba(139, 92, 246, 0.25) 0deg,
+          #8b5cf6 95deg,
+          #06b6d4 175deg,
+          #a5f3fc 225deg,
+          rgba(137, 170, 204, 0.35) 285deg,
+          rgba(139, 92, 246, 0.25) 360deg
+        );
+        animation: lightbeam-rotate 3.2s linear infinite;
+      }
     }
   }
 
@@ -556,6 +561,11 @@ body {
 .backdrop-streak {
   animation: streak-glide 14s ease-in-out infinite;
   will-change: transform, opacity;
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }
 
 :focus-visible {

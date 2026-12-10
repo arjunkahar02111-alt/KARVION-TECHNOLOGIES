@@ -159,12 +159,7 @@ export function HomeClient({
   const heroContent = (
     <div className="relative z-10 max-w-[1200px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
       {/* Left Hero Column */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-        className="lg:col-span-7 flex flex-col items-start text-left"
-      >
+      <div className="lg:col-span-7 flex flex-col items-start text-left">
         <div className="liquid-glass rounded-full px-4 py-1.5 text-[11px] text-neutral-200 uppercase tracking-[0.2em] inline-flex items-center gap-2 border border-white/15 mb-6 shadow-lg pointer-events-auto">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           <span>KARVION TECHNOLOGIES · GLOBAL ENGINEERING</span>
@@ -179,15 +174,15 @@ export function HomeClient({
           />
         </h1>
 
-        <p className="text-lg sm:text-2xl text-neutral-200 font-light mb-4 max-w-2xl">
+        <p className="text-lg sm:text-2xl text-neutral-200 font-light mb-4 max-w-2xl min-h-[3.6rem] sm:min-h-[2.2rem]">
           Engineering{" "}
           <AnimatePresence mode="wait">
             <motion.span
               key={roleIdx}
-              initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               className="font-display italic text-[#a8c6e5] inline-block px-1"
             >
               {ROTATING_PRACTICES[roleIdx]}
@@ -269,15 +264,10 @@ export function HomeClient({
             )}
           </AnimatePresence>
         </div>
-      </motion.div>
+      </div>
 
       {/* Right Hero Column: 3D Tilting Interactive Command Hub */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.97, y: 18 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.42, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-        className="lg:col-span-5 pointer-events-auto"
-      >
+      <div className="lg:col-span-5 pointer-events-auto">
         <SpotlightTiltCard maxTilt={6}>
           <div className="liquid-glass-strong border-beam rounded-3xl p-6 border border-white/15 space-y-5 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
@@ -337,7 +327,7 @@ export function HomeClient({
             </div>
           </div>
         </SpotlightTiltCard>
-      </motion.div>
+      </div>
     </div>
   );
 
@@ -465,7 +455,7 @@ export function HomeClient({
       </section>
 
       {/* 4. 14-DIVISION SERVICES DIRECTORY WITH 3D TILT CARDS */}
-      <section className="relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="subtle" />
         <div className="relative z-10 max-w-[1200px] mx-auto">
@@ -567,7 +557,7 @@ export function HomeClient({
       </section>
 
       {/* 5. SOLUTIONS FOR EVERY NEED */}
-      <section className="relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="subtle" />
         <div className="max-w-[1200px] mx-auto relative z-10">
@@ -618,7 +608,7 @@ export function HomeClient({
       </section>
 
       {/* 6. PROPRIETARY PRODUCTS */}
-      <section className="relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="default" />
         <div className="relative z-10 max-w-[1200px] mx-auto">
@@ -671,7 +661,7 @@ export function HomeClient({
       </section>
 
       {/* 7. VERIFIED PROJECTS + INTERACTIVE 3D GSAP CARDSWAP PERSPECTIVE STACK */}
-      <section className="relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="intense" />
         <LightRays
@@ -864,7 +854,7 @@ export function HomeClient({
       </section>
 
       {/* 8. WHY CHOOSE KARVION & PROCESS */}
-      <section className="relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="subtle" />
         <div className="relative z-10 max-w-[1200px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10">
@@ -918,7 +908,7 @@ export function HomeClient({
       </section>
 
       {/* 9. TECHNICAL INSIGHTS & NEWSLETTER */}
-      <section className="relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="subtle" />
         <div className="relative z-10 max-w-[1200px] mx-auto space-y-10">
@@ -965,7 +955,7 @@ export function HomeClient({
       </section>
 
       {/* 10. FINAL CONVERSION CTA */}
-      <section className="relative w-full bg-[#0a0a0a] text-white py-16 md:py-20 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0a0a0a] text-white py-16 md:py-20 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <LightRays
           raysOrigin="top-center"

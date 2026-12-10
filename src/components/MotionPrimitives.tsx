@@ -48,47 +48,34 @@ export function SplitTextSlideDown({
   }
 
   const words = text.split(" ");
-  let runningIndex = 0;
 
   return (
     <span ref={containerRef} className={`inline-flex flex-wrap items-baseline ${className}`}>
       <span className="sr-only">{text}</span>
       <span aria-hidden="true" className="inline-flex flex-wrap items-baseline">
         {words.map((word, wIdx) => {
-          const wordStartIdx = runningIndex;
-          runningIndex += word.length + 1;
+          const transition = shouldReduce
+            ? { duration: 0, delay: 0 }
+            : {
+                duration,
+                delay: delay + wIdx * Math.max(stagger * 2.5, 0.045),
+                ease: MOTION_EASE_OUT,
+              };
           return (
             <React.Fragment key={`${word}-${wIdx}`}>
-              <span className="inline-flex whitespace-nowrap">
-                {Array.from(word).map((char, cIdx) => {
-                  const globalIdx = wordStartIdx + cIdx;
-                  const transition = shouldReduce
-                    ? { duration: 0, delay: 0 }
-                    : {
-                        duration,
-                        delay: delay + globalIdx * stagger,
-                        ease: MOTION_EASE_OUT,
-                      };
-                  return (
-                    <span
-                      key={`${char}-${cIdx}`}
-                      className="inline-block overflow-hidden align-bottom px-[0.04em] -mx-[0.04em] py-[0.08em] -my-[0.08em]"
-                    >
-                      <motion.span
-                        initial={shouldReduce ? false : { y: "-112%", opacity: 0 }}
-                        animate={
-                          shouldReduce || shouldAnimate
-                            ? { y: "0%", opacity: 1 }
-                            : { y: "-112%", opacity: 0 }
-                        }
-                        transition={transition}
-                        className={`inline-block will-change-transform ${letterClassName}`}
-                      >
-                        {char}
-                      </motion.span>
-                    </span>
-                  );
-                })}
+              <span className="inline-block overflow-hidden align-bottom py-[0.08em] -my-[0.08em]">
+                <motion.span
+                  initial={shouldReduce ? false : { y: "-105%", opacity: 0 }}
+                  animate={
+                    shouldReduce || shouldAnimate
+                      ? { y: "0%", opacity: 1 }
+                      : { y: "-105%", opacity: 0 }
+                  }
+                  transition={transition}
+                  className={`inline-block will-change-transform ${letterClassName}`}
+                >
+                  {word}
+                </motion.span>
               </span>
               {wIdx < words.length - 1 ? <span className="inline-block w-[0.28em]" /> : null}
             </React.Fragment>
