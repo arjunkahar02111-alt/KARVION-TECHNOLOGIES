@@ -25,7 +25,7 @@ const EnquirySchema = z.object({
     .nullish()
     .or(z.literal(""))
     .transform((v) => v || undefined),
-  privacyConsent: z.literal(true, { errorMap: () => ({ message: "Privacy policy consent is required." }) }),
+  privacyConsent: z.literal(true, { error: () => "Privacy policy consent is required." }),
   sourcePath: z.string().trim().max(200).optional().default("/contact/"),
   websiteHp: z.string().optional().default(""),
 });

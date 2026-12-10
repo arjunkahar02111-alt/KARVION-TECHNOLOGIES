@@ -34,5 +34,6 @@ Official business contact: admin@karviontechnologies.in · Operating from India 
 
 - [XML Sitemap](https://www.karviontechnologies.in/sitemap.xml): Canonical indexable URLs across pages, services, products, projects, and blog articles.
 - [Robots Policy](https://www.karviontechnologies.in/robots.txt): Crawler allow/disallow directives and sitemap reference.
+- [Security Policy (RFC 9116)](https://www.karviontechnologies.in/.well-known/security.txt): Official security disclosure contact and policy URL.
 - [RSS Feed](https://www.karviontechnologies.in/rss.xml): Syndicated feed of published technical articles and guides.
 - [Founder Portfolio](https://www.arjunkaharofficial.in/): Official portfolio of founder and lead architect Arjun Kahar.
