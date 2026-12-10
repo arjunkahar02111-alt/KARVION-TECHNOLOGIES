@@ -81,7 +81,6 @@ export function TubesBackground({
     let isCancelled = false;
     let cleanupFn: (() => void) | undefined;
     let idleTimer: number | undefined;
-    let idleHandle: number | undefined;
 
     const startThree = async () => {
       if (isCancelled) return;
@@ -396,25 +395,34 @@ export function TubesBackground({
       };
     };
 
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
+    let triggered = false;
+    const triggerStart = () => {
+      if (triggered || isCancelled) return;
+      triggered = true;
+      window.removeEventListener("pointermove", triggerStart);
+      window.removeEventListener("scroll", triggerStart);
+      window.removeEventListener("touchstart", triggerStart);
+      window.removeEventListener("keydown", triggerStart);
+      if (idleTimer !== undefined) {
+        window.clearTimeout(idleTimer);
+        idleTimer = undefined;
+      }
+      void startThree();
     };
-    if (typeof win.requestIdleCallback === "function") {
-      idleHandle = win.requestIdleCallback(() => {
-        void startThree();
-      }, { timeout: 1800 });
-    } else {
-      idleTimer = window.setTimeout(() => {
-        void startThree();
-      }, 1100);
-    }
+
+    window.addEventListener("pointermove", triggerStart, { passive: true, once: true });
+    window.addEventListener("scroll", triggerStart, { passive: true, once: true });
+    window.addEventListener("touchstart", triggerStart, { passive: true, once: true });
+    window.addEventListener("keydown", triggerStart, { passive: true, once: true });
+
+    idleTimer = window.setTimeout(triggerStart, 3500);
 
     return () => {
       isCancelled = true;
-      if (idleHandle !== undefined && typeof win.cancelIdleCallback === "function") {
-        win.cancelIdleCallback(idleHandle);
-      }
+      window.removeEventListener("pointermove", triggerStart);
+      window.removeEventListener("scroll", triggerStart);
+      window.removeEventListener("touchstart", triggerStart);
+      window.removeEventListener("keydown", triggerStart);
       if (idleTimer !== undefined) {
         window.clearTimeout(idleTimer);
       }

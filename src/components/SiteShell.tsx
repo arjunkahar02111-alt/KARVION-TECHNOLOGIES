@@ -91,10 +91,6 @@ export function SiteShell({
   }, []);
 
   useEffect(() => {
-    const fontLink = document.getElementById("karvion-google-fonts") as HTMLLinkElement | null;
-    if (fontLink && fontLink.media !== "all") {
-      fontLink.media = "all";
-    }
     const saved = localStorage.getItem("karvion_cookie_consent");
     setCookieChoice(saved);
   }, []);
@@ -102,17 +98,20 @@ export function SiteShell({
   useEffect(() => {
     if (isAdminOrPortal) return;
     if (cookieChoice === "essential") return;
-    const device = window.innerWidth < 768 ? "Mobile" : window.innerWidth < 1024 ? "Tablet" : "Desktop";
-    fetch("/api/analytics/event/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        eventType: "PAGE_VIEW",
-        path: pathname || "/",
-        referrer: document.referrer || "",
-        deviceCategory: device,
-      }),
-    }).catch(() => {});
+    const timer = window.setTimeout(() => {
+      const device = window.innerWidth < 768 ? "Mobile" : window.innerWidth < 1024 ? "Tablet" : "Desktop";
+      fetch("/api/analytics/event/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          eventType: "PAGE_VIEW",
+          path: pathname || "/",
+          referrer: document.referrer || "",
+          deviceCategory: device,
+        }),
+      }).catch(() => {});
+    }, 1800);
+    return () => window.clearTimeout(timer);
   }, [pathname, cookieChoice, isAdminOrPortal]);
 
   if (isAdminOrPortal) {
@@ -203,7 +202,7 @@ export function SiteShell({
             logo={
               <span className="w-8 h-8 rounded-full p-[1px] bg-gradient-to-tr from-[#4e85bf]/80 via-[#06b6d4]/70 to-[#89aacc]/80 flex items-center justify-center shadow-[0_0_12px_rgba(56,189,248,0.3)]">
                 <img
-                  src="/images/karvion-logo-sm.webp"
+                  src="/images/karvion-logo-xs.webp"
                   alt="Karvion Technologies"
                   width={32}
                   height={32}

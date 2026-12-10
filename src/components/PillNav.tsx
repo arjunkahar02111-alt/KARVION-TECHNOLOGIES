@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import Link from "next/link";
-import { gsap } from "gsap";
+import type gsapType from "gsap";
 
 export type PillNavItem = {
   label: string;
@@ -50,127 +50,98 @@ export const PillNav: React.FC<PillNavProps> = ({
   initialLoadAnimation = true,
 }) => {
   const circleRefs = useRef<Array<HTMLSpanElement | null>>([]);
-  const tlRefs = useRef<Array<gsap.core.Timeline | null>>([]);
-  const activeTweenRefs = useRef<Array<gsap.core.Tween | null>>([]);
+  const gsapRef = useRef<typeof gsapType | null>(null);
+  const tlRefs = useRef<Array<ReturnType<typeof gsapType.timeline> | null>>([]);
+  const activeTweenRefs = useRef<Array<ReturnType<typeof gsapType.to> | null>>([]);
   const logoSpinRef = useRef<HTMLDivElement | null>(null);
-  const logoTweenRef = useRef<gsap.core.Tween | null>(null);
+  const logoTweenRef = useRef<ReturnType<typeof gsapType.to> | null>(null);
   const navItemsRef = useRef<HTMLDivElement | null>(null);
   const logoContainerRef = useRef<HTMLAnchorElement | null>(null);
+  const initializedRef = useRef(false);
 
-  useEffect(() => {
+  const setupGsapHover = useCallback(async () => {
+    if (initializedRef.current) return;
+    initializedRef.current = true;
     const reduceMotion =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) return;
 
-    const layout = () => {
-      circleRefs.current.forEach((circle, index) => {
-        if (!circle?.parentElement) return;
-        const pill = circle.parentElement as HTMLElement;
-        const rect = pill.getBoundingClientRect();
-        const { width: w, height: h } = rect;
-        if (w <= 0 || h <= 0) return;
+    const mod = await import("gsap");
+    const gsapLib = mod.default;
+    gsapRef.current = gsapLib;
 
-        const R = ((w * w) / 4 + h * h) / (2 * h);
-        const D = Math.ceil(2 * R) + 4;
-        const delta = Math.ceil(R - Math.sqrt(Math.max(0, R * R - (w * w) / 4))) + 1;
-        const originY = D - delta;
+    // Batch all DOM geometry reads BEFORE any style writes to avoid forced reflows.
+    const measurements = circleRefs.current.map((circle, index) => {
+      if (!circle?.parentElement) return null;
+      const pill = circle.parentElement as HTMLElement;
+      const rect = pill.getBoundingClientRect();
+      return {
+        index,
+        circle,
+        w: rect.width,
+        h: rect.height,
+        label: pill.querySelector<HTMLElement>(".pill-label"),
+        hoverLabel: pill.querySelector<HTMLElement>(".pill-label-hover"),
+      };
+    });
 
-        circle.style.width = `${D}px`;
-        circle.style.height = `${D}px`;
-        circle.style.bottom = `-${delta}px`;
+    measurements.forEach((m) => {
+      if (!m || m.w <= 0 || m.h <= 0) return;
+      const { index, circle, w, h, label, hoverLabel } = m;
+      const R = ((w * w) / 4 + h * h) / (2 * h);
+      const D = Math.ceil(2 * R) + 4;
+      const delta = Math.ceil(R - Math.sqrt(Math.max(0, R * R - (w * w) / 4))) + 1;
+      const originY = D - delta;
 
-        gsap.set(circle, {
-          xPercent: -50,
-          scale: 0,
-          transformOrigin: `50% ${originY}px`,
-        });
+      circle.style.width = `${D}px`;
+      circle.style.height = `${D}px`;
+      circle.style.bottom = `-${delta}px`;
 
-        const label = pill.querySelector<HTMLElement>(".pill-label");
-        const hoverLabel = pill.querySelector<HTMLElement>(".pill-label-hover");
-
-        if (label) gsap.set(label, { y: 0 });
-        if (hoverLabel) gsap.set(hoverLabel, { y: Math.ceil(h + 14), opacity: 0 });
-
-        tlRefs.current[index]?.kill();
-        if (reduceMotion) return;
-
-        const tl = gsap.timeline({ paused: true });
-        tl.to(
-          circle,
-          {
-            scale: 1.25,
-            xPercent: -50,
-            duration: 0.45,
-            ease,
-            overwrite: "auto",
-          },
-          0
-        );
-
-        if (label) {
-          tl.to(
-            label,
-            {
-              y: -(h + 8),
-              duration: 0.38,
-              ease,
-              overwrite: "auto",
-            },
-            0
-          );
-        }
-
-        if (hoverLabel) {
-          tl.to(
-            hoverLabel,
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.38,
-              ease,
-              overwrite: "auto",
-            },
-            0
-          );
-        }
-
-        tlRefs.current[index] = tl;
+      gsapLib.set(circle, {
+        xPercent: -50,
+        scale: 0,
+        transformOrigin: `50% ${originY}px`,
       });
+
+      if (label) gsapLib.set(label, { y: 0 });
+      if (hoverLabel) gsapLib.set(hoverLabel, { y: Math.ceil(h + 14), opacity: 0 });
+
+      tlRefs.current[index]?.kill();
+      const tl = gsapLib.timeline({ paused: true });
+      tl.to(circle, { scale: 1.25, xPercent: -50, duration: 0.45, ease, overwrite: "auto" }, 0);
+      if (label) {
+        tl.to(label, { y: -(h + 8), duration: 0.38, ease, overwrite: "auto" }, 0);
+      }
+      if (hoverLabel) {
+        tl.to(hoverLabel, { y: 0, opacity: 1, duration: 0.38, ease, overwrite: "auto" }, 0);
+      }
+      tlRefs.current[index] = tl;
+    });
+  }, [ease]);
+
+  useEffect(() => {
+    const onResize = () => {
+      if (!initializedRef.current) return;
+      initializedRef.current = false;
+      void setupGsapHover();
     };
-
-    layout();
-    window.addEventListener("resize", layout);
-    if (document.fonts) {
-      document.fonts.ready.then(layout).catch(() => {});
-    }
-
-    if (initialLoadAnimation && !reduceMotion) {
-      if (logoContainerRef.current) {
-        gsap.fromTo(
-          logoContainerRef.current,
-          { scale: 0.88, opacity: 0 },
-          { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.7)" }
-        );
-      }
-      if (navItemsRef.current) {
-        const listItems = navItemsRef.current.querySelectorAll("li");
-        gsap.fromTo(
-          listItems,
-          { opacity: 0, y: -8 },
-          { opacity: 1, y: 0, duration: 0.36, stagger: 0.04, ease: "power2.out", delay: 0.08 }
-        );
-      }
-    }
+    window.addEventListener("resize", onResize, { passive: true });
+    const idleTimer = window.setTimeout(() => {
+      void setupGsapHover();
+    }, 3200);
 
     return () => {
-      window.removeEventListener("resize", layout);
+      window.clearTimeout(idleTimer);
+      window.removeEventListener("resize", onResize);
       tlRefs.current.forEach((tl) => tl?.kill());
       activeTweenRefs.current.forEach((tw) => tw?.kill());
       logoTweenRef.current?.kill();
     };
-  }, [items, ease, initialLoadAnimation]);
+  }, [items, initialLoadAnimation, setupGsapHover]);
 
   const handleEnter = (i: number) => {
+    void setupGsapHover();
     const tl = tlRefs.current[i];
     if (!tl) return;
     activeTweenRefs.current[i]?.kill();
@@ -193,17 +164,19 @@ export const PillNav: React.FC<PillNavProps> = ({
   };
 
   const handleLogoEnter = () => {
+    void setupGsapHover();
     const el = logoSpinRef.current;
-    if (!el) return;
+    const gsapLib = gsapRef.current;
+    if (!el || !gsapLib) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     logoTweenRef.current?.kill();
-    logoTweenRef.current = gsap.to(el, {
+    logoTweenRef.current = gsapLib.to(el, {
       rotate: 360,
       duration: 0.7,
       ease: "elastic.out(1, 0.5)",
       overwrite: "auto",
       onComplete: () => {
-        gsap.set(el, { rotate: 0 });
+        gsapLib.set(el, { rotate: 0 });
       },
     });
   };

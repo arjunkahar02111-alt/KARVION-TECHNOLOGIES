@@ -246,7 +246,7 @@ export function TypingHeadline({
 
   if (!mounted || prefersReduced || cursorDone) {
     return (
-      <span ref={containerRef} className={`relative inline-block ${className}`}>
+      <span ref={containerRef} className={`relative block w-full ${className}`}>
         <span>{prefix}</span>
         {accent ? (
           <>
@@ -272,7 +272,7 @@ export function TypingHeadline({
     <span
       ref={containerRef}
       style={lockedHeight ? { minHeight: `${lockedHeight}px` } : undefined}
-      className={`relative inline-block w-full ${className}`}
+      className={`relative block w-full ${className}`}
     >
       <span className="sr-only">{fullText}</span>
 
