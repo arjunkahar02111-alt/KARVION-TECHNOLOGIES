@@ -4,10 +4,10 @@ import { PageHeader } from "@/components/PageHeader";
 import { getAllProjects } from "@/lib/db";
 import { buildMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = buildMetadata({
-  title: "Case Studies | Architecture & Engineering Breakdowns | Karvion Technologies",
+  title: "Technical Case Studies | Karvion Technologies",
   description:
     "Detailed technical case studies covering problem statements, architectural decisions, security controls, and deployment stacks.",
   path: "/case-studies/",

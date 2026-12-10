@@ -3,9 +3,9 @@ import { PageHeader } from "@/components/PageHeader";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Free Developer & Security Tools Hub | Karvion Technologies",
+  title: "Free Developer & Security Tools | Karvion Technologies",
   description:
-    "Free browser-based developer and security tools: password strength checker, JSON formatter, local JWT decoder, Base64, SHA-256 hash, IP subnet calculator, regex tester, and DNS lookup.",
+    "Free browser-based developer and security tools: password strength, JSON formatter, JWT decoder, Base64, SHA-256, subnet calc, and DNS lookup.",
   path: "/free-tools/",
 });
 

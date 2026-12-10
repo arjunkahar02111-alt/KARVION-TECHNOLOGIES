@@ -181,6 +181,7 @@ export function EnquiryForm({
       <input
         type="text"
         name="websiteHp"
+        aria-label="Leave blank"
         tabIndex={-1}
         autoComplete="off"
         value={form.websiteHp}
@@ -191,10 +192,11 @@ export function EnquiryForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+          <label htmlFor="enq-kind" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
             Enquiry Type *
           </label>
           <select
+            id="enq-kind"
             value={form.kind}
             onChange={(e) => setForm({ ...form, kind: e.target.value })}
             className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
@@ -209,10 +211,11 @@ export function EnquiryForm({
         </div>
 
         <div>
-          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+          <label htmlFor="enq-client-type" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
             Client Type *
           </label>
           <select
+            id="enq-client-type"
             value={form.clientType}
             onChange={(e) => setForm({ ...form, clientType: e.target.value })}
             className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
@@ -230,10 +233,11 @@ export function EnquiryForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+          <label htmlFor="enq-full-name" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
             Full Name *
           </label>
           <input
+            id="enq-full-name"
             type="text"
             required
             value={form.fullName}
@@ -243,10 +247,11 @@ export function EnquiryForm({
           />
         </div>
         <div>
-          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+          <label htmlFor="enq-org" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
             Business / Organization
           </label>
           <input
+            id="enq-org"
             type="text"
             value={form.organizationName}
             onChange={(e) => setForm({ ...form, organizationName: e.target.value })}
@@ -258,10 +263,11 @@ export function EnquiryForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
-          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+          <label htmlFor="enq-email" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
             Email Address *
           </label>
           <input
+            id="enq-email"
             type="email"
             required
             value={form.email}
@@ -271,7 +277,7 @@ export function EnquiryForm({
           />
         </div>
         <div>
-          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+          <label htmlFor="enq-phone" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
             Phone (with Country Code)
           </label>
           <div className="flex gap-2">
@@ -283,6 +289,7 @@ export function EnquiryForm({
               aria-label="Country code"
             />
             <input
+              id="enq-phone"
               type="tel"
               value={form.phoneNumber}
               onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })}
@@ -292,10 +299,11 @@ export function EnquiryForm({
           </div>
         </div>
         <div>
-          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+          <label htmlFor="enq-country" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
             Country
           </label>
           <input
+            id="enq-country"
             type="text"
             value={form.country}
             onChange={(e) => setForm({ ...form, country: e.target.value })}
@@ -307,10 +315,11 @@ export function EnquiryForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+          <label htmlFor="enq-service" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
             Required Service *
           </label>
           <select
+            id="enq-service"
             value={form.requiredService}
             onChange={(e) => setForm({ ...form, requiredService: e.target.value })}
             className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
@@ -323,10 +332,11 @@ export function EnquiryForm({
           </select>
         </div>
         <div>
-          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+          <label htmlFor="enq-title" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
             Project Title *
           </label>
           <input
+            id="enq-title"
             type="text"
             required
             minLength={2}
@@ -340,10 +350,11 @@ export function EnquiryForm({
       </div>
 
       <div>
-        <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+        <label htmlFor="enq-description" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
           Project Description &amp; Technical Requirements *
         </label>
         <textarea
+          id="enq-description"
           rows={4}
           required
           minLength={4}
@@ -357,10 +368,11 @@ export function EnquiryForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
-          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+          <label htmlFor="enq-budget" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
             Estimated Budget
           </label>
           <select
+            id="enq-budget"
             value={form.estimatedBudget}
             onChange={(e) => setForm({ ...form, estimatedBudget: e.target.value })}
             className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
@@ -373,10 +385,11 @@ export function EnquiryForm({
           </select>
         </div>
         <div>
-          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+          <label htmlFor="enq-timeline" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
             Expected Timeline
           </label>
           <select
+            id="enq-timeline"
             value={form.expectedTimeline}
             onChange={(e) => setForm({ ...form, expectedTimeline: e.target.value })}
             className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
@@ -389,10 +402,11 @@ export function EnquiryForm({
           </select>
         </div>
         <div>
-          <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+          <label htmlFor="enq-channel" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
             Preferred Communication
           </label>
           <select
+            id="enq-channel"
             value={form.preferredChannel}
             onChange={(e) => setForm({ ...form, preferredChannel: e.target.value })}
             className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"

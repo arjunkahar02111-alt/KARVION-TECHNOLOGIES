@@ -80,6 +80,11 @@ export function hashIp(ip: string): string {
 
 export function checkRateLimit(key: string, maxRequests: number, windowMs: number): boolean {
   const now = Date.now();
+  if (RATE_LIMIT_MAP.size > 2000) {
+    for (const [k, v] of RATE_LIMIT_MAP.entries()) {
+      if (v.resetAt <= now) RATE_LIMIT_MAP.delete(k);
+    }
+  }
   const entry = RATE_LIMIT_MAP.get(key);
   if (!entry || entry.resetAt <= now) {
     RATE_LIMIT_MAP.set(key, { count: 1, resetAt: now + windowMs });
@@ -285,14 +290,7 @@ export async function getAdminSession() {
       totpEnabled: userRow ? userRow.totp_enabled === 1 : verified.totpEnabled,
     };
   } catch {
-    return {
-      sessionId: verified.sid,
-      userId: verified.uid,
-      email: verified.email,
-      fullName: verified.fullName,
-      role: verified.role,
-      totpEnabled: verified.totpEnabled,
-    };
+    return null;
   }
 }
 

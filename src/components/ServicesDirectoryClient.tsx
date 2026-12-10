@@ -106,6 +106,7 @@ export function ServicesDirectoryClient({
           <Search className="w-4 h-4 text-neutral-400 absolute left-4 top-1/2 -translate-y-1/2" />
           <input
             type="text"
+            aria-label="Filter service divisions"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter divisions by capability, technology, or domain (e.g. FastAPI, Pentest, Docker, RAG)..."

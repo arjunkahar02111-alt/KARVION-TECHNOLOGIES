@@ -4,7 +4,7 @@ import { DELIVERY_PROCESS_STEPS } from "@/data/company";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "How We Work | 7-Step Engineering Delivery Process | Karvion Technologies",
+  title: "How We Work | Delivery Process | Karvion Technologies",
   description:
     "See how Karvion Technologies takes projects from initial discussion and requirement analysis through QA testing, deployment, and ongoing support.",
   path: "/how-we-work/",

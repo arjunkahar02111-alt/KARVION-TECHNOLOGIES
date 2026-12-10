@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { getAllProducts } from "@/lib/db";
 import { buildMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = buildMetadata({
   title: "Documentation Portal | Karvion Technologies",

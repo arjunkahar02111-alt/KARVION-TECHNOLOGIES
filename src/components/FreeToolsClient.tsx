@@ -225,6 +225,7 @@ export function FreeToolsClient() {
             <div className="flex flex-wrap gap-3">
               <input
                 type="text"
+                aria-label="Password to check or generate"
                 value={pw}
                 onChange={(e) => setPw(e.target.value)}
                 placeholder="Type or generate a password (stays local)..."
@@ -232,12 +233,12 @@ export function FreeToolsClient() {
               />
               <input
                 type="number"
+                aria-label="Generated password length"
                 min={8}
                 max={64}
                 value={pwLen}
                 onChange={(e) => setPwLen(Number(e.target.value))}
                 className="w-20 bg-white/5 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"
-                aria-label="Password length"
               />
               <button type="button" onClick={generatePassword} className="px-4 py-2.5 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer">
                 Generate CSPRNG
@@ -266,7 +267,7 @@ export function FreeToolsClient() {
         {active === "json" && (
           <div className="space-y-4">
             <h2 className="text-xl font-display italic text-white">JSON Formatter, Validator &amp; Minifier</h2>
-            <textarea rows={6} value={jsonIn} onChange={(e) => setJsonIn(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3.5 text-xs font-mono-tech text-white" />
+            <textarea rows={6} aria-label="JSON input" value={jsonIn} onChange={(e) => setJsonIn(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3.5 text-xs font-mono-tech text-white" />
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
@@ -314,7 +315,7 @@ export function FreeToolsClient() {
               <AlertTriangle className="w-4 h-4 shrink-0 text-amber-400" />
               <span>Important: Decoding inspects Base64URL header &amp; payload claims locally. It does NOT verify cryptographic signatures.</span>
             </div>
-            <textarea rows={3} value={jwtIn} onChange={(e) => setJwtIn(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs font-mono-tech text-white" />
+            <textarea rows={3} aria-label="JWT token input" value={jwtIn} onChange={(e) => setJwtIn(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs font-mono-tech text-white" />
             {jwtParsed.error ? (
               <p className="text-xs text-red-400">{jwtParsed.error}</p>
             ) : (
@@ -329,7 +330,7 @@ export function FreeToolsClient() {
         {active === "encoding" && (
           <div className="space-y-4">
             <h2 className="text-xl font-display italic text-white">Base64 &amp; URL Encoder / Decoder</h2>
-            <textarea rows={3} value={encIn} onChange={(e) => setEncIn(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs font-mono-tech text-white" />
+            <textarea rows={3} aria-label="Text to encode or decode" value={encIn} onChange={(e) => setEncIn(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs font-mono-tech text-white" />
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => setEncOut(btoa(unescape(encodeURIComponent(encIn))))} className="px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer">Base64 Encode</button>
               <button type="button" onClick={() => { try { setEncOut(decodeURIComponent(escape(atob(encIn)))); } catch { setEncOut("Invalid Base64"); } }} className="px-4 py-2 rounded-full liquid-glass text-xs text-white cursor-pointer">Base64 Decode</button>
@@ -343,7 +344,7 @@ export function FreeToolsClient() {
         {active === "hash" && (
           <div className="space-y-4">
             <h2 className="text-xl font-display italic text-white">Web Crypto Hash &amp; UUID Generator</h2>
-            <input type="text" value={hashIn} onChange={(e) => setHashIn(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2.5 text-xs font-mono-tech text-white" />
+            <input type="text" aria-label="Input text to hash" value={hashIn} onChange={(e) => setHashIn(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2.5 text-xs font-mono-tech text-white" />
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => computeSha("SHA-256")} className="px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer">SHA-256</button>
               <button type="button" onClick={() => computeSha("SHA-512")} className="px-4 py-2 rounded-full liquid-glass text-xs text-white cursor-pointer">SHA-512</button>
@@ -357,7 +358,7 @@ export function FreeToolsClient() {
         {active === "subnet" && (
           <div className="space-y-4">
             <h2 className="text-xl font-display italic text-white">IPv4 CIDR / Subnet Calculator</h2>
-            <input type="text" value={cidr} onChange={(e) => setCidr(e.target.value)} placeholder="192.168.1.0/24" className="w-full max-w-sm bg-white/5 border border-white/15 rounded-xl px-4 py-2.5 text-xs font-mono-tech text-white" />
+            <input type="text" aria-label="IPv4 CIDR block" value={cidr} onChange={(e) => setCidr(e.target.value)} placeholder="192.168.1.0/24" className="w-full max-w-sm bg-white/5 border border-white/15 rounded-xl px-4 py-2.5 text-xs font-mono-tech text-white" />
             {subnet ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                 {Object.entries(subnet).map(([k, v]) => (
@@ -377,10 +378,10 @@ export function FreeToolsClient() {
           <div className="space-y-4">
             <h2 className="text-xl font-display italic text-white">JavaScript Regex Tester</h2>
             <div className="flex gap-2">
-              <input type="text" value={rxPat} onChange={(e) => setRxPat(e.target.value)} className="flex-1 bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-xs font-mono-tech text-white" />
-              <input type="text" value={rxFlags} onChange={(e) => setRxFlags(e.target.value)} className="w-20 bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs font-mono-tech text-white" />
+              <input type="text" aria-label="Regex pattern" value={rxPat} onChange={(e) => setRxPat(e.target.value)} className="flex-1 bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-xs font-mono-tech text-white" />
+              <input type="text" aria-label="Regex flags" value={rxFlags} onChange={(e) => setRxFlags(e.target.value)} className="w-20 bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs font-mono-tech text-white" />
             </div>
-            <textarea rows={3} value={rxText} onChange={(e) => setRxText(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs font-mono-tech text-white" />
+            <textarea rows={3} aria-label="Test text for regex" value={rxText} onChange={(e) => setRxText(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs font-mono-tech text-white" />
             {rxErr ? <p className="text-xs text-red-400">{rxErr}</p> : (
               <div className="p-3 rounded-xl bg-black/50 border border-white/10 text-xs font-mono-tech text-emerald-300">
                 Matches ({rxMatches.length}): {JSON.stringify(rxMatches)}
@@ -392,7 +393,7 @@ export function FreeToolsClient() {
         {active === "minify" && (
           <div className="space-y-4">
             <h2 className="text-xl font-display italic text-white">Local HTML / CSS / JS Minifier</h2>
-            <textarea rows={4} value={minIn} onChange={(e) => setMinIn(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs font-mono-tech text-white" />
+            <textarea rows={4} aria-label="Code input to minify" value={minIn} onChange={(e) => setMinIn(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs font-mono-tech text-white" />
             <button
               type="button"
               onClick={() => setMinOut(minIn.replace(/<!--[\s\S]*?-->/g, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").replace(/>\s+</g, "><").trim())}
@@ -408,7 +409,7 @@ export function FreeToolsClient() {
           <div className="space-y-4">
             <h2 className="text-xl font-display italic text-white">Unix Timestamp Converter</h2>
             <div className="flex gap-2">
-              <input type="text" value={tsIn} onChange={(e) => setTsIn(e.target.value)} className="flex-1 max-w-xs bg-white/5 border border-white/15 rounded-xl px-4 py-2 text-xs font-mono-tech text-white" />
+              <input type="text" aria-label="Unix timestamp" value={tsIn} onChange={(e) => setTsIn(e.target.value)} className="flex-1 max-w-xs bg-white/5 border border-white/15 rounded-xl px-4 py-2 text-xs font-mono-tech text-white" />
               <button type="button" onClick={() => setTsIn(String(Math.floor(Date.now() / 1000)))} className="px-4 py-2 rounded-full liquid-glass text-xs text-white cursor-pointer">Now</button>
             </div>
             <div className="p-3 rounded-xl bg-black/50 border border-white/10 text-xs font-mono-tech text-[#89AACC]">UTC / ISO-8601: {tsIso}</div>
@@ -424,6 +425,7 @@ export function FreeToolsClient() {
                   <label className="block text-[10px] font-mono-tech uppercase text-neutral-400 mb-1">{k}</label>
                   <input
                     type="text"
+                    aria-label={`Cron ${k}`}
                     value={cronParts[k]}
                     onChange={(e) => setCronParts({ ...cronParts, [k]: e.target.value })}
                     className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs font-mono-tech text-white text-center"
@@ -440,7 +442,7 @@ export function FreeToolsClient() {
         {active === "csv" && (
           <div className="space-y-4">
             <h2 className="text-xl font-display italic text-white">CSV to JSON Converter</h2>
-            <textarea rows={4} value={csvIn} onChange={(e) => setCsvIn(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs font-mono-tech text-white" />
+            <textarea rows={4} aria-label="CSV input" value={csvIn} onChange={(e) => setCsvIn(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs font-mono-tech text-white" />
             <button
               type="button"
               onClick={() => {
@@ -471,6 +473,7 @@ export function FreeToolsClient() {
             <div className="flex gap-2">
               <input
                 type="text"
+                aria-label="Public domain for DNS lookup"
                 value={dnsDomain}
                 onChange={(e) => setDnsDomain(e.target.value)}
                 placeholder="example.com"

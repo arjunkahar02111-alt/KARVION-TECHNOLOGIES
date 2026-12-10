@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Cybersecurity Knowledge Centre & Hardening Guides | Karvion Technologies",
+  title: "Cybersecurity Knowledge Centre | Karvion Technologies",
   description:
     "Defensive security checklists, API security controls, Linux hardening guides, responsible vulnerability disclosure, and authorized assessment requests.",
   path: "/security-center/",

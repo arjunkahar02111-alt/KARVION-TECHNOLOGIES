@@ -3,12 +3,12 @@ import { PageHeader } from "@/components/PageHeader";
 import { getAllProjects } from "@/lib/db";
 import { buildMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = buildMetadata({
   title: "Projects & Engineering Showcase | Karvion Technologies",
   description:
-    "Explore verified engineering builds and R&D architectures across API management, Telegram automation, AI RAG pipelines, Ubuntu VPS DevOps, and corporate web platforms.",
+    "Explore verified engineering builds and architectures across API management, Telegram bots, AI RAG pipelines, Ubuntu VPS DevOps, and web platforms.",
   path: "/projects/",
 });
 

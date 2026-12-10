@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Knowledge Base | Client & Technical Resources | Karvion Technologies",
+  title: "Knowledge Base & Client Guides | Karvion Technologies",
   description: "Onboarding guides, security testing authorization steps, API integration notes, and support documentation.",
   path: "/knowledge-base/",
 });

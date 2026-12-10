@@ -3,10 +3,10 @@ import { SERVICE_DIVISIONS } from "@/data/services";
 import { getAllBlogPosts, getAllProducts, getAllProjects, getSiteConfig } from "@/lib/db";
 import { buildMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = buildMetadata({
-  title: "Karvion Technologies | Software, AI, APIs, Bots, VPS & Cybersecurity",
+  title: "Karvion Technologies | Software, AI, Bots, VPS & Security",
   description:
     "Custom software, REST APIs, Telegram & Discord bots, AI systems, cybersecurity, VPS selling & management, and third-party commerce built worldwide.",
   path: "/",

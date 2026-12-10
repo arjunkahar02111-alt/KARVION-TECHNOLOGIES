@@ -4,12 +4,12 @@ import { PageHeader } from "@/components/PageHeader";
 import { getAllProducts } from "@/lib/db";
 import { buildMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = buildMetadata({
   title: "Proprietary Products & Platforms | Karvion Technologies",
   description:
-    "Explore Karvion Technologies' proprietary software platforms and R&D initiatives: Karvion API Manager, Developer Tools, AI Studio, Security Intelligence, and Network Intelligence.",
+    "Explore Karvion Technologies' software platforms: Karvion API Manager, Developer Tools, AI Studio, Security Intelligence, and Network Intelligence.",
   path: "/products/",
 });
 

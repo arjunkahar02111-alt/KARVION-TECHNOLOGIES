@@ -6,7 +6,7 @@ import { buildMetadata } from "@/lib/seo";
 export const metadata = buildMetadata({
   title: "Our Mission, Vision & Values | Karvion Technologies",
   description:
-    "Discover Karvion Technologies' mission, global technology vision, and core engineering principles: security first, transparency, reliability, and responsible engineering.",
+    "Discover Karvion Technologies' mission, global vision, and core principles: security first, transparency, reliability, and responsible engineering.",
   path: "/mission-vision/",
 });
 

@@ -7,10 +7,10 @@ import { SERVICE_DIVISIONS } from "@/data/services";
 import { getSiteConfig } from "@/lib/db";
 import { buildMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = buildMetadata({
-  title: "Company Profile & Technical Capability Brief | Karvion Technologies",
+  title: "Company Profile & Brief | Karvion Technologies",
   description:
     "Printable corporate overview, 14 engineering & cybersecurity service divisions, delivery methodology, and engagement models for Karvion Technologies.",
   path: "/company-profile/",

@@ -6,7 +6,14 @@ import { ProjectCaseStudyInteractive } from "@/components/ProjectCaseStudyIntera
 import { getProjectBySlug } from "@/lib/db";
 import { buildMetadata, techArticleJsonLd } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
+
+function trimSeo(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > 20 ? cut.slice(0, lastSpace) : cut).trim()}…`;
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -14,9 +21,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!proj || !proj.isPublished) {
     return buildMetadata({ title: "Project Not Found", description: "", path: `/projects/${slug}/`, noindex: true });
   }
+  const suffix = " | Karvion";
+  const maxTitleLen = 60 - suffix.length;
+  const shortTitle = trimSeo(proj.title, maxTitleLen);
   return buildMetadata({
-    title: `${proj.title} | Case Study | Karvion Technologies`,
-    description: proj.description,
+    title: `${shortTitle}${suffix}`,
+    description: trimSeo(proj.description, 155),
     path: `/projects/${proj.slug}/`,
   });
 }

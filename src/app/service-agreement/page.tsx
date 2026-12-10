@@ -2,7 +2,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Service Agreement & Security Authorization | Karvion Technologies",
+  title: "Service Agreement & Security Policy | Karvion Technologies",
   description: "Scope, NDA, and mandatory written authorization policies for software engineering, penetration testing, and reverse engineering.",
   path: "/service-agreement/",
 });

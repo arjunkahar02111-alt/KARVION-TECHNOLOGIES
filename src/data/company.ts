@@ -470,7 +470,7 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
       "Clients undergoing periodic assessments",
     ],
     techStack: ["TypeScript", "PostgreSQL", "Redis", "Python", "Docker"],
-    seoTitle: "Karvion Security Intelligence | Vulnerability Management Concept",
+    seoTitle: "Karvion Security Intelligence | Vulnerability Platform",
     seoDescription:
       "Karvion Security Intelligence (Coming Soon) — a structured security posture and vulnerability remediation tracking platform from Karvion Technologies.",
     isPublished: true,
@@ -532,7 +532,7 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
       "SaaS & API operators",
     ],
     techStack: ["Go", "Node.js", "PostgreSQL", "Redis", "Docker"],
-    seoTitle: "Karvion Network Intelligence | Infrastructure & Network Diagnostics",
+    seoTitle: "Karvion Network Intelligence | Network Diagnostics",
     seoDescription:
       "Karvion Network Intelligence (Coming Soon) — network diagnostics, endpoint monitoring, and infrastructure telemetry by Karvion Technologies.",
     isPublished: true,
@@ -840,7 +840,7 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     status: "Published",
     isFeatured: true,
     relatedServiceSlugs: ["penetration-testing", "web-application-security", "api-security"],
-    seoTitle: "What Is Penetration Testing? Practical Business Guide | Karvion Technologies",
+    seoTitle: "What Is Penetration Testing? Business Guide | Karvion",
     seoDescription:
       "Learn how authorized penetration testing works, how scope and rules of engagement are defined, and how teams prioritize remediation.",
     sections: [
@@ -889,7 +889,7 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     status: "Published",
     isFeatured: true,
     relatedServiceSlugs: ["api-development", "api-security", "api-integration"],
-    seoTitle: "Designing Secure REST APIs: Auth & Rate Limiting | Karvion Technologies",
+    seoTitle: "Designing Secure REST APIs: Auth & Limits | Karvion",
     seoDescription:
       "Learn practical REST API security architecture: strict input schemas, object-level authorization, hashed API keys, and Redis rate limiting.",
     sections: [
@@ -931,7 +931,7 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     status: "Published",
     isFeatured: true,
     relatedServiceSlugs: ["ai-development", "ai-chatbot-development", "ai-agent-development"],
-    seoTitle: "RAG Architecture for Business AI Applications | Karvion Technologies",
+    seoTitle: "RAG Architecture for Business AI | Karvion Technologies",
     seoDescription:
       "Understand Retrieval-Augmented Generation (RAG) for business AI assistants, grounded citations, and multi-model API integration.",
     sections: [
@@ -973,7 +973,7 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     status: "Published",
     isFeatured: false,
     relatedServiceSlugs: ["cloud-computing", "devops", "linux-server-administration"],
-    seoTitle: "Deploying Web Apps on Ubuntu VPS with Docker & Nginx | Karvion Technologies",
+    seoTitle: "Deploy Web Apps on Ubuntu VPS with Docker | Karvion",
     seoDescription:
       "Step-by-step architecture for hosting Next.js and Node.js applications on Ubuntu VPS using Docker, Nginx reverse proxy, and Cloudflare.",
     sections: [
@@ -1020,7 +1020,7 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
       "api-development",
       "digital-commerce-reselling",
     ],
-    seoTitle: "Custom Telegram & Discord Bots with Reseller APIs | Karvion Technologies",
+    seoTitle: "Custom Telegram & Discord Bots & APIs | Karvion",
     seoDescription:
       "Learn how to build production Telegram and Discord bots integrated with custom REST APIs, idempotent payment webhooks, and automated digital fulfillment.",
     sections: [

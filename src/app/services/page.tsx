@@ -4,12 +4,12 @@ import { SERVICE_DIVISIONS } from "@/data/services";
 import { getAllServices } from "@/lib/db";
 import { buildMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = buildMetadata({
-  title: "Services Directory | 14 Technology & Security Divisions | Karvion Technologies",
+  title: "Services Directory | 14 Divisions | Karvion Technologies",
   description:
-    "Explore Karvion Technologies' 14 engineering & cybersecurity divisions: authorized penetration testing, custom software, SaaS, AI/LLM, APIs, cloud/DevOps, mobile apps, and reverse engineering.",
+    "Explore 14 engineering & security divisions: custom software, APIs, Telegram & Discord bots, AI agents, cybersecurity, VPS hosting, and mobile apps.",
   path: "/services/",
 });
 

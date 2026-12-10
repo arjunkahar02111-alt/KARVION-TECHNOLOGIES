@@ -5,10 +5,10 @@ import { VpsOperationsShowcase } from "@/components/VpsOperationsShowcase";
 import { getAllProjects } from "@/lib/db";
 import { buildMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = buildMetadata({
-  title: "VPS Selling, Management & Cloud Server Security | Karvion Technologies",
+  title: "VPS Selling, Management & Security | Karvion Technologies",
   description:
     "Custom NVMe Linux VPS selling & provisioning, managed server updates, live security checking, Docker isolation, Nginx TLS, and encrypted off-site backups.",
   path: "/vps-cloud/",

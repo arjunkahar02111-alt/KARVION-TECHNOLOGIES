@@ -3,10 +3,10 @@ import { PageHeader } from "@/components/PageHeader";
 import { getAllFaqs } from "@/lib/db";
 import { buildMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = buildMetadata({
-  title: "Karvion Virtual Assistant | Services & FAQ Guide | Karvion Technologies",
+  title: "Virtual Assistant | Services & FAQ | Karvion Technologies",
   description:
     "Interactive rule-based company assistant helping clients discover services, understand delivery steps, and escalate directly to engineering.",
   path: "/assistant/",

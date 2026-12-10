@@ -3,9 +3,9 @@ import { PageHeader } from "@/components/PageHeader";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Free SEO Tools for Website Owners | Karvion Technologies",
+  title: "Free SEO Tools for Websites | Karvion Technologies",
   description:
-    "Free SEO utilities: Meta Tag & SERP preview, Robots.txt generator, XML sitemap validator, JSON-LD schema generator, heading/alt checker, and structural SEO checklist.",
+    "Free SEO utilities: Meta Tag & SERP preview, Robots.txt generator, XML sitemap validator, JSON-LD schema generator, and HTML checklist.",
   path: "/free-seo-tools/",
 });
 

@@ -7,7 +7,7 @@ import { buildMetadata } from "@/lib/seo";
 export const metadata = buildMetadata({
   title: "Why Choose Karvion Technologies | Engineering Principles",
   description:
-    "Discover why startups, agencies, and businesses choose Karvion Technologies for customized software, security-first engineering, and flexible engagement models.",
+    "Discover why startups and businesses choose Karvion Technologies for customized software, security-first engineering, and flexible engagement models.",
   path: "/why-choose-us/",
 });
 

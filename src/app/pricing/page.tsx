@@ -7,7 +7,7 @@ import { buildMetadata } from "@/lib/seo";
 export const metadata = buildMetadata({
   title: "Pricing & Engagement Models | Karvion Technologies",
   description:
-    "Flexible commercial engagement models from Karvion Technologies: Fixed-Price Projects, Hourly Development, Dedicated Teams, Monthly Retainers, and Consultations.",
+    "Flexible engagement models from Karvion Technologies: Fixed-Price Projects, Hourly Development, Dedicated Teams, Retainers, and Consultations.",
   path: "/pricing/",
 });
 

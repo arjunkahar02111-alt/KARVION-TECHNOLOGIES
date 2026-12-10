@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { getAdminSession, getClientIp, verifySameOrigin } from "@/lib/auth";
 import {
@@ -98,5 +99,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: { message: "Unknown entity" } }, { status: 400 });
   }
 
+  revalidatePath("/", "layout");
   return NextResponse.json({ ok: true });
 }

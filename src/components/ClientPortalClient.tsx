@@ -98,8 +98,9 @@ export function ClientPortalClient() {
           ) : null}
 
           <div>
-            <label className="block text-[11px] font-mono-tech uppercase text-neutral-400 mb-1.5">Client Email</label>
+            <label htmlFor="portal-email" className="block text-[11px] font-mono-tech uppercase text-neutral-400 mb-1.5">Client Email</label>
             <input
+              id="portal-email"
               type="email"
               required
               value={email}
@@ -109,8 +110,9 @@ export function ClientPortalClient() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-mono-tech uppercase text-neutral-400 mb-1.5">Password</label>
+            <label htmlFor="portal-pass" className="block text-[11px] font-mono-tech uppercase text-neutral-400 mb-1.5">Password</label>
             <input
+              id="portal-pass"
               type="password"
               required
               value={password}

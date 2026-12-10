@@ -3,7 +3,7 @@ import { ResourcesClient } from "@/components/ResourcesClient";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Free Developer Resources, Templates & Checklists | Karvion Technologies",
+  title: "Free Developer Templates & Guides | Karvion Technologies",
   description:
     "Download open-source Nginx, Docker Compose, Next.js validation snippets, and Linux hardening checklists provided under clear MIT/CC terms.",
   path: "/resources/",

@@ -3,8 +3,9 @@ import { getAdminSession } from "@/lib/auth";
 import { listEnquiries } from "@/lib/db";
 
 function csvCell(val: unknown): string {
-  const str = String(val ?? "").replace(/"/g, '""');
-  return `"${str}"`;
+  const raw = String(val ?? "");
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
 }
 
 export async function GET() {

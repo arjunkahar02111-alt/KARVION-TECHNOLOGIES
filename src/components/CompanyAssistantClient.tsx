@@ -61,6 +61,35 @@ const RULES: Array<{ keywords: string[]; reply: string; links: Array<{ label: st
       "Our 7-step lifecycle covers Initial Discussion, Requirement Analysis, Proposal & Planning, Execution, QA Testing, Deployment, and Ongoing Support.",
     links: [{ label: "How We Work", href: "/how-we-work/" }],
   },
+  {
+    keywords: ["telegram", "discord", "bot", "bots", "slash", "webhook bot"],
+    reply:
+      "We engineer custom Telegram bots (automated storefronts, payment webhooks, AI assistants, channel/group workflows) and Discord bots (slash commands, role/subscription gating, ticketing, and reseller integration).",
+    links: [
+      { label: "Telegram Bot Development", href: "/services/telegram-bot-development/" },
+      { label: "Discord Bot Development", href: "/services/discord-bot-development/" },
+      { label: "Request Bot Quote", href: "/contact/?kind=Quote" },
+    ],
+  },
+  {
+    keywords: ["vps", "server", "hosting", "ubuntu", "debian", "cloud", "ssh", "fail2ban"],
+    reply:
+      "We provide custom-sized NVMe Linux VPS selling & provisioning alongside full lifecycle VPS management—automated security updates, SSH/UFW/Fail2ban hardening, Docker isolation, Nginx TLS, and encrypted off-site backups.",
+    links: [
+      { label: "VPS & Cloud Hub", href: "/vps-cloud/" },
+      { label: "VPS Selling & Hosting", href: "/services/vps-selling-hosting/" },
+      { label: "VPS Management & Security", href: "/services/vps-management/" },
+    ],
+  },
+  {
+    keywords: ["resell", "reseller", "third-party", "third party", "storefront", "fulfillment"],
+    reply:
+      "We build authorized third-party selling platforms, B2B reseller portals, supplier API aggregators, and automated Web/Telegram/Discord digital storefronts with key/license delivery and wallet billing.",
+    links: [
+      { label: "Third-Party Reselling & Storefronts", href: "/services/digital-commerce-reselling/" },
+      { label: "Custom API Development", href: "/services/api-development/" },
+    ],
+  },
 ];
 
 export function CompanyAssistantClient({ faqs }: { faqs: FaqItem[] }) {
@@ -164,9 +193,10 @@ export function CompanyAssistantClient({ faqs }: { faqs: FaqItem[] }) {
           <div className="flex flex-wrap gap-2">
             {[
               "Do you perform authorized penetration testing?",
+              "Can you build a custom Telegram or Discord bot?",
+              "Do you offer VPS selling and Linux management?",
               "Can you build a custom AI chatbot?",
               "How much does a SaaS or web app cost?",
-              "How does your development process work?",
             ].map((prompt) => (
               <button
                 key={prompt}
@@ -187,6 +217,7 @@ export function CompanyAssistantClient({ faqs }: { faqs: FaqItem[] }) {
           >
             <input
               type="text"
+              aria-label="Ask Karvion Assistant"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about services, security authorization, AI, APIs, or quotes..."

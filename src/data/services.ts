@@ -446,7 +446,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "Security auditing, penetration testing, server hardening, and DevSecOps consulting.",
     primaryKeyword: "cybersecurity services",
     secondaryKeywords: ["cybersecurity company", "cybersecurity consulting", "security audit services"],
-    seoTitle: "Cybersecurity Services & Security Consulting | Karvion Technologies",
+    seoTitle: "Cybersecurity & Security Consulting | Karvion Technologies",
     seoDescription:
       "Authorized cybersecurity assessments, penetration testing, vulnerability audits, API security, and server hardening from Karvion Technologies.",
     whatItIs:
@@ -546,7 +546,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "Systematic discovery and risk ranking of software, server, and configuration weaknesses.",
     primaryKeyword: "vulnerability assessment services",
     secondaryKeywords: ["security configuration review", "security audit services"],
-    seoTitle: "Vulnerability Assessment & Security Auditing | Karvion Technologies",
+    seoTitle: "Vulnerability Assessment & Auditing | Karvion Technologies",
     seoDescription:
       "Systematic vulnerability assessments and configuration audits for applications, servers, databases, and cloud setups.",
     whatItIs:
@@ -645,7 +645,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "End-to-end engineering for business systems, SaaS platforms, dashboards, and automation tools.",
     primaryKeyword: "software development company",
     secondaryKeywords: ["enterprise software development", "full-stack development", "backend development services"],
-    seoTitle: "Software Development Company | Custom & Enterprise Systems | Karvion Technologies",
+    seoTitle: "Custom Software Development Company | Karvion Technologies",
     seoDescription:
       "Karvion Technologies engineers custom software, SaaS platforms, CRM/ERP tools, backend APIs, and legacy modernizations for global businesses.",
     whatItIs:
@@ -734,7 +734,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "High-performance corporate sites, e-commerce, SaaS marketing platforms, and custom web apps.",
     primaryKeyword: "website development company",
     secondaryKeywords: ["professional website development", "business website development", "corporate website development"],
-    seoTitle: "Website Development Company | Business & Web Apps | Karvion Technologies",
+    seoTitle: "Web Development & Web Apps Company | Karvion Technologies",
     seoDescription:
       "Custom corporate websites, e-commerce platforms, booking systems, and SEO-engineered web applications built by Karvion Technologies.",
     whatItIs:
@@ -761,7 +761,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "Native Android, iOS, and cross-platform apps backed by secure real-time APIs.",
     primaryKeyword: "mobile app development company",
     secondaryKeywords: ["custom mobile application development", "cross-platform app development"],
-    seoTitle: "Mobile App Development Company | Android & iOS | Karvion Technologies",
+    seoTitle: "Mobile App Development (Android & iOS) | Karvion",
     seoDescription:
       "Build reliable Android, iOS, and cross-platform mobile apps with Flutter, React Native, Kotlin, and hardened backend APIs.",
     whatItIs:
@@ -788,7 +788,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "Modern Kotlin, Java, and Flutter Android apps built for performance and Play Store readiness.",
     primaryKeyword: "android app development",
     secondaryKeywords: ["custom android application", "kotlin app development"],
-    seoTitle: "Android App Development Services | Kotlin & Flutter | Karvion Technologies",
+    seoTitle: "Android App Development (Kotlin/Flutter) | Karvion",
     seoDescription:
       "Custom Android application development using Kotlin, Java, and Flutter with secure APIs and Google Play publishing support.",
     whatItIs:
@@ -830,7 +830,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "AI chatbots, AI agents, LLM API integrations, RAG systems, and intelligent automation.",
     primaryKeyword: "ai development services",
     secondaryKeywords: ["ai development company", "ai integration services", "llm application development"],
-    seoTitle: "AI Development & AI Automation Services | Karvion Technologies",
+    seoTitle: "AI Development & Automation Services | Karvion",
     seoDescription:
       "Build intelligent business solutions with AI chatbots, AI agents, OpenAI/Gemini/Claude integrations, RAG systems, and ML pipelines.",
     whatItIs:
@@ -858,7 +858,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "Grounded customer support and internal knowledge assistants using RAG and LLM APIs.",
     primaryKeyword: "ai chatbot development",
     secondaryKeywords: ["custom ai chatbot", "rag chatbot development"],
-    seoTitle: "Custom AI Chatbot Development Services | Karvion Technologies",
+    seoTitle: "Custom AI Chatbot Development | Karvion Technologies",
     seoDescription:
       "Deploy document-grounded AI chatbots and support assistants with citation controls and seamless human handoff.",
     whatItIs:
@@ -880,7 +880,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "Tool-calling AI agents with strict schema validation, approvals, and API integrations.",
     primaryKeyword: "ai agent development",
     secondaryKeywords: ["ai automation services", "llm agent engineering"],
-    seoTitle: "AI Agent Development & Workflow Automation | Karvion Technologies",
+    seoTitle: "AI Agent & Workflow Automation | Karvion Technologies",
     seoDescription:
       "Engineer reliable tool-using AI agents for document processing, enquiry triage, and API workflow automation.",
     whatItIs:
@@ -924,9 +924,9 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "Custom REST/JSON APIs, reseller & vendor gateways, API key management, rate limiting, and developer portals.",
     primaryKeyword: "custom api development company",
     secondaryKeywords: ["api development services", "rest api development", "api gateway development", "reseller fulfillment api"],
-    seoTitle: "Custom API Development & API Gateway Services | Karvion Technologies",
+    seoTitle: "Custom API Development & Gateways | Karvion Technologies",
     seoDescription:
-      "Custom REST APIs, webhooks, API gateways, reseller & fulfillment APIs, key management, rate limiting, and developer portals engineered by Karvion Technologies.",
+      "Custom REST APIs, webhooks, API gateways, reseller & fulfillment APIs, key management, rate limiting, and developer portals by Karvion Technologies.",
     whatItIs:
       "Core backend engineering for reliable, documented, rate-limited, and secure custom application programming interfaces powering SaaS apps, bots, mobile apps, and third-party selling ecosystems.",
     problemsSolved: [
@@ -951,7 +951,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "Connect payment gateways, CRMs, AI providers, ERPs, and third-party APIs reliably.",
     primaryKeyword: "api integration services",
     secondaryKeywords: ["third-party api integration", "webhook development"],
-    seoTitle: "API Integration & Webhook Engineering Services | Karvion Technologies",
+    seoTitle: "API Integration & Webhook Engineering | Karvion",
     seoDescription:
       "Seamless third-party API integrations, resilient webhook consumers, and data synchronization pipelines.",
     whatItIs:
@@ -1015,7 +1015,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "Legacy analysis, binary/protocol research, compatibility engineering, and defensive malware research.",
     primaryKeyword: "software reverse engineering services",
     secondaryKeywords: ["binary analysis", "legacy software analysis", "protocol analysis"],
-    seoTitle: "Authorized Reverse Engineering & Software Research | Karvion Technologies",
+    seoTitle: "Authorized Reverse Engineering & Research | Karvion",
     seoDescription:
       "Lawful, authorized binary analysis, legacy software diagnostics, protocol interoperability research, and defensive malware analysis.",
     whatItIs:
@@ -1043,7 +1043,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "Network topology, DNS, firewall policies, VPN access, and traffic diagnostics.",
     primaryKeyword: "network engineering services",
     secondaryKeywords: ["network security auditing", "firewall configuration", "vpn infrastructure"],
-    seoTitle: "Network Engineering & Network Security | Karvion Technologies",
+    seoTitle: "Network Engineering & Security | Karvion Technologies",
     seoDescription:
       "Network architecture, traffic diagnostics, firewall hardening, DNS management, and secure VPN infrastructure by Karvion Technologies.",
     whatItIs:
@@ -1086,7 +1086,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "Docker containerization, GitHub Actions CI/CD, logging, and zero-downtime deployments.",
     primaryKeyword: "devops consulting",
     secondaryKeywords: ["docker deployment", "ci/cd implementation", "automated deployment"],
-    seoTitle: "DevOps Consulting, Docker & CI/CD Services | Karvion Technologies",
+    seoTitle: "DevOps, Docker & CI/CD Services | Karvion Technologies",
     seoDescription:
       "Automate builds, testing, Docker containerization, and zero-downtime deployments with Karvion Technologies DevOps engineering.",
     whatItIs:
@@ -1107,7 +1107,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "Ubuntu/Debian administration, SSH & firewall hardening, Nginx tuning, and troubleshooting.",
     primaryKeyword: "linux server administration",
     secondaryKeywords: ["vps management", "server security hardening", "nginx configuration"],
-    seoTitle: "Linux Server Administration & Hardening | Karvion Technologies",
+    seoTitle: "Linux Server Admin & Hardening | Karvion Technologies",
     seoDescription:
       "Reliable Ubuntu/Linux server administration, security hardening, Nginx reverse proxy setup, and connectivity troubleshooting.",
     whatItIs:
@@ -1128,9 +1128,9 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "Managed VPS operations covering automated patching, dependency updates, firewall security checking, backups, and 24/7 uptime monitoring.",
     primaryKeyword: "vps management services",
     secondaryKeywords: ["managed vps", "server update management", "vps security checking", "linux vps hardening"],
-    seoTitle: "VPS Management, Security Checking & Automated Updates | Karvion Technologies",
+    seoTitle: "VPS Management & Security Checking | Karvion Technologies",
     seoDescription:
-      "Full-lifecycle VPS management: Ubuntu/Debian provisioning, automated security updates, SSH/UFW/Fail2ban checks, Docker isolation, TLS renewal, and encrypted backups.",
+      "Full-lifecycle VPS management: Ubuntu/Debian provisioning, security updates, SSH/UFW/Fail2ban checks, Docker isolation, TLS renewal, and backups.",
     whatItIs:
       "Ongoing management and lifecycle operations for Virtual Private Servers (Hetzner, DigitalOcean, AWS Lightsail/EC2, Vultr, Linode, or bare-metal) keeping production apps patched, audited, backed up, and fast.",
     problemsSolved: [
@@ -1169,7 +1169,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "Dedicated & cloud NVMe VPS provisioning and sales with optional full management, OS hardening, and 24/7 monitoring.",
     primaryKeyword: "vps selling and managed hosting",
     secondaryKeywords: ["buy managed linux vps", "cloud vps provisioning", "custom vps servers india global"],
-    seoTitle: "VPS Selling, Provisioning & Managed Cloud Servers | Karvion Technologies",
+    seoTitle: "VPS Selling & Managed Cloud Servers | Karvion Technologies",
     seoDescription:
       "Order custom-sized Linux VPS servers (Ubuntu, Debian, AlmaLinux) with NVMe storage, DDoS protection, pre-hardened security, and optional managed DevOps.",
     whatItIs:
@@ -1210,7 +1210,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "Workflow automation, Telegram/Discord/WhatsApp bots, scheduled jobs, and API triggers.",
     primaryKeyword: "business process automation",
     secondaryKeywords: ["workflow automation services", "custom bot development", "ai-powered automation"],
-    seoTitle: "Business Automation & Custom Bot Development | Karvion Technologies",
+    seoTitle: "Business Automation & Custom Bots | Karvion Technologies",
     seoDescription:
       "Automate repetitive business workflows, notifications, reporting, and customer intake with custom bots and API pipelines.",
     whatItIs:
@@ -1232,7 +1232,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "Custom Telegram bots for automated storefronts, digital selling, payment hooks, AI assistants, alerts, and API workflows.",
     primaryKeyword: "custom telegram bot development",
     secondaryKeywords: ["telegram store bot", "telegram automation systems", "telegram payment bot development"],
-    seoTitle: "Custom Telegram Bot Development Services | Karvion Technologies",
+    seoTitle: "Custom Telegram Bot Development | Karvion Technologies",
     seoDescription:
       "Professional custom Telegram bots built with webhooks, payment & order delivery, inline keyboards, CRM/API sync, AI assistants, and hardened VPS hosting.",
     whatItIs:
@@ -1266,7 +1266,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "Custom slash-command Discord bots for communities, paid role gating, ticketing, automated selling, and API telemetry.",
     primaryKeyword: "custom discord bot development",
     secondaryKeywords: ["discord bot developer", "discord ticketing and commerce bot", "discord automation"],
-    seoTitle: "Custom Discord Bot Development Services | Karvion Technologies",
+    seoTitle: "Custom Discord Bot Development | Karvion Technologies",
     seoDescription:
       "Build custom slash-command Discord bots with ticketing, subscription role sync, automated product delivery, moderation, and REST API integrations.",
     whatItIs:
@@ -1300,7 +1300,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "Professional e-commerce, authorized third-party selling, reseller portals, and automated multi-channel fulfillment across Web, Telegram, and Discord.",
     primaryKeyword: "third party digital product reselling platform",
     secondaryKeywords: ["reseller storefront development", "automated digital fulfillment system", "multi channel selling platform"],
-    seoTitle: "Third-Party Selling, Reseller Portals & Digital Storefronts | Karvion Technologies",
+    seoTitle: "Third-Party Reselling & Storefronts | Karvion Technologies",
     seoDescription:
       "End-to-end authorized third-party product & service reselling systems, digital storefronts, reseller APIs, payment integrations, and automated delivery bots.",
     whatItIs:
@@ -1346,7 +1346,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "PostgreSQL & MongoDB architecture, query optimization, migrations, and backup security.",
     primaryKeyword: "database development",
     secondaryKeywords: ["postgresql integration", "database architecture", "database optimization"],
-    seoTitle: "Database Engineering & Optimization Services | Karvion Technologies",
+    seoTitle: "Database Engineering & Optimization | Karvion Technologies",
     seoDescription:
       "Database schema design, PostgreSQL/MongoDB optimization, safe migrations, analytics, and backup security by Karvion Technologies.",
     whatItIs:
@@ -1388,7 +1388,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     tagline: "Architecture reviews, startup tech strategy, modernization plans, and dedicated support.",
     primaryKeyword: "technology consulting",
     secondaryKeywords: ["software architecture consulting", "startup technology consultation"],
-    seoTitle: "Technology & Software Architecture Consulting | Karvion Technologies",
+    seoTitle: "Technology & Software Consulting | Karvion Technologies",
     seoDescription:
       "Strategic technology, software architecture, cybersecurity, and modernization consulting for startups and enterprises.",
     whatItIs:

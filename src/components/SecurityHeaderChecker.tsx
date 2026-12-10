@@ -122,6 +122,7 @@ export function SecurityHeaderChecker({ compact = false }: { compact?: boolean }
           <Globe className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
+            aria-label="Target public domain"
             value={target}
             onChange={(e) => setTarget(e.target.value)}
             placeholder="Enter public domain (e.g. karviontechnologies.in)"

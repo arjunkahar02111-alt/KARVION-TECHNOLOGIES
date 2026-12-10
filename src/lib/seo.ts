@@ -47,10 +47,10 @@ export function buildMetadata(opts: {
       locale: "en_US",
       images: [
         {
-          url: `${SITE_URL}/images/karvion-emblem.png`,
-          width: 512,
-          height: 512,
-          alt: "Karvion Technologies",
+          url: `${SITE_URL}/images/karvion-og.png`,
+          width: 1200,
+          height: 630,
+          alt: "Karvion Technologies — Software, AI, APIs, Bots, VPS & Cybersecurity",
         },
       ],
     },
@@ -58,7 +58,7 @@ export function buildMetadata(opts: {
       card: "summary_large_image",
       title: opts.title,
       description: opts.description,
-      images: [`${SITE_URL}/images/karvion-emblem.png`],
+      images: [`${SITE_URL}/images/karvion-og.png`],
     },
   };
 }
@@ -180,7 +180,7 @@ export function techArticleJsonLd(opts: {
       ? opts.imageUrl.startsWith("http")
         ? opts.imageUrl
         : `${SITE_URL}${opts.imageUrl.startsWith("/") ? "" : "/"}${opts.imageUrl}`
-      : `${SITE_URL}/images/karvion-emblem.png`,
+      : `${SITE_URL}/images/karvion-og.png`,
     author: {
       "@type": "Organization",
       name: "Karvion Technologies",

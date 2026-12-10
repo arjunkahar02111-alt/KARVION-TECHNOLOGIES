@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { getProductBySlug } from "@/lib/db";
 import { buildMetadata, canonicalUrl } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

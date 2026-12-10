@@ -102,24 +102,24 @@ export function FreeSeoToolsClient() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="space-y-4">
               <div>
-                <label className="block text-xs text-neutral-400 mb-1">
+                <label htmlFor="seo-title-in" className="block text-xs text-neutral-400 mb-1">
                   SEO Title ({title.length}/60 recommended chars)
                 </label>
-                <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+                <input id="seo-title-in" type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
               </div>
               <div>
-                <label className="block text-xs text-neutral-400 mb-1">
+                <label htmlFor="seo-desc-in" className="block text-xs text-neutral-400 mb-1">
                   Meta Description ({desc.length}/158 recommended chars)
                 </label>
-                <textarea rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs text-white" />
+                <textarea id="seo-desc-in" rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs text-white" />
               </div>
               <div>
-                <label className="block text-xs text-neutral-400 mb-1">Canonical URL</label>
-                <input type="text" value={canonical} onChange={(e) => setCanonical(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+                <label htmlFor="seo-canonical-in" className="block text-xs text-neutral-400 mb-1">Canonical URL</label>
+                <input id="seo-canonical-in" type="text" value={canonical} onChange={(e) => setCanonical(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
               </div>
               <div>
-                <label className="block text-xs text-neutral-400 mb-1">OG Image URL</label>
-                <input type="text" value={ogImg} onChange={(e) => setOgImg(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+                <label htmlFor="seo-ogimg-in" className="block text-xs text-neutral-400 mb-1">OG Image URL</label>
+                <input id="seo-ogimg-in" type="text" value={ogImg} onChange={(e) => setOgImg(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
               </div>
             </div>
 
@@ -142,8 +142,8 @@ export function FreeSeoToolsClient() {
             <h2 className="text-xl font-display italic text-white">Robots.txt Generator</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-3">
-                <input type="text" value={sitemapUrl} onChange={(e) => setSitemapUrl(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
-                <textarea rows={4} value={disallowPaths} onChange={(e) => setDisallowPaths(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs font-mono-tech text-white" />
+                <input type="text" aria-label="Sitemap URL" value={sitemapUrl} onChange={(e) => setSitemapUrl(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+                <textarea rows={4} aria-label="Disallowed paths" value={disallowPaths} onChange={(e) => setDisallowPaths(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs font-mono-tech text-white" />
               </div>
               <pre className="p-4 rounded-2xl bg-black/60 border border-white/10 text-xs font-mono-tech text-emerald-300 overflow-x-auto">{robotsSnippet}</pre>
             </div>
@@ -153,7 +153,7 @@ export function FreeSeoToolsClient() {
         {tab === "sitemap" && (
           <div className="space-y-4">
             <h2 className="text-xl font-display italic text-white">XML Sitemap Validator</h2>
-            <textarea rows={6} value={xmlIn} onChange={(e) => setXmlIn(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs font-mono-tech text-white" />
+            <textarea rows={6} aria-label="Sitemap XML input" value={xmlIn} onChange={(e) => setXmlIn(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs font-mono-tech text-white" />
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10">URLs Found: <strong className="text-[#89AACC]">{locs.length}</strong></div>
               <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10">Duplicate URLs: <strong className={dupLocs.length ? "text-red-400" : "text-emerald-300"}>{dupLocs.length}</strong></div>
@@ -166,13 +166,13 @@ export function FreeSeoToolsClient() {
           <div className="space-y-4">
             <h2 className="text-xl font-display italic text-white">JSON-LD Structured Data Generator</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <select value={schemaType} onChange={(e) => setSchemaType(e.target.value as "Organization" | "Service" | "Article")} className="bg-[#141414] border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
+              <select aria-label="Schema type" value={schemaType} onChange={(e) => setSchemaType(e.target.value as "Organization" | "Service" | "Article")} className="bg-[#141414] border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
                 <option value="Organization">Organization</option>
                 <option value="Service">Service</option>
                 <option value="Article">Article</option>
               </select>
-              <input type="text" value={schemaName} onChange={(e) => setSchemaName(e.target.value)} className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
-              <input type="text" value={schemaUrl} onChange={(e) => setSchemaUrl(e.target.value)} className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+              <input type="text" aria-label="Entity name or headline" value={schemaName} onChange={(e) => setSchemaName(e.target.value)} className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+              <input type="text" aria-label="Canonical page URL" value={schemaUrl} onChange={(e) => setSchemaUrl(e.target.value)} className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
             </div>
             <pre className="p-4 rounded-2xl bg-black/60 border border-white/10 text-xs font-mono-tech text-[#89AACC] overflow-x-auto">
               {`<script type="application/ld+json">\n${JSON.stringify(generatedSchema, null, 2)}\n</script>`}
@@ -188,7 +188,7 @@ export function FreeSeoToolsClient() {
                 Limitation Notice: This checklist inspects structural HTML elements you paste locally ({passedCount}/{checks.length} basic hygiene checks passed). It is not Google&apos;s ranking algorithm and does not measure backlinks, crawl budget, or live Core Web Vitals.
               </span>
             </div>
-            <textarea rows={6} value={htmlIn} onChange={(e) => setHtmlIn(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs font-mono-tech text-white" />
+            <textarea rows={6} aria-label="HTML markup to audit" value={htmlIn} onChange={(e) => setHtmlIn(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs font-mono-tech text-white" />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {checks.map((c) => (
                 <div key={c.label} className="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex items-center gap-2 text-xs">

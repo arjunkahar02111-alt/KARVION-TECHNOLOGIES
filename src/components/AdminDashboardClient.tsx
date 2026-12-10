@@ -276,8 +276,9 @@ export function AdminDashboardClient() {
           ) : null}
 
           <div>
-            <label className="block text-[11px] font-mono-tech uppercase text-neutral-400 mb-1.5">Admin Email</label>
+            <label htmlFor="admin-login-email" className="block text-[11px] font-mono-tech uppercase text-neutral-400 mb-1.5">Admin Email</label>
             <input
+              id="admin-login-email"
               type="email"
               required
               value={loginEmail}
@@ -288,8 +289,9 @@ export function AdminDashboardClient() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-mono-tech uppercase text-neutral-400 mb-1.5">Password</label>
+            <label htmlFor="admin-login-pass" className="block text-[11px] font-mono-tech uppercase text-neutral-400 mb-1.5">Password</label>
             <input
+              id="admin-login-pass"
               type="password"
               required
               value={loginPass}
@@ -301,10 +303,11 @@ export function AdminDashboardClient() {
 
           {mfaPrompt ? (
             <div>
-              <label className="block text-[11px] font-mono-tech uppercase text-[#89AACC] mb-1.5">
+              <label htmlFor="admin-login-totp" className="block text-[11px] font-mono-tech uppercase text-[#89AACC] mb-1.5">
                 Authenticator 6-Digit Code (TOTP MFA)
               </label>
               <input
+                id="admin-login-totp"
                 type="text"
                 inputMode="numeric"
                 pattern="[0-9]{6}"

@@ -4,7 +4,7 @@ import { SERVICE_DIVISIONS } from "@/data/services";
 import { getSiteConfig } from "@/lib/db";
 import { buildMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = buildMetadata({
   title: "Partnerships & Agency Collaboration | Karvion Technologies",

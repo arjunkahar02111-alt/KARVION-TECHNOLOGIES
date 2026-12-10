@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { getAllBlogPosts, getAllServices, getBlogPostBySlug } from "@/lib/db";
 import { buildMetadata, canonicalUrl } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -30,7 +30,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
     "@type": "BlogPosting",
     headline: post.title,
     description: post.seoDescription,
-    image: "https://www.karviontechnologies.in/images/karvion-emblem.png",
+    image: "https://www.karviontechnologies.in/images/karvion-og.png",
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
     author: { "@type": "Person", name: post.authorName },
