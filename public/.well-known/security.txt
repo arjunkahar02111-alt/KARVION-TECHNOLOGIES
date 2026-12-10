@@ -1,0 +1,6 @@
+Contact: mailto:admin@karviontechnologies.in
+Contact: https://www.karviontechnologies.in/security-center/
+Expires: 2027-12-10T00:00:00.000Z
+Preferred-Languages: en, hi
+Canonical: https://www.karviontechnologies.in/.well-known/security.txt
+Policy: https://www.karviontechnologies.in/security-center/

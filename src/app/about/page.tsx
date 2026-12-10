@@ -119,6 +119,9 @@ export default function AboutPage() {
           </div>
 
           <div className="flex flex-wrap gap-4 pt-2 text-xs text-neutral-400">
+            <a href={FOUNDER_PROFILE.socials.portfolio} target="_blank" rel="noopener noreferrer" className="hover:text-[#89AACC]">
+              Portfolio ↗
+            </a>
             <a href={FOUNDER_PROFILE.socials.github} target="_blank" rel="noopener noreferrer" className="hover:text-[#89AACC]">
               GitHub ↗
             </a>
@@ -127,9 +130,6 @@ export default function AboutPage() {
             </a>
             <a href={FOUNDER_PROFILE.socials.instagram} target="_blank" rel="noopener noreferrer" className="hover:text-[#89AACC]">
               Instagram ↗
-            </a>
-            <a href={FOUNDER_PROFILE.socials.telegram} target="_blank" rel="noopener noreferrer" className="hover:text-[#89AACC]">
-              Telegram ↗
             </a>
           </div>
         </section>

@@ -108,8 +108,6 @@ export const FOUNDER_PROFILE = {
     github: "https://github.com/arjunkahar02111-alt",
     x: "https://x.com/ArjunKahar021",
     instagram: "https://www.instagram.com/arjunnn021/",
-    telegram: "https://t.me/hackerzxarjunnnn",
-    youtube: "https://www.youtube.com/@gamingarjun368",
   },
 };
 
