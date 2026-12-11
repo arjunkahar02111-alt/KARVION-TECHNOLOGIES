@@ -96,7 +96,6 @@ export function organizationJsonLd() {
       jobTitle: FOUNDER_PROFILE.role,
       sameAs: [
         FOUNDER_PROFILE.socials.portfolio,
-        FOUNDER_PROFILE.socials.github,
         FOUNDER_PROFILE.socials.x,
         FOUNDER_PROFILE.socials.instagram,
       ].filter((v) => v && v.startsWith("http")),
@@ -169,7 +168,6 @@ export function personJsonLd() {
     },
     sameAs: [
       FOUNDER_PROFILE.socials.portfolio,
-      FOUNDER_PROFILE.socials.github,
       FOUNDER_PROFILE.socials.x,
       FOUNDER_PROFILE.socials.instagram,
     ].filter((v) => v && v.startsWith("http")),

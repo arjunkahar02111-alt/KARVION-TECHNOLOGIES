@@ -17,7 +17,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   businessHours: "Monday – Saturday · 09:30 – 19:00 IST (UTC +5:30) · Global Async Support",
   socialLinks: {
     linkedin: "",
-    github: "https://github.com/arjunkahar02111-alt",
+    github: "",
     instagram: "https://www.instagram.com/arjunnn021/",
     x: "https://x.com/ArjunKahar021",
   },
@@ -105,7 +105,6 @@ export const FOUNDER_PROFILE = {
   ],
   socials: {
     portfolio: "https://www.arjunkaharofficial.in/",
-    github: "https://github.com/arjunkahar02111-alt",
     x: "https://x.com/ArjunKahar021",
     instagram: "https://www.instagram.com/arjunnn021/",
   },

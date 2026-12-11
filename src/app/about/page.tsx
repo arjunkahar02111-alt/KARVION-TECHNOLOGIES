@@ -122,9 +122,6 @@ export default function AboutPage() {
             <a href={FOUNDER_PROFILE.socials.portfolio} target="_blank" rel="noopener noreferrer" className="hover:text-[#89AACC]">
               Portfolio ↗
             </a>
-            <a href={FOUNDER_PROFILE.socials.github} target="_blank" rel="noopener noreferrer" className="hover:text-[#89AACC]">
-              GitHub ↗
-            </a>
             <a href={FOUNDER_PROFILE.socials.x} target="_blank" rel="noopener noreferrer" className="hover:text-[#89AACC]">
               X / Twitter ↗
             </a>
