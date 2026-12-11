@@ -4,6 +4,7 @@ import { checkRateLimit, getClientIp, hashIp } from "@/lib/auth";
 import { createEnquiry, getDb, getSiteConfig, recordAnalyticsEvent } from "@/lib/db";
 import { recordCrmActivity, syncEnquiryToCrmEmail } from "@/lib/crm-db";
 import { sendTemplatedEmail } from "@/lib/email";
+import { ensureMongoHydrated, syncCrmSnapshotToMongo } from "@/lib/mongodb";
 
 const EnquirySchema = z.object({
   kind: z.string().min(2).max(40).default("Project"),
@@ -74,6 +75,8 @@ export async function POST(req: Request) {
       { status: 409 }
     );
   }
+
+  await ensureMongoHydrated();
 
   const created = createEnquiry({
     kind: parsed.data.kind,
@@ -159,6 +162,8 @@ export async function POST(req: Request) {
     },
     { replyTo: parsed.data.email }
   );
+
+  await syncCrmSnapshotToMongo();
 
   return NextResponse.json(
     {

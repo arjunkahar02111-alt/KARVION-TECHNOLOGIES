@@ -155,7 +155,7 @@ export function AdminDashboardClient() {
       error?: string;
     };
     logs: Array<Record<string, string>>;
-    storage?: { isVercelTmp?: boolean };
+    storage?: { isVercelTmp?: boolean; mongoConfigured?: boolean };
   } | null>(null);
   const [replyComposer, setReplyComposer] = useState<{
     key: string;
@@ -613,6 +613,7 @@ export function AdminDashboardClient() {
                 onOpenCustomer360={(key) => setCustomer360Key(key)}
                 onDataChanged={() => loadAll(user.role)}
                 storageIsVercelTmp={crmMail?.storage?.isVercelTmp}
+                mongoConfigured={crmMail?.storage?.mongoConfigured}
               />
             )}
 

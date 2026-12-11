@@ -11,6 +11,7 @@ import {
 import { createEnquiry, getDb, getSiteConfig, logAudit } from "@/lib/db";
 import { getSmtpStatus, sendTemplatedEmail } from "@/lib/email";
 import { fetchFullInboxMessageByUid, fetchRecentInboxMessages, resolveImapConfig } from "@/lib/imap";
+import { ensureMongoHydrated, isMongoConfigured, syncCrmSnapshotToMongo } from "@/lib/mongodb";
 import type { EmailCategory } from "@/lib/types";
 
 const ImportInboxMailSchema = z.object({
@@ -53,6 +54,8 @@ export async function GET(req: Request) {
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ ok: false }, { status: 401 });
 
+  await ensureMongoHydrated();
+
   const { searchParams } = new URL(req.url);
   const uidParam = searchParams.get("uid");
   const emailIdParam = searchParams.get("emailId");
@@ -78,6 +81,7 @@ export async function GET(req: Request) {
       for (const msg of inbox.messages) {
         upsertImapMessageToCrmEmail(msg);
       }
+      await syncCrmSnapshotToMongo();
     }
   } else {
     const cfg = resolveImapConfig();
@@ -107,7 +111,8 @@ export async function GET(req: Request) {
     .all();
 
   const smtp = getSmtpStatus();
-  const isVercelTmp = Boolean(process.env.VERCEL && !process.env.DATABASE_URL);
+  const mongoConfigured = isMongoConfigured();
+  const isVercelTmp = Boolean(process.env.VERCEL && !process.env.DATABASE_URL && !mongoConfigured);
 
   return NextResponse.json({
     ok: true,
@@ -118,6 +123,7 @@ export async function GET(req: Request) {
       smtp,
       storage: {
         isVercelTmp,
+        mongoConfigured,
       },
     },
   });
@@ -136,12 +142,16 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ ok: false, error: { message: "Invalid email update payload." } }, { status: 400 });
   }
 
+  await ensureMongoHydrated();
+
   const res = mutateCrmEmailAction({
     ids: parsed.data.ids,
     action: parsed.data.action,
     category: parsed.data.category as EmailCategory | undefined,
     actorEmail: session.email,
   });
+
+  await syncCrmSnapshotToMongo();
 
   logAudit(
     session.userId,
@@ -163,6 +173,7 @@ export async function POST(req: Request) {
   if (!session) return NextResponse.json({ ok: false }, { status: 401 });
 
   const body = await req.json().catch(() => null);
+  await ensureMongoHydrated();
 
   if (body?.action === "compose") {
     const parsedCompose = ComposeMailSchema.safeParse(body);
@@ -200,6 +211,7 @@ export async function POST(req: Request) {
       { sent: Boolean(sendResult.sent), subject: parsedCompose.data.subject },
       getClientIp(req)
     );
+    await syncCrmSnapshotToMongo();
     return NextResponse.json({ ok: true, data: sendResult });
   }
 
@@ -262,6 +274,8 @@ export async function POST(req: Request) {
     { fromEmail: parsed.data.fromEmail },
     getClientIp(req)
   );
+
+  await syncCrmSnapshotToMongo();
 
   return NextResponse.json({ ok: true, data: created }, { status: 201 });
 }

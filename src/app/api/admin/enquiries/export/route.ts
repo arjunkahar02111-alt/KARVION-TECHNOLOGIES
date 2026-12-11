@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { listEnquiriesFiltered } from "@/lib/crm-db";
+import { ensureMongoHydrated } from "@/lib/mongodb";
 
 function csvCell(val: unknown): string {
   const raw = String(val ?? "");
@@ -27,6 +28,8 @@ function formatIstForCsv(iso?: unknown): string {
 export async function GET(req: Request) {
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ ok: false }, { status: 401 });
+
+  await ensureMongoHydrated();
 
   const { searchParams } = new URL(req.url);
   const result = listEnquiriesFiltered({

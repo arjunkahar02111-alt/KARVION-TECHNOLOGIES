@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getAdminSession, getClientIp, verifySameOrigin } from "@/lib/auth";
 import { getCustomer360Profile, listCustomersFiltered, updateCustomerRecord } from "@/lib/crm-db";
 import { logAudit } from "@/lib/db";
+import { ensureMongoHydrated, syncCrmSnapshotToMongo } from "@/lib/mongodb";
 import type { EnquiryStatus } from "@/lib/types";
 
 const CustomerPatchSchema = z.object({
@@ -16,6 +17,8 @@ const CustomerPatchSchema = z.object({
 export async function GET(req: Request) {
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ ok: false }, { status: 401 });
+
+  await ensureMongoHydrated();
 
   const { searchParams } = new URL(req.url);
   const idOrEmail = searchParams.get("id") || searchParams.get("email");
@@ -49,6 +52,8 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ ok: false, error: { message: "Invalid customer update payload." } }, { status: 400 });
   }
 
+  await ensureMongoHydrated();
+
   const ok = updateCustomerRecord({
     customerId: parsed.data.customerId,
     status: parsed.data.status as EnquiryStatus | undefined,
@@ -70,6 +75,8 @@ export async function PATCH(req: Request) {
     { status: parsed.data.status, noteAdded: Boolean(parsed.data.noteText) },
     getClientIp(req)
   );
+
+  await syncCrmSnapshotToMongo();
 
   return NextResponse.json({ ok: true });
 }

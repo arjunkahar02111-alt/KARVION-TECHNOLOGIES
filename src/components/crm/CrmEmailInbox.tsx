@@ -68,10 +68,12 @@ export function CrmEmailInbox({
   onOpenCustomer360,
   onDataChanged,
   storageIsVercelTmp,
+  mongoConfigured,
 }: {
   onOpenCustomer360: (emailOrId: string) => void;
   onDataChanged: () => void;
   storageIsVercelTmp?: boolean;
+  mongoConfigured?: boolean;
 }) {
   const [filter, setFilter] = useState<string>("all");
   const [category, setCategory] = useState<string>("All");
@@ -98,6 +100,7 @@ export function CrmEmailInbox({
     counts: { all: 0, unread: 0, read: 0, starred: 0, important: 0, archived: 0, byCategory: {} },
   });
   const [imapStatus, setImapStatus] = useState<ImapStatus | null>(null);
+  const [liveMongoActive, setLiveMongoActive] = useState<boolean>(Boolean(mongoConfigured));
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -178,6 +181,9 @@ export function CrmEmailInbox({
         }
         if (json.data?.inbox) {
           setImapStatus(json.data.inbox);
+        }
+        if (typeof json.data?.storage?.mongoConfigured === "boolean") {
+          setLiveMongoActive(json.data.storage.mongoConfigured);
         }
       } catch {
         setErrorMsg("Network error while loading CRM inbox.");
@@ -418,6 +424,11 @@ export function CrmEmailInbox({
                         ? "IMAP Check Needed"
                         : `IMAP Live (${imapStatus.totalInbox})`
                       : "Web Form + Local DB"}
+                  </span>
+                ) : null}
+                {liveMongoActive ? (
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-mono-tech border bg-emerald-500/15 text-emerald-300 border-emerald-500/30">
+                    MongoDB Persistent
                   </span>
                 ) : null}
               </div>

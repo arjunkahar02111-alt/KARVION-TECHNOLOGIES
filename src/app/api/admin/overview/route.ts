@@ -2,12 +2,14 @@ import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { getCrmAnalytics } from "@/lib/crm-db";
 import { getAdminOverview } from "@/lib/db";
+import { ensureMongoHydrated } from "@/lib/mongodb";
 
 export async function GET() {
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ ok: false, error: { code: "UNAUTHORIZED" } }, { status: 401 });
   }
+  await ensureMongoHydrated();
   return NextResponse.json({
     ok: true,
     data: {

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getAdminSession, getClientIp, verifySameOrigin } from "@/lib/auth";
 import { listEnquiriesFiltered, recordCrmActivity, upsertCustomerFromInteraction } from "@/lib/crm-db";
 import { addEnquiryNote, deleteEnquiry, getDb, logAudit, updateEnquiryStatus } from "@/lib/db";
+import { deleteEnquiriesFromMongo, ensureMongoHydrated, syncCrmSnapshotToMongo } from "@/lib/mongodb";
 import type { EnquiryStatus } from "@/lib/types";
 
 const BulkEnquiryPatchSchema = z.object({
@@ -14,6 +15,8 @@ const BulkEnquiryPatchSchema = z.object({
 export async function GET(req: Request) {
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ ok: false }, { status: 401 });
+
+  await ensureMongoHydrated();
 
   const { searchParams } = new URL(req.url);
   const result = listEnquiriesFiltered({
@@ -54,6 +57,7 @@ export async function PATCH(req: Request) {
   const db = getDb();
   const ip = getClientIp(req);
   const now = new Date().toISOString();
+  await ensureMongoHydrated();
 
   // Bulk enquiry operations
   if (Array.isArray(body.ids)) {
@@ -115,6 +119,10 @@ export async function PATCH(req: Request) {
       throw err;
     }
     logAudit(session.userId, "ENQUIRY_BULK_ACTION", "Enquiry", ids[0], { action, count: ids.length, status }, ip);
+    if (action === "delete") {
+      await deleteEnquiriesFromMongo(ids);
+    }
+    await syncCrmSnapshotToMongo();
     return NextResponse.json({ ok: true, data: { updated: ids.length } });
   }
 
@@ -208,6 +216,8 @@ export async function PATCH(req: Request) {
     logAudit(session.userId, "ENQUIRY_NOTE_ADDED", "Enquiry", body.id, undefined, ip);
   }
 
+  await syncCrmSnapshotToMongo();
+
   return NextResponse.json({ ok: true });
 }
 
@@ -218,6 +228,8 @@ export async function DELETE(req: Request) {
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ ok: false }, { status: 401 });
 
+  await ensureMongoHydrated();
+
   const { searchParams } = new URL(req.url);
   const id = searchParams.get("id");
   const idsParam = searchParams.get("ids");
@@ -225,11 +237,14 @@ export async function DELETE(req: Request) {
   if (ids.length === 0) return NextResponse.json({ ok: false }, { status: 400 });
 
   const db = getDb();
+  await ensureMongoHydrated();
   const now = new Date().toISOString();
   for (const targetId of ids.slice(0, 100)) {
     db.prepare("UPDATE crm_emails SET is_deleted = 1, is_archived = 1, updated_at = ? WHERE enquiry_id = ?").run(now, targetId);
     deleteEnquiry(targetId);
     logAudit(session.userId, "ENQUIRY_DELETED", "Enquiry", targetId, undefined, getClientIp(req));
   }
+  await deleteEnquiriesFromMongo(ids.slice(0, 100));
+  await syncCrmSnapshotToMongo();
   return NextResponse.json({ ok: true });
 }

@@ -4,6 +4,7 @@ import { getAdminSession, getClientIp, verifySameOrigin } from "@/lib/auth";
 import { recordOutboundEmailToCrm } from "@/lib/crm-db";
 import { addEnquiryNote, getDb, getSiteConfig, logAudit, updateEnquiryStatus } from "@/lib/db";
 import { sendTemplatedEmail } from "@/lib/email";
+import { ensureMongoHydrated, syncCrmSnapshotToMongo } from "@/lib/mongodb";
 
 const CrmReplySchema = z.object({
   enquiryId: z.string().trim().max(80).optional(),
@@ -30,6 +31,7 @@ export async function POST(req: Request) {
   }
 
   const cfg = getSiteConfig();
+  await ensureMongoHydrated();
   let referenceCode = "";
 
   if (parsed.data.enquiryId) {
@@ -84,6 +86,8 @@ export async function POST(req: Request) {
     { sent: Boolean(sendResult.sent), subject: parsed.data.subject, referenceCode },
     getClientIp(req)
   );
+
+  await syncCrmSnapshotToMongo();
 
   return NextResponse.json({ ok: true, data: sendResult });
 }
