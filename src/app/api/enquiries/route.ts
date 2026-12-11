@@ -76,7 +76,7 @@ export async function POST(req: Request) {
     );
   }
 
-  await ensureMongoHydrated();
+  await ensureMongoHydrated({ forceRefresh: true });
 
   const created = createEnquiry({
     kind: parsed.data.kind,

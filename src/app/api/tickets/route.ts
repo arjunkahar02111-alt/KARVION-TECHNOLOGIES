@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     );
   }
 
-  await ensureMongoHydrated();
+  await ensureMongoHydrated({ forceRefresh: true });
   const created = createSupportTicket(parsed.data);
 
   // Record customer & activity in CRM 360 without mixing support tickets into Live Mail inbox

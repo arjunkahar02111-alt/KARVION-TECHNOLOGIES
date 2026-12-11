@@ -994,13 +994,29 @@ export interface CreateEnquiryInput {
   ipHash?: string;
 }
 
+function nextSequenceCode(db: DatabaseSync, table: "enquiries" | "support_tickets", col: "reference_code" | "ticket_number", prefix: string): string {
+  const year = new Date().getFullYear();
+  const basePrefix = `${prefix}-${year}-`;
+  const rows = db.prepare(`SELECT ${col} as code FROM ${table} WHERE ${col} LIKE ?`).all(`${basePrefix}%`) as Array<{ code: string }>;
+  let maxSeq = 0;
+  for (const r of rows) {
+    const rest = String(r.code || "").slice(basePrefix.length);
+    const num = parseInt(rest.split("-")[0] || "0", 10);
+    if (Number.isFinite(num) && num > maxSeq) maxSeq = num;
+  }
+  let candidate = `${basePrefix}${String(maxSeq + 1).padStart(4, "0")}`;
+  const check = db.prepare(`SELECT 1 FROM ${table} WHERE ${col} = ? LIMIT 1`);
+  if (check.get(candidate)) {
+    candidate = `${basePrefix}${String(maxSeq + 1).padStart(4, "0")}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
+  }
+  return candidate;
+}
+
 export function createEnquiry(input: CreateEnquiryInput) {
   const db = getDb();
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
-  const cntRow = db.prepare("SELECT COUNT(*) as c FROM enquiries").get() as { c: number };
-  const seq = String(cntRow.c + 1).padStart(4, "0");
-  const referenceCode = `KT-ENQ-${new Date().getFullYear()}-${seq}`;
+  const referenceCode = nextSequenceCode(db, "enquiries", "reference_code", "KT-ENQ");
   const messageId = `<${referenceCode.toLowerCase()}@karviontechnologies.in>`;
 
   db.prepare(
@@ -1098,8 +1114,7 @@ export function createSupportTicket(input: {
   const db = getDb();
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
-  const cntRow = db.prepare("SELECT COUNT(*) as c FROM support_tickets").get() as { c: number };
-  const ticketNumber = `KT-TKT-${new Date().getFullYear()}-${String(cntRow.c + 1).padStart(4, "0")}`;
+  const ticketNumber = nextSequenceCode(db, "support_tickets", "ticket_number", "KT-TKT");
   const rawToken = crypto.randomBytes(16).toString("hex");
   const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
 

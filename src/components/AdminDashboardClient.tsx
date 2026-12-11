@@ -196,6 +196,15 @@ export function AdminDashboardClient() {
     if (smtpRes.ok) setSmtpStatus((await smtpRes.json()).data);
     if (mailRes.ok) setCrmMail((await mailRes.json()).data);
     setCrmRefreshToken((n) => n + 1);
+
+    // Trigger non-blocking initial IMAP sync so live mail & overview unread counts update immediately
+    void fetch("/api/admin/crm-mail/?sync=1", { cache: "no-store" }).then(async (syncRes) => {
+      if (syncRes.ok) {
+        setCrmMail((await syncRes.json()).data);
+        const ovAfter = await fetch("/api/admin/overview/", { cache: "no-store" });
+        if (ovAfter.ok) setOverview((await ovAfter.json()).data);
+      }
+    });
   }, []);
 
   const refreshLiveQueues = useCallback(async () => {

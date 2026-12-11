@@ -200,6 +200,8 @@ export function CrmEmailInbox({
 
   const inFlightSyncRef = useRef<boolean>(false);
   const prevUnreadRef = useRef<number | null>(null);
+  const onDataChangedRef = useRef(onDataChanged);
+  onDataChangedRef.current = onDataChanged;
 
   const fetchEmails = useCallback(
     async (withImapSync = false, silent = false) => {
@@ -238,7 +240,7 @@ export function CrmEmailInbox({
           setEmailData(json.data.emails);
           const nextUnread = Number(json.data.emails?.counts?.unread ?? 0);
           if (prevUnreadRef.current !== null && prevUnreadRef.current !== nextUnread) {
-            onDataChanged();
+            onDataChangedRef.current();
           }
           prevUnreadRef.current = nextUnread;
         }
@@ -261,7 +263,7 @@ export function CrmEmailInbox({
         }
       }
     },
-    [filter, sourceFilter, category, datePreset, dateFrom, dateTo, sort, page, debouncedQuery, onDataChanged]
+    [filter, sourceFilter, category, datePreset, dateFrom, dateTo, sort, page, debouncedQuery]
   );
 
   // Instant DB load + automatic initial live IMAP sync

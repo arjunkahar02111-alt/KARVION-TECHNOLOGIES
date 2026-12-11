@@ -41,7 +41,7 @@ export async function getMongoDb(): Promise<Db | null> {
     globalThis.__karvionMongoIndexesReady = true;
     await Promise.all([
       mongoDb.collection("enquiries").createIndex({ id: 1 }, { unique: true }),
-      mongoDb.collection("enquiries").createIndex({ reference_code: 1 }, { unique: true }),
+      mongoDb.collection("enquiries").createIndex({ reference_code: 1 }),
       mongoDb.collection("enquiries").createIndex({ created_at: -1 }),
       mongoDb.collection("enquiry_notes").createIndex({ id: 1 }, { unique: true }),
       mongoDb.collection("enquiry_notes").createIndex({ enquiry_id: 1 }),
@@ -55,7 +55,7 @@ export async function getMongoDb(): Promise<Db | null> {
       mongoDb.collection("crm_activities").createIndex({ id: 1 }, { unique: true }),
       mongoDb.collection("crm_activities").createIndex({ customer_id: 1, created_at: -1 }),
       mongoDb.collection("support_tickets").createIndex({ id: 1 }, { unique: true }),
-      mongoDb.collection("support_tickets").createIndex({ ticket_number: 1 }, { unique: true }),
+      mongoDb.collection("support_tickets").createIndex({ ticket_number: 1 }),
       mongoDb.collection("ticket_messages").createIndex({ id: 1 }, { unique: true }),
       mongoDb.collection("ticket_messages").createIndex({ ticket_id: 1, created_at: 1 }),
       mongoDb.collection("email_logs").createIndex({ id: 1 }, { unique: true }),
@@ -170,6 +170,7 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             );
           }
 
+          const findEnqByRef = db.prepare("SELECT id FROM enquiries WHERE reference_code = ? AND id != ?");
           const upEnq = db.prepare(
             `INSERT INTO enquiries (
               id, reference_code, kind, full_name, organization_name, email, phone_country_code, phone_number,
@@ -190,9 +191,14 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             WHERE excluded.updated_at >= enquiries.updated_at`
           );
           for (const e of enquiries) {
+            const enqId = String(e.id);
+            let refCode = String(e.reference_code);
+            if (findEnqByRef.get(refCode, enqId)) {
+              refCode = `${refCode}-${enqId.slice(0, 4).toUpperCase()}`;
+            }
             upEnq.run(
-              String(e.id),
-              String(e.reference_code),
+              enqId,
+              refCode,
               String(e.kind || "Project"),
               String(e.full_name),
               e.organization_name ? String(e.organization_name) : null,
@@ -240,6 +246,7 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             upCustNote.run(String(n.id), String(n.customer_id), String(n.author_email), String(n.note_text), String(n.created_at));
           }
 
+          const findMailById = db.prepare("SELECT id, source, external_id FROM crm_emails WHERE id = ?");
           const upMail = db.prepare(
             `INSERT INTO crm_emails (
               id, source, external_id, imap_uid, message_id, sender_name, sender_email, reply_to_email,
@@ -262,10 +269,18 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             WHERE excluded.updated_at >= crm_emails.updated_at`
           );
           for (const m of emails) {
+            const mailId = String(m.id);
+            const mailSrc = String(m.source);
+            const mailExt = String(m.external_id);
+            const existingIdRow = findMailById.get(mailId) as { id: string; source: string; external_id: string } | undefined;
+            const safeMailId =
+              existingIdRow && (existingIdRow.source !== mailSrc || existingIdRow.external_id !== mailExt)
+                ? `${mailId}-${mailExt.slice(0, 6)}`
+                : mailId;
             upMail.run(
-              String(m.id),
-              String(m.source),
-              String(m.external_id),
+              safeMailId,
+              mailSrc,
+              mailExt,
               m.imap_uid !== null && m.imap_uid !== undefined ? Number(m.imap_uid) : null,
               String(m.message_id || ""),
               String(m.sender_name || ""),
@@ -329,6 +344,7 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             );
           }
 
+          const findTktByNum = db.prepare("SELECT id FROM support_tickets WHERE ticket_number = ? AND id != ?");
           const upTkt = db.prepare(
             `INSERT INTO support_tickets (id, ticket_number, requester_name, requester_email, category, priority, status, subject, access_token_hash, created_at, updated_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -339,9 +355,14 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
              WHERE excluded.updated_at >= support_tickets.updated_at`
           );
           for (const t of tickets) {
+            const tktId = String(t.id);
+            let tktNum = String(t.ticket_number);
+            if (findTktByNum.get(tktNum, tktId)) {
+              tktNum = `${tktNum}-${tktId.slice(0, 4).toUpperCase()}`;
+            }
             upTkt.run(
-              String(t.id),
-              String(t.ticket_number),
+              tktId,
+              tktNum,
               String(t.requester_name),
               String(t.requester_email),
               String(t.category),
@@ -438,13 +459,13 @@ async function syncAllSqliteCrmToMongo(mongoDb: Db) {
   >;
 
   await Promise.all([
-    syncCollectionRows(mongoDb, "enquiries", enquiries, "reference_code"),
+    syncCollectionRows(mongoDb, "enquiries", enquiries, "id"),
     syncCollectionRows(mongoDb, "enquiry_notes", enquiryNotes),
     syncCollectionRows(mongoDb, "customers", customers, "email"),
     syncCollectionRows(mongoDb, "customer_notes", customerNotes),
     syncCollectionRows(mongoDb, "crm_emails", crmEmails, ["source", "external_id"]),
     syncCollectionRows(mongoDb, "crm_activities", crmActivities),
-    syncCollectionRows(mongoDb, "support_tickets", supportTickets, "ticket_number"),
+    syncCollectionRows(mongoDb, "support_tickets", supportTickets, "id"),
     syncCollectionRows(mongoDb, "ticket_messages", ticketMessages),
     syncCollectionRows(mongoDb, "email_logs", emailLogs),
   ]);
@@ -474,7 +495,7 @@ export async function syncEmailIdsToMongo(emailIds: string[]): Promise<void> {
 
     await Promise.all([
       syncCollectionRows(mongoDb, "crm_emails", emailRows, ["source", "external_id"]),
-      syncCollectionRows(mongoDb, "enquiries", enqRows, "reference_code"),
+      syncCollectionRows(mongoDb, "enquiries", enqRows, "id"),
       syncCollectionRows(mongoDb, "crm_activities", actRows),
     ]);
   } catch (err) {
@@ -500,7 +521,7 @@ export async function syncSupportTicketToMongo(ticketId: string): Promise<void> 
       .all() as Array<Record<string, unknown>>;
 
     await Promise.all([
-      syncCollectionRows(mongoDb, "support_tickets", ticketRows, "ticket_number"),
+      syncCollectionRows(mongoDb, "support_tickets", ticketRows, "id"),
       syncCollectionRows(mongoDb, "ticket_messages", msgRows),
       syncCollectionRows(mongoDb, "email_logs", logRows),
     ]);

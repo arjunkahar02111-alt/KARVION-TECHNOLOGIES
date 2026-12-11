@@ -80,6 +80,8 @@ export function SupportTicketsPanel({
   const [feedback, setFeedback] = useState<string>("");
 
   const inFlightRef = useRef(false);
+  const onTicketsChangedRef = useRef(onTicketsChanged);
+  onTicketsChangedRef.current = onTicketsChanged;
 
   useEffect(() => {
     setTickets(initialTickets);
@@ -89,32 +91,29 @@ export function SupportTicketsPanel({
     });
   }, [initialTickets]);
 
-  const fetchTickets = useCallback(
-    async (silent = false) => {
-      if (inFlightRef.current) return;
-      inFlightRef.current = true;
-      if (!silent) setRefreshing(true);
-      try {
-        const res = await fetch("/api/admin/tickets/?refresh=1", { cache: "no-store" });
-        if (res.ok) {
-          const json = await res.json();
-          if (Array.isArray(json.data)) {
-            setTickets(json.data);
-            setSelectedId((prev) => {
-              if (prev && json.data.some((t: SupportTicketItem) => t.id === prev)) return prev;
-              return json.data[0]?.id || null;
-            });
-          }
-          if (json.syncedAt) setLastSyncedAt(json.syncedAt);
-          onTicketsChanged();
+  const fetchTickets = useCallback(async (silent = false) => {
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
+    if (!silent) setRefreshing(true);
+    try {
+      const res = await fetch("/api/admin/tickets/?refresh=1", { cache: "no-store" });
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json.data)) {
+          setTickets(json.data);
+          setSelectedId((prev) => {
+            if (prev && json.data.some((t: SupportTicketItem) => t.id === prev)) return prev;
+            return json.data[0]?.id || null;
+          });
         }
-      } finally {
-        inFlightRef.current = false;
-        if (!silent) setRefreshing(false);
+        if (json.syncedAt) setLastSyncedAt(json.syncedAt);
+        onTicketsChangedRef.current();
       }
-    },
-    [onTicketsChanged]
-  );
+    } finally {
+      inFlightRef.current = false;
+      if (!silent) setRefreshing(false);
+    }
+  }, []);
 
   // Live 12s auto-refresh + immediate refresh on tab focus
   useEffect(() => {
