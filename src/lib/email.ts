@@ -28,9 +28,18 @@ function buildCoolHtmlEmail(opts: {
 
   const badge = vars.referenceCode || vars.ticketNumber || "";
   const isAdminAlert = templateKey.endsWith("_admin_alert");
-  const eyebrow = isAdminAlert ? "INTERNAL OPERATIONS ALERT" : "CLIENT COMMUNICATIONS";
+  const isClientAck =
+    templateKey === "enquiry_acknowledgement" ||
+    templateKey === "quote_acknowledgement" ||
+    templateKey === "consultation_acknowledgement" ||
+    templateKey === "ticket_confirmation";
+  const eyebrow = isAdminAlert
+    ? "INTERNAL OPERATIONS ALERT"
+    : isClientAck
+      ? "SUBMISSION CONFIRMED · MESSAGE DELIVERED"
+      : "CLIENT COMMUNICATIONS";
 
-  let ctaLabel = "Visit Karvion Technologies";
+  let ctaLabel = "Explore Karvion Technologies";
   let ctaUrl = domain;
   if (templateKey === "newsletter_confirmation" && vars.confirmUrl) {
     ctaLabel = "Confirm Subscription";
@@ -47,6 +56,9 @@ function buildCoolHtmlEmail(opts: {
   } else if (templateKey === "password_reset" && vars.resetUrl) {
     ctaLabel = "Reset Password";
     ctaUrl = vars.resetUrl;
+  } else if (isClientAck) {
+    ctaLabel = "Explore Our Services & Builds";
+    ctaUrl = `${domain.replace(/\/$/, "")}/services/`;
   }
 
   const detailEntries: Array<[string, string]> = [];
@@ -72,23 +84,46 @@ function buildCoolHtmlEmail(opts: {
     .filter(Boolean)
     .map(
       (p) =>
-        `<p style="margin:0 0 14px 0;font-size:14px;line-height:1.65;color:#d4d8e2;">${escapeHtml(p).replace(/\n/g, "<br/>")}</p>`
+        `<p style="margin:0 0 15px 0;font-size:15px;line-height:1.72;color:#dce1ec;">${escapeHtml(p).replace(/\n/g, "<br/>")}</p>`
     )
     .join("");
 
   const detailsRowsHtml =
     detailEntries.length > 0
-      ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:20px 0;background:#0c0f15;border:1px solid #222836;border-radius:14px;overflow:hidden;">
+      ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:22px 0;background:#0a0d14;border:1px solid #1f2738;border-radius:16px;overflow:hidden;">
           ${detailEntries
             .map(
               ([k, v]) => `<tr>
-                <td style="padding:10px 16px;font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;letter-spacing:0.08em;color:#89aacc;border-bottom:1px solid #181c26;width:38%;">${escapeHtml(k)}</td>
-                <td style="padding:10px 16px;font-size:13px;color:#f4f6fb;border-bottom:1px solid #181c26;font-weight:500;">${escapeHtml(v)}</td>
+                <td style="padding:11px 16px;font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;letter-spacing:0.08em;color:#89aacc;border-bottom:1px solid #171d2b;width:38%;">${escapeHtml(k)}</td>
+                <td style="padding:11px 16px;font-size:13.5px;color:#f5f7fc;border-bottom:1px solid #171d2b;font-weight:500;">${escapeHtml(v)}</td>
               </tr>`
             )
             .join("")}
         </table>`
       : "";
+
+  const nextStepsHtml = isClientAck
+    ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:22px 0 8px 0;background:linear-gradient(135deg,#0d1420,#0a0e16);border:1px solid #223249;border-radius:16px;overflow:hidden;">
+        <tr>
+          <td style="padding:16px 18px 10px 18px;font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;letter-spacing:0.12em;color:#89aacc;">
+            What Happens Next
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:4px 18px 16px 18px;font-size:13px;line-height:1.65;color:#cbd5e1;">
+            <div style="margin-bottom:6px;"><strong style="color:#ffffff;">01 · Engineering Review:</strong> Our lead architects review your submission and reference ID.</div>
+            <div style="margin-bottom:6px;"><strong style="color:#ffffff;">02 · Scope &amp; Architecture:</strong> We prepare technical recommendations, milestones, and timeline options.</div>
+            <div><strong style="color:#ffffff;">03 · Direct Follow-Up:</strong> Expect a tailored response within 4–12 business hours (Mon–Sat · IST).</div>
+          </td>
+        </tr>
+      </table>`
+    : "";
+
+  const statusPillHtml = isClientAck
+    ? `<div style="display:inline-block;margin-bottom:16px;padding:6px 12px;border-radius:999px;background:#0f241d;border:1px solid #1e5b45;font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:0.06em;color:#6ee7b7;font-weight:600;">
+        &#10003; MESSAGE DELIVERED TO KARVION DESK
+      </div>`
+    : "";
 
   const unsubscribeFooter =
     templateKey === "newsletter_confirmation" && vars.unsubscribeUrl
@@ -102,16 +137,16 @@ function buildCoolHtmlEmail(opts: {
   <meta name="viewport" content="width=device-width,initial-scale=1.0" />
   <title>${escapeHtml(subject)}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#07080b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,Arial,sans-serif;color:#f5f7fb;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#07080b;padding:32px 16px;">
+<body style="margin:0;padding:0;background-color:#06080c;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#f5f7fb;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#06080c;padding:36px 16px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#101218;border:1px solid #232836;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.65);">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#0f131c;border:1px solid #222a3a;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.72);">
           <tr>
-            <td style="height:4px;background:linear-gradient(90deg,#8b5cf6,#06b6d4,#89aacc);"></td>
+            <td style="height:4px;background:linear-gradient(90deg,#89aacc,#38bdf8,#6366f1);"></td>
           </tr>
           <tr>
-            <td style="padding:28px 32px 20px 32px;border-bottom:1px solid #1c202c;">
+            <td style="padding:28px 32px 22px 32px;border-bottom:1px solid #1a2130;background:linear-gradient(180deg,#131824,#0f131c);">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                 <tr>
                   <td>
@@ -125,7 +160,7 @@ function buildCoolHtmlEmail(opts: {
                   ${
                     badge
                       ? `<td align="right" valign="middle">
-                          <span style="display:inline-block;padding:6px 12px;border-radius:999px;background:#16202e;border:1px solid #2d4663;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#a9c9e8;font-weight:600;">
+                          <span style="display:inline-block;padding:7px 14px;border-radius:999px;background:#142033;border:1px solid #2e4a70;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#b8d4f0;font-weight:600;">
                             ${escapeHtml(badge)}
                           </span>
                         </td>`
@@ -136,22 +171,24 @@ function buildCoolHtmlEmail(opts: {
             </td>
           </tr>
           <tr>
-            <td style="padding:28px 32px;">
-              <h1 style="margin:0 0 18px 0;font-size:19px;line-height:1.35;color:#ffffff;font-weight:600;">
+            <td style="padding:30px 32px;">
+              ${statusPillHtml}
+              <h1 style="margin:0 0 18px 0;font-size:20px;line-height:1.35;color:#ffffff;font-weight:600;letter-spacing:-0.01em;">
                 ${escapeHtml(subject)}
               </h1>
               ${paragraphsHtml}
               ${detailsRowsHtml}
-              <div style="padding-top:12px;">
-                <a href="${escapeHtml(ctaUrl)}" style="display:inline-block;padding:12px 24px;border-radius:999px;background:linear-gradient(90deg,#89aacc,#06b6d4);color:#06080c;font-size:13px;font-weight:700;text-decoration:none;">
+              ${nextStepsHtml}
+              <div style="padding-top:16px;">
+                <a href="${escapeHtml(ctaUrl)}" style="display:inline-block;padding:13px 26px;border-radius:999px;background:linear-gradient(90deg,#89aacc,#38bdf8);color:#06080c;font-size:13.5px;font-weight:700;text-decoration:none;letter-spacing:0.01em;">
                   ${escapeHtml(ctaLabel)} &rarr;
                 </a>
               </div>
             </td>
           </tr>
           <tr>
-            <td style="padding:20px 32px;background:#0b0d12;border-top:1px solid #1c202c;font-size:11px;line-height:1.6;color:#8a93a6;">
-              <strong style="color:#d4d8e2;">${escapeHtml(companyName)}</strong> &middot; Software Development, Cybersecurity &amp; AI Engineering<br/>
+            <td style="padding:22px 32px;background:#090c12;border-top:1px solid #1a2130;font-size:12px;line-height:1.65;color:#8a95aa;">
+              <strong style="color:#e2e8f0;">${escapeHtml(companyName)}</strong> &middot; Software Engineering, Cybersecurity &amp; AI Systems<br/>
               <a href="${escapeHtml(domain)}" style="color:#89aacc;text-decoration:none;">${escapeHtml(domain)}</a> &middot;
               <a href="mailto:${escapeHtml(officialEmail)}" style="color:#89aacc;text-decoration:none;">${escapeHtml(officialEmail)}</a>
               ${unsubscribeFooter}

@@ -127,35 +127,59 @@ export function EnquiryForm({
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-        className="liquid-glass rounded-3xl p-8 border border-emerald-400/30 text-center space-y-4"
+        className="liquid-glass-strong rounded-3xl p-7 sm:p-10 border border-emerald-400/30 space-y-6"
       >
-        <motion.div
-          initial={{ scale: 0.6, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 360, damping: 22, delay: 0.08 }}
-          className="w-12 h-12 rounded-full accent-gradient flex items-center justify-center text-black mx-auto shadow-[0_0_24px_rgba(137,170,204,0.4)]"
-        >
-          <Check className="w-6 h-6" />
-        </motion.div>
-        <h3 className="text-2xl sm:text-3xl font-display italic text-white">
-          Enquiry Logged Successfully
-        </h3>
-        <p className="text-xs sm:text-sm text-neutral-300 max-w-md mx-auto leading-relaxed">
-          Your submission has been saved under reference{" "}
-          <span className="font-mono-tech text-[#89AACC] font-semibold">{referenceCode}</span>. An
-          acknowledgement has been queued for <span className="text-white">{form.email}</span>.
-        </p>
-        <button
-          type="button"
-          onClick={() => {
-            setStatus("idle");
-            setReferenceCode("");
-            setForm((f) => ({ ...f, projectTitle: "", projectDescription: "" }));
-          }}
-          className="interactive-press px-5 py-2 rounded-full liquid-glass text-xs font-medium text-white hover:bg-white/10 cursor-pointer"
-        >
-          Submit Another Enquiry
-        </button>
+        <div className="text-center space-y-3">
+          <motion.div
+            initial={{ scale: 0.6, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 360, damping: 22, delay: 0.08 }}
+            className="w-14 h-14 rounded-2xl accent-gradient flex items-center justify-center text-black mx-auto shadow-[0_0_28px_rgba(137,170,204,0.45)]"
+          >
+            <Check className="w-7 h-7" />
+          </motion.div>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-mono-tech text-emerald-300 uppercase tracking-wider">
+            Message Delivered · Engineering Desk Notified
+          </div>
+          <h3 className="text-2xl sm:text-3xl font-display italic text-white">
+            Thank You — Your Request Is In Safe Hands
+          </h3>
+          <p className="text-sm text-neutral-300 max-w-lg mx-auto leading-relaxed">
+            Your message has been delivered under reference{" "}
+            <span className="font-mono-tech text-[#89AACC] font-semibold px-2 py-0.5 rounded-lg bg-[#89AACC]/10 border border-[#89AACC]/25">
+              {referenceCode}
+            </span>
+            . A confirmation receipt has been dispatched to <span className="text-white font-medium">{form.email}</span>.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+          {[
+            { step: "01", title: "Engineering Review", desc: "Lead architects evaluate your scope and technical requirements." },
+            { step: "02", title: "Tailored Roadmap", desc: "We outline deliverables, timeline, and investment options." },
+            { step: "03", title: "Direct Follow-Up", desc: `Expect a response via ${form.preferredChannel} within 4–12 business hours.` },
+          ].map((item) => (
+            <div key={item.step} className="p-4 rounded-2xl bg-black/40 border border-white/10 space-y-1">
+              <div className="text-[11px] font-mono-tech text-[#89AACC]">{item.step} · NEXT STEP</div>
+              <div className="text-sm font-semibold text-white">{item.title}</div>
+              <p className="text-xs text-neutral-400 leading-relaxed">{item.desc}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="text-center pt-1">
+          <button
+            type="button"
+            onClick={() => {
+              setStatus("idle");
+              setReferenceCode("");
+              setForm((f) => ({ ...f, projectTitle: "", projectDescription: "" }));
+            }}
+            className="interactive-press px-6 py-2.5 rounded-full liquid-glass text-xs font-semibold text-white hover:bg-white/10 cursor-pointer"
+          >
+            Submit Another Enquiry
+          </button>
+        </div>
       </motion.div>
     );
   }

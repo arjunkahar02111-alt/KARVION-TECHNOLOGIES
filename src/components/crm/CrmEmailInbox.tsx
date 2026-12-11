@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   Archive,
@@ -64,6 +64,34 @@ interface ImapStatus {
 
 const PREFS_KEY = "karvion_crm_inbox_prefs_v1";
 
+function splitStructuredBody(rawText: string): {
+  mainMessage: string;
+  details: Array<{ key: string; value: string }>;
+} {
+  const marker = rawText.search(/\n--- (?:Submission|Support Ticket) Details ---\n/);
+  if (marker === -1) {
+    return { mainMessage: rawText, details: [] };
+  }
+  const mainMessage = rawText.slice(0, marker).trim();
+  const tail = rawText.slice(marker).replace(/^[\s\S]*?Details ---\n/, "");
+  const details: Array<{ key: string; value: string }> = [];
+  for (const line of tail.split("\n")) {
+    const idx = line.indexOf(":");
+    if (idx <= 0) continue;
+    const key = line.slice(0, idx).trim();
+    const value = line.slice(idx + 1).trim();
+    if (key && value) details.push({ key, value });
+  }
+  return { mainMessage, details };
+}
+
+function formatSourceLabel(source: CrmEmailRecord["source"]): string {
+  if (source === "website_form") return "Website Query";
+  if (source === "support_ticket") return "Support Ticket";
+  if (source === "imap_inbox") return "Client Email";
+  return "Outbound";
+}
+
 export function CrmEmailInbox({
   onOpenCustomer360,
   onDataChanged,
@@ -108,6 +136,8 @@ export function CrmEmailInbox({
   const [copiedType, setCopiedType] = useState<"body" | "email" | null>(null);
   const [showHtmlView, setShowHtmlView] = useState<boolean>(false);
   const [loadingFullUid, setLoadingFullUid] = useState<boolean>(false);
+  const fullFetchedIdsRef = useRef<Set<string>>(new Set());
+  const fullBodyAbortRef = useRef<AbortController | null>(null);
 
   const [replyOpen, setReplyOpen] = useState<boolean>(false);
   const [replySubject, setReplySubject] = useState<string>("");
@@ -244,24 +274,94 @@ export function CrmEmailInbox({
     silent = false
   ) => {
     if (ids.length === 0) return;
+    const idSet = new Set(ids);
+
+    // Apply instant optimistic UI state for non-destructive actions so the email stays open & zero flicker occurs
+    if (
+      action === "markRead" ||
+      action === "markUnread" ||
+      action === "star" ||
+      action === "unstar" ||
+      action === "important" ||
+      action === "unimportant" ||
+      (action === "setCategory" && cat)
+    ) {
+      setEmailData((prev) => {
+        let unreadDelta = 0;
+        let readDelta = 0;
+        let starDelta = 0;
+        let impDelta = 0;
+
+        const nextItems = prev.items.map((m) => {
+          if (!idSet.has(m.id)) return m;
+          const next = { ...m };
+          if (action === "markRead" && !m.isRead) {
+            next.isRead = true;
+            unreadDelta -= 1;
+            readDelta += 1;
+          } else if (action === "markUnread" && m.isRead) {
+            next.isRead = false;
+            unreadDelta += 1;
+            readDelta -= 1;
+          } else if (action === "star" && !m.isStarred) {
+            next.isStarred = true;
+            starDelta += 1;
+          } else if (action === "unstar" && m.isStarred) {
+            next.isStarred = false;
+            starDelta -= 1;
+          } else if (action === "important" && !m.isImportant) {
+            next.isImportant = true;
+            next.priority = "High";
+            impDelta += 1;
+          } else if (action === "unimportant" && m.isImportant) {
+            next.isImportant = false;
+            next.priority = "Normal";
+            impDelta -= 1;
+          } else if (action === "setCategory" && cat) {
+            next.category = cat;
+          }
+          return next;
+        });
+
+        return {
+          ...prev,
+          items: nextItems,
+          counts: {
+            ...prev.counts,
+            unread: Math.max(0, prev.counts.unread + unreadDelta),
+            read: Math.max(0, prev.counts.read + readDelta),
+            starred: Math.max(0, prev.counts.starred + starDelta),
+            important: Math.max(0, prev.counts.important + impDelta),
+          },
+        };
+      });
+    }
+
     const res = await fetch("/api/admin/crm-mail/", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ids, action, category: cat }),
     });
-    if (res.ok) {
+
+    if (res.ok && (action === "delete" || action === "archive" || action === "unarchive")) {
       if (action === "delete") {
-        if (selectedId && ids.includes(selectedId)) setSelectedId(null);
+        if (selectedId && idSet.has(selectedId)) setSelectedId(null);
         setSelectedIds(new Set());
         setConfirmDeleteIds(null);
         if (!silent) setFeedback(`Deleted ${ids.length} message(s).`);
       } else if (action === "archive") {
-        if (selectedId && ids.includes(selectedId) && filter !== "archived") setSelectedId(null);
+        if (selectedId && idSet.has(selectedId) && filter !== "archived") setSelectedId(null);
         setSelectedIds(new Set());
         if (!silent) setFeedback(`Archived ${ids.length} message(s).`);
+      } else {
+        setSelectedIds(new Set());
+        if (!silent) setFeedback(`Restored ${ids.length} message(s).`);
       }
       await fetchEmails(false);
       onDataChanged();
+    } else if (res.ok && !silent && (action === "markRead" || action === "markUnread") && ids.length > 1) {
+      setSelectedIds(new Set());
+      await fetchEmails(false);
     }
   };
 
@@ -272,20 +372,28 @@ export function CrmEmailInbox({
     setReplySubject(item.subject.startsWith("Re:") ? item.subject : `Re: ${item.subject}`);
     setReplyBody("");
 
-    // Mark as read without changing receivedAt timestamp
+    // Mark as read optimistically without closing or refreshing the list
     if (!item.isRead) {
-      await mutateEmails([item.id], "markRead", undefined, true);
+      void mutateEmails([item.id], "markRead", undefined, true);
     }
 
-    // If IMAP message might be truncated or lacks full body, fetch complete message on demand
-    if (item.source === "imap_inbox" && item.imapUid && item.bodyText.length >= 30000) {
+    // For IMAP messages, always ensure complete RFC822 body is fetched once per session (25s timeout)
+    if (item.source === "imap_inbox" && item.imapUid && !fullFetchedIdsRef.current.has(item.id)) {
+      if (fullBodyAbortRef.current) {
+        fullBodyAbortRef.current.abort();
+      }
+      const controller = new AbortController();
+      fullBodyAbortRef.current = controller;
+      const timer = window.setTimeout(() => controller.abort(), 25000);
       setLoadingFullUid(true);
       try {
         const res = await fetch(
-          `/api/admin/crm-mail/?uid=${encodeURIComponent(String(item.imapUid))}&emailId=${encodeURIComponent(item.id)}`
+          `/api/admin/crm-mail/?uid=${encodeURIComponent(String(item.imapUid))}&emailId=${encodeURIComponent(item.id)}`,
+          { signal: controller.signal }
         );
         if (res.ok) {
           const json = await res.json();
+          fullFetchedIdsRef.current.add(item.id);
           if (json.data?.email) {
             setEmailData((prev) => ({
               ...prev,
@@ -293,9 +401,16 @@ export function CrmEmailInbox({
             }));
           }
         }
+      } catch {
+        // Keep already-synced message text visible if request aborted or timed out
       } finally {
-        setLoadingFullUid(false);
+        window.clearTimeout(timer);
+        if (fullBodyAbortRef.current === controller) {
+          setLoadingFullUid(false);
+        }
       }
+    } else {
+      setLoadingFullUid(false);
     }
   };
 
@@ -806,6 +921,9 @@ export function CrmEmailInbox({
                           <p className="text-xs text-neutral-400 line-clamp-2 leading-relaxed">{item.preview}</p>
 
                           <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                            <span className="px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] text-neutral-300">
+                              {formatSourceLabel(item.source)}
+                            </span>
                             <span className={`px-2 py-0.5 rounded-full border text-[10px] ${getCategoryBadgeClass(item.category)}`}>
                               {item.category}
                             </span>
@@ -1011,7 +1129,9 @@ export function CrmEmailInbox({
                     </div>
                     <div className="text-xs text-neutral-400 flex flex-wrap items-center gap-x-3 gap-y-1">
                       <span>To: <span className="text-neutral-200 font-mono-tech">{activeEmail.recipientEmail}</span></span>
-                      <span>Source: <span className="text-neutral-200">{activeEmail.source.replace("_", " ")}</span></span>
+                      <span className="px-2 py-0.5 rounded-full bg-white/10 text-neutral-200 font-medium">
+                        {formatSourceLabel(activeEmail.source)}
+                      </span>
                       <span className="font-mono-tech text-[11px] text-neutral-500 break-all">
                         ID: {activeEmail.messageId}
                       </span>
@@ -1088,44 +1208,76 @@ export function CrmEmailInbox({
                 ) : null}
               </div>
 
-              {/* Full Email Content (Untruncated, Proper Paragraph Readability) */}
-              <div className="rounded-2xl bg-[#0c0e13] border border-white/10 p-5 sm:p-6 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/5">
-                  <span className="text-xs font-mono-tech uppercase tracking-wider text-neutral-400">
-                    Complete Message Body {loadingFullUid ? "(Loading full IMAP payload...)" : ""}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    {activeEmail.bodyHtmlSafe ? (
-                      <button
-                        type="button"
-                        onClick={() => setShowHtmlView((v) => !v)}
-                        className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs text-neutral-200 cursor-pointer"
-                      >
-                        {showHtmlView ? "Plain Text View" : "Formatted HTML View"}
-                      </button>
-                    ) : null}
-                    <button
-                      type="button"
-                      onClick={() => copyText(activeEmail.bodyText, "body")}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs text-neutral-200 cursor-pointer"
-                    >
-                      {copiedType === "body" ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
-                      {copiedType === "body" ? "Copied Message" : "Copy Message"}
-                    </button>
-                  </div>
-                </div>
+              {/* Full Email Content (Untruncated, Long Understandable Format) */}
+              {(() => {
+                const parsed = splitStructuredBody(activeEmail.bodyText || "");
+                return (
+                  <div className="space-y-4">
+                    <div className="rounded-2xl bg-[#0c0e13] border border-white/10 p-6 sm:p-7 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+                        <span className="text-xs font-mono-tech uppercase tracking-wider text-[#89AACC]">
+                          Client Message {loadingFullUid ? "· Fetching complete email body..." : ""}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          {activeEmail.bodyHtmlSafe ? (
+                            <button
+                              type="button"
+                              onClick={() => setShowHtmlView((v) => !v)}
+                              className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs text-neutral-200 cursor-pointer"
+                            >
+                              {showHtmlView ? "Readable Text View" : "Formatted HTML View"}
+                            </button>
+                          ) : null}
+                          <button
+                            type="button"
+                            onClick={() => copyText(activeEmail.bodyText, "body")}
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs text-neutral-200 cursor-pointer"
+                          >
+                            {copiedType === "body" ? (
+                              <Check className="w-3.5 h-3.5 text-emerald-300" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                            {copiedType === "body" ? "Copied Message" : "Copy Message"}
+                          </button>
+                        </div>
+                      </div>
 
-                {showHtmlView && activeEmail.bodyHtmlSafe ? (
-                  <div
-                    className="prose prose-invert max-w-none text-[14.5px] leading-[1.7] text-neutral-100 break-words"
-                    dangerouslySetInnerHTML={{ __html: activeEmail.bodyHtmlSafe }}
-                  />
-                ) : (
-                  <div className="text-[14.5px] leading-[1.72] text-neutral-100 whitespace-pre-wrap break-words font-body selection:bg-[#89AACC]/30">
-                    {activeEmail.bodyText || "(No message text)"}
+                      {showHtmlView && activeEmail.bodyHtmlSafe ? (
+                        <div
+                          className="prose prose-invert max-w-none text-[15px] leading-[1.78] text-neutral-100 break-words"
+                          dangerouslySetInnerHTML={{ __html: activeEmail.bodyHtmlSafe }}
+                        />
+                      ) : (
+                        <div className="text-[15px] leading-[1.8] text-neutral-100 whitespace-pre-wrap break-words font-body tracking-[0.005em] selection:bg-[#89AACC]/30">
+                          {parsed.mainMessage || activeEmail.bodyText || "(No message text)"}
+                        </div>
+                      )}
+                    </div>
+
+                    {parsed.details.length > 0 ? (
+                      <div className="rounded-2xl bg-white/[0.025] border border-white/10 p-5 sm:p-6 space-y-3">
+                        <div className="text-xs font-mono-tech uppercase tracking-wider text-[#89AACC]">
+                          Structured Client Submission Details
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {parsed.details.map((item) => (
+                            <div
+                              key={`${item.key}-${item.value}`}
+                              className="p-3 rounded-xl bg-black/35 border border-white/5 space-y-1"
+                            >
+                              <div className="text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400">
+                                {item.key}
+                              </div>
+                              <div className="text-sm font-medium text-white break-words">{item.value}</div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
                   </div>
-                )}
-              </div>
+                );
+              })()}
 
               {/* Reply Controls & Composer */}
               <div className="space-y-3">

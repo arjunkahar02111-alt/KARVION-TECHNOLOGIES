@@ -435,6 +435,151 @@ export function syncEnquiryToCrmEmail(enquiryRow: {
   return { emailId, customerId, isDuplicate };
 }
 
+const CLIENT_INBOX_SCOPE = `is_deleted = 0
+  AND source IN ('website_form', 'imap_inbox', 'support_ticket')
+  AND NOT (
+    source = 'imap_inbox' AND (
+      lower(sender_email) IN ('admin@karviontechnologies.in', 'noreply@karviontechnologies.in', 'no-reply@karviontechnologies.in')
+      OR lower(sender_email) LIKE 'mailer-daemon%'
+      OR lower(sender_email) LIKE 'postmaster%'
+      OR lower(sender_email) LIKE 'noreply%'
+      OR lower(sender_email) LIKE 'no-reply%'
+      OR lower(sender_email) LIKE 'donotreply%'
+      OR lower(subject) LIKE 'enquiry received (%'
+      OR lower(subject) LIKE 'quotation request received (%'
+      OR lower(subject) LIKE 'consultation request received (%'
+      OR lower(subject) LIKE 'support ticket opened (%'
+      OR lower(subject) LIKE '[new enquiry %'
+      OR lower(subject) LIKE '[new support ticket %'
+      OR lower(subject) LIKE 'smtp html delivery verification%'
+      OR lower(subject) LIKE 'undelivered mail%'
+      OR lower(subject) LIKE 'delivery status notification%'
+      OR lower(subject) LIKE 'automatic reply:%'
+    )
+  )`;
+
+export function isAutomatedOrSystemEmail(msg: {
+  fromEmail?: string | null;
+  subject?: string | null;
+  autoSubmitted?: string | null;
+}): boolean {
+  const from = (msg.fromEmail || "").trim().toLowerCase();
+  const subj = (msg.subject || "").trim().toLowerCase();
+  const autoSub = (msg.autoSubmitted || "").trim().toLowerCase();
+  const ownAdmin = (process.env.ADMIN_NOTIFICATION_EMAIL || "admin@karviontechnologies.in").trim().toLowerCase();
+  const smtpUser = (process.env.SMTP_USER || "").trim().toLowerCase();
+  const imapUser = (process.env.IMAP_USER || "").trim().toLowerCase();
+
+  if (autoSub && autoSub !== "no") return true;
+  if (!from) return true;
+  if (
+    from === "admin@karviontechnologies.in" ||
+    from === ownAdmin ||
+    (smtpUser && from === smtpUser) ||
+    (imapUser && from === imapUser)
+  ) {
+    return true;
+  }
+  if (/^(noreply|no-reply|donotreply|do-not-reply|mailer-daemon|postmaster|bounce|autoresponder|notifications?)@/.test(from)) {
+    return true;
+  }
+  if (
+    /^(enquiry received \(|quotation request received \(|consultation request received \(|support ticket opened \(|\[new enquiry |\[new support ticket |smtp html delivery verification|undelivered mail|delivery status notification|mail delivery failed|automatic reply:|auto:)/i.test(
+      subj
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
+
+export function syncSupportTicketToCrmEmail(
+  ticketRow: {
+    id: string;
+    ticket_number: string;
+    requester_name: string;
+    requester_email: string;
+    category: string;
+    priority: string;
+    status: string;
+    subject: string;
+    created_at: string;
+  },
+  messageText: string
+): { emailId: string; customerId: string } {
+  const db = getDb();
+  const now = new Date().toISOString();
+  const receivedAt = normalizeReceivedIso(ticketRow.created_at, now);
+  const senderEmail = ticketRow.requester_email.trim().toLowerCase();
+
+  const customerId = upsertCustomerFromInteraction({
+    email: senderEmail,
+    fullName: ticketRow.requester_name,
+    clientType: "Support Client",
+    subject: `[${ticketRow.ticket_number}] ${ticketRow.subject}`,
+    details: messageText,
+    interactionAt: receivedAt,
+  });
+
+  const existing = db
+    .prepare("SELECT id FROM crm_emails WHERE source = 'support_ticket' AND external_id = ?")
+    .get(ticketRow.id) as { id: string } | undefined;
+  if (existing) {
+    return { emailId: existing.id, customerId };
+  }
+
+  const emailId = crypto.randomUUID();
+  const messageId = `<${ticketRow.ticket_number.toLowerCase()}@karviontechnologies.in>`;
+  const fullBody = [
+    messageText,
+    "",
+    "--- Support Ticket Details ---",
+    `Ticket Number: ${ticketRow.ticket_number}`,
+    `Support Category: ${ticketRow.category}`,
+    `Priority: ${ticketRow.priority}`,
+    `Status: ${ticketRow.status}`,
+    "Source Page: /support/",
+  ].join("\n");
+  const preview = messageText.replace(/\s+/g, " ").trim().slice(0, 240);
+  const prio =
+    ticketRow.priority === "Urgent"
+      ? "Urgent"
+      : ticketRow.priority === "High"
+        ? "High"
+        : "Normal";
+
+  db.prepare(
+    `INSERT INTO crm_emails (
+      id, source, external_id, imap_uid, message_id, sender_name, sender_email, reply_to_email,
+      recipient_email, subject, preview, body_text, body_html_safe, category, priority,
+      is_read, is_starred, is_important, is_archived, is_deleted,
+      has_attachment, attachment_names_json, attachment_id, reference_code, enquiry_id, customer_id,
+      is_duplicate, received_at, created_at, updated_at
+    ) VALUES (?, 'support_ticket', ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 'Support Request', ?, 0, 0, ?, 0, 0, 0, '[]', NULL, ?, NULL, ?, 0, ?, ?, ?)`
+  ).run(
+    emailId,
+    ticketRow.id,
+    messageId,
+    ticketRow.requester_name,
+    senderEmail,
+    senderEmail,
+    "admin@karviontechnologies.in",
+    `[${ticketRow.ticket_number}] ${ticketRow.subject}`,
+    preview,
+    fullBody,
+    prio,
+    prio === "Urgent" ? 1 : 0,
+    ticketRow.ticket_number,
+    customerId || null,
+    receivedAt,
+    now,
+    now
+  );
+
+  recomputeCustomerMessageCount(customerId, senderEmail);
+  return { emailId, customerId };
+}
+
 export function upsertImapMessageToCrmEmail(msg: {
   uid: number;
   messageId?: string | null;
@@ -453,7 +598,12 @@ export function upsertImapMessageToCrmEmail(msg: {
   hasAttachment?: boolean;
   attachmentNames?: string[];
   headerPriority?: string;
-}): string {
+  autoSubmitted?: string;
+}): string | null {
+  if (isAutomatedOrSystemEmail({ fromEmail: msg.fromEmail, subject: msg.subject, autoSubmitted: msg.autoSubmitted })) {
+    return null;
+  }
+
   const db = getDb();
   const now = new Date().toISOString();
   const receivedAt = normalizeReceivedIso(msg.receivedAtIso || msg.date, now);
@@ -676,6 +826,31 @@ export function ensureCrmSynced() {
   for (const row of missing) {
     syncEnquiryToCrmEmail(row);
   }
+
+  const missingTickets = db
+    .prepare(
+      `SELECT t.*,
+        (SELECT m.message_text FROM ticket_messages m WHERE m.ticket_id = t.id AND m.sender_type = 'CLIENT' ORDER BY m.created_at ASC LIMIT 1) as first_msg
+       FROM support_tickets t
+       WHERE t.id NOT IN (SELECT external_id FROM crm_emails WHERE source = 'support_ticket')
+       ORDER BY t.created_at ASC`
+    )
+    .all() as Array<{
+    id: string;
+    ticket_number: string;
+    requester_name: string;
+    requester_email: string;
+    category: string;
+    priority: string;
+    status: string;
+    subject: string;
+    created_at: string;
+    first_msg: string | null;
+  }>;
+
+  for (const t of missingTickets) {
+    syncSupportTicketToCrmEmail(t, t.first_msg || t.subject);
+  }
 }
 
 export function backfillExistingEnquiriesToCrm() {
@@ -763,7 +938,7 @@ export function listCrmEmails(params: {
   const page = Math.max(1, Number(params.page || 1));
   const pageSize = Math.min(100, Math.max(10, Number(params.pageSize || 30)));
 
-  const where: string[] = ["is_deleted = 0"];
+  const where: string[] = [CLIENT_INBOX_SCOPE];
   const args: Array<string | number> = [];
 
   if (filter === "archived") {
@@ -824,13 +999,13 @@ export function listCrmEmails(params: {
         SUM(CASE WHEN is_archived = 0 AND is_starred = 1 THEN 1 ELSE 0 END) as starred,
         SUM(CASE WHEN is_archived = 0 AND (is_important = 1 OR priority IN ('High','Urgent')) THEN 1 ELSE 0 END) as important,
         SUM(CASE WHEN is_archived = 1 THEN 1 ELSE 0 END) as archived
-       FROM crm_emails WHERE is_deleted = 0`
+       FROM crm_emails WHERE ${CLIENT_INBOX_SCOPE}`
     )
     .get() as Record<string, number | null>;
 
   const catRows = db
     .prepare(
-      "SELECT category, COUNT(*) as c FROM crm_emails WHERE is_deleted = 0 AND is_archived = 0 GROUP BY category"
+      `SELECT category, COUNT(*) as c FROM crm_emails WHERE ${CLIENT_INBOX_SCOPE} AND is_archived = 0 GROUP BY category`
     )
     .all() as Array<{ category: string; c: number }>;
 
@@ -1299,7 +1474,7 @@ export function getCrmAnalytics(): CrmAnalyticsSummary {
         SUM(CASE WHEN is_read = 0 AND is_archived = 0 THEN 1 ELSE 0 END) as unread_messages,
         SUM(CASE WHEN is_starred = 1 AND is_archived = 0 THEN 1 ELSE 0 END) as starred_emails,
         SUM(CASE WHEN (is_important = 1 OR priority IN ('High','Urgent')) AND is_archived = 0 THEN 1 ELSE 0 END) as important_emails
-       FROM crm_emails WHERE is_deleted = 0`
+       FROM crm_emails WHERE ${CLIENT_INBOX_SCOPE}`
     )
     .get() as Record<string, number | null>;
 
@@ -1309,7 +1484,7 @@ export function getCrmAnalytics(): CrmAnalyticsSummary {
     .all() as Array<{ dt: string; status: string; source_path: string | null; required_service: string }>;
 
   const allEmailDates = db
-    .prepare("SELECT received_at, category, source FROM crm_emails WHERE is_deleted = 0")
+    .prepare(`SELECT received_at, category, source FROM crm_emails WHERE ${CLIENT_INBOX_SCOPE}`)
     .all() as Array<{ received_at: string; category: string; source: string }>;
 
   const nowIst = new Date(Date.now() + IST_OFFSET_MS);

@@ -31,7 +31,7 @@ export type EmailPriority = "Normal" | "High" | "Urgent";
 
 export interface CrmEmailRecord {
   id: string;
-  source: "website_form" | "imap_inbox" | "outbound_reply";
+  source: "website_form" | "imap_inbox" | "support_ticket" | "outbound_reply";
   externalId: string;
   imapUid: number | null;
   messageId: string;

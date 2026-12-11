@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { checkRateLimit, getClientIp } from "@/lib/auth";
-import { createSupportTicket, getSiteConfig, lookupSupportTicket } from "@/lib/db";
+import { recordCrmActivity, syncSupportTicketToCrmEmail } from "@/lib/crm-db";
+import { createSupportTicket, getDb, getSiteConfig, lookupSupportTicket } from "@/lib/db";
 import { sendTemplatedEmail } from "@/lib/email";
+import { ensureMongoHydrated, syncCrmSnapshotToMongo } from "@/lib/mongodb";
 
 const TicketSchema = z.object({
   requesterName: z.string().trim().min(2).max(120),
@@ -28,7 +30,27 @@ export async function POST(req: Request) {
     );
   }
 
+  await ensureMongoHydrated();
   const created = createSupportTicket(parsed.data);
+  try {
+    const tktRow = getDb().prepare("SELECT * FROM support_tickets WHERE id = ?").get(created.id) as
+      | Parameters<typeof syncSupportTicketToCrmEmail>[0]
+      | undefined;
+    if (tktRow) {
+      const synced = syncSupportTicketToCrmEmail(tktRow, parsed.data.messageText);
+      recordCrmActivity({
+        customerId: synced.customerId,
+        emailId: synced.emailId,
+        actorEmail: parsed.data.requesterEmail.toLowerCase(),
+        activityType: "SUPPORT_TICKET_CREATED",
+        title: `Opened support ticket ${created.ticketNumber}`,
+        detail: `${parsed.data.subject} (${parsed.data.category})`,
+        createdAt: created.createdAt,
+      });
+    }
+  } catch {
+    // non-blocking CRM projection
+  }
   const cfg = getSiteConfig();
   await sendTemplatedEmail("ticket_confirmation", parsed.data.requesterEmail, {
     requesterName: parsed.data.requesterName,
@@ -50,6 +72,8 @@ export async function POST(req: Request) {
     },
     { replyTo: parsed.data.requesterEmail }
   );
+
+  await syncCrmSnapshotToMongo();
 
   return NextResponse.json({ ok: true, data: created }, { status: 201 });
 }

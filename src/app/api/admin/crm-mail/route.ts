@@ -11,7 +11,7 @@ import {
 import { createEnquiry, getDb, getSiteConfig, logAudit } from "@/lib/db";
 import { getSmtpStatus, sendTemplatedEmail } from "@/lib/email";
 import { fetchFullInboxMessageByUid, fetchRecentInboxMessages, resolveImapConfig } from "@/lib/imap";
-import { ensureMongoHydrated, isMongoConfigured, syncCrmSnapshotToMongo } from "@/lib/mongodb";
+import { ensureMongoHydrated, isMongoConfigured, syncCrmSnapshotToMongo, syncEmailIdsToMongo } from "@/lib/mongodb";
 import type { EmailCategory } from "@/lib/types";
 
 const ImportInboxMailSchema = z.object({
@@ -60,12 +60,13 @@ export async function GET(req: Request) {
   const uidParam = searchParams.get("uid");
   const emailIdParam = searchParams.get("emailId");
 
-  // On-demand full IMAP body fetch when admin opens an email that might be longer than 32KB
+  // On-demand full IMAP body fetch when admin opens an email
   if (uidParam && emailIdParam) {
     const uidNum = Number(uidParam);
     const fullItem = await fetchFullInboxMessageByUid(uidNum);
     if (fullItem) {
       upsertImapMessageToCrmEmail(fullItem);
+      await syncEmailIdsToMongo([emailIdParam]);
     }
     const updated = getCrmEmailById(emailIdParam);
     return NextResponse.json({ ok: true, data: { email: updated } });
@@ -76,12 +77,16 @@ export async function GET(req: Request) {
 
   let inbox;
   if (shouldSync) {
-    inbox = await fetchRecentInboxMessages(35);
+    inbox = await fetchRecentInboxMessages(25);
     if (inbox.messages && inbox.messages.length > 0) {
+      let syncedAny = false;
       for (const msg of inbox.messages) {
-        upsertImapMessageToCrmEmail(msg);
+        const resId = upsertImapMessageToCrmEmail(msg);
+        if (resId) syncedAny = true;
       }
-      await syncCrmSnapshotToMongo();
+      if (syncedAny) {
+        await syncCrmSnapshotToMongo();
+      }
     }
   } else {
     const cfg = resolveImapConfig();
@@ -151,7 +156,7 @@ export async function PATCH(req: Request) {
     actorEmail: session.email,
   });
 
-  await syncCrmSnapshotToMongo();
+  await syncEmailIdsToMongo(parsed.data.ids);
 
   logAudit(
     session.userId,

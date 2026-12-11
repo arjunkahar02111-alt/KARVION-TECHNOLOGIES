@@ -6,6 +6,7 @@ declare global {
   var __karvionMongoHydrated: boolean | undefined;
   var __karvionMongoHydrationPromise: Promise<void> | undefined;
   var __karvionMongoIndexesReady: boolean | undefined;
+  var __karvionMongoRetryAfter: number | undefined;
 }
 
 export function isMongoConfigured(): boolean {
@@ -90,6 +91,7 @@ export async function getMongoHealthStatus(): Promise<{
 export async function ensureMongoHydrated(): Promise<void> {
   if (!isMongoConfigured()) return;
   if (globalThis.__karvionMongoHydrated) return;
+  if (globalThis.__karvionMongoRetryAfter && Date.now() < globalThis.__karvionMongoRetryAfter) return;
 
   if (!globalThis.__karvionMongoHydrationPromise) {
     globalThis.__karvionMongoHydrationPromise = (async () => {
@@ -97,12 +99,14 @@ export async function ensureMongoHydrated(): Promise<void> {
         const mongoDb = await getMongoDb();
         if (!mongoDb) return;
 
-        const [customers, customerNotes, enquiries, enquiryNotes, emails, activities, emailLogs] =
+        const [customers, customerNotes, enquiries, enquiryNotes, tickets, ticketMsgs, emails, activities, emailLogs] =
           await Promise.all([
             mongoDb.collection("customers").find({}).toArray(),
             mongoDb.collection("customer_notes").find({}).toArray(),
             mongoDb.collection("enquiries").find({}).toArray(),
             mongoDb.collection("enquiry_notes").find({}).toArray(),
+            mongoDb.collection("support_tickets").find({}).toArray(),
+            mongoDb.collection("ticket_messages").find({}).toArray(),
             mongoDb.collection("crm_emails").find({}).toArray(),
             mongoDb.collection("crm_activities").find({}).toArray(),
             mongoDb.collection("email_logs").find({}).sort({ created_at: -1 }).limit(200).toArray(),
@@ -308,6 +312,43 @@ export async function ensureMongoHydrated(): Promise<void> {
             );
           }
 
+          const upTkt = db.prepare(
+            `INSERT INTO support_tickets (id, ticket_number, requester_name, requester_email, category, priority, status, subject, access_token_hash, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at`
+          );
+          for (const t of tickets) {
+            upTkt.run(
+              String(t.id),
+              String(t.ticket_number),
+              String(t.requester_name),
+              String(t.requester_email),
+              String(t.category),
+              String(t.priority || "Medium"),
+              String(t.status || "Open"),
+              String(t.subject),
+              String(t.access_token_hash || ""),
+              String(t.created_at),
+              String(t.updated_at || t.created_at)
+            );
+          }
+
+          const upTktMsg = db.prepare(
+            `INSERT OR IGNORE INTO ticket_messages (id, ticket_id, sender_type, sender_name, message_text, attachment_id, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?)`
+          );
+          for (const tm of ticketMsgs) {
+            upTktMsg.run(
+              String(tm.id),
+              String(tm.ticket_id),
+              String(tm.sender_type),
+              String(tm.sender_name),
+              String(tm.message_text),
+              tm.attachment_id ? String(tm.attachment_id) : null,
+              String(tm.created_at)
+            );
+          }
+
           db.exec("COMMIT;");
         } catch (err) {
           db.exec("ROLLBACK;");
@@ -318,6 +359,7 @@ export async function ensureMongoHydrated(): Promise<void> {
         await syncAllSqliteCrmToMongo(mongoDb);
         globalThis.__karvionMongoHydrated = true;
       } catch (err) {
+        globalThis.__karvionMongoRetryAfter = Date.now() + 30000;
         console.error("MongoDB CRM hydration warning:", err instanceof Error ? err.message : "unknown error");
       } finally {
         globalThis.__karvionMongoHydrationPromise = undefined;
@@ -353,6 +395,8 @@ async function syncAllSqliteCrmToMongo(mongoDb: Db) {
   const customerNotes = db.prepare("SELECT * FROM customer_notes").all() as Array<Record<string, unknown>>;
   const crmEmails = db.prepare("SELECT * FROM crm_emails").all() as Array<Record<string, unknown>>;
   const crmActivities = db.prepare("SELECT * FROM crm_activities").all() as Array<Record<string, unknown>>;
+  const supportTickets = db.prepare("SELECT * FROM support_tickets").all() as Array<Record<string, unknown>>;
+  const ticketMessages = db.prepare("SELECT * FROM ticket_messages").all() as Array<Record<string, unknown>>;
   const emailLogs = db.prepare("SELECT * FROM email_logs ORDER BY created_at DESC LIMIT 200").all() as Array<
     Record<string, unknown>
   >;
@@ -364,12 +408,47 @@ async function syncAllSqliteCrmToMongo(mongoDb: Db) {
     syncCollectionRows(mongoDb, "customer_notes", customerNotes),
     syncCollectionRows(mongoDb, "crm_emails", crmEmails),
     syncCollectionRows(mongoDb, "crm_activities", crmActivities),
+    syncCollectionRows(mongoDb, "support_tickets", supportTickets),
+    syncCollectionRows(mongoDb, "ticket_messages", ticketMessages),
     syncCollectionRows(mongoDb, "email_logs", emailLogs),
   ]);
 }
 
+export async function syncEmailIdsToMongo(emailIds: string[]): Promise<void> {
+  if (!isMongoConfigured() || emailIds.length === 0) return;
+  if (globalThis.__karvionMongoRetryAfter && Date.now() < globalThis.__karvionMongoRetryAfter) return;
+  try {
+    const mongoDb = await getMongoDb();
+    if (!mongoDb) return;
+    const db = getDb();
+    const placeholders = emailIds.map(() => "?").join(",");
+    const emailRows = db
+      .prepare(`SELECT * FROM crm_emails WHERE id IN (${placeholders})`)
+      .all(...emailIds) as Array<Record<string, unknown>>;
+    const enqIds = emailRows.map((r) => r.enquiry_id).filter(Boolean) as string[];
+    const enqRows =
+      enqIds.length > 0
+        ? (db
+            .prepare(`SELECT * FROM enquiries WHERE id IN (${enqIds.map(() => "?").join(",")})`)
+            .all(...enqIds) as Array<Record<string, unknown>>)
+        : [];
+    const actRows = db
+      .prepare(`SELECT * FROM crm_activities WHERE email_id IN (${placeholders}) ORDER BY created_at DESC LIMIT 25`)
+      .all(...emailIds) as Array<Record<string, unknown>>;
+
+    await Promise.all([
+      syncCollectionRows(mongoDb, "crm_emails", emailRows),
+      syncCollectionRows(mongoDb, "enquiries", enqRows),
+      syncCollectionRows(mongoDb, "crm_activities", actRows),
+    ]);
+  } catch (err) {
+    console.error("MongoDB targeted email sync warning:", err instanceof Error ? err.message : "unknown error");
+  }
+}
+
 export async function syncCrmSnapshotToMongo(): Promise<void> {
   if (!isMongoConfigured()) return;
+  if (globalThis.__karvionMongoRetryAfter && Date.now() < globalThis.__karvionMongoRetryAfter) return;
   try {
     const mongoDb = await getMongoDb();
     if (!mongoDb) return;

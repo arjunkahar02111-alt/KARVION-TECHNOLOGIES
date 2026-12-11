@@ -18,6 +18,7 @@ export interface InboxMailItem {
   hasAttachment: boolean;
   attachmentNames: string[];
   headerPriority: string;
+  autoSubmitted: string;
 }
 
 export interface InboxSyncResult {
@@ -132,21 +133,20 @@ function decodeQuotedPrintableUtf8(str: string, charset = "utf-8"): string {
 function decodeBodyPart(rawBody: string, encodingHeader?: string, contentTypeHeader?: string): string {
   const enc = (encodingHeader || "").toLowerCase();
   const charsetMatch = (contentTypeHeader || "").match(/charset\s*=\s*"?([^";\s]+)"?/i);
-  const charset = charsetMatch ? charsetMatch[1] : "utf-8";
+  const charset = charsetMatch ? charsetMatch[1].toLowerCase() : "utf-8";
+  const targetEnc = charset.includes("iso-8859") || charset.includes("latin") ? "latin1" : "utf8";
 
   if (enc.includes("base64")) {
     try {
-      return Buffer.from(rawBody.replace(/\s+/g, ""), "base64").toString(
-        charset.toLowerCase().includes("iso-8859") ? "latin1" : "utf8"
-      );
+      return Buffer.from(rawBody.replace(/\s+/g, ""), "base64").toString(targetEnc);
     } catch {
-      return rawBody;
+      return Buffer.from(rawBody, "latin1").toString(targetEnc);
     }
   }
   if (enc.includes("quoted-printable")) {
     return decodeQuotedPrintableUtf8(rawBody, charset);
   }
-  return rawBody;
+  return Buffer.from(rawBody, "latin1").toString(targetEnc);
 }
 
 function decodeHtmlEntities(input: string): string {
@@ -191,7 +191,7 @@ function parseMimeEntity(
   if (!headers) {
     const splitMatch = rawPart.match(/\r?\n\r?\n/);
     if (!splitMatch || splitMatch.index === undefined) {
-      return { plainParts: [rawPart.trim()], htmlParts: [], attachmentNames: [] };
+      return { plainParts: [Buffer.from(rawPart, "latin1").toString("utf8").trim()], htmlParts: [], attachmentNames: [] };
     }
     headers = unfoldHeaders(rawPart.slice(0, splitMatch.index));
     body = rawPart.slice(splitMatch.index + splitMatch[0].length);
@@ -283,7 +283,7 @@ function parseReceivedIso(rawDate: string): string {
   return new Date().toISOString();
 }
 
-function parseImapFetchBlock(rawBuf: Buffer): InboxMailItem[] {
+function parseImapFetchBlock(rawBuf: Buffer, singleFullRfc822 = false): InboxMailItem[] {
   const items: InboxMailItem[] = [];
   const rawAscii = rawBuf.toString("latin1");
   const fetchStarts: number[] = [];
@@ -302,7 +302,7 @@ function parseImapFetchBlock(rawBuf: Buffer): InboxMailItem[] {
     const seen = /\\Seen/i.test(segAscii.slice(0, 260));
 
     const literals: string[] = [];
-    const litRe = /\{(\d+)\}\r?\n/g;
+    const litRe = /BODY\[[^\]]*\](?:<\d+>)?\s*\{(\d+)\}\r?\n/gi;
     let lm: RegExpExecArray | null;
     while ((lm = litRe.exec(segAscii)) !== null) {
       const byteLen = Number(lm[1]);
@@ -311,8 +311,22 @@ function parseImapFetchBlock(rawBuf: Buffer): InboxMailItem[] {
       litRe.lastIndex = lm.index + lm[0].length + byteLen;
     }
 
-    const headerRaw = literals[0] || "";
-    const bodyRaw = literals[1] || "";
+    let headerRaw = "";
+    let bodyRaw = "";
+    if (singleFullRfc822 && literals.length >= 1) {
+      const fullMsg = literals[0];
+      const split = fullMsg.match(/\r?\n\r?\n/);
+      if (split && split.index !== undefined) {
+        headerRaw = fullMsg.slice(0, split.index);
+        bodyRaw = fullMsg.slice(split.index + split[0].length);
+      } else {
+        headerRaw = fullMsg;
+      }
+    } else {
+      headerRaw = literals[0] || "";
+      bodyRaw = literals[1] || "";
+    }
+
     const headers = unfoldHeaders(headerRaw);
     const fromParsed = parseAddressField(headers["from"] || "");
     const replyParsed = headers["reply-to"] ? parseAddressField(headers["reply-to"]) : fromParsed;
@@ -341,6 +355,7 @@ function parseImapFetchBlock(rawBuf: Buffer): InboxMailItem[] {
       hasAttachment: extracted.hasAttachment,
       attachmentNames: extracted.attachmentNames,
       headerPriority: headers["x-priority"] || headers["importance"] || "",
+      autoSubmitted: headers["auto-submitted"] || headers["x-auto-response-suppress"] || "",
     });
   }
 
@@ -349,7 +364,7 @@ function parseImapFetchBlock(rawBuf: Buffer): InboxMailItem[] {
   );
 }
 
-export async function fetchRecentInboxMessages(limit = 35): Promise<InboxSyncResult> {
+export async function fetchRecentInboxMessages(limit = 25): Promise<InboxSyncResult> {
   const cfg = resolveImapConfig();
   if (!cfg.configured || !cfg.host) {
     return {
@@ -385,7 +400,7 @@ export async function fetchRecentInboxMessages(limit = 35): Promise<InboxSyncRes
       host: cfg.host!,
       port: cfg.port,
       servername: cfg.host!,
-      timeout: 9000,
+      timeout: 20000,
     });
 
     const timer = setTimeout(() => {
@@ -395,9 +410,9 @@ export async function fetchRecentInboxMessages(limit = 35): Promise<InboxSyncRes
         userMasked: cfg.userMasked,
         totalInbox,
         messages: [],
-        error: "IMAP connection timed out.",
+        error: "IMAP connection timed out (22s).",
       });
-    }, 11500);
+    }, 22000);
 
     socket.on("error", (err) => {
       finish({
@@ -458,7 +473,7 @@ export async function fetchRecentInboxMessages(limit = 35): Promise<InboxSyncRes
           step = "FETCH";
           fetchByteStartOffset = rawAll.length;
           socket.write(
-            `A3 FETCH ${start}:${totalInbox} (UID FLAGS BODY.PEEK[HEADER.FIELDS (FROM TO REPLY-TO SUBJECT DATE MESSAGE-ID X-PRIORITY IMPORTANCE CONTENT-TYPE)] BODY.PEEK[TEXT]<0.32768>)\r\n`
+            `A3 FETCH ${start}:${totalInbox} (UID FLAGS BODY.PEEK[HEADER.FIELDS (FROM TO REPLY-TO SUBJECT DATE MESSAGE-ID X-PRIORITY IMPORTANCE AUTO-SUBMITTED X-AUTO-RESPONSE-SUPPRESS CONTENT-TYPE)] BODY.PEEK[TEXT]<0.65536>)\r\n`
           );
         } else if (/^A2 (NO|BAD) /m.test(text)) {
           finish({
@@ -479,7 +494,7 @@ export async function fetchRecentInboxMessages(limit = 35): Promise<InboxSyncRes
         if (/^A3 OK /m.test(fetchText)) {
           step = "DONE";
           socket.write("A4 LOGOUT\r\n");
-          const messages = parseImapFetchBlock(fetchBuf);
+          const messages = parseImapFetchBlock(fetchBuf, false);
           finish({
             configured: true,
             host: cfg.host,
@@ -528,10 +543,10 @@ export async function fetchFullInboxMessageByUid(uid: number): Promise<InboxMail
       host: cfg.host!,
       port: cfg.port,
       servername: cfg.host!,
-      timeout: 9000,
+      timeout: 20000,
     });
 
-    const timer = setTimeout(() => finish(null), 11000);
+    const timer = setTimeout(() => finish(null), 22000);
     socket.on("error", () => finish(null));
 
     socket.on("data", (buf) => {
@@ -559,9 +574,7 @@ export async function fetchFullInboxMessageByUid(uid: number): Promise<InboxMail
         if (/^A2 OK /m.test(text)) {
           step = "FETCH";
           fetchByteStartOffset = rawAll.length;
-          socket.write(
-            `A3 UID FETCH ${Math.floor(uid)} (UID FLAGS BODY.PEEK[HEADER] BODY.PEEK[TEXT]<0.524288>)\r\n`
-          );
+          socket.write(`A3 UID FETCH ${Math.floor(uid)} (UID FLAGS BODY.PEEK[]<0.1048576>)\r\n`);
         } else if (/^A2 (NO|BAD) /m.test(text)) {
           finish(null);
         }
@@ -574,7 +587,7 @@ export async function fetchFullInboxMessageByUid(uid: number): Promise<InboxMail
         if (/^A3 OK /m.test(fetchText)) {
           step = "DONE";
           socket.write("A4 LOGOUT\r\n");
-          const parsed = parseImapFetchBlock(fetchBuf);
+          const parsed = parseImapFetchBlock(fetchBuf, true);
           finish(parsed[0] || null);
         } else if (/^A3 (NO|BAD) /m.test(fetchText)) {
           finish(null);

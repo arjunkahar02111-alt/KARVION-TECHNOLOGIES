@@ -170,7 +170,47 @@ async function main() {
   const csvText = await csvRes.text();
   assert.ok(csvText.includes(createdRef), "Expected CSV export to contain submitted reference code");
 
-  // Cleanup synthetic E2E enquiry
+  // Verify client Support Ticket appears in Client Requests Inbox and automated replies stay excluded
+  const tktRes = await fetch(`${BASE}/api/tickets/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      requesterName: "E2E Support Client",
+      requesterEmail: uniqueEmail,
+      category: "Technical Support",
+      priority: "High",
+      subject: "E2E Support Request Check",
+      messageText: "Full support message from client: API webhook latency spike observed in production.",
+    }),
+  });
+  assert.equal(tktRes.status, 201, "Expected /api/tickets/ POST to succeed with 201");
+  const tktJson = await tktRes.json();
+  const createdTktNum = tktJson?.data?.ticketNumber;
+
+  const tktInboxRes = await fetch(
+    `${BASE}/api/admin/crm-mail/?sync=0&q=${encodeURIComponent(createdTktNum)}`,
+    { headers: { Cookie: cookieHeader } }
+  );
+  assert.equal(tktInboxRes.status, 200);
+  const tktInboxJson = await tktInboxRes.json();
+  const tktItems = tktInboxJson?.data?.emails?.items || [];
+  const matchedTicketMail = tktItems.find((m) => m.referenceCode === createdTktNum && m.source === "support_ticket");
+  assert.ok(matchedTicketMail, "Expected client support ticket to appear in Client Inbox");
+  assert.ok(
+    matchedTicketMail.bodyText.includes("API webhook latency spike observed in production."),
+    "Expected full client support message in inbox"
+  );
+  assert.ok(
+    tktItems.every((m) => m.source !== "outbound_reply"),
+    "Expected no automated/outbound replies in Client Inbox"
+  );
+
+  // Cleanup synthetic E2E support ticket mail & enquiry
+  await fetch(`${BASE}/api/admin/crm-mail/`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({ ids: [matchedTicketMail.id], action: "delete" }),
+  });
   const delRes = await fetch(`${BASE}/api/admin/enquiries/?id=${encodeURIComponent(createdEnqId)}`, {
     method: "DELETE",
     headers: { Cookie: cookieHeader },
