@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { checkRateLimit, getClientIp, hashIp } from "@/lib/auth";
-import { createEnquiry, getSiteConfig, recordAnalyticsEvent } from "@/lib/db";
+import { createEnquiry, getDb, getSiteConfig, recordAnalyticsEvent } from "@/lib/db";
+import { recordCrmActivity, syncEnquiryToCrmEmail } from "@/lib/crm-db";
 import { sendTemplatedEmail } from "@/lib/email";
 
 const EnquirySchema = z.object({
@@ -96,6 +97,27 @@ export async function POST(req: Request) {
   });
 
   recordAnalyticsEvent("ENQUIRY_SUBMIT", parsed.data.sourcePath || "/contact/");
+
+  try {
+    const enqRow = getDb().prepare("SELECT * FROM enquiries WHERE id = ?").get(created.id) as
+      | Record<string, unknown>
+      | undefined;
+    if (enqRow) {
+      const synced = syncEnquiryToCrmEmail(enqRow as Parameters<typeof syncEnquiryToCrmEmail>[0]);
+      recordCrmActivity({
+        customerId: synced.customerId,
+        enquiryId: created.id,
+        emailId: synced.emailId,
+        actorEmail: parsed.data.email.toLowerCase(),
+        activityType: "ENQUIRY_SUBMITTED",
+        title: `Submitted ${parsed.data.kind} enquiry (${created.referenceCode})`,
+        detail: `${parsed.data.projectTitle} — ${parsed.data.requiredService}`,
+        createdAt: created.createdAt,
+      });
+    }
+  } catch {
+    // Non-blocking CRM projection; enquiry row is already persisted
+  }
 
   const cfg = getSiteConfig();
   const tplKey =

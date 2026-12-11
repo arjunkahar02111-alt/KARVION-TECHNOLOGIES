@@ -9,12 +9,112 @@ export type EnquiryStatus =
   | "New"
   | "Under Review"
   | "Contacted"
+  | "In Discussion"
   | "Discussion"
+  | "Qualified"
   | "Proposal Sent"
   | "Negotiation"
   | "Approved"
+  | "Converted"
+  | "Not Interested"
   | "Rejected"
-  | "Completed";
+  | "Completed"
+  | "Closed";
+
+export type EmailCategory =
+  | "Inquiry"
+  | "Support Request"
+  | "Business Proposal"
+  | "General";
+
+export type EmailPriority = "Normal" | "High" | "Urgent";
+
+export interface CrmEmailRecord {
+  id: string;
+  source: "website_form" | "imap_inbox" | "outbound_reply";
+  externalId: string;
+  imapUid: number | null;
+  messageId: string;
+  senderName: string;
+  senderEmail: string;
+  replyToEmail: string;
+  recipientEmail: string;
+  subject: string;
+  preview: string;
+  bodyText: string;
+  bodyHtmlSafe: string | null;
+  category: EmailCategory;
+  priority: EmailPriority;
+  isRead: boolean;
+  isStarred: boolean;
+  isImportant: boolean;
+  isArchived: boolean;
+  isDeleted: boolean;
+  hasAttachment: boolean;
+  attachmentNames: string[];
+  attachmentId: string | null;
+  referenceCode: string | null;
+  enquiryId: string | null;
+  customerId: string | null;
+  isDuplicate: boolean;
+  receivedAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CrmCustomerRecord {
+  id: string;
+  email: string;
+  fullName: string;
+  phone: string;
+  companyName: string;
+  country: string;
+  clientType: string;
+  latestSubject: string;
+  latestDetails: string;
+  status: EnquiryStatus;
+  firstContactAt: string;
+  lastInteractionAt: string;
+  totalMessages: number;
+  enquiryCount: number;
+  emailCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CrmActivityRecord {
+  id: string;
+  customerId: string | null;
+  enquiryId: string | null;
+  emailId: string | null;
+  actorEmail: string | null;
+  activityType: string;
+  title: string;
+  detail: string | null;
+  createdAt: string;
+}
+
+export interface CrmAnalyticsSummary {
+  totalInquiries: number;
+  newInquiries: number;
+  unreadMessages: number;
+  activeLeads: number;
+  convertedLeads: number;
+  archivedInquiries: number;
+  todaySubmissions: number;
+  weeklySubmissions: number;
+  monthlySubmissions: number;
+  totalCustomers: number;
+  totalEmails: number;
+  starredEmails: number;
+  importantEmails: number;
+  inquiryTrends: Array<{ date: string; label: string; count: number }>;
+  monthlyLeadGeneration: Array<{ month: string; label: string; leads: number; converted: number }>;
+  statusDistribution: Array<{ status: string; count: number }>;
+  inquirySources: Array<{ source: string; count: number }>;
+  categoryBreakdown: Array<{ category: string; count: number }>;
+  topServices: Array<{ service: string; count: number }>;
+}
 
 export type TicketStatus =
   | "Open"

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAdminSession, getClientIp, verifySameOrigin } from "@/lib/auth";
+import { recordOutboundEmailToCrm } from "@/lib/crm-db";
 import { addEnquiryNote, getDb, getSiteConfig, logAudit, updateEnquiryStatus } from "@/lib/db";
 import { sendTemplatedEmail } from "@/lib/email";
 
@@ -63,6 +64,17 @@ export async function POST(req: Request) {
       `[CLIENT EMAIL ${statusTag} -> ${parsed.data.toEmail}] Subject: ${parsed.data.subject} | ${parsed.data.message.slice(0, 220)}`
     );
   }
+
+  recordOutboundEmailToCrm({
+    toEmail: parsed.data.toEmail,
+    recipientName: parsed.data.recipientName,
+    subject: parsed.data.subject,
+    message: parsed.data.message,
+    enquiryId: parsed.data.enquiryId || null,
+    referenceCode: referenceCode || null,
+    actorEmail: session.email,
+    messageId: "messageId" in sendResult && typeof sendResult.messageId === "string" ? sendResult.messageId : null,
+  });
 
   logAudit(
     session.userId,

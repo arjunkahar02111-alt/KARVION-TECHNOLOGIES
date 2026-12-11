@@ -221,6 +221,14 @@ function initSchema(db: DatabaseSync) {
       follow_up_at TEXT,
       source_path TEXT,
       ip_hash TEXT,
+      is_read INTEGER NOT NULL DEFAULT 0,
+      is_starred INTEGER NOT NULL DEFAULT 0,
+      is_important INTEGER NOT NULL DEFAULT 0,
+      is_archived INTEGER NOT NULL DEFAULT 0,
+      category TEXT NOT NULL DEFAULT 'Inquiry',
+      message_id TEXT,
+      received_at TEXT,
+      duplicate_of TEXT,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
@@ -337,6 +345,89 @@ function initSchema(db: DatabaseSync) {
       device_category TEXT,
       created_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS customers (
+      id TEXT PRIMARY KEY,
+      email TEXT UNIQUE NOT NULL,
+      full_name TEXT NOT NULL,
+      phone TEXT,
+      company_name TEXT,
+      country TEXT,
+      client_type TEXT,
+      latest_subject TEXT,
+      latest_details TEXT,
+      status TEXT NOT NULL DEFAULT 'New',
+      first_contact_at TEXT NOT NULL,
+      last_interaction_at TEXT NOT NULL,
+      total_messages INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS customer_notes (
+      id TEXT PRIMARY KEY,
+      customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+      author_email TEXT NOT NULL,
+      note_text TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS crm_emails (
+      id TEXT PRIMARY KEY,
+      source TEXT NOT NULL,
+      external_id TEXT NOT NULL,
+      imap_uid INTEGER,
+      message_id TEXT NOT NULL,
+      sender_name TEXT NOT NULL,
+      sender_email TEXT NOT NULL,
+      reply_to_email TEXT NOT NULL,
+      recipient_email TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      preview TEXT NOT NULL,
+      body_text TEXT NOT NULL,
+      body_html_safe TEXT,
+      category TEXT NOT NULL DEFAULT 'Inquiry',
+      priority TEXT NOT NULL DEFAULT 'Normal',
+      is_read INTEGER NOT NULL DEFAULT 0,
+      is_starred INTEGER NOT NULL DEFAULT 0,
+      is_important INTEGER NOT NULL DEFAULT 0,
+      is_archived INTEGER NOT NULL DEFAULT 0,
+      is_deleted INTEGER NOT NULL DEFAULT 0,
+      has_attachment INTEGER NOT NULL DEFAULT 0,
+      attachment_names_json TEXT NOT NULL DEFAULT '[]',
+      attachment_id TEXT,
+      reference_code TEXT,
+      enquiry_id TEXT,
+      customer_id TEXT,
+      is_duplicate INTEGER NOT NULL DEFAULT 0,
+      received_at TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      UNIQUE(source, external_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS crm_activities (
+      id TEXT PRIMARY KEY,
+      customer_id TEXT,
+      enquiry_id TEXT,
+      email_id TEXT,
+      actor_email TEXT,
+      activity_type TEXT NOT NULL,
+      title TEXT NOT NULL,
+      detail TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_enquiries_created_at ON enquiries(created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_enquiries_email ON enquiries(lower(email));
+    CREATE INDEX IF NOT EXISTS idx_enquiries_status ON enquiries(status);
+    CREATE INDEX IF NOT EXISTS idx_crm_emails_received_at ON crm_emails(received_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_crm_emails_sender ON crm_emails(lower(sender_email));
+    CREATE INDEX IF NOT EXISTS idx_crm_emails_state ON crm_emails(is_deleted, is_archived, is_read, category);
+    CREATE INDEX IF NOT EXISTS idx_customers_email ON customers(lower(email));
+    CREATE INDEX IF NOT EXISTS idx_customers_last_interaction ON customers(last_interaction_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_crm_activities_customer ON crm_activities(customer_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_crm_activities_enquiry ON crm_activities(enquiry_id, created_at DESC);
   `);
 }
 
@@ -357,6 +448,100 @@ function syncCatalogDefaults(db: DatabaseSync) {
   if (!subCols.some((c) => c.name === "unsubscribe_token_hash")) {
     db.exec("ALTER TABLE newsletter_subscribers ADD COLUMN unsubscribe_token_hash TEXT;");
   }
+
+  const enqCols = new Set(
+    (db.prepare("PRAGMA table_info(enquiries)").all() as Array<{ name: string }>).map((c) => c.name)
+  );
+  if (!enqCols.has("is_read")) db.exec("ALTER TABLE enquiries ADD COLUMN is_read INTEGER NOT NULL DEFAULT 0;");
+  if (!enqCols.has("is_starred")) db.exec("ALTER TABLE enquiries ADD COLUMN is_starred INTEGER NOT NULL DEFAULT 0;");
+  if (!enqCols.has("is_important")) db.exec("ALTER TABLE enquiries ADD COLUMN is_important INTEGER NOT NULL DEFAULT 0;");
+  if (!enqCols.has("is_archived")) db.exec("ALTER TABLE enquiries ADD COLUMN is_archived INTEGER NOT NULL DEFAULT 0;");
+  if (!enqCols.has("category")) db.exec("ALTER TABLE enquiries ADD COLUMN category TEXT NOT NULL DEFAULT 'Inquiry';");
+  if (!enqCols.has("message_id")) db.exec("ALTER TABLE enquiries ADD COLUMN message_id TEXT;");
+  if (!enqCols.has("received_at")) db.exec("ALTER TABLE enquiries ADD COLUMN received_at TEXT;");
+  if (!enqCols.has("duplicate_of")) db.exec("ALTER TABLE enquiries ADD COLUMN duplicate_of TEXT;");
+  db.exec("UPDATE enquiries SET received_at = created_at WHERE received_at IS NULL;");
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS customers (
+      id TEXT PRIMARY KEY,
+      email TEXT UNIQUE NOT NULL,
+      full_name TEXT NOT NULL,
+      phone TEXT,
+      company_name TEXT,
+      country TEXT,
+      client_type TEXT,
+      latest_subject TEXT,
+      latest_details TEXT,
+      status TEXT NOT NULL DEFAULT 'New',
+      first_contact_at TEXT NOT NULL,
+      last_interaction_at TEXT NOT NULL,
+      total_messages INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS customer_notes (
+      id TEXT PRIMARY KEY,
+      customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+      author_email TEXT NOT NULL,
+      note_text TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS crm_emails (
+      id TEXT PRIMARY KEY,
+      source TEXT NOT NULL,
+      external_id TEXT NOT NULL,
+      imap_uid INTEGER,
+      message_id TEXT NOT NULL,
+      sender_name TEXT NOT NULL,
+      sender_email TEXT NOT NULL,
+      reply_to_email TEXT NOT NULL,
+      recipient_email TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      preview TEXT NOT NULL,
+      body_text TEXT NOT NULL,
+      body_html_safe TEXT,
+      category TEXT NOT NULL DEFAULT 'Inquiry',
+      priority TEXT NOT NULL DEFAULT 'Normal',
+      is_read INTEGER NOT NULL DEFAULT 0,
+      is_starred INTEGER NOT NULL DEFAULT 0,
+      is_important INTEGER NOT NULL DEFAULT 0,
+      is_archived INTEGER NOT NULL DEFAULT 0,
+      is_deleted INTEGER NOT NULL DEFAULT 0,
+      has_attachment INTEGER NOT NULL DEFAULT 0,
+      attachment_names_json TEXT NOT NULL DEFAULT '[]',
+      attachment_id TEXT,
+      reference_code TEXT,
+      enquiry_id TEXT,
+      customer_id TEXT,
+      is_duplicate INTEGER NOT NULL DEFAULT 0,
+      received_at TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      UNIQUE(source, external_id)
+    );
+    CREATE TABLE IF NOT EXISTS crm_activities (
+      id TEXT PRIMARY KEY,
+      customer_id TEXT,
+      enquiry_id TEXT,
+      email_id TEXT,
+      actor_email TEXT,
+      activity_type TEXT NOT NULL,
+      title TEXT NOT NULL,
+      detail TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_enquiries_created_at ON enquiries(created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_enquiries_email ON enquiries(lower(email));
+    CREATE INDEX IF NOT EXISTS idx_enquiries_status ON enquiries(status);
+    CREATE INDEX IF NOT EXISTS idx_crm_emails_received_at ON crm_emails(received_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_crm_emails_sender ON crm_emails(lower(sender_email));
+    CREATE INDEX IF NOT EXISTS idx_crm_emails_state ON crm_emails(is_deleted, is_archived, is_read, category);
+    CREATE INDEX IF NOT EXISTS idx_customers_email ON customers(lower(email));
+    CREATE INDEX IF NOT EXISTS idx_customers_last_interaction ON customers(last_interaction_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_crm_activities_customer ON crm_activities(customer_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_crm_activities_enquiry ON crm_activities(enquiry_id, created_at DESC);
+  `);
 
   db.exec(`
     CREATE TABLE IF NOT EXISTS client_engagements (
@@ -816,14 +1001,15 @@ export function createEnquiry(input: CreateEnquiryInput) {
   const cntRow = db.prepare("SELECT COUNT(*) as c FROM enquiries").get() as { c: number };
   const seq = String(cntRow.c + 1).padStart(4, "0");
   const referenceCode = `KT-ENQ-${new Date().getFullYear()}-${seq}`;
+  const messageId = `<${referenceCode.toLowerCase()}@karviontechnologies.in>`;
 
   db.prepare(
     `INSERT INTO enquiries (
       id, reference_code, kind, full_name, organization_name, email, phone_country_code, phone_number,
       country, client_type, required_service, project_title, project_description, estimated_budget,
       expected_timeline, preferred_channel, attachment_id, privacy_consent, status, source_path, ip_hash,
-      created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'New', ?, ?, ?, ?)`
+      message_id, received_at, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'New', ?, ?, ?, ?, ?, ?)`
   ).run(
     id,
     referenceCode,
@@ -845,6 +1031,8 @@ export function createEnquiry(input: CreateEnquiryInput) {
     input.privacyConsent ? 1 : 0,
     input.sourcePath || "/contact/",
     input.ipHash || null,
+    messageId,
+    now,
     now,
     now
   );

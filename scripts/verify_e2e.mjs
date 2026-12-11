@@ -34,6 +34,12 @@ async function main() {
   // Verify unauthenticated admin and portal APIs return 401
   const adminRes = await fetch(`${BASE}/api/admin/overview/`);
   assert.equal(adminRes.status, 401, "Expected /api/admin/overview/ to return 401 without session");
+  const crmMailUnauth = await fetch(`${BASE}/api/admin/crm-mail/?sync=0`);
+  assert.equal(crmMailUnauth.status, 401, "Expected /api/admin/crm-mail/ to return 401 without session");
+  const customersUnauth = await fetch(`${BASE}/api/admin/customers/`);
+  assert.equal(customersUnauth.status, 401, "Expected /api/admin/customers/ to return 401 without session");
+  const enqUnauth = await fetch(`${BASE}/api/admin/enquiries/`);
+  assert.equal(enqUnauth.status, 401, "Expected /api/admin/enquiries/ to return 401 without session");
   const portalRes = await fetch(`${BASE}/api/portal/overview/`);
   assert.equal(portalRes.status, 401, "Expected /api/portal/overview/ to return 401 without session");
 
@@ -67,6 +73,109 @@ async function main() {
     headers: { Cookie: cookieHeader },
   });
   assert.equal(smtpStatusRes.status, 200, "Expected /api/admin/email-test/ GET to return 200 for authenticated admin");
+
+  // CRM Workflow E2E: Submit enquiry -> verify full email body, chronology, filters, Customer 360, timeline, CSV, overview
+  const uniqueEmail = `e2e.crm.${Date.now()}@example.com`;
+  const longMessage =
+    "Paragraph one: Requesting full-stack cybersecurity audit and Next.js SaaS build.\n\n" +
+    "Paragraph two: " +
+    "Detailed scope verification ".repeat(25) +
+    "end of complete untruncated message.";
+  const submitEnqRes = await fetch(`${BASE}/api/enquiries/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      kind: "Project",
+      fullName: "E2E CRM Tester",
+      organizationName: "E2E Corp",
+      email: uniqueEmail,
+      phoneCountryCode: "+91",
+      phoneNumber: "9876543210",
+      country: "India",
+      clientType: "Enterprise",
+      requiredService: "Cybersecurity & Penetration Testing",
+      projectTitle: "E2E Full CRM Verification",
+      projectDescription: longMessage,
+      estimatedBudget: "$15,000 – $50,000",
+      expectedTimeline: "4-6 weeks",
+      preferredChannel: "Email",
+      privacyConsent: true,
+      sourcePath: "/contact/",
+    }),
+  });
+  assert.equal(submitEnqRes.status, 201, "Expected /api/enquiries/ POST to succeed with 201");
+  const submittedEnq = await submitEnqRes.json();
+  const createdEnqId = submittedEnq?.data?.id;
+  const createdRef = submittedEnq?.data?.referenceCode;
+  assert.ok(createdEnqId && createdRef, "Expected enquiry id and referenceCode");
+
+  // Verify email appears in CRM Inbox with full untruncated content & unread filter
+  const mailSearchRes = await fetch(
+    `${BASE}/api/admin/crm-mail/?sync=0&filter=unread&q=${encodeURIComponent(uniqueEmail)}`,
+    { headers: { Cookie: cookieHeader } }
+  );
+  assert.equal(mailSearchRes.status, 200, "Expected /api/admin/crm-mail/ search to return 200");
+  const mailSearchJson = await mailSearchRes.json();
+  const matchedEmail = (mailSearchJson?.data?.emails?.items || []).find((m) => m.enquiryId === createdEnqId);
+  assert.ok(matchedEmail, "Expected new enquiry to appear in CRM email inbox");
+  assert.ok(
+    matchedEmail.bodyText.includes("end of complete untruncated message."),
+    "Expected full untruncated email body in CRM inbox"
+  );
+
+  // Test read/unread, star, important, archive persistence
+  const patchMailRes = await fetch(`${BASE}/api/admin/crm-mail/`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({ ids: [matchedEmail.id], action: "markRead" }),
+  });
+  assert.equal(patchMailRes.status, 200);
+  await fetch(`${BASE}/api/admin/crm-mail/`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({ ids: [matchedEmail.id], action: "star" }),
+  });
+
+  // Update enquiry status & add internal note
+  const patchEnqRes = await fetch(`${BASE}/api/admin/enquiries/`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({ id: createdEnqId, status: "In Discussion", noteText: "E2E CRM note persisted" }),
+  });
+  assert.equal(patchEnqRes.status, 200);
+
+  // Verify Customer 360 profile & activity timeline
+  const custRes = await fetch(`${BASE}/api/admin/customers/?email=${encodeURIComponent(uniqueEmail)}`, {
+    headers: { Cookie: cookieHeader },
+  });
+  assert.equal(custRes.status, 200, "Expected Customer 360 profile to return 200");
+  const custJson = await custRes.json();
+  assert.equal(custJson?.data?.customer?.status, "In Discussion");
+  assert.ok((custJson?.data?.activities || []).length >= 3, "Expected activity timeline entries for customer");
+
+  // Verify Overview real CRM analytics
+  const ovRes = await fetch(`${BASE}/api/admin/overview/`, {
+    headers: { Cookie: cookieHeader },
+  });
+  assert.equal(ovRes.status, 200);
+  const ovJson = await ovRes.json();
+  assert.ok(typeof ovJson?.data?.crmAnalytics?.totalInquiries === "number", "Expected crmAnalytics.totalInquiries");
+  assert.ok(Array.isArray(ovJson?.data?.crmAnalytics?.inquiryTrends), "Expected crmAnalytics.inquiryTrends array");
+
+  // Verify CSV export contains created reference code
+  const csvRes = await fetch(`${BASE}/api/admin/enquiries/export/?q=${encodeURIComponent(createdRef)}`, {
+    headers: { Cookie: cookieHeader },
+  });
+  assert.equal(csvRes.status, 200);
+  const csvText = await csvRes.text();
+  assert.ok(csvText.includes(createdRef), "Expected CSV export to contain submitted reference code");
+
+  // Cleanup synthetic E2E enquiry
+  const delRes = await fetch(`${BASE}/api/admin/enquiries/?id=${encodeURIComponent(createdEnqId)}`, {
+    method: "DELETE",
+    headers: { Cookie: cookieHeader },
+  });
+  assert.equal(delRes.status, 200, "Expected cleanup DELETE of E2E enquiry to succeed");
 
   await fetch(`${BASE}/api/admin/auth/logout/`, {
     method: "POST",

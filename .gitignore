@@ -3,7 +3,7 @@ node_modules/
 data/*.db
 data/*.db-wal
 data/*.db-shm
-uploads/
+/uploads/
 .env
 .env.local
 .DS_Store
