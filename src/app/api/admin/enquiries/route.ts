@@ -16,7 +16,7 @@ export async function GET(req: Request) {
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ ok: false }, { status: 401 });
 
-  await ensureMongoHydrated();
+  await ensureMongoHydrated({ forceRefresh: true });
 
   const { searchParams } = new URL(req.url);
   const result = listEnquiriesFiltered({
@@ -57,7 +57,7 @@ export async function PATCH(req: Request) {
   const db = getDb();
   const ip = getClientIp(req);
   const now = new Date().toISOString();
-  await ensureMongoHydrated();
+  await ensureMongoHydrated({ forceRefresh: true });
 
   // Bulk enquiry operations
   if (Array.isArray(body.ids)) {
@@ -228,7 +228,7 @@ export async function DELETE(req: Request) {
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ ok: false }, { status: 401 });
 
-  await ensureMongoHydrated();
+  await ensureMongoHydrated({ forceRefresh: true });
 
   const { searchParams } = new URL(req.url);
   const id = searchParams.get("id");
@@ -237,7 +237,7 @@ export async function DELETE(req: Request) {
   if (ids.length === 0) return NextResponse.json({ ok: false }, { status: 400 });
 
   const db = getDb();
-  await ensureMongoHydrated();
+  await ensureMongoHydrated({ forceRefresh: true });
   const now = new Date().toISOString();
   for (const targetId of ids.slice(0, 100)) {
     db.prepare("UPDATE crm_emails SET is_deleted = 1, is_archived = 1, updated_at = ? WHERE enquiry_id = ?").run(now, targetId);

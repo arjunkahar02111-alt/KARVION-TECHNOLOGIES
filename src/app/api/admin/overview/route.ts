@@ -9,7 +9,7 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ ok: false, error: { code: "UNAUTHORIZED" } }, { status: 401 });
   }
-  await ensureMongoHydrated();
+  await ensureMongoHydrated({ forceRefresh: true });
   return NextResponse.json({
     ok: true,
     data: {

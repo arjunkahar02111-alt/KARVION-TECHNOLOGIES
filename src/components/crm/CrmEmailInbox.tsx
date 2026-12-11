@@ -51,6 +51,12 @@ interface EmailListPayload {
     important: number;
     archived: number;
     byCategory: Record<string, number>;
+    bySource?: {
+      all: number;
+      imap_inbox: number;
+      website_form: number;
+      outbound_reply: number;
+    };
   };
 }
 
@@ -62,7 +68,7 @@ interface ImapStatus {
   error?: string;
 }
 
-const PREFS_KEY = "karvion_crm_inbox_prefs_v1";
+const PREFS_KEY = "karvion_crm_inbox_prefs_v2";
 
 function splitStructuredBody(rawText: string): {
   mainMessage: string;
@@ -104,6 +110,7 @@ export function CrmEmailInbox({
   mongoConfigured?: boolean;
 }) {
   const [filter, setFilter] = useState<string>("all");
+  const [sourceFilter, setSourceFilter] = useState<"all" | "imap_inbox" | "website_form" | "outbound_reply">("all");
   const [category, setCategory] = useState<string>("All");
   const [datePreset, setDatePreset] = useState<string>("all");
   const [dateFrom, setDateFrom] = useState<string>("");
@@ -112,7 +119,8 @@ export function CrmEmailInbox({
   const [searchInput, setSearchInput] = useState<string>("");
   const [debouncedQuery, setDebouncedQuery] = useState<string>("");
   const [page, setPage] = useState<number>(1);
-  const [autoRefresh, setAutoRefresh] = useState<boolean>(false);
+  const [autoRefresh, setAutoRefresh] = useState<boolean>(true);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
 
   const [loading, setLoading] = useState<boolean>(true);
   const [syncingImap, setSyncingImap] = useState<boolean>(false);
@@ -125,7 +133,16 @@ export function CrmEmailInbox({
     page: 1,
     pageSize: 25,
     totalPages: 1,
-    counts: { all: 0, unread: 0, read: 0, starred: 0, important: 0, archived: 0, byCategory: {} },
+    counts: {
+      all: 0,
+      unread: 0,
+      read: 0,
+      starred: 0,
+      important: 0,
+      archived: 0,
+      byCategory: {},
+      bySource: { all: 0, imap_inbox: 0, website_form: 0, outbound_reply: 0 },
+    },
   });
   const [imapStatus, setImapStatus] = useState<ImapStatus | null>(null);
   const [liveMongoActive, setLiveMongoActive] = useState<boolean>(Boolean(mongoConfigured));
@@ -155,6 +172,7 @@ export function CrmEmailInbox({
       if (raw) {
         const p = JSON.parse(raw);
         if (p.filter) setFilter(p.filter);
+        if (p.sourceFilter) setSourceFilter(p.sourceFilter);
         if (p.category) setCategory(p.category);
         if (p.sort === "oldest" || p.sort === "newest") setSort(p.sort);
         if (typeof p.autoRefresh === "boolean") setAutoRefresh(p.autoRefresh);
@@ -166,11 +184,11 @@ export function CrmEmailInbox({
 
   useEffect(() => {
     try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify({ filter, category, sort, autoRefresh }));
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ filter, sourceFilter, category, sort, autoRefresh }));
     } catch {
       // ignore
     }
-  }, [filter, category, sort, autoRefresh]);
+  }, [filter, sourceFilter, category, sort, autoRefresh]);
 
   useEffect(() => {
     const t = window.setTimeout(() => {
@@ -180,16 +198,26 @@ export function CrmEmailInbox({
     return () => window.clearTimeout(t);
   }, [searchInput]);
 
+  const inFlightSyncRef = useRef<boolean>(false);
+  const prevUnreadRef = useRef<number | null>(null);
+
   const fetchEmails = useCallback(
-    async (withImapSync = false) => {
-      if (withImapSync) setSyncingImap(true);
-      else setLoading(true);
-      setErrorMsg("");
+    async (withImapSync = false, silent = false) => {
+      if (withImapSync && inFlightSyncRef.current) return;
+      if (withImapSync) {
+        inFlightSyncRef.current = true;
+        setSyncingImap(true);
+      } else if (!silent) {
+        setLoading(true);
+      }
+      if (!silent) setErrorMsg("");
 
       try {
         const qs = new URLSearchParams({
           sync: withImapSync ? "1" : "0",
+          refresh: "1",
           filter,
+          source: sourceFilter,
           category,
           datePreset,
           sort,
@@ -200,41 +228,71 @@ export function CrmEmailInbox({
         if (dateTo) qs.set("dateTo", dateTo);
         if (debouncedQuery.trim()) qs.set("q", debouncedQuery.trim());
 
-        const res = await fetch(`/api/admin/crm-mail/?${qs.toString()}`);
+        const res = await fetch(`/api/admin/crm-mail/?${qs.toString()}`, { cache: "no-store" });
         const json = await res.json();
         if (!res.ok || !json.ok) {
-          setErrorMsg(json.error?.message || "Failed to load inbox messages.");
+          if (!silent) setErrorMsg(json.error?.message || "Failed to load inbox messages.");
           return;
         }
         if (json.data?.emails) {
           setEmailData(json.data.emails);
+          const nextUnread = Number(json.data.emails?.counts?.unread ?? 0);
+          if (prevUnreadRef.current !== null && prevUnreadRef.current !== nextUnread) {
+            onDataChanged();
+          }
+          prevUnreadRef.current = nextUnread;
         }
         if (json.data?.inbox) {
           setImapStatus(json.data.inbox);
+        }
+        if (json.data?.syncedAt) {
+          setLastSyncedAt(json.data.syncedAt);
         }
         if (typeof json.data?.storage?.mongoConfigured === "boolean") {
           setLiveMongoActive(json.data.storage.mongoConfigured);
         }
       } catch {
-        setErrorMsg("Network error while loading CRM inbox.");
+        if (!silent) setErrorMsg("Network error while loading CRM inbox.");
       } finally {
         setLoading(false);
-        setSyncingImap(false);
+        if (withImapSync) {
+          inFlightSyncRef.current = false;
+          setSyncingImap(false);
+        }
       }
     },
-    [filter, category, datePreset, dateFrom, dateTo, sort, page, debouncedQuery]
+    [filter, sourceFilter, category, datePreset, dateFrom, dateTo, sort, page, debouncedQuery, onDataChanged]
   );
 
+  // Instant DB load + automatic initial live IMAP sync
+  const didInitialImapSyncRef = useRef(false);
   useEffect(() => {
-    fetchEmails(false);
+    void fetchEmails(false).then(() => {
+      if (!didInitialImapSyncRef.current) {
+        didInitialImapSyncRef.current = true;
+        void fetchEmails(true, true);
+      }
+    });
   }, [fetchEmails]);
 
+  // Real-time 15s live polling + sync on tab focus/visibility
   useEffect(() => {
     if (!autoRefresh) return;
     const id = window.setInterval(() => {
-      fetchEmails(true);
-    }, 60000);
-    return () => window.clearInterval(id);
+      if (document.visibilityState === "visible") {
+        void fetchEmails(true, true);
+      }
+    }, 15000);
+    const onVis = () => {
+      if (document.visibilityState === "visible") {
+        void fetchEmails(true, true);
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
+    };
   }, [autoRefresh, fetchEmails]);
 
   const activeEmail = useMemo(
@@ -521,11 +579,17 @@ export function CrmEmailInbox({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base sm:text-lg font-semibold text-white">
-                  Unified Client Email &amp; Inquiry Inbox
+                  Live Client Email &amp; Inquiry Inbox
                 </h2>
                 <span className="px-2.5 py-0.5 rounded-full bg-[#89AACC]/15 border border-[#89AACC]/30 text-xs font-mono-tech tabular-nums text-[#a8c6e5]">
                   {emailData.counts.unread} unread
                 </span>
+                {autoRefresh ? (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono-tech border bg-emerald-500/15 text-emerald-300 border-emerald-500/30">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    LIVE · 15s
+                  </span>
+                ) : null}
                 {imapStatus ? (
                   <span
                     className={`px-2.5 py-0.5 rounded-full text-xs font-mono-tech border ${
@@ -537,7 +601,7 @@ export function CrmEmailInbox({
                     {imapStatus.configured
                       ? imapStatus.error
                         ? "IMAP Check Needed"
-                        : `IMAP Live (${imapStatus.totalInbox})`
+                        : `IMAP (${imapStatus.totalInbox})`
                       : "Web Form + Local DB"}
                   </span>
                 ) : null}
@@ -548,7 +612,8 @@ export function CrmEmailInbox({
                 ) : null}
               </div>
               <p className="text-xs text-neutral-400">
-                Chronological inbox (Asia/Kolkata · IST) combining website submissions, inbound IMAP mail, and outbound replies.
+                Segregated Live Mail &amp; Website Enquiries (Asia/Kolkata · IST) — Support Tickets live in their own Support Desk tab.
+                {lastSyncedAt ? ` · Updated ${formatIstShort(lastSyncedAt)}` : ""}
               </p>
             </div>
           </div>
@@ -561,7 +626,7 @@ export function CrmEmailInbox({
                 onChange={(e) => setAutoRefresh(e.target.checked)}
                 className="rounded border-white/20"
               />
-              <span>Auto-sync (60s)</span>
+              <span>Live Sync (15s)</span>
             </label>
             <button
               type="button"
@@ -603,6 +668,53 @@ export function CrmEmailInbox({
             <span>{errorMsg}</span>
           </div>
         ) : null}
+
+        {/* Channel / Source Segregation Tabs */}
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          {[
+            {
+              id: "all" as const,
+              label: "All Inbound Mail",
+              count: emailData.counts.bySource?.all ?? emailData.counts.all,
+            },
+            {
+              id: "imap_inbox" as const,
+              label: "Live Mail (IMAP)",
+              count: emailData.counts.bySource?.imap_inbox ?? 0,
+            },
+            {
+              id: "website_form" as const,
+              label: "Website Enquiries",
+              count: emailData.counts.bySource?.website_form ?? 0,
+            },
+            {
+              id: "outbound_reply" as const,
+              label: "Sent Replies",
+              count: emailData.counts.bySource?.outbound_reply ?? 0,
+            },
+          ].map((src) => {
+            const active = sourceFilter === src.id;
+            return (
+              <button
+                key={src.id}
+                type="button"
+                onClick={() => {
+                  setSourceFilter(src.id);
+                  setPage(1);
+                  setSelectedIds(new Set());
+                }}
+                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs cursor-pointer transition-colors border ${
+                  active
+                    ? "bg-[#89AACC]/25 border-[#89AACC]/50 text-white font-semibold"
+                    : "bg-white/[0.03] border-white/10 text-neutral-300 hover:text-white hover:bg-white/10"
+                }`}
+              >
+                <span>{src.label}</span>
+                <span className="font-mono-tech text-[11px] tabular-nums text-[#a8c6e5]">{src.count}</span>
+              </button>
+            );
+          })}
+        </div>
 
         {/* Search + Date Filters + Sort */}
         <div className="flex flex-wrap items-center gap-2.5 pt-1">

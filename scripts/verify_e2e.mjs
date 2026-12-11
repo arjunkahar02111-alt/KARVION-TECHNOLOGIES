@@ -170,7 +170,7 @@ async function main() {
   const csvText = await csvRes.text();
   assert.ok(csvText.includes(createdRef), "Expected CSV export to contain submitted reference code");
 
-  // Verify client Support Ticket appears in Client Requests Inbox and automated replies stay excluded
+  // Verify client Support Ticket is strictly segregated from Live Mail & appears in Dedicated Support Tickets with full thread
   const tktRes = await fetch(`${BASE}/api/tickets/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -185,8 +185,12 @@ async function main() {
   });
   assert.equal(tktRes.status, 201, "Expected /api/tickets/ POST to succeed with 201");
   const tktJson = await tktRes.json();
+  const createdTktId = tktJson?.data?.id;
   const createdTktNum = tktJson?.data?.ticketNumber;
+  const createdTktToken = tktJson?.data?.accessToken;
+  assert.ok(createdTktId && createdTktNum && createdTktToken, "Expected ticket id, ticketNumber, and accessToken");
 
+  // 1) Support ticket must NOT pollute Live Mail / CRM Email Inbox
   const tktInboxRes = await fetch(
     `${BASE}/api/admin/crm-mail/?sync=0&q=${encodeURIComponent(createdTktNum)}`,
     { headers: { Cookie: cookieHeader } }
@@ -194,23 +198,134 @@ async function main() {
   assert.equal(tktInboxRes.status, 200);
   const tktInboxJson = await tktInboxRes.json();
   const tktItems = tktInboxJson?.data?.emails?.items || [];
-  const matchedTicketMail = tktItems.find((m) => m.referenceCode === createdTktNum && m.source === "support_ticket");
-  assert.ok(matchedTicketMail, "Expected client support ticket to appear in Client Inbox");
   assert.ok(
-    matchedTicketMail.bodyText.includes("API webhook latency spike observed in production."),
-    "Expected full client support message in inbox"
+    tktItems.every((m) => m.source !== "support_ticket" && m.referenceCode !== createdTktNum),
+    "Expected support tickets to stay segregated from Live Mail inbox"
   );
   assert.ok(
-    tktItems.every((m) => m.source !== "outbound_reply"),
-    "Expected no automated/outbound replies in Client Inbox"
+    tktInboxJson?.data?.emails?.counts?.bySource,
+    "Expected counts.bySource segregation counters in CRM Mail response"
   );
 
-  // Cleanup synthetic E2E support ticket mail & enquiry
-  await fetch(`${BASE}/api/admin/crm-mail/`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
-    body: JSON.stringify({ ids: [matchedTicketMail.id], action: "delete" }),
+  // Verify source=website_form contains the enquiry, while source=imap_inbox does not
+  const webSourceRes = await fetch(
+    `${BASE}/api/admin/crm-mail/?sync=0&source=website_form&q=${encodeURIComponent(uniqueEmail)}`,
+    { headers: { Cookie: cookieHeader } }
+  );
+  assert.equal(webSourceRes.status, 200);
+  const webSourceJson = await webSourceRes.json();
+  assert.ok(
+    (webSourceJson?.data?.emails?.items || []).some((m) => m.enquiryId === createdEnqId),
+    "Expected website enquiry under source=website_form"
+  );
+
+  const imapSourceRes = await fetch(
+    `${BASE}/api/admin/crm-mail/?sync=0&source=imap_inbox&q=${encodeURIComponent(uniqueEmail)}`,
+    { headers: { Cookie: cookieHeader } }
+  );
+  assert.equal(imapSourceRes.status, 200);
+  const imapSourceJson = await imapSourceRes.json();
+  assert.ok(
+    (imapSourceJson?.data?.emails?.items || []).every((m) => m.source === "imap_inbox"),
+    "Expected source=imap_inbox to strictly filter Live Mail"
+  );
+
+  // Verify sync=1 handles offline/unreachable IMAP gracefully without failing inbox load
+  const syncGracefulRes = await fetch(`${BASE}/api/admin/crm-mail/?sync=1&source=all`, {
+    headers: { Cookie: cookieHeader },
   });
+  assert.equal(syncGracefulRes.status, 200, "Expected /api/admin/crm-mail/?sync=1 to return 200 even if IMAP unreachable");
+  const syncGracefulJson = await syncGracefulRes.json();
+  assert.equal(syncGracefulJson.ok, true);
+  assert.ok(Array.isArray(syncGracefulJson?.data?.emails?.items), "Expected emails.items array on sync=1");
+
+  // Verify outbound compose appears under source=outbound_reply and NOT in inbound source=all
+  const composeRes = await fetch(`${BASE}/api/admin/crm-mail/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({
+      action: "compose",
+      toEmail: uniqueEmail,
+      recipientName: "E2E CRM Tester",
+      subject: `E2E Outbound Segregation ${createdRef}`,
+      message: "Outbound reply segregation verification message.",
+      enquiryId: createdEnqId,
+    }),
+  });
+  assert.equal(composeRes.status, 200);
+  const outboundRes = await fetch(
+    `${BASE}/api/admin/crm-mail/?sync=0&source=outbound_reply&q=${encodeURIComponent(createdRef)}`,
+    { headers: { Cookie: cookieHeader } }
+  );
+  assert.equal(outboundRes.status, 200);
+  const outboundJson = await outboundRes.json();
+  assert.ok(
+    (outboundJson?.data?.emails?.items || []).some((m) => m.source === "outbound_reply"),
+    "Expected composed email under source=outbound_reply"
+  );
+
+  // 2) Support ticket MUST appear in /api/admin/tickets/ with full message thread
+  const adminTicketsRes = await fetch(`${BASE}/api/admin/tickets/?refresh=1`, {
+    headers: { Cookie: cookieHeader },
+  });
+  assert.equal(adminTicketsRes.status, 200);
+  const adminTicketsJson = await adminTicketsRes.json();
+  const matchedAdminTicket = (adminTicketsJson?.data || []).find((t) => t.ticket_number === createdTktNum);
+  assert.ok(matchedAdminTicket, "Expected created ticket in /api/admin/tickets/");
+  assert.ok(
+    (matchedAdminTicket.messages || []).some((m) =>
+      m.message_text.includes("API webhook latency spike observed in production.")
+    ),
+    "Expected full client message thread on /api/admin/tickets/"
+  );
+
+  // 3) Admin reply + status update + client live lookup + client follow-up reply
+  const adminReplyRes = await fetch(`${BASE}/api/admin/tickets/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({
+      ticketId: createdTktId,
+      messageText: "Investigating webhook latency right now.",
+      status: "Waiting on Client",
+    }),
+  });
+  assert.equal(adminReplyRes.status, 200);
+
+  const clientLookupRes = await fetch(
+    `${BASE}/api/tickets?ticketNumber=${encodeURIComponent(createdTktNum)}&email=${encodeURIComponent(uniqueEmail)}&token=${encodeURIComponent(createdTktToken)}`
+  );
+  assert.equal(clientLookupRes.status, 200);
+  const clientLookupJson = await clientLookupRes.json();
+  assert.equal(clientLookupJson?.data?.ticket?.status, "Waiting on Client");
+  assert.ok(
+    (clientLookupJson?.data?.messages || []).some((m) => m.message_text.includes("Investigating webhook latency")),
+    "Expected live admin reply visible to client ticket lookup"
+  );
+
+  const clientFollowupRes = await fetch(`${BASE}/api/tickets/`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      ticketNumber: createdTktNum,
+      email: uniqueEmail,
+      token: createdTktToken,
+      messageText: "Client follow-up: logs attached from US-East node.",
+    }),
+  });
+  assert.equal(clientFollowupRes.status, 200);
+  const clientFollowupJson = await clientFollowupRes.json();
+  assert.equal(clientFollowupJson?.data?.ticket?.status, "In Progress");
+  assert.ok(
+    (clientFollowupJson?.data?.messages || []).some((m) => m.message_text.includes("logs attached from US-East node")),
+    "Expected client follow-up reply persisted on ticket"
+  );
+
+  // Cleanup synthetic E2E support ticket & enquiry
+  const delTktRes = await fetch(`${BASE}/api/admin/tickets/?id=${encodeURIComponent(createdTktId)}`, {
+    method: "DELETE",
+    headers: { Cookie: cookieHeader },
+  });
+  assert.equal(delTktRes.status, 200, "Expected cleanup DELETE of E2E ticket to succeed");
   const delRes = await fetch(`${BASE}/api/admin/enquiries/?id=${encodeURIComponent(createdEnqId)}`, {
     method: "DELETE",
     headers: { Cookie: cookieHeader },

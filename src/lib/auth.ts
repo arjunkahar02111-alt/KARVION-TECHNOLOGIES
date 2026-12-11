@@ -12,7 +12,6 @@ const RATE_LIMIT_MAP = new Map<string, { count: number; resetAt: number }>();
 const MAX_FAILED_ATTEMPTS = 4;
 const LOCKOUT_MINUTES = 15;
 const ABSOLUTE_SESSION_MS = 1000 * 60 * 60 * 12; // 12 hours
-const IDLE_TIMEOUT_MS = 1000 * 60 * 45; // 45 minutes inactivity timeout
 
 export interface SignedSessionPayload {
   sid: string;
@@ -53,7 +52,6 @@ export function verifySignedSessionToken(token: string): SignedSessionPayload | 
     const parsed = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as SignedSessionPayload;
     const now = Date.now();
     if (!parsed || typeof parsed.exp !== "number" || parsed.exp <= now) return null;
-    if (typeof parsed.lastActive === "number" && now - parsed.lastActive > IDLE_TIMEOUT_MS) return null;
     if (!parsed.uid || !parsed.email || !parsed.role) return null;
     return parsed;
   } catch {

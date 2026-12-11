@@ -164,7 +164,7 @@ export function recordCrmActivity(input: {
     input.detail ? input.detail.slice(0, 2000) : null,
     createdAt
   );
-  return id;
+  return { id, changed: true };
 }
 
 export function upsertCustomerFromInteraction(input: {
@@ -436,7 +436,7 @@ export function syncEnquiryToCrmEmail(enquiryRow: {
 }
 
 const CLIENT_INBOX_SCOPE = `is_deleted = 0
-  AND source IN ('website_form', 'imap_inbox', 'support_ticket')
+  AND source IN ('website_form', 'imap_inbox')
   AND NOT (
     source = 'imap_inbox' AND (
       lower(sender_email) IN ('admin@karviontechnologies.in', 'noreply@karviontechnologies.in', 'no-reply@karviontechnologies.in')
@@ -599,7 +599,7 @@ export function upsertImapMessageToCrmEmail(msg: {
   attachmentNames?: string[];
   headerPriority?: string;
   autoSubmitted?: string;
-}): string | null {
+}): { id: string; changed: boolean; ticketId?: string } | null {
   if (isAutomatedOrSystemEmail({ fromEmail: msg.fromEmail, subject: msg.subject, autoSubmitted: msg.autoSubmitted })) {
     return null;
   }
@@ -608,6 +608,29 @@ export function upsertImapMessageToCrmEmail(msg: {
   const now = new Date().toISOString();
   const receivedAt = normalizeReceivedIso(msg.receivedAtIso || msg.date, now);
   const senderEmail = (msg.replyToEmail || msg.fromEmail || "").trim().toLowerCase();
+  const cleanBody = (msg.bodyText || msg.preview || "").trim();
+
+  // Route replies referencing an existing support ticket (KT-TKT-...) directly to Support Tickets
+  if (msg.referenceCode && msg.referenceCode.toUpperCase().startsWith("KT-TKT-")) {
+    const tkt = db
+      .prepare("SELECT id, ticket_number, status FROM support_tickets WHERE upper(ticket_number) = upper(?) LIMIT 1")
+      .get(msg.referenceCode) as { id: string; ticket_number: string; status: string } | undefined;
+    if (tkt) {
+      const msgRowId = `imap-tkt-${msg.uid}`;
+      const alreadySynced = db.prepare("SELECT id FROM ticket_messages WHERE id = ?").get(msgRowId);
+      if (!alreadySynced) {
+        const replyText = cleanBody || msg.subject || "(Email reply)";
+        db.prepare(
+          "INSERT INTO ticket_messages (id, ticket_id, sender_type, sender_name, message_text, created_at) VALUES (?, ?, 'CLIENT', ?, ?, ?)"
+        ).run(msgRowId, tkt.id, msg.fromName || senderEmail || "Client", replyText.slice(0, 5000), receivedAt);
+        const nextStatus = tkt.status === "Waiting on Client" ? "In Progress" : tkt.status;
+        db.prepare("UPDATE support_tickets SET status = ?, updated_at = ? WHERE id = ?").run(nextStatus, now, tkt.id);
+        return { id: msgRowId, changed: true, ticketId: tkt.id };
+      }
+      return { id: msgRowId, changed: false, ticketId: tkt.id };
+    }
+  }
+
   const externalId = `uid:${msg.uid}`;
   const messageId = (msg.messageId || `<imap-uid-${msg.uid}@karviontechnologies.in>`).trim().slice(0, 240);
 
@@ -642,7 +665,6 @@ export function upsertImapMessageToCrmEmail(msg: {
   const htmlSafe = sanitizeEmailHtml(msg.bodyHtml);
   const attachNames = msg.attachmentNames || [];
   const hasAttach = Boolean(msg.hasAttachment || attachNames.length > 0);
-  const cleanBody = (msg.bodyText || msg.preview || "").trim();
   const cleanPreview = (msg.preview || cleanBody.replace(/\s+/g, " ")).trim().slice(0, 260);
 
   const existing = db
@@ -679,8 +701,9 @@ export function upsertImapMessageToCrmEmail(msg: {
         now,
         existing.id
       );
+      return { id: existing.id, changed: true };
     }
-    return existing.id;
+    return { id: existing.id, changed: false };
   }
 
   // Check for duplicate inbound message from same sender & normalized subject
@@ -700,7 +723,8 @@ export function upsertImapMessageToCrmEmail(msg: {
       is_read, is_starred, is_important, is_archived, is_deleted,
       has_attachment, attachment_names_json, attachment_id, reference_code, enquiry_id, customer_id,
       is_duplicate, received_at, created_at, updated_at
-    ) VALUES (?, 'imap_inbox', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, 0, 0, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?)`
+    ) VALUES (?, 'imap_inbox', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, 0, 0, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(source, external_id) DO NOTHING`
   ).run(
     id,
     externalId,
@@ -743,7 +767,7 @@ export function upsertImapMessageToCrmEmail(msg: {
     });
   }
 
-  return id;
+  return { id, changed: true };
 }
 
 export function mapCrmEmailRow(r: Record<string, unknown>): CrmEmailRecord {
@@ -826,31 +850,6 @@ export function ensureCrmSynced() {
   for (const row of missing) {
     syncEnquiryToCrmEmail(row);
   }
-
-  const missingTickets = db
-    .prepare(
-      `SELECT t.*,
-        (SELECT m.message_text FROM ticket_messages m WHERE m.ticket_id = t.id AND m.sender_type = 'CLIENT' ORDER BY m.created_at ASC LIMIT 1) as first_msg
-       FROM support_tickets t
-       WHERE t.id NOT IN (SELECT external_id FROM crm_emails WHERE source = 'support_ticket')
-       ORDER BY t.created_at ASC`
-    )
-    .all() as Array<{
-    id: string;
-    ticket_number: string;
-    requester_name: string;
-    requester_email: string;
-    category: string;
-    priority: string;
-    status: string;
-    subject: string;
-    created_at: string;
-    first_msg: string | null;
-  }>;
-
-  for (const t of missingTickets) {
-    syncSupportTicketToCrmEmail(t, t.first_msg || t.subject);
-  }
 }
 
 export function backfillExistingEnquiriesToCrm() {
@@ -915,11 +914,12 @@ export function recordOutboundEmailToCrm(input: {
     detail: `Subject: ${input.subject} — ${input.message.slice(0, 220)}`,
     createdAt: now,
   });
-  return id;
+  return { id, changed: true };
 }
 
 export function listCrmEmails(params: {
   filter?: string;
+  source?: string;
   category?: string;
   datePreset?: string;
   dateFrom?: string;
@@ -932,14 +932,23 @@ export function listCrmEmails(params: {
   ensureCrmSynced();
   const db = getDb();
   const filter = params.filter || "all";
+  const source = params.source || "all";
   const category = params.category || "All";
   const datePreset = params.datePreset || "all";
   const sort = params.sort === "oldest" ? "oldest" : "newest";
   const page = Math.max(1, Number(params.page || 1));
   const pageSize = Math.min(100, Math.max(10, Number(params.pageSize || 30)));
 
-  const where: string[] = [CLIENT_INBOX_SCOPE];
+  const where: string[] = [];
   const args: Array<string | number> = [];
+
+  if (source === "outbound_reply") {
+    where.push("is_deleted = 0 AND source = 'outbound_reply'");
+  } else {
+    where.push(CLIENT_INBOX_SCOPE);
+    if (source === "imap_inbox") where.push("source = 'imap_inbox'");
+    else if (source === "website_form") where.push("source = 'website_form'");
+  }
 
   if (filter === "archived") {
     where.push("is_archived = 1");
@@ -1019,6 +1028,19 @@ export function listCrmEmails(params: {
     byCategory[cr.category] = cr.c;
   }
 
+  const sourceRow = db
+    .prepare(
+      `SELECT
+        SUM(CASE WHEN source = 'imap_inbox' AND is_archived = 0 THEN 1 ELSE 0 END) as imap_inbox,
+        SUM(CASE WHEN source = 'website_form' AND is_archived = 0 THEN 1 ELSE 0 END) as website_form
+       FROM crm_emails WHERE ${CLIENT_INBOX_SCOPE}`
+    )
+    .get() as Record<string, number | null>;
+
+  const sentRow = db
+    .prepare("SELECT COUNT(*) as c FROM crm_emails WHERE is_deleted = 0 AND source = 'outbound_reply'")
+    .get() as { c: number };
+
   return {
     items: rows.map(mapCrmEmailRow),
     total,
@@ -1033,6 +1055,12 @@ export function listCrmEmails(params: {
       important: Number(countRow?.important || 0),
       archived: Number(countRow?.archived || 0),
       byCategory,
+      bySource: {
+        all: Number(countRow?.all_active || 0),
+        imap_inbox: Number(sourceRow?.imap_inbox || 0),
+        website_form: Number(sourceRow?.website_form || 0),
+        outbound_reply: Number(sentRow?.c || 0),
+      },
     },
   };
 }
@@ -1309,7 +1337,7 @@ export function getCustomer360Profile(idOrEmail: string) {
   const emails = (
     db
       .prepare(
-        "SELECT * FROM crm_emails WHERE is_deleted = 0 AND (lower(sender_email) = ? OR lower(recipient_email) = ?) ORDER BY datetime(received_at) DESC"
+        "SELECT * FROM crm_emails WHERE is_deleted = 0 AND source != 'support_ticket' AND (lower(sender_email) = ? OR lower(recipient_email) = ?) ORDER BY datetime(received_at) DESC"
       )
       .all(email, email) as Array<Record<string, unknown>>
   ).map(mapCrmEmailRow);

@@ -11,7 +11,7 @@ import {
 import { createEnquiry, getDb, getSiteConfig, logAudit } from "@/lib/db";
 import { getSmtpStatus, sendTemplatedEmail } from "@/lib/email";
 import { fetchFullInboxMessageByUid, fetchRecentInboxMessages, resolveImapConfig } from "@/lib/imap";
-import { ensureMongoHydrated, isMongoConfigured, syncCrmSnapshotToMongo, syncEmailIdsToMongo } from "@/lib/mongodb";
+import { ensureMongoHydrated, isMongoConfigured, syncCrmSnapshotToMongo, syncEmailIdsToMongo, syncSupportTicketToMongo } from "@/lib/mongodb";
 import type { EmailCategory } from "@/lib/types";
 
 const ImportInboxMailSchema = z.object({
@@ -52,86 +52,129 @@ const MutateMailSchema = z.object({
 
 export async function GET(req: Request) {
   const session = await getAdminSession();
-  if (!session) return NextResponse.json({ ok: false }, { status: 401 });
-
-  await ensureMongoHydrated();
+  if (!session) {
+    return NextResponse.json(
+      { ok: false, error: { code: "UNAUTHORIZED", message: "Admin session expired. Please sign in again." } },
+      { status: 401 }
+    );
+  }
 
   const { searchParams } = new URL(req.url);
+  const shouldSync = searchParams.get("sync") !== "0";
+  const shouldRefresh = shouldSync || searchParams.get("refresh") === "1";
+
+  try {
+    await ensureMongoHydrated({ forceRefresh: shouldRefresh });
+  } catch (err) {
+    console.error("CRM mail hydration error:", err instanceof Error ? err.message : "unknown");
+  }
+
   const uidParam = searchParams.get("uid");
   const emailIdParam = searchParams.get("emailId");
 
   // On-demand full IMAP body fetch when admin opens an email
   if (uidParam && emailIdParam) {
-    const uidNum = Number(uidParam);
-    const fullItem = await fetchFullInboxMessageByUid(uidNum);
-    if (fullItem) {
-      upsertImapMessageToCrmEmail(fullItem);
-      await syncEmailIdsToMongo([emailIdParam]);
+    try {
+      const uidNum = Number(uidParam);
+      const fullItem = await fetchFullInboxMessageByUid(uidNum);
+      if (fullItem) {
+        const upserted = upsertImapMessageToCrmEmail(fullItem);
+        if (upserted?.changed && !upserted.ticketId) {
+          await syncEmailIdsToMongo([emailIdParam]);
+        }
+      }
+      const updated = getCrmEmailById(emailIdParam);
+      return NextResponse.json({ ok: true, data: { email: updated } });
+    } catch (err) {
+      return NextResponse.json(
+        { ok: false, error: { message: err instanceof Error ? err.message : "Failed to load email message." } },
+        { status: 500 }
+      );
     }
-    const updated = getCrmEmailById(emailIdParam);
-    return NextResponse.json({ ok: true, data: { email: updated } });
   }
 
-  const shouldSync = searchParams.get("sync") !== "0";
-  const db = getDb();
-
-  let inbox;
-  if (shouldSync) {
-    inbox = await fetchRecentInboxMessages(25);
-    if (inbox.messages && inbox.messages.length > 0) {
-      let syncedAny = false;
-      for (const msg of inbox.messages) {
-        const resId = upsertImapMessageToCrmEmail(msg);
-        if (resId) syncedAny = true;
-      }
-      if (syncedAny) {
-        await syncCrmSnapshotToMongo();
-      }
-    }
-  } else {
+  try {
+    const db = getDb();
     const cfg = resolveImapConfig();
-    inbox = {
+    let inbox = {
       configured: cfg.configured,
       host: cfg.host,
       userMasked: cfg.userMasked,
       totalInbox: 0,
-      messages: [],
+      messages: [] as Awaited<ReturnType<typeof fetchRecentInboxMessages>>["messages"],
+      error: undefined as string | undefined,
     };
-  }
 
-  const emails = listCrmEmails({
-    filter: searchParams.get("filter") || "all",
-    category: searchParams.get("category") || "All",
-    datePreset: searchParams.get("datePreset") || "all",
-    dateFrom: searchParams.get("dateFrom") || undefined,
-    dateTo: searchParams.get("dateTo") || undefined,
-    sort: searchParams.get("sort") === "oldest" ? "oldest" : "newest",
-    q: searchParams.get("q") || undefined,
-    page: Number(searchParams.get("page") || 1),
-    pageSize: Number(searchParams.get("pageSize") || 25),
-  });
+    if (shouldSync) {
+      try {
+        inbox = {
+          ...inbox,
+          ...(await fetchRecentInboxMessages(30)),
+        };
+        if (inbox.messages && inbox.messages.length > 0) {
+          const changedEmailIds: string[] = [];
+          const changedTicketIds = new Set<string>();
+          for (const msg of inbox.messages) {
+            const res = upsertImapMessageToCrmEmail(msg);
+            if (res?.changed) {
+              if (res.ticketId) changedTicketIds.add(res.ticketId);
+              else changedEmailIds.push(res.id);
+            }
+          }
+          if (changedEmailIds.length > 0) {
+            await syncEmailIdsToMongo(changedEmailIds);
+          }
+          for (const tid of changedTicketIds) {
+            await syncSupportTicketToMongo(tid);
+          }
+        }
+      } catch (imapErr) {
+        inbox.error = imapErr instanceof Error ? imapErr.message : "IMAP sync error.";
+      }
+    }
 
-  const logs = db
-    .prepare("SELECT id, template_key, recipient_email, subject, status, detail, created_at FROM email_logs ORDER BY created_at DESC LIMIT 40")
-    .all();
+    const emails = listCrmEmails({
+      filter: searchParams.get("filter") || "all",
+      source: searchParams.get("source") || "all",
+      category: searchParams.get("category") || "All",
+      datePreset: searchParams.get("datePreset") || "all",
+      dateFrom: searchParams.get("dateFrom") || undefined,
+      dateTo: searchParams.get("dateTo") || undefined,
+      sort: searchParams.get("sort") === "oldest" ? "oldest" : "newest",
+      q: searchParams.get("q") || undefined,
+      page: Number(searchParams.get("page") || 1),
+      pageSize: Number(searchParams.get("pageSize") || 25),
+    });
 
-  const smtp = getSmtpStatus();
-  const mongoConfigured = isMongoConfigured();
-  const isVercelTmp = Boolean(process.env.VERCEL && !process.env.DATABASE_URL && !mongoConfigured);
+    const logs = db
+      .prepare("SELECT id, template_key, recipient_email, subject, status, detail, created_at FROM email_logs ORDER BY created_at DESC LIMIT 40")
+      .all();
 
-  return NextResponse.json({
-    ok: true,
-    data: {
-      inbox,
-      emails,
-      logs,
-      smtp,
-      storage: {
-        isVercelTmp,
-        mongoConfigured,
+    const smtp = getSmtpStatus();
+    const mongoConfigured = isMongoConfigured();
+    const isVercelTmp = Boolean(process.env.VERCEL && !process.env.DATABASE_URL && !mongoConfigured);
+
+    return NextResponse.json({
+      ok: true,
+      data: {
+        inbox,
+        emails,
+        logs,
+        smtp,
+        syncedAt: new Date().toISOString(),
+        storage: {
+          isVercelTmp,
+          mongoConfigured,
+        },
       },
-    },
-  });
+    });
+  } catch (err) {
+    console.error("GET /api/admin/crm-mail error:", err instanceof Error ? err.message : err);
+    return NextResponse.json(
+      { ok: false, error: { message: err instanceof Error ? err.message : "Failed to load inbox messages." } },
+      { status: 500 }
+    );
+  }
 }
 
 export async function PATCH(req: Request) {

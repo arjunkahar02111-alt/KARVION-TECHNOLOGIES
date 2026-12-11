@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { Check, LifeBuoy, Loader2, Search } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
+import { Check, LifeBuoy, Loader2, RefreshCw, Search, Send } from "lucide-react";
 
 const CATEGORIES = [
   "General Inquiry",
@@ -34,6 +34,45 @@ export function SupportCenterClient() {
     messages: Array<{ id: string; sender_type: string; sender_name: string; message_text: string; created_at: string }>;
   } | null>(null);
   const [lookupError, setLookupError] = useState("");
+  const [clientReply, setClientReply] = useState("");
+  const [clientReplySending, setClientReplySending] = useState(false);
+
+  const fetchTrackedTicket = useCallback(
+    async (silent = false) => {
+      if (!lookup.ticketNumber.trim() || !lookup.email.trim() || !lookup.token.trim()) return;
+      if (!silent) {
+        setLookupError("");
+      }
+      try {
+        const url = `/api/tickets?ticketNumber=${encodeURIComponent(lookup.ticketNumber)}&email=${encodeURIComponent(
+          lookup.email
+        )}&token=${encodeURIComponent(lookup.token)}`;
+        const res = await fetch(url, { cache: "no-store" });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          if (!silent) {
+            setLookupResult(null);
+            setLookupError(data.error?.message || "Ticket not found or token invalid.");
+          }
+        } else {
+          setLookupResult(data.data);
+        }
+      } catch {
+        if (!silent) setLookupError("Unable to retrieve ticket.");
+      }
+    },
+    [lookup.ticketNumber, lookup.email, lookup.token]
+  );
+
+  useEffect(() => {
+    if (!lookupResult) return;
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void fetchTrackedTicket(true);
+      }
+    }, 10000);
+    return () => window.clearInterval(id);
+  }, [lookupResult, fetchTrackedTicket]);
 
   const submitTicket = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,21 +104,37 @@ export function SupportCenterClient() {
 
   const checkTicket = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLookupError("");
     setLookupResult(null);
+    await fetchTrackedTicket(false);
+  };
+
+  const sendClientReply = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!clientReply.trim() || !lookupResult) return;
+    setClientReplySending(true);
+    setLookupError("");
     try {
-      const url = `/api/tickets?ticketNumber=${encodeURIComponent(lookup.ticketNumber)}&email=${encodeURIComponent(
-        lookup.email
-      )}&token=${encodeURIComponent(lookup.token)}`;
-      const res = await fetch(url);
+      const res = await fetch("/api/tickets/", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ticketNumber: lookup.ticketNumber.trim(),
+          email: lookup.email.trim(),
+          token: lookup.token.trim(),
+          messageText: clientReply.trim(),
+        }),
+      });
       const data = await res.json();
-      if (!res.ok || !data.ok) {
-        setLookupError(data.error?.message || "Ticket not found or token invalid.");
-      } else {
+      if (res.ok && data.ok && data.data) {
         setLookupResult(data.data);
+        setClientReply("");
+      } else {
+        setLookupError(data.error?.message || "Could not send reply.");
       }
     } catch {
-      setLookupError("Unable to retrieve ticket.");
+      setLookupError("Network error while sending reply.");
+    } finally {
+      setClientReplySending(false);
     }
   };
 
@@ -219,21 +274,57 @@ export function SupportCenterClient() {
 
         {lookupResult && (
           <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-mono-tech text-[#89AACC]">{lookupResult.ticket.ticket_number}</span>
-              <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-white">{lookupResult.ticket.status}</span>
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-mono-tech text-emerald-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> LIVE
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-white">{lookupResult.ticket.status}</span>
+                <button
+                  type="button"
+                  onClick={() => void fetchTrackedTicket(false)}
+                  aria-label="Refresh ticket status"
+                  className="p-1 rounded-full bg-white/10 hover:bg-white/20 text-neutral-200 cursor-pointer"
+                >
+                  <RefreshCw className="w-3 h-3" />
+                </button>
+              </div>
             </div>
             <div className="text-sm font-semibold text-white">{lookupResult.ticket.subject}</div>
-            <div className="space-y-2 max-h-48 overflow-y-auto pt-2 border-t border-white/10">
+            <div className="space-y-2 max-h-56 overflow-y-auto pt-2 border-t border-white/10">
               {lookupResult.messages.map((m) => (
-                <div key={m.id} className="text-xs text-neutral-300">
-                  <span className="font-mono-tech text-[10px] text-[#89AACC] block">
+                <div
+                  key={m.id}
+                  className={`text-xs p-2.5 rounded-xl border ${
+                    m.sender_type === "ADMIN"
+                      ? "bg-[#89AACC]/10 border-[#89AACC]/25 text-neutral-100"
+                      : "bg-black/40 border-white/10 text-neutral-300"
+                  }`}
+                >
+                  <span className="font-mono-tech text-[10px] text-[#89AACC] block mb-0.5">
                     {m.sender_type} · {m.sender_name}
                   </span>
-                  {m.message_text}
+                  <span className="whitespace-pre-wrap">{m.message_text}</span>
                 </div>
               ))}
             </div>
+            <form onSubmit={sendClientReply} className="flex gap-2 pt-2 border-t border-white/10">
+              <input
+                type="text"
+                value={clientReply}
+                onChange={(e) => setClientReply(e.target.value)}
+                placeholder="Send follow-up reply..."
+                className="flex-1 bg-white/5 border border-white/15 rounded-full px-3.5 py-2 text-xs text-white"
+              />
+              <button
+                type="submit"
+                disabled={clientReplySending || !clientReply.trim()}
+                className="inline-flex items-center gap-1 px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer disabled:opacity-50"
+              >
+                <Send className="w-3 h-3" /> {clientReplySending ? "..." : "Reply"}
+              </button>
+            </form>
           </div>
         )}
       </div>

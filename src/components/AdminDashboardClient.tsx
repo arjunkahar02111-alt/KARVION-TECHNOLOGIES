@@ -33,6 +33,7 @@ import {
 import { CrmAnalyticsSection } from "@/components/crm/CrmAnalyticsSection";
 import { CrmCustomersDirectory, CrmLeadPipeline, Customer360Drawer } from "@/components/crm/CrmCustomersPipeline";
 import { CrmEmailInbox } from "@/components/crm/CrmEmailInbox";
+import { SupportTicketsPanel, type SupportTicketItem } from "@/components/crm/SupportTicketsPanel";
 import {
   ALL_ENQUIRY_STATUSES,
   EMAIL_CATEGORIES,
@@ -100,7 +101,7 @@ export function AdminDashboardClient() {
   const [crmRefreshToken, setCrmRefreshToken] = useState(0);
   const [overview, setOverview] = useState<(Record<string, unknown> & { crmAnalytics?: CrmAnalyticsSummary }) | null>(null);
   const [enquiries, setEnquiries] = useState<Array<Record<string, unknown>>>([]);
-  const [tickets, setTickets] = useState<Array<Record<string, unknown>>>([]);
+  const [tickets, setTickets] = useState<SupportTicketItem[]>([]);
   const [cms, setCms] = useState<{
     config: SiteConfig;
     services: ServiceItem[];
@@ -128,7 +129,6 @@ export function AdminDashboardClient() {
   const [expandedTimelineIds, setExpandedTimelineIds] = useState<Set<string>>(new Set());
   const [enqPage, setEnqPage] = useState(1);
   const [noteInputs, setNoteInputs] = useState<Record<string, string>>({});
-  const [replyInputs, setReplyInputs] = useState<Record<string, string>>({});
   const [newFaq, setNewFaq] = useState({ category: "General", question: "", answer: "" });
   const [newKw, setNewKw] = useState({ keyword: "", intent: "Commercial investigation", serviceCategory: "Cybersecurity", targetUrl: "/services/cybersecurity/", priority: "High" });
   const [teamUsers, setTeamUsers] = useState<Array<{ id: string; email: string; full_name: string; role: string; is_active: number; totp_enabled: number; last_login_at: string | null }>>([]);
@@ -180,13 +180,13 @@ export function AdminDashboardClient() {
   const loadAll = useCallback(async (role?: string) => {
     const canManageUsers = role === "SUPER_ADMIN" || role === "ADMIN";
     const [ovRes, enqRes, tktRes, cmsRes, usrRes, smtpRes, mailRes] = await Promise.all([
-      fetch("/api/admin/overview/"),
-      fetch("/api/admin/enquiries/?archived=all&pageSize=100"),
-      fetch("/api/admin/tickets/"),
-      fetch("/api/admin/cms/"),
-      canManageUsers ? fetch("/api/admin/users/") : Promise.resolve(null),
-      fetch("/api/admin/email-test/"),
-      fetch("/api/admin/crm-mail/?sync=0"),
+      fetch("/api/admin/overview/", { cache: "no-store" }),
+      fetch("/api/admin/enquiries/?archived=all&pageSize=100", { cache: "no-store" }),
+      fetch("/api/admin/tickets/?refresh=1", { cache: "no-store" }),
+      fetch("/api/admin/cms/", { cache: "no-store" }),
+      canManageUsers ? fetch("/api/admin/users/", { cache: "no-store" }) : Promise.resolve(null),
+      fetch("/api/admin/email-test/", { cache: "no-store" }),
+      fetch("/api/admin/crm-mail/?sync=0", { cache: "no-store" }),
     ]);
     if (ovRes.ok) setOverview((await ovRes.json()).data);
     if (enqRes.ok) setEnquiries((await enqRes.json()).data);
@@ -196,6 +196,17 @@ export function AdminDashboardClient() {
     if (smtpRes.ok) setSmtpStatus((await smtpRes.json()).data);
     if (mailRes.ok) setCrmMail((await mailRes.json()).data);
     setCrmRefreshToken((n) => n + 1);
+  }, []);
+
+  const refreshLiveQueues = useCallback(async () => {
+    const [ovRes, enqRes, tktRes] = await Promise.all([
+      fetch("/api/admin/overview/", { cache: "no-store" }),
+      fetch("/api/admin/enquiries/?archived=all&pageSize=100", { cache: "no-store" }),
+      fetch("/api/admin/tickets/?refresh=1", { cache: "no-store" }),
+    ]);
+    if (ovRes.ok) setOverview((await ovRes.json()).data);
+    if (enqRes.ok) setEnquiries((await enqRes.json()).data);
+    if (tktRes.ok) setTickets((await tktRes.json()).data);
   }, []);
 
   useEffect(() => {
@@ -209,6 +220,17 @@ export function AdminDashboardClient() {
       })
       .finally(() => setCheckingAuth(false));
   }, [loadAll]);
+
+  // Background live polling across Overview, Enquiries, and Support Tickets every 15s
+  useEffect(() => {
+    if (!user) return;
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void refreshLiveQueues();
+      }
+    }, 15000);
+    return () => window.clearInterval(id);
+  }, [user, refreshLiveQueues]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -392,6 +414,10 @@ export function AdminDashboardClient() {
   const safeEnqPage = Math.min(enqPage, enqTotalPages);
   const pagedEnquiries = filteredEnquiries.slice((safeEnqPage - 1) * enqPageSize, safeEnqPage * enqPageSize);
   const unreadInboxCount = overview?.crmAnalytics?.unreadMessages ?? 0;
+  const openTicketsCount =
+    tickets.length > 0
+      ? tickets.filter((t) => t.status === "Open" || t.status === "In Progress").length
+      : Number(overview?.openTickets ?? 0);
 
   const exportQuery = new URLSearchParams();
   if (enqFilter !== "All") exportQuery.set("status", enqFilter);
@@ -406,7 +432,7 @@ export function AdminDashboardClient() {
   const navTabs: Array<{ id: TabKey; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }> = [
     { id: "overview", label: "Overview", icon: Activity },
     { id: "enquiries", label: "Enquiry CRM", icon: Inbox, badge: unreadInboxCount > 0 ? unreadInboxCount : undefined },
-    { id: "tickets", label: "Support Tickets", icon: LifeBuoy },
+    { id: "tickets", label: "Support Tickets", icon: LifeBuoy, badge: openTicketsCount > 0 ? openTicketsCount : undefined },
     { id: "services", label: "Services & SEO", icon: Shield },
     { id: "products", label: "Products & Projects", icon: Globe },
     { id: "content", label: "Blog & FAQs", icon: FileText },
@@ -611,7 +637,7 @@ export function AdminDashboardClient() {
             {crmSubTab === "inbox" && (
               <CrmEmailInbox
                 onOpenCustomer360={(key) => setCustomer360Key(key)}
-                onDataChanged={() => loadAll(user.role)}
+                onDataChanged={() => void refreshLiveQueues()}
                 storageIsVercelTmp={crmMail?.storage?.isVercelTmp}
                 mongoConfigured={crmMail?.storage?.mongoConfigured}
               />
@@ -1263,75 +1289,11 @@ export function AdminDashboardClient() {
 
         {/* TAB 3: SUPPORT TICKETS */}
         {tab === "tickets" && (
-          <div className="space-y-4">
-            {tickets.length === 0 ? (
-              <div className="liquid-glass rounded-2xl p-8 text-center text-xs text-neutral-400">No support tickets logged.</div>
-            ) : (
-              tickets.map((t) => {
-                const tid = String(t.id);
-                return (
-                  <div key={tid} className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">
-                    <div className="flex flex-wrap justify-between gap-2">
-                      <div>
-                        <span className="text-xs font-mono-tech text-[#89AACC]">
-                          {String(t.ticket_number)} · {String(t.category)} · {String(t.priority)}
-                        </span>
-                        <h3 className="text-base font-semibold text-white">{String(t.subject)}</h3>
-                        <p className="text-xs text-neutral-400">
-                          {String(t.requester_name)} ({String(t.requester_email)})
-                        </p>
-                      </div>
-                      <span className="px-3 py-1 rounded-full bg-white/10 text-xs h-fit">{String(t.status)}</span>
-                    </div>
-
-                    <div className="flex flex-wrap gap-2 pt-2">
-                      <input
-                        type="text"
-                        value={replyInputs[tid] || ""}
-                        onChange={(e) => setReplyInputs({ ...replyInputs, [tid]: e.target.value })}
-                        placeholder="Write support response..."
-                        className="flex-1 bg-white/5 border border-white/15 rounded-full px-4 py-2 text-xs text-white min-w-[220px]"
-                      />
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          if (!replyInputs[tid]?.trim()) return;
-                          await fetch("/api/admin/tickets/", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ ticketId: tid, messageText: replyInputs[tid], status: "In Progress" }),
-                          });
-                          setReplyInputs({ ...replyInputs, [tid]: "" });
-                          loadAll();
-                        }}
-                        className="px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer"
-                      >
-                        Send Reply
-                      </button>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          await fetch("/api/admin/tickets/", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({
-                              ticketId: tid,
-                              messageText: replyInputs[tid]?.trim() || "Marked resolved by Karvion Support.",
-                              status: "Resolved",
-                            }),
-                          });
-                          loadAll();
-                        }}
-                        className="px-4 py-2 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs cursor-pointer"
-                      >
-                        Mark Resolved
-                      </button>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
+          <SupportTicketsPanel
+            initialTickets={tickets}
+            onOpenCustomer360={(key) => setCustomer360Key(key)}
+            onTicketsChanged={() => void refreshLiveQueues()}
+          />
         )}
 
         {/* TAB 4: SERVICES & SEO METADATA */}

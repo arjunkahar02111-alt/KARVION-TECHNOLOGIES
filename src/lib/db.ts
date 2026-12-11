@@ -1143,11 +1143,54 @@ export function lookupSupportTicket(ticketNumber: string, email: string, token: 
 }
 
 export function listAllTickets() {
-  return getDb()
+  const db = getDb();
+  const tickets = db
     .prepare(
-      "SELECT id, ticket_number, requester_name, requester_email, category, priority, status, subject, created_at, updated_at FROM support_tickets ORDER BY created_at DESC"
+      "SELECT id, ticket_number, requester_name, requester_email, category, priority, status, subject, created_at, updated_at FROM support_tickets ORDER BY datetime(updated_at) DESC, datetime(created_at) DESC"
     )
-    .all();
+    .all() as Array<Record<string, unknown>>;
+
+  const msgStmt = db.prepare(
+    "SELECT id, ticket_id, sender_type, sender_name, message_text, created_at FROM ticket_messages WHERE ticket_id = ? ORDER BY datetime(created_at) ASC"
+  );
+
+  return tickets.map((t) => ({
+    ...t,
+    messages: msgStmt.all(String(t.id)),
+  }));
+}
+
+export function getTicketWithMessages(ticketId: string) {
+  const db = getDb();
+  const ticket = db
+    .prepare(
+      "SELECT id, ticket_number, requester_name, requester_email, category, priority, status, subject, created_at, updated_at FROM support_tickets WHERE id = ?"
+    )
+    .get(ticketId) as Record<string, unknown> | undefined;
+  if (!ticket) return null;
+  const messages = db
+    .prepare(
+      "SELECT id, ticket_id, sender_type, sender_name, message_text, created_at FROM ticket_messages WHERE ticket_id = ? ORDER BY datetime(created_at) ASC"
+    )
+    .all(ticketId);
+  return { ...ticket, messages };
+}
+
+export function updateTicketMeta(ticketId: string, status?: TicketStatus, priority?: string) {
+  const db = getDb();
+  const now = new Date().toISOString();
+  if (status && priority) {
+    db.prepare("UPDATE support_tickets SET status = ?, priority = ?, updated_at = ? WHERE id = ?").run(
+      status,
+      priority,
+      now,
+      ticketId
+    );
+  } else if (status) {
+    db.prepare("UPDATE support_tickets SET status = ?, updated_at = ? WHERE id = ?").run(status, now, ticketId);
+  } else if (priority) {
+    db.prepare("UPDATE support_tickets SET priority = ?, updated_at = ? WHERE id = ?").run(priority, now, ticketId);
+  }
 }
 
 export function replyToTicket(

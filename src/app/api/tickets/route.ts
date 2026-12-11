@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { checkRateLimit, getClientIp } from "@/lib/auth";
-import { recordCrmActivity, syncSupportTicketToCrmEmail } from "@/lib/crm-db";
-import { createSupportTicket, getDb, getSiteConfig, lookupSupportTicket } from "@/lib/db";
+import { recordCrmActivity, upsertCustomerFromInteraction } from "@/lib/crm-db";
+import { createSupportTicket, getSiteConfig, lookupSupportTicket, replyToTicket } from "@/lib/db";
 import { sendTemplatedEmail } from "@/lib/email";
-import { ensureMongoHydrated, syncCrmSnapshotToMongo } from "@/lib/mongodb";
+import { ensureMongoHydrated, syncCrmSnapshotToMongo, syncSupportTicketToMongo } from "@/lib/mongodb";
 
 const TicketSchema = z.object({
   requesterName: z.string().trim().min(2).max(120),
@@ -13,6 +13,13 @@ const TicketSchema = z.object({
   priority: z.enum(["Low", "Medium", "High", "Urgent"]).default("Medium"),
   subject: z.string().trim().min(3).max(180),
   messageText: z.string().trim().min(5).max(5000),
+});
+
+const ClientTicketReplySchema = z.object({
+  ticketNumber: z.string().trim().min(4).max(40),
+  email: z.string().trim().email().max(160),
+  token: z.string().trim().min(8).max(128),
+  messageText: z.string().trim().min(2, "Reply message is required.").max(5000),
 });
 
 export async function POST(req: Request) {
@@ -32,25 +39,29 @@ export async function POST(req: Request) {
 
   await ensureMongoHydrated();
   const created = createSupportTicket(parsed.data);
+
+  // Record customer & activity in CRM 360 without mixing support tickets into Live Mail inbox
   try {
-    const tktRow = getDb().prepare("SELECT * FROM support_tickets WHERE id = ?").get(created.id) as
-      | Parameters<typeof syncSupportTicketToCrmEmail>[0]
-      | undefined;
-    if (tktRow) {
-      const synced = syncSupportTicketToCrmEmail(tktRow, parsed.data.messageText);
-      recordCrmActivity({
-        customerId: synced.customerId,
-        emailId: synced.emailId,
-        actorEmail: parsed.data.requesterEmail.toLowerCase(),
-        activityType: "SUPPORT_TICKET_CREATED",
-        title: `Opened support ticket ${created.ticketNumber}`,
-        detail: `${parsed.data.subject} (${parsed.data.category})`,
-        createdAt: created.createdAt,
-      });
-    }
+    const customerId = upsertCustomerFromInteraction({
+      email: parsed.data.requesterEmail.toLowerCase(),
+      fullName: parsed.data.requesterName,
+      clientType: "Support Client",
+      subject: `[${created.ticketNumber}] ${parsed.data.subject}`,
+      details: parsed.data.messageText,
+      interactionAt: created.createdAt,
+    });
+    recordCrmActivity({
+      customerId: customerId || null,
+      actorEmail: parsed.data.requesterEmail.toLowerCase(),
+      activityType: "SUPPORT_TICKET_CREATED",
+      title: `Opened support ticket ${created.ticketNumber}`,
+      detail: `${parsed.data.subject} (${parsed.data.category})`,
+      createdAt: created.createdAt,
+    });
   } catch {
     // non-blocking CRM projection
   }
+
   const cfg = getSiteConfig();
   await sendTemplatedEmail("ticket_confirmation", parsed.data.requesterEmail, {
     requesterName: parsed.data.requesterName,
@@ -73,6 +84,7 @@ export async function POST(req: Request) {
     { replyTo: parsed.data.requesterEmail }
   );
 
+  await syncSupportTicketToMongo(created.id);
   await syncCrmSnapshotToMongo();
 
   return NextResponse.json({ ok: true, data: created }, { status: 201 });
@@ -88,9 +100,61 @@ export async function GET(req: Request) {
     return NextResponse.json({ ok: false, error: { code: "BAD_REQUEST", message: "Missing ticket credentials." } }, { status: 400 });
   }
 
+  await ensureMongoHydrated({ forceRefresh: true });
+
   const result = lookupSupportTicket(ticketNumber.trim(), email.trim(), token.trim());
   if (!result) {
     return NextResponse.json({ ok: false, error: { code: "NOT_FOUND", message: "Ticket not found or token invalid." } }, { status: 404 });
   }
   return NextResponse.json({ ok: true, data: result });
+}
+
+export async function PATCH(req: Request) {
+  const ip = getClientIp(req);
+  if (!checkRateLimit(`tkt-reply:${ip}`, 20, 60 * 60 * 1000)) {
+    return NextResponse.json({ ok: false, error: { code: "RATE_LIMITED", message: "Too many replies." } }, { status: 429 });
+  }
+
+  const body = await req.json().catch(() => null);
+  const parsed = ClientTicketReplySchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { ok: false, error: { code: "VALIDATION_ERROR", message: parsed.error.issues[0]?.message || "Invalid reply." } },
+      { status: 400 }
+    );
+  }
+
+  await ensureMongoHydrated({ forceRefresh: true });
+  const existing = lookupSupportTicket(parsed.data.ticketNumber, parsed.data.email, parsed.data.token);
+  if (!existing) {
+    return NextResponse.json({ ok: false, error: { code: "NOT_FOUND", message: "Ticket not found or token invalid." } }, { status: 404 });
+  }
+
+  const nextStatus = existing.ticket.status === "Waiting on Client" ? "In Progress" : undefined;
+  replyToTicket(
+    existing.ticket.id,
+    "CLIENT",
+    existing.ticket.requester_name,
+    parsed.data.messageText,
+    nextStatus
+  );
+
+  const cfg = getSiteConfig();
+  await sendTemplatedEmail(
+    "ticket_admin_alert",
+    cfg.officialEmail,
+    {
+      ticketNumber: existing.ticket.ticket_number,
+      requesterName: existing.ticket.requester_name,
+      email: existing.ticket.requester_email,
+      category: existing.ticket.category,
+      subject: `Client Reply: ${existing.ticket.subject}`,
+      adminUrl: `${cfg.domain}/admin/`,
+    },
+    { replyTo: existing.ticket.requester_email }
+  );
+
+  await syncSupportTicketToMongo(existing.ticket.id);
+  const updated = lookupSupportTicket(parsed.data.ticketNumber, parsed.data.email, parsed.data.token);
+  return NextResponse.json({ ok: true, data: updated });
 }

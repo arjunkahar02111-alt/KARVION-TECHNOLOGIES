@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 declare global {
   var __karvionMongoClientPromise: Promise<MongoClient> | undefined;
   var __karvionMongoHydrated: boolean | undefined;
+  var __karvionMongoLastSyncAt: number | undefined;
   var __karvionMongoHydrationPromise: Promise<void> | undefined;
   var __karvionMongoIndexesReady: boolean | undefined;
   var __karvionMongoRetryAfter: number | undefined;
@@ -53,6 +54,10 @@ export async function getMongoDb(): Promise<Db | null> {
       mongoDb.collection("crm_emails").createIndex({ received_at: -1 }),
       mongoDb.collection("crm_activities").createIndex({ id: 1 }, { unique: true }),
       mongoDb.collection("crm_activities").createIndex({ customer_id: 1, created_at: -1 }),
+      mongoDb.collection("support_tickets").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("support_tickets").createIndex({ ticket_number: 1 }, { unique: true }),
+      mongoDb.collection("ticket_messages").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("ticket_messages").createIndex({ ticket_id: 1, created_at: 1 }),
       mongoDb.collection("email_logs").createIndex({ id: 1 }, { unique: true }),
     ]).catch(() => {
       globalThis.__karvionMongoIndexesReady = false;
@@ -88,10 +93,19 @@ export async function getMongoHealthStatus(): Promise<{
   }
 }
 
-export async function ensureMongoHydrated(): Promise<void> {
+export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }): Promise<void> {
   if (!isMongoConfigured()) return;
-  if (globalThis.__karvionMongoHydrated) return;
   if (globalThis.__karvionMongoRetryAfter && Date.now() < globalThis.__karvionMongoRetryAfter) return;
+
+  const isInitial = !globalThis.__karvionMongoHydrated;
+  const lastSyncAt = globalThis.__karvionMongoLastSyncAt || 0;
+  const ageMs = Date.now() - lastSyncAt;
+  const shouldRefresh =
+    isInitial ||
+    (Boolean(options?.forceRefresh) && ageMs > 2500) ||
+    (Boolean(process.env.VERCEL) && ageMs > 4000);
+
+  if (!shouldRefresh) return;
 
   if (!globalThis.__karvionMongoHydrationPromise) {
     globalThis.__karvionMongoHydrationPromise = (async () => {
@@ -133,7 +147,8 @@ export async function ensureMongoHydrated(): Promise<void> {
               first_contact_at = excluded.first_contact_at,
               last_interaction_at = excluded.last_interaction_at,
               total_messages = excluded.total_messages,
-              updated_at = excluded.updated_at`
+              updated_at = excluded.updated_at
+            WHERE excluded.updated_at >= customers.updated_at`
           );
           for (const c of customers) {
             upCust.run(
@@ -171,7 +186,8 @@ export async function ensureMongoHydrated(): Promise<void> {
               is_important = excluded.is_important,
               is_archived = excluded.is_archived,
               category = excluded.category,
-              updated_at = excluded.updated_at`
+              updated_at = excluded.updated_at
+            WHERE excluded.updated_at >= enquiries.updated_at`
           );
           for (const e of enquiries) {
             upEnq.run(
@@ -242,7 +258,8 @@ export async function ensureMongoHydrated(): Promise<void> {
               priority = excluded.priority,
               body_text = CASE WHEN length(excluded.body_text) > length(crm_emails.body_text) THEN excluded.body_text ELSE crm_emails.body_text END,
               body_html_safe = COALESCE(crm_emails.body_html_safe, excluded.body_html_safe),
-              updated_at = excluded.updated_at`
+              updated_at = excluded.updated_at
+            WHERE excluded.updated_at >= crm_emails.updated_at`
           );
           for (const m of emails) {
             upMail.run(
@@ -315,7 +332,11 @@ export async function ensureMongoHydrated(): Promise<void> {
           const upTkt = db.prepare(
             `INSERT INTO support_tickets (id, ticket_number, requester_name, requester_email, category, priority, status, subject, access_token_hash, created_at, updated_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-             ON CONFLICT(id) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at`
+             ON CONFLICT(id) DO UPDATE SET
+               status = excluded.status,
+               priority = excluded.priority,
+               updated_at = excluded.updated_at
+             WHERE excluded.updated_at >= support_tickets.updated_at`
           );
           for (const t of tickets) {
             upTkt.run(
@@ -355,9 +376,12 @@ export async function ensureMongoHydrated(): Promise<void> {
           throw err;
         }
 
-        // Also push any local-only SQLite rows up to MongoDB (initial backfill)
-        await syncAllSqliteCrmToMongo(mongoDb);
+        // Push any local-only SQLite rows up to MongoDB on initial cold-start backfill only
+        if (isInitial) {
+          await syncAllSqliteCrmToMongo(mongoDb);
+        }
         globalThis.__karvionMongoHydrated = true;
+        globalThis.__karvionMongoLastSyncAt = Date.now();
       } catch (err) {
         globalThis.__karvionMongoRetryAfter = Date.now() + 30000;
         console.error("MongoDB CRM hydration warning:", err instanceof Error ? err.message : "unknown error");
@@ -374,16 +398,28 @@ async function syncCollectionRows(
   mongoDb: Db,
   collectionName: string,
   rows: Array<Record<string, unknown>>,
-  keyField = "id"
+  keyFields: string | string[] = "id"
 ) {
   if (rows.length === 0) return;
-  const ops = rows.map((r) => ({
-    updateOne: {
-      filter: { [keyField]: r[keyField] },
-      update: { $set: r },
-      upsert: true,
-    },
-  }));
+  const keys = Array.isArray(keyFields) ? keyFields : [keyFields];
+  const ops = rows.map((r) => {
+    const filter: Record<string, unknown> = {};
+    for (const k of keys) filter[k] = r[k];
+    const updateDoc =
+      keys.includes("id")
+        ? { $set: r }
+        : {
+            $set: Object.fromEntries(Object.entries(r).filter(([k]) => k !== "id")),
+            $setOnInsert: { id: r.id },
+          };
+    return {
+      updateOne: {
+        filter,
+        update: updateDoc,
+        upsert: true,
+      },
+    };
+  });
   await mongoDb.collection(collectionName).bulkWrite(ops, { ordered: false });
 }
 
@@ -402,13 +438,13 @@ async function syncAllSqliteCrmToMongo(mongoDb: Db) {
   >;
 
   await Promise.all([
-    syncCollectionRows(mongoDb, "enquiries", enquiries),
+    syncCollectionRows(mongoDb, "enquiries", enquiries, "reference_code"),
     syncCollectionRows(mongoDb, "enquiry_notes", enquiryNotes),
-    syncCollectionRows(mongoDb, "customers", customers),
+    syncCollectionRows(mongoDb, "customers", customers, "email"),
     syncCollectionRows(mongoDb, "customer_notes", customerNotes),
-    syncCollectionRows(mongoDb, "crm_emails", crmEmails),
+    syncCollectionRows(mongoDb, "crm_emails", crmEmails, ["source", "external_id"]),
     syncCollectionRows(mongoDb, "crm_activities", crmActivities),
-    syncCollectionRows(mongoDb, "support_tickets", supportTickets),
+    syncCollectionRows(mongoDb, "support_tickets", supportTickets, "ticket_number"),
     syncCollectionRows(mongoDb, "ticket_messages", ticketMessages),
     syncCollectionRows(mongoDb, "email_logs", emailLogs),
   ]);
@@ -437,12 +473,40 @@ export async function syncEmailIdsToMongo(emailIds: string[]): Promise<void> {
       .all(...emailIds) as Array<Record<string, unknown>>;
 
     await Promise.all([
-      syncCollectionRows(mongoDb, "crm_emails", emailRows),
-      syncCollectionRows(mongoDb, "enquiries", enqRows),
+      syncCollectionRows(mongoDb, "crm_emails", emailRows, ["source", "external_id"]),
+      syncCollectionRows(mongoDb, "enquiries", enqRows, "reference_code"),
       syncCollectionRows(mongoDb, "crm_activities", actRows),
     ]);
   } catch (err) {
     console.error("MongoDB targeted email sync warning:", err instanceof Error ? err.message : "unknown error");
+  }
+}
+
+export async function syncSupportTicketToMongo(ticketId: string): Promise<void> {
+  if (!isMongoConfigured() || !ticketId) return;
+  if (globalThis.__karvionMongoRetryAfter && Date.now() < globalThis.__karvionMongoRetryAfter) return;
+  try {
+    const mongoDb = await getMongoDb();
+    if (!mongoDb) return;
+    const db = getDb();
+    const ticketRows = db
+      .prepare("SELECT * FROM support_tickets WHERE id = ?")
+      .all(ticketId) as Array<Record<string, unknown>>;
+    const msgRows = db
+      .prepare("SELECT * FROM ticket_messages WHERE ticket_id = ?")
+      .all(ticketId) as Array<Record<string, unknown>>;
+    const logRows = db
+      .prepare("SELECT * FROM email_logs ORDER BY created_at DESC LIMIT 25")
+      .all() as Array<Record<string, unknown>>;
+
+    await Promise.all([
+      syncCollectionRows(mongoDb, "support_tickets", ticketRows, "ticket_number"),
+      syncCollectionRows(mongoDb, "ticket_messages", msgRows),
+      syncCollectionRows(mongoDb, "email_logs", logRows),
+    ]);
+    globalThis.__karvionMongoLastSyncAt = Date.now();
+  } catch (err) {
+    console.error("MongoDB support ticket sync warning:", err instanceof Error ? err.message : "unknown error");
   }
 }
 
@@ -455,6 +519,20 @@ export async function syncCrmSnapshotToMongo(): Promise<void> {
     await syncAllSqliteCrmToMongo(mongoDb);
   } catch (err) {
     console.error("MongoDB CRM sync warning:", err instanceof Error ? err.message : "unknown error");
+  }
+}
+
+export async function deleteSupportTicketFromMongo(ticketId: string): Promise<void> {
+  if (!isMongoConfigured() || !ticketId) return;
+  try {
+    const mongoDb = await getMongoDb();
+    if (!mongoDb) return;
+    await Promise.all([
+      mongoDb.collection("support_tickets").deleteOne({ id: ticketId }),
+      mongoDb.collection("ticket_messages").deleteMany({ ticket_id: ticketId }),
+    ]);
+  } catch (err) {
+    console.error("MongoDB ticket delete sync warning:", err instanceof Error ? err.message : "unknown error");
   }
 }
 

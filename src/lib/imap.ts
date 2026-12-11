@@ -287,7 +287,7 @@ function parseImapFetchBlock(rawBuf: Buffer, singleFullRfc822 = false): InboxMai
   const items: InboxMailItem[] = [];
   const rawAscii = rawBuf.toString("latin1");
   const fetchStarts: number[] = [];
-  const startRe = /\* \d+ FETCH \(/g;
+  const startRe = /^\* \d+ FETCH \(/gm;
   let m: RegExpExecArray | null;
   while ((m = startRe.exec(rawAscii)) !== null) {
     fetchStarts.push(m.index);
@@ -301,20 +301,24 @@ function parseImapFetchBlock(rawBuf: Buffer, singleFullRfc822 = false): InboxMai
     const uid = uidMatch ? Number(uidMatch[1]) : i + 1;
     const seen = /\\Seen/i.test(segAscii.slice(0, 260));
 
-    const literals: string[] = [];
-    const litRe = /BODY\[[^\]]*\](?:<\d+>)?\s*\{(\d+)\}\r?\n/gi;
+    const literals: Array<{ tag: string; data: string }> = [];
+    const litRe = /(BODY\[[^\]]*\])(?:<\d+>)?\s*\{(\d+)\}\r?\n/gi;
     let lm: RegExpExecArray | null;
     while ((lm = litRe.exec(segAscii)) !== null) {
-      const byteLen = Number(lm[1]);
+      const byteLen = Number(lm[2]);
       const absStart = segStart + lm.index + lm[0].length;
-      literals.push(rawBuf.subarray(absStart, absStart + byteLen).toString("latin1"));
+      literals.push({
+        tag: lm[1].toLowerCase(),
+        data: rawBuf.subarray(absStart, absStart + byteLen).toString("latin1"),
+      });
       litRe.lastIndex = lm.index + lm[0].length + byteLen;
     }
 
     let headerRaw = "";
     let bodyRaw = "";
     if (singleFullRfc822 && literals.length >= 1) {
-      const fullMsg = literals[0];
+      const fullLit = literals.find((l) => l.tag === "body[]") || literals[0];
+      const fullMsg = fullLit.data;
       const split = fullMsg.match(/\r?\n\r?\n/);
       if (split && split.index !== undefined) {
         headerRaw = fullMsg.slice(0, split.index);
@@ -323,8 +327,10 @@ function parseImapFetchBlock(rawBuf: Buffer, singleFullRfc822 = false): InboxMai
         headerRaw = fullMsg;
       }
     } else {
-      headerRaw = literals[0] || "";
-      bodyRaw = literals[1] || "";
+      const hdrLit = literals.find((l) => l.tag.includes("header"));
+      const txtLit = literals.find((l) => l.tag.includes("text"));
+      headerRaw = hdrLit ? hdrLit.data : literals[0]?.data || "";
+      bodyRaw = txtLit ? txtLit.data : literals[1]?.data || "";
     }
 
     const headers = unfoldHeaders(headerRaw);
@@ -491,7 +497,7 @@ export async function fetchRecentInboxMessages(limit = 25): Promise<InboxSyncRes
       if (step === "FETCH") {
         const fetchBuf = rawAll.subarray(fetchByteStartOffset);
         const fetchText = fetchBuf.toString("latin1");
-        if (/^A3 OK /m.test(fetchText)) {
+        if (/^A3 OK [^\r\n]*\r?\n/m.test(fetchText)) {
           step = "DONE";
           socket.write("A4 LOGOUT\r\n");
           const messages = parseImapFetchBlock(fetchBuf, false);
@@ -584,7 +590,7 @@ export async function fetchFullInboxMessageByUid(uid: number): Promise<InboxMail
       if (step === "FETCH") {
         const fetchBuf = rawAll.subarray(fetchByteStartOffset);
         const fetchText = fetchBuf.toString("latin1");
-        if (/^A3 OK /m.test(fetchText)) {
+        if (/^A3 OK [^\r\n]*\r?\n/m.test(fetchText)) {
           step = "DONE";
           socket.write("A4 LOGOUT\r\n");
           const parsed = parseImapFetchBlock(fetchBuf, true);
