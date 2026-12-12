@@ -3,7 +3,7 @@ import { EnquiryForm } from "@/components/EnquiryForm";
 import { PageHeader } from "@/components/PageHeader";
 import { SERVICE_DIVISIONS } from "@/data/services";
 import { getSiteConfig } from "@/lib/db";
-import { buildMetadata, canonicalUrl } from "@/lib/seo";
+import { buildMetadata, canonicalUrl, ORGANIZATION_ID } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -49,9 +49,7 @@ export default async function ContactPage({
     name: "Contact Karvion Technologies",
     url: canonicalUrl("/contact/"),
     mainEntity: {
-      "@type": "Organization",
-      name: cfg.companyName,
-      email: cfg.officialEmail,
+      "@id": ORGANIZATION_ID,
     },
   };
 

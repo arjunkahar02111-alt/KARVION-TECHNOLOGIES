@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight, Calendar, Clock, User } from "lucide-react";
 import { NewsletterBox } from "@/components/NewsletterBox";
 import { PageHeader } from "@/components/PageHeader";
 import { getAllBlogPosts, getAllServices, getBlogPostBySlug } from "@/lib/db";
-import { buildMetadata, canonicalUrl } from "@/lib/seo";
+import { buildMetadata, canonicalUrl, ORGANIZATION_ID, SITE_URL } from "@/lib/seo";
 
 export const revalidate = 3600;
 
@@ -14,7 +14,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!post || post.status !== "Published") {
     return buildMetadata({ title: "Article Not Found", description: "", path: `/blog/${slug}/`, noindex: true });
   }
-  return buildMetadata({ title: post.seoTitle, description: post.seoDescription, path: `/blog/${post.slug}/` });
+  return buildMetadata({
+    title: post.seoTitle,
+    description: post.seoDescription,
+    path: `/blog/${post.slug}/`,
+    type: "article",
+    publishedTime: post.publishedAt,
+    modifiedTime: post.updatedAt,
+    authors: [post.authorName],
+  });
 }
 
 export default async function BlogDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -30,17 +38,12 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
     "@type": "BlogPosting",
     headline: post.title,
     description: post.seoDescription,
-    image: "https://www.karviontechnologies.in/images/karvion-og.png",
+    image: `${SITE_URL}/images/karvion-og.png`,
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
     author: { "@type": "Person", name: post.authorName },
     publisher: {
-      "@type": "Organization",
-      name: "Karvion Technologies",
-      logo: {
-        "@type": "ImageObject",
-        url: "https://www.karviontechnologies.in/images/karvion-emblem.png",
-      },
+      "@id": ORGANIZATION_ID,
     },
     mainEntityOfPage: canonicalUrl(`/blog/${post.slug}/`),
   };

@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "404 — Page Not Found | KARVION TECHNOLOGIES",
+  description: "The requested page could not be found on KARVION TECHNOLOGIES.",
+  robots: { index: false, follow: false, nocache: true },
+};
 
 export default function NotFound() {
   return (

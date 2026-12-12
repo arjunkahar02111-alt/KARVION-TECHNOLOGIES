@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { getProductBySlug } from "@/lib/db";
-import { buildMetadata, canonicalUrl } from "@/lib/seo";
+import { buildMetadata, canonicalUrl, ORGANIZATION_ID } from "@/lib/seo";
 
 export const revalidate = 3600;
 
@@ -29,7 +29,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     operatingSystem: "Web / Cloud",
     description: prod.overview,
     url: canonicalUrl(`/products/${prod.slug}/`),
-    publisher: { "@type": "Organization", name: "Karvion Technologies" },
+    publisher: { "@id": ORGANIZATION_ID },
   };
 
   return (
@@ -120,6 +120,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                     Documentation
                   </Link>
                 ) : null}
+                <Link href="/products/" className="px-4 py-2.5 rounded-full liquid-glass text-xs text-[#89AACC] hover:text-white">
+                  All Products
+                </Link>
               </div>
             </div>
           </div>

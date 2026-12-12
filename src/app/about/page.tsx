@@ -41,6 +41,9 @@ export default function AboutPage() {
               <Link href="/services/" className="px-5 py-2.5 rounded-full bg-white text-black text-xs font-semibold">
                 Explore Services
               </Link>
+              <Link href="/products/" className="px-5 py-2.5 rounded-full liquid-glass text-xs text-white hover:text-[#89AACC]">
+                View Software Products
+              </Link>
               <Link href="/company-profile/" className="px-5 py-2.5 rounded-full liquid-glass text-xs text-[#89AACC] hover:text-white">
                 Company Profile Brief
               </Link>
@@ -48,6 +51,12 @@ export default function AboutPage() {
                 Start a Conversation <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             </div>
+            <p className="text-xs text-neutral-400 pt-2">
+              Official corporate entity: <strong className="text-neutral-200">KARVION TECHNOLOGIES PVT LTD</strong> · Direct engineering contact:{" "}
+              <a href="mailto:admin@karviontechnologies.in" className="text-[#89AACC] hover:underline font-mono-tech">
+                admin@karviontechnologies.in
+              </a>
+            </p>
           </div>
 
           <div className="lg:col-span-5 space-y-6">

@@ -56,7 +56,7 @@ export default function CompanyProfilePage() {
             <div className="flex items-center gap-4">
               <img
                 src="/images/karvion-logo.png"
-                alt="Karvion Technologies Emblem"
+                alt="KARVION TECHNOLOGIES official company logo"
                 width={56}
                 height={56}
                 className="w-14 h-14 rounded-full object-cover border border-[#89AACC]/40 shrink-0"

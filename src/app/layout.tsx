@@ -4,7 +4,7 @@ import Script from "next/script";
 import "./globals.css";
 import { SiteShell } from "@/components/SiteShell";
 import { getSiteConfig } from "@/lib/db";
-import { organizationJsonLd, SITE_URL, websiteJsonLd } from "@/lib/seo";
+import { SITE_URL } from "@/lib/seo";
 
 const inter = localFont({
   src: "../fonts/inter-latin.woff2",
@@ -44,12 +44,13 @@ export function generateMetadata(): Metadata {
   return {
     metadataBase: new URL(SITE_URL),
     title: {
-      default: `${cfg.companyName} | Software Development, Cybersecurity & AI Engineering`,
+      default: "KARVION TECHNOLOGIES | Software, AI, APIs & Cybersecurity",
       template: `%s`,
     },
     description:
-      "Karvion Technologies delivers custom software development, authorized cybersecurity & penetration testing, AI engineering, API development, mobile apps, and cloud infrastructure worldwide.",
+      "KARVION TECHNOLOGIES delivers custom software development, AI solutions, REST APIs, bots, cybersecurity, and managed VPS cloud infrastructure worldwide.",
     keywords: [
+      "KARVION TECHNOLOGIES",
       "Karvion Technologies",
       "custom software development",
       "cybersecurity services",
@@ -60,17 +61,21 @@ export function generateMetadata(): Metadata {
       "Linux VPS management and DevOps",
       "mobile app development",
     ],
-    authors: [{ name: cfg.companyName, url: SITE_URL }],
-    creator: cfg.companyName,
-    publisher: cfg.companyName,
+    authors: [{ name: "KARVION TECHNOLOGIES", url: SITE_URL }],
+    creator: "KARVION TECHNOLOGIES",
+    publisher: "KARVION TECHNOLOGIES",
     category: "Technology",
     icons: {
       icon: [
-        { url: "/images/karvion-logo.png", type: "image/png" },
+        { url: "/favicon.ico", sizes: "48x48" },
+        { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
+        { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
         { url: "/favicon.svg", type: "image/svg+xml" },
       ],
-      apple: "/apple-touch-icon.png",
+      shortcut: [{ url: "/favicon.ico" }],
+      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
     },
+    manifest: "/site.webmanifest",
     alternates: {
       types: {
         "application/rss+xml": `${SITE_URL}/rss.xml`,
@@ -94,14 +99,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       className={`bg-[#0a0a0a] text-white ${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
     >
-      <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify([organizationJsonLd(), websiteJsonLd()]),
-          }}
-        />
-      </head>
       <body className="bg-[#0a0a0a] text-white antialiased overflow-x-hidden">
         {gaMeasurementId ? (
           <>

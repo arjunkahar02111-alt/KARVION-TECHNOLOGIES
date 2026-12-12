@@ -11,10 +11,14 @@ import {
 } from "@/lib/db";
 
 export const SITE_URL = "https://www.karviontechnologies.in";
+export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
 
 export function canonicalUrl(pathStr: string): string {
   const clean = pathStr.startsWith("/") ? pathStr : `/${pathStr}`;
-  const withTrailing = clean === "/" ? "/" : clean.endsWith("/") ? clean : `${clean}/`;
+  if (clean === "/") return `${SITE_URL}/`;
+  if (/\.[a-z0-9]+$/i.test(clean)) return `${SITE_URL}${clean}`;
+  const withTrailing = clean.endsWith("/") ? clean : `${clean}/`;
   return `${SITE_URL}${withTrailing}`;
 }
 
@@ -23,8 +27,20 @@ export function buildMetadata(opts: {
   description: string;
   path: string;
   noindex?: boolean;
+  type?: "website" | "article";
+  publishedTime?: string;
+  modifiedTime?: string;
+  authors?: string[];
+  image?: string;
 }): Metadata {
   const canonical = canonicalUrl(opts.path);
+  const ogImage = opts.image
+    ? opts.image.startsWith("http")
+      ? opts.image
+      : `${SITE_URL}${opts.image.startsWith("/") ? "" : "/"}${opts.image}`
+    : `${SITE_URL}/images/karvion-og.png`;
+  const ogType = opts.type || "website";
+
   return {
     title: opts.title,
     description: opts.description,
@@ -32,7 +48,7 @@ export function buildMetadata(opts: {
       canonical,
     },
     robots: opts.noindex
-      ? { index: false, follow: false }
+      ? { index: false, follow: false, nocache: true }
       : {
           index: true,
           follow: true,
@@ -42,15 +58,22 @@ export function buildMetadata(opts: {
       title: opts.title,
       description: opts.description,
       url: canonical,
-      siteName: "Karvion Technologies",
-      type: "website",
+      siteName: "KARVION TECHNOLOGIES",
+      type: ogType,
       locale: "en_US",
+      ...(ogType === "article"
+        ? {
+            ...(opts.publishedTime ? { publishedTime: opts.publishedTime } : {}),
+            ...(opts.modifiedTime ? { modifiedTime: opts.modifiedTime } : {}),
+            ...(opts.authors && opts.authors.length > 0 ? { authors: opts.authors } : {}),
+          }
+        : {}),
       images: [
         {
-          url: `${SITE_URL}/images/karvion-og.png`,
+          url: ogImage,
           width: 1200,
           height: 630,
-          alt: "Karvion Technologies — Software, AI, APIs, Bots, VPS & Cybersecurity",
+          alt: "KARVION TECHNOLOGIES — Software, AI, APIs, Bots, VPS & Cybersecurity",
         },
       ],
     },
@@ -58,7 +81,7 @@ export function buildMetadata(opts: {
       card: "summary_large_image",
       title: opts.title,
       description: opts.description,
-      images: [`${SITE_URL}/images/karvion-og.png`],
+      images: [ogImage],
     },
   };
 }
@@ -69,10 +92,21 @@ export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: cfg.companyName,
-    legalName: "Karvion Technologies Pvt Ltd",
-    url: SITE_URL,
-    logo: `${SITE_URL}/images/karvion-og.png`,
+    "@id": ORGANIZATION_ID,
+    name: "KARVION TECHNOLOGIES",
+    alternateName: cfg.companyName,
+    legalName: "KARVION TECHNOLOGIES PVT LTD",
+    url: `${SITE_URL}/`,
+    logo: {
+      "@type": "ImageObject",
+      "@id": `${SITE_URL}/#logo`,
+      url: `${SITE_URL}/images/karvion-emblem.png`,
+      contentUrl: `${SITE_URL}/images/karvion-emblem.png`,
+      width: 512,
+      height: 512,
+      caption: "KARVION TECHNOLOGIES official company logo",
+    },
+    image: `${SITE_URL}/images/karvion-emblem.png`,
     email: cfg.officialEmail,
     description: cfg.tagline,
     areaServed: "Worldwide",
@@ -115,8 +149,11 @@ export function websiteJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "Karvion Technologies",
-    url: SITE_URL,
+    "@id": WEBSITE_ID,
+    name: "KARVION TECHNOLOGIES",
+    alternateName: "KARVION",
+    url: `${SITE_URL}/`,
+    publisher: { "@id": ORGANIZATION_ID },
     potentialAction: {
       "@type": "SearchAction",
       target: `${SITE_URL}/faq/?q={search_term_string}`,
@@ -142,11 +179,10 @@ export function serviceJsonLd(opts: { name: string; description: string; path: s
   return {
     "@context": "https://schema.org",
     "@type": "Service",
+    name: opts.name,
     serviceType: opts.name,
     provider: {
-      "@type": "Organization",
-      name: "Karvion Technologies",
-      url: SITE_URL,
+      "@id": ORGANIZATION_ID,
     },
     areaServed: ["India", "United States", "United Kingdom", "Canada", "Australia", "Worldwide"],
     description: opts.description,
@@ -162,9 +198,7 @@ export function personJsonLd() {
     url: FOUNDER_PROFILE.website,
     jobTitle: FOUNDER_PROFILE.role,
     worksFor: {
-      "@type": "Organization",
-      name: "Karvion Technologies",
-      url: SITE_URL,
+      "@id": ORGANIZATION_ID,
     },
     sameAs: [
       FOUNDER_PROFILE.socials.portfolio,
@@ -191,17 +225,10 @@ export function techArticleJsonLd(opts: {
         : `${SITE_URL}${opts.imageUrl.startsWith("/") ? "" : "/"}${opts.imageUrl}`
       : `${SITE_URL}/images/karvion-og.png`,
     author: {
-      "@type": "Organization",
-      name: "Karvion Technologies",
-      url: SITE_URL,
+      "@id": ORGANIZATION_ID,
     },
     publisher: {
-      "@type": "Organization",
-      name: "Karvion Technologies",
-      logo: {
-        "@type": "ImageObject",
-        url: `${SITE_URL}/images/karvion-emblem.png`,
-      },
+      "@id": ORGANIZATION_ID,
     },
     mainEntityOfPage: canonicalUrl(opts.path),
   };

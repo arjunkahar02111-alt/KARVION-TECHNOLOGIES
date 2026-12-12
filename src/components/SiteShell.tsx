@@ -203,7 +203,7 @@ export function SiteShell({
               <span className="w-8 h-8 rounded-full p-[1px] bg-gradient-to-tr from-[#4e85bf]/80 via-[#06b6d4]/70 to-[#89aacc]/80 flex items-center justify-center shadow-[0_0_12px_rgba(56,189,248,0.3)]">
                 <img
                   src="/images/karvion-logo-xs.webp"
-                  alt="Karvion Technologies"
+                  alt="KARVION TECHNOLOGIES official company logo"
                   width={32}
                   height={32}
                   decoding="async"
@@ -377,7 +377,7 @@ export function SiteShell({
                   <span className="w-10 h-10 rounded-full p-[1px] bg-gradient-to-tr from-[#4e85bf]/80 via-[#06b6d4]/70 to-[#89aacc]/80 flex items-center justify-center shadow-[0_0_14px_rgba(56,189,248,0.28)] shrink-0">
                     <img
                       src="/images/karvion-logo-sm.webp"
-                      alt="Karvion Technologies"
+                      alt="KARVION TECHNOLOGIES official company logo"
                       width={40}
                       height={40}
                       loading="lazy"

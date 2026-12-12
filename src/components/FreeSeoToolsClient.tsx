@@ -15,7 +15,7 @@ export function FreeSeoToolsClient() {
     "Build resilient web applications, REST APIs, AI assistants, and authorized security posture with Karvion Technologies."
   );
   const [canonical, setCanonical] = useState("https://www.karviontechnologies.in/");
-  const [ogImg, setOgImg] = useState("https://www.karviontechnologies.in/favicon.svg");
+  const [ogImg, setOgImg] = useState("https://www.karviontechnologies.in/images/karvion-og.png");
 
   // Robots.txt
   const [sitemapUrl, setSitemapUrl] = useState("https://www.karviontechnologies.in/sitemap.xml");

@@ -233,6 +233,20 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
             )}
           </div>
         )}
+
+        <div className="liquid-glass rounded-2xl p-5 border border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <Link href="/services/" className="text-[#89AACC] hover:underline">
+            ← Explore All 14 Service Divisions
+          </Link>
+          <div className="flex flex-wrap gap-4">
+            <Link href="/projects/" className="text-neutral-300 hover:text-white">
+              Engineering Case Studies →
+            </Link>
+            <Link href="/products/" className="text-neutral-300 hover:text-white">
+              Software Platforms →
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );

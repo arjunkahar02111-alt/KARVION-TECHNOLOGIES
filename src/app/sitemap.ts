@@ -4,8 +4,9 @@ import { canonicalUrl } from "@/lib/seo";
 
 export const revalidate = 3600;
 
+const CATALOG_LAST_MODIFIED = new Date("2026-12-12T00:00:00.000Z");
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
   const staticPaths = [
     "/",
     "/about/",
@@ -50,7 +51,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const entries: MetadataRoute.Sitemap = staticPaths.map((p) => ({
     url: canonicalUrl(p),
-    lastModified: now,
+    lastModified: CATALOG_LAST_MODIFIED,
     changeFrequency: p === "/" ? "weekly" : "monthly",
     priority: p === "/" ? 1.0 : p.startsWith("/services") ? 0.9 : 0.7,
   }));
@@ -58,7 +59,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   for (const s of getAllServices()) {
     entries.push({
       url: canonicalUrl(`/services/${s.slug}/`),
-      lastModified: now,
+      lastModified: CATALOG_LAST_MODIFIED,
       changeFrequency: "monthly",
       priority: 0.9,
     });
@@ -66,7 +67,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   for (const prod of getAllProducts()) {
     entries.push({
       url: canonicalUrl(`/products/${prod.slug}/`),
-      lastModified: now,
+      lastModified: CATALOG_LAST_MODIFIED,
       changeFrequency: "monthly",
       priority: 0.8,
     });
@@ -74,7 +75,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   for (const proj of getAllProjects()) {
     entries.push({
       url: canonicalUrl(`/projects/${proj.slug}/`),
-      lastModified: now,
+      lastModified: CATALOG_LAST_MODIFIED,
       changeFrequency: "monthly",
       priority: 0.75,
     });

@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { VpsOperationsShowcase } from "@/components/VpsOperationsShowcase";
 import { getAllProjects } from "@/lib/db";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, serviceJsonLd } from "@/lib/seo";
 
 export const revalidate = 3600;
 
@@ -19,6 +19,19 @@ export default function VpsCloudPage() {
 
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            serviceJsonLd({
+              name: "Managed Linux VPS Hosting & Cloud Operations",
+              description:
+                "Custom NVMe Linux VPS provisioning, automated OS & security patching, Docker isolation, Nginx TLS, and encrypted off-site backups.",
+              path: "/vps-cloud/",
+            })
+          ),
+        }}
+      />
       <PageHeader
         eyebrow="// VPS SELLING, MANAGEMENT & DEVOPS"
         title="VPS selling &"

@@ -1,14 +1,14 @@
 import { HomeClient } from "@/components/HomeClient";
 import { SERVICE_DIVISIONS } from "@/data/services";
 import { getAllBlogPosts, getAllProducts, getAllProjects, getSiteConfig } from "@/lib/db";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 
 export const revalidate = 3600;
 
 export const metadata = buildMetadata({
-  title: "Karvion Technologies | Software, AI, Bots, VPS & Security",
+  title: "KARVION TECHNOLOGIES | Software, AI, APIs & Cybersecurity",
   description:
-    "Custom software, REST APIs, Telegram & Discord bots, AI systems, cybersecurity, VPS selling & management, and third-party commerce built worldwide.",
+    "KARVION TECHNOLOGIES delivers custom software development, AI solutions, REST APIs, bots, cybersecurity, and managed VPS cloud infrastructure worldwide.",
   path: "/",
 });
 
@@ -19,12 +19,20 @@ export default function HomePage() {
   const config = getSiteConfig();
 
   return (
-    <HomeClient
-      divisions={SERVICE_DIVISIONS}
-      products={products}
-      projects={projects}
-      posts={posts}
-      officialEmail={config.officialEmail}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([organizationJsonLd(), websiteJsonLd()]),
+        }}
+      />
+      <HomeClient
+        divisions={SERVICE_DIVISIONS}
+        products={products}
+        projects={projects}
+        posts={posts}
+        officialEmail={config.officialEmail}
+      />
+    </>
   );
 }
