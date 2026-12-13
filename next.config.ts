@@ -34,12 +34,21 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
+    const adsenseScriptDomains =
+      "https://pagead2.googlesyndication.com https://*.googlesyndication.com https://www.googletagservices.com https://adservice.google.com https://*.adtrafficquality.google";
+    const adsenseConnectDomains =
+      "https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://csi.gstatic.com";
+    const adsenseImgDomains =
+      "https://*.googlesyndication.com https://*.doubleclick.net https://*.googleusercontent.com https://*.gstatic.com https://*.google.com https://*.adtrafficquality.google";
+    const adsenseFrameDomains =
+      "https://*.doubleclick.net https://*.googlesyndication.com https://*.adtrafficquality.google https://www.google.com";
+
     const scriptSrc = gaEnabled
-      ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com"
-      : "script-src 'self' 'unsafe-inline' 'unsafe-eval'";
+      ? `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com ${adsenseScriptDomains}`
+      : `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${adsenseScriptDomains}`;
     const connectSrc = gaEnabled
-      ? "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com"
-      : "connect-src 'self'";
+      ? `connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com ${adsenseConnectDomains}`
+      : `connect-src 'self' ${adsenseConnectDomains}`;
 
     return [
       {
@@ -71,7 +80,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Content-Security-Policy",
-            value: `default-src 'self'; ${scriptSrc}; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://images.unsplash.com; media-src 'self' https://d8j0ntlcm91z4.cloudfront.net; ${connectSrc}; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;`,
+            value: `default-src 'self'; ${scriptSrc}; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://images.unsplash.com ${adsenseImgDomains}; media-src 'self' https://d8j0ntlcm91z4.cloudfront.net; frame-src 'self' ${adsenseFrameDomains}; ${connectSrc}; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;`,
           },
         ],
       },

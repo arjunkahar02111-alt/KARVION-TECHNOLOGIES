@@ -99,6 +99,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       className={`bg-[#0a0a0a] text-white ${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9744017436012154"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="bg-[#0a0a0a] text-white antialiased overflow-x-hidden">
         {gaMeasurementId ? (
           <>
