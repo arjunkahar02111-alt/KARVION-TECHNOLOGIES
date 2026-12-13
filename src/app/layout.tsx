@@ -100,6 +100,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`bg-[#0a0a0a] text-white ${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
     >
       <head>
+        <meta name="google-adsense-account" content="ca-pub-9744017436012154" />
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9744017436012154"
