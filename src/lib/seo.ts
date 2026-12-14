@@ -27,6 +27,8 @@ export function buildMetadata(opts: {
   description: string;
   path: string;
   noindex?: boolean;
+  follow?: boolean;
+  omitCanonical?: boolean;
   type?: "website" | "article";
   publishedTime?: string;
   modifiedTime?: string;
@@ -40,15 +42,28 @@ export function buildMetadata(opts: {
       : `${SITE_URL}${opts.image.startsWith("/") ? "" : "/"}${opts.image}`
     : `${SITE_URL}/images/karvion-og.png`;
   const ogType = opts.type || "website";
+  const shouldFollow = opts.follow ?? !opts.noindex;
 
   return {
     title: opts.title,
     description: opts.description,
-    alternates: {
-      canonical,
-    },
+    ...(opts.omitCanonical
+      ? {}
+      : {
+          alternates: {
+            canonical,
+          },
+        }),
     robots: opts.noindex
-      ? { index: false, follow: false, nocache: true }
+      ? {
+          index: false,
+          follow: shouldFollow,
+          ...(shouldFollow ? {} : { nocache: true }),
+          googleBot: {
+            index: false,
+            follow: shouldFollow,
+          },
+        }
       : {
           index: true,
           follow: true,
@@ -86,11 +101,10 @@ export function buildMetadata(opts: {
   };
 }
 
-export function organizationJsonLd() {
+export function organizationNode() {
   const cfg = getSiteConfig();
   const sameAs = Object.values(cfg.socialLinks).filter((v) => v && v.startsWith("http"));
   return {
-    "@context": "https://schema.org",
     "@type": "Organization",
     "@id": ORGANIZATION_ID,
     name: "KARVION TECHNOLOGIES",
@@ -145,9 +159,15 @@ export function organizationJsonLd() {
   };
 }
 
-export function websiteJsonLd() {
+export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
+    ...organizationNode(),
+  };
+}
+
+export function websiteNode() {
+  return {
     "@type": "WebSite",
     "@id": WEBSITE_ID,
     name: "KARVION TECHNOLOGIES",
@@ -156,15 +176,42 @@ export function websiteJsonLd() {
     publisher: { "@id": ORGANIZATION_ID },
     potentialAction: {
       "@type": "SearchAction",
-      target: `${SITE_URL}/faq/?q={search_term_string}`,
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${SITE_URL}/faq/?q={search_term_string}`,
+      },
       "query-input": "required name=search_term_string",
     },
   };
 }
 
-export function breadcrumbJsonLd(items: Array<{ name: string; path: string }>) {
+export function websiteJsonLd() {
   return {
     "@context": "https://schema.org",
+    ...websiteNode(),
+  };
+}
+
+export function webPageNode(opts: { name: string; description: string; path: string }) {
+  const pageUrl = canonicalUrl(opts.path);
+  return {
+    "@type": "WebPage",
+    "@id": `${pageUrl}#webpage`,
+    url: pageUrl,
+    name: opts.name,
+    description: opts.description,
+    isPartOf: { "@id": WEBSITE_ID },
+    about: { "@id": ORGANIZATION_ID },
+    primaryImageOfPage: {
+      "@type": "ImageObject",
+      url: `${SITE_URL}/images/karvion-og.png`,
+    },
+    inLanguage: "en-US",
+  };
+}
+
+export function breadcrumbNode(items: Array<{ name: string; path: string }>) {
+  return {
     "@type": "BreadcrumbList",
     itemListElement: items.map((item, i) => ({
       "@type": "ListItem",
@@ -172,6 +219,33 @@ export function breadcrumbJsonLd(items: Array<{ name: string; path: string }>) {
       name: item.name,
       item: canonicalUrl(item.path),
     })),
+  };
+}
+
+export function breadcrumbJsonLd(items: Array<{ name: string; path: string }>) {
+  return {
+    "@context": "https://schema.org",
+    ...breadcrumbNode(items),
+  };
+}
+
+export function pageGraphJsonLd(opts: {
+  name: string;
+  description: string;
+  path: string;
+  breadcrumbs?: Array<{ name: string; path: string }>;
+}) {
+  const graph: Array<Record<string, unknown>> = [
+    organizationNode(),
+    websiteNode(),
+    webPageNode({ name: opts.name, description: opts.description, path: opts.path }),
+  ];
+  if (opts.breadcrumbs && opts.breadcrumbs.length > 0) {
+    graph.push(breadcrumbNode(opts.breadcrumbs));
+  }
+  return {
+    "@context": "https://schema.org",
+    "@graph": graph,
   };
 }
 

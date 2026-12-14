@@ -1,10 +1,22 @@
 import type { MetadataRoute } from "next";
-import { getAllBlogPosts, getAllProducts, getAllProjects, getAllServices } from "@/lib/db";
+import {
+  getAllBlogPosts,
+  getAllProducts,
+  getAllProjects,
+  getAllServices,
+  getCatalogUpdatedAtMap,
+} from "@/lib/db";
 import { canonicalUrl } from "@/lib/seo";
 
 export const revalidate = 3600;
 
-const CATALOG_LAST_MODIFIED = new Date("2026-12-12T00:00:00.000Z");
+const CATALOG_LAST_MODIFIED = new Date("2026-12-14T00:00:00.000Z");
+
+function resolveLastMod(iso?: string): Date {
+  if (!iso) return CATALOG_LAST_MODIFIED;
+  const parsed = new Date(iso);
+  return Number.isNaN(parsed.getTime()) ? CATALOG_LAST_MODIFIED : parsed;
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPaths = [
@@ -49,41 +61,58 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/service-agreement/",
   ];
 
-  const entries: MetadataRoute.Sitemap = staticPaths.map((p) => ({
-    url: canonicalUrl(p),
-    lastModified: CATALOG_LAST_MODIFIED,
-    changeFrequency: p === "/" ? "weekly" : "monthly",
-    priority: p === "/" ? 1.0 : p.startsWith("/services") ? 0.9 : 0.7,
-  }));
+  const entries: MetadataRoute.Sitemap = [];
+  const seen = new Set<string>();
+  const pushUnique = (entry: MetadataRoute.Sitemap[number]) => {
+    if (seen.has(entry.url)) return;
+    seen.add(entry.url);
+    entries.push(entry);
+  };
 
-  for (const s of getAllServices()) {
-    entries.push({
-      url: canonicalUrl(`/services/${s.slug}/`),
+  for (const p of staticPaths) {
+    pushUnique({
+      url: canonicalUrl(p),
       lastModified: CATALOG_LAST_MODIFIED,
+      changeFrequency: p === "/" ? "weekly" : "monthly",
+      priority: p === "/" ? 1.0 : p.startsWith("/services") ? 0.9 : 0.7,
+    });
+  }
+
+  const serviceUpdated = getCatalogUpdatedAtMap("services");
+  for (const s of getAllServices()) {
+    pushUnique({
+      url: canonicalUrl(`/services/${s.slug}/`),
+      lastModified: resolveLastMod(serviceUpdated.get(s.slug)),
       changeFrequency: "monthly",
       priority: 0.9,
     });
   }
+
+  const productUpdated = getCatalogUpdatedAtMap("products");
   for (const prod of getAllProducts()) {
-    entries.push({
+    pushUnique({
       url: canonicalUrl(`/products/${prod.slug}/`),
-      lastModified: CATALOG_LAST_MODIFIED,
+      lastModified: resolveLastMod(productUpdated.get(prod.slug)),
       changeFrequency: "monthly",
       priority: 0.8,
     });
   }
+
+  const projectUpdated = getCatalogUpdatedAtMap("projects");
   for (const proj of getAllProjects()) {
-    entries.push({
+    pushUnique({
       url: canonicalUrl(`/projects/${proj.slug}/`),
-      lastModified: CATALOG_LAST_MODIFIED,
+      lastModified: resolveLastMod(projectUpdated.get(proj.slug)),
       changeFrequency: "monthly",
       priority: 0.75,
     });
   }
+
+  const blogUpdated = getCatalogUpdatedAtMap("blog_posts");
   for (const post of getAllBlogPosts()) {
-    entries.push({
+    pushUnique({
       url: canonicalUrl(`/blog/${post.slug}/`),
-      lastModified: new Date(post.updatedAt || post.publishedAt),
+      lastModified: resolveLastMod(post.updatedAt || blogUpdated.get(post.slug) || post.publishedAt),
       changeFrequency: "monthly",
       priority: 0.8,
     });

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Calendar, Clock, User } from "lucide-react";
 import { NewsletterBox } from "@/components/NewsletterBox";
 import { PageHeader } from "@/components/PageHeader";
+import { FOUNDER_PROFILE } from "@/data/company";
 import { getAllBlogPosts, getAllServices, getBlogPostBySlug } from "@/lib/db";
 import { buildMetadata, canonicalUrl, ORGANIZATION_ID, SITE_URL } from "@/lib/seo";
 
@@ -33,6 +34,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
   const relatedServices = getAllServices().filter((s) => post.relatedServiceSlugs.includes(s.slug));
   const relatedPosts = getAllBlogPosts().filter((p) => p.slug !== post.slug).slice(0, 3);
 
+  const isOrgAuthor = /karvion|team/i.test(post.authorName);
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -40,8 +42,13 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
     description: post.seoDescription,
     image: `${SITE_URL}/images/karvion-og.png`,
     datePublished: post.publishedAt,
-    dateModified: post.updatedAt,
-    author: { "@type": "Person", name: post.authorName },
+    dateModified: post.updatedAt || post.publishedAt,
+    articleSection: post.category,
+    keywords: post.tags.join(", "),
+    inLanguage: "en-US",
+    author: isOrgAuthor
+      ? { "@type": "Organization", name: post.authorName, url: canonicalUrl("/about/") }
+      : { "@type": "Person", name: post.authorName, url: FOUNDER_PROFILE.website },
     publisher: {
       "@id": ORGANIZATION_ID,
     },

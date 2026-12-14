@@ -750,6 +750,25 @@ export function updateSiteConfig(next: Partial<SiteConfig>): SiteConfig {
 }
 
 // --- Services ---
+export function getCatalogUpdatedAtMap(
+  table: "services" | "products" | "projects" | "blog_posts"
+): Map<string, string> {
+  const map = new Map<string, string>();
+  try {
+    const db = getDb();
+    const rows = db.prepare(`SELECT slug, updated_at FROM ${table}`).all() as Array<{
+      slug: string;
+      updated_at: string;
+    }>;
+    for (const r of rows) {
+      if (r.slug && r.updated_at) map.set(r.slug, r.updated_at);
+    }
+  } catch {
+    // fallback if DB unavailable during build edge cases
+  }
+  return map;
+}
+
 export function getAllServices(includeUnpublished = false): ServiceItem[] {
   const db = getDb();
   const rows = (

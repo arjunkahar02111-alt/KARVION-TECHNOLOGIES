@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Rss } from "lucide-react";
 import { NewsletterBox } from "@/components/NewsletterBox";
@@ -8,12 +9,26 @@ import { buildMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = buildMetadata({
-  title: "Blog & Engineering Insights | Karvion Technologies",
-  description:
-    "Original technical guides, cybersecurity tutorials, AI engineering notes, and DevOps architectures from Karvion Technologies.",
-  path: "/blog/",
-});
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string; q?: string; subscribed?: string; unsubscribed?: string }>;
+}): Promise<Metadata> {
+  const sp = await searchParams;
+  const hasFilterOrState =
+    typeof sp.q === "string" ||
+    typeof sp.category === "string" ||
+    typeof sp.subscribed === "string" ||
+    typeof sp.unsubscribed === "string";
+
+  return buildMetadata({
+    title: "Blog & Engineering Insights | Karvion Technologies",
+    description:
+      "Original technical guides, cybersecurity tutorials, AI engineering notes, and DevOps architectures from Karvion Technologies.",
+    path: "/blog/",
+    ...(hasFilterOrState ? { noindex: true, follow: true, omitCanonical: true } : {}),
+  });
+}
 
 export default async function BlogPage({
   searchParams,
@@ -76,12 +91,26 @@ export default async function BlogPage({
               </Link>
             ))}
           </div>
-          <a
-            href="/rss.xml"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs font-mono-tech text-[#89AACC] hover:text-white shrink-0"
-          >
-            <Rss className="w-3.5 h-3.5" /> RSS Feed
-          </a>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Link
+              href="/guides/"
+              className="inline-flex items-center px-3.5 py-1.5 rounded-full liquid-glass text-xs text-neutral-300 hover:text-white"
+            >
+              Guides
+            </Link>
+            <Link
+              href="/insights/"
+              className="inline-flex items-center px-3.5 py-1.5 rounded-full liquid-glass text-xs text-neutral-300 hover:text-white"
+            >
+              Insights
+            </Link>
+            <a
+              href="/rss.xml"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs font-mono-tech text-[#89AACC] hover:text-white"
+            >
+              <Rss className="w-3.5 h-3.5" /> RSS Feed
+            </a>
+          </div>
         </div>
 
         {posts.length === 0 ? (

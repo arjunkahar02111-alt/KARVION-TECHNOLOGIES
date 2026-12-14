@@ -423,8 +423,13 @@ export function SiteShell({
                 <ul className="space-y-2.5 text-xs text-neutral-400">
                   <li><Link href="/about/" className="hover:text-white transition-colors">About Us</Link></li>
                   <li><Link href="/mission-vision/" className="hover:text-white transition-colors">Our Mission &amp; Vision</Link></li>
+                  <li><Link href="/why-choose-us/" className="hover:text-white transition-colors">Why Choose Us</Link></li>
+                  <li><Link href="/how-we-work/" className="hover:text-white transition-colors">How We Work</Link></li>
+                  <li><Link href="/industries/" className="hover:text-white transition-colors">Industries</Link></li>
+                  <li><Link href="/technologies/" className="hover:text-white transition-colors">Technologies</Link></li>
                   <li><Link href="/projects/" className="hover:text-white transition-colors">Our Projects</Link></li>
                   <li><Link href="/case-studies/" className="hover:text-white transition-colors">Case Studies</Link></li>
+                  <li><Link href="/pricing/" className="hover:text-white transition-colors">Pricing &amp; Models</Link></li>
                   <li><Link href="/careers/" className="hover:text-white transition-colors">Careers</Link></li>
                   <li><Link href="/partnerships/" className="hover:text-white transition-colors">Partnerships</Link></li>
                   <li><Link href="/contact/" className="hover:text-white transition-colors">Contact Us</Link></li>
@@ -453,6 +458,11 @@ export function SiteShell({
                   <li><Link href="/free-tools/" className="hover:text-white transition-colors">Free Dev Tools</Link></li>
                   <li><Link href="/free-seo-tools/" className="hover:text-white transition-colors">Free SEO Tools</Link></li>
                   <li><Link href="/resources/" className="hover:text-white transition-colors">Code Templates</Link></li>
+                  <li><Link href="/docs/" className="hover:text-white transition-colors">Documentation</Link></li>
+                  <li><Link href="/guides/" className="hover:text-white transition-colors">Technical Guides</Link></li>
+                  <li><Link href="/insights/" className="hover:text-white transition-colors">Insights &amp; Research</Link></li>
+                  <li><Link href="/knowledge-base/" className="hover:text-white transition-colors">Knowledge Base</Link></li>
+                  <li><Link href="/glossary/" className="hover:text-white transition-colors">Glossary</Link></li>
                   <li><Link href="/security-center/" className="hover:text-white transition-colors">Security Center</Link></li>
                   <li><Link href="/project-planner/" className="hover:text-white transition-colors">Project Planner</Link></li>
                   <li><Link href="/project-estimator/" className="hover:text-white transition-colors">Cost Estimator</Link></li>

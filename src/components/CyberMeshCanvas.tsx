@@ -6,31 +6,51 @@ export type CanvasThemeId = "cyber-mesh" | "quantum-matrix" | "cobalt-wave" | "s
 
 const THEME_PALETTES: Record<
   CanvasThemeId,
-  { node: string; line: string; packet: string; cursor: string }
+  {
+    node: string;
+    line: string;
+    gridDot: string;
+    gridHighlight: string;
+    glowA: string;
+    glowB: string;
+    pulse: string;
+  }
 > = {
   "cyber-mesh": {
-    node: "rgba(137, 170, 204, 0.78)",
-    line: "rgba(137, 170, 204, 0.20)",
-    packet: "#a8d8ff",
-    cursor: "rgba(137, 170, 204, 0.42)",
+    node: "rgba(168, 198, 229, 0.55)",
+    line: "rgba(137, 170, 204, 0.14)",
+    gridDot: "rgba(255, 255, 255, 0.055)",
+    gridHighlight: "rgba(137, 170, 204, 0.34)",
+    glowA: "rgba(137, 170, 204, 0.11)",
+    glowB: "rgba(78, 133, 191, 0.08)",
+    pulse: "rgba(186, 220, 255, 0.85)",
   },
   "quantum-matrix": {
-    node: "rgba(52, 211, 153, 0.78)",
-    line: "rgba(52, 211, 153, 0.18)",
-    packet: "#6ee7b7",
-    cursor: "rgba(52, 211, 153, 0.40)",
+    node: "rgba(110, 231, 183, 0.52)",
+    line: "rgba(52, 211, 153, 0.13)",
+    gridDot: "rgba(255, 255, 255, 0.05)",
+    gridHighlight: "rgba(52, 211, 153, 0.32)",
+    glowA: "rgba(52, 211, 153, 0.10)",
+    glowB: "rgba(16, 185, 129, 0.07)",
+    pulse: "rgba(167, 243, 208, 0.85)",
   },
   "cobalt-wave": {
-    node: "rgba(129, 140, 248, 0.80)",
-    line: "rgba(96, 165, 250, 0.22)",
-    packet: "#93c5fd",
-    cursor: "rgba(129, 140, 248, 0.44)",
+    node: "rgba(147, 197, 253, 0.55)",
+    line: "rgba(129, 140, 248, 0.14)",
+    gridDot: "rgba(255, 255, 255, 0.055)",
+    gridHighlight: "rgba(129, 140, 248, 0.34)",
+    glowA: "rgba(129, 140, 248, 0.11)",
+    glowB: "rgba(59, 130, 246, 0.08)",
+    pulse: "rgba(191, 219, 254, 0.85)",
   },
   "solar-obsidian": {
-    node: "rgba(251, 191, 36, 0.75)",
-    line: "rgba(137, 170, 204, 0.22)",
-    packet: "#fde68a",
-    cursor: "rgba(251, 191, 36, 0.36)",
+    node: "rgba(253, 230, 138, 0.50)",
+    line: "rgba(251, 191, 36, 0.13)",
+    gridDot: "rgba(255, 255, 255, 0.05)",
+    gridHighlight: "rgba(251, 191, 36, 0.30)",
+    glowA: "rgba(251, 191, 36, 0.09)",
+    glowB: "rgba(137, 170, 204, 0.07)",
+    pulse: "rgba(254, 243, 199, 0.85)",
   },
 };
 
@@ -46,46 +66,109 @@ export function CyberMeshCanvas({ theme = "cyber-mesh" }: { theme?: CanvasThemeI
     if (!ctx) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let width = (canvas.width = canvas.offsetWidth);
-    let height = (canvas.height = canvas.offsetHeight);
+    let width = canvas.offsetWidth;
+    let height = canvas.offsetHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const onResize = () => {
+    const resizeCanvas = () => {
       if (!canvas) return;
-      width = canvas.width = canvas.offsetWidth;
-      height = canvas.height = canvas.offsetHeight;
+      width = canvas.offsetWidth;
+      height = canvas.offsetHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
-    window.addEventListener("resize", onResize);
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
 
-    const nodeCount = Math.min(54, Math.max(26, Math.floor((width * height) / 24000)));
+    const nodeCount = Math.min(34, Math.max(18, Math.floor((width * height) / 42000)));
     const nodes = Array.from({ length: nodeCount }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.42,
-      vy: (Math.random() - 0.5) * 0.42,
-      r: Math.random() * 1.6 + 1.2,
+      vx: (Math.random() - 0.5) * 0.22,
+      vy: (Math.random() - 0.5) * 0.22,
+      r: Math.random() * 1.1 + 1.1,
     }));
 
-    const packets: Array<{ a: number; b: number; t: number; speed: number }> = [];
-    const mouse = { x: -9999, y: -9999 };
+    const pulses: Array<{ a: number; b: number; t: number; speed: number }> = [];
+    const mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999 };
 
     const onMove = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
-      mouse.x = e.clientX - rect.left;
-      mouse.y = e.clientY - rect.top;
+      mouse.tx = e.clientX - rect.left;
+      mouse.ty = e.clientY - rect.top;
+      if (mouse.x < -1000) {
+        mouse.x = mouse.tx;
+        mouse.y = mouse.ty;
+      }
     };
     const onLeave = () => {
-      mouse.x = -9999;
-      mouse.y = -9999;
+      mouse.tx = -9999;
+      mouse.ty = -9999;
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerleave", onLeave);
 
     let raf = 0;
+    let tick = 0;
 
     const drawFrame = () => {
+      tick += 0.008;
       const pal = THEME_PALETTES[themeRef.current] || THEME_PALETTES["cyber-mesh"];
       ctx.clearRect(0, 0, width, height);
 
+      if (mouse.tx > -1000) {
+        mouse.x += (mouse.tx - mouse.x) * 0.12;
+        mouse.y += (mouse.ty - mouse.y) * 0.12;
+      } else {
+        mouse.x = -9999;
+        mouse.y = -9999;
+      }
+
+      // 1. Minimalist slow-breathing ambient light fields
+      const gx1 = width * (0.28 + Math.sin(tick * 0.7) * 0.06);
+      const gy1 = height * (0.34 + Math.cos(tick * 0.5) * 0.06);
+      const g1 = ctx.createRadialGradient(gx1, gy1, 0, gx1, gy1, Math.max(width, height) * 0.48);
+      g1.addColorStop(0, pal.glowA);
+      g1.addColorStop(1, "rgba(10, 10, 10, 0)");
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, width, height);
+
+      const gx2 = width * (0.74 + Math.cos(tick * 0.6) * 0.05);
+      const gy2 = height * (0.62 + Math.sin(tick * 0.45) * 0.05);
+      const g2 = ctx.createRadialGradient(gx2, gy2, 0, gx2, gy2, Math.max(width, height) * 0.42);
+      g2.addColorStop(0, pal.glowB);
+      g2.addColorStop(1, "rgba(10, 10, 10, 0)");
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, width, height);
+
+      // 2. Crisp architectural dot matrix with subtle cursor illumination
+      const spacing = 44;
+      const cols = Math.ceil(width / spacing);
+      const rows = Math.ceil(height / spacing);
+      const offsetX = (width - (cols - 1) * spacing) / 2;
+      const offsetY = (height - (rows - 1) * spacing) / 2;
+
+      for (let r = 0; r < rows; r++) {
+        const y = offsetY + r * spacing;
+        for (let c = 0; c < cols; c++) {
+          const x = offsetX + c * spacing;
+          const dm = mouse.x > -1000 ? Math.hypot(mouse.x - x, mouse.y - y) : 9999;
+          if (dm < 170) {
+            const intensity = 1 - dm / 170;
+            ctx.fillStyle = pal.gridHighlight;
+            ctx.globalAlpha = 0.25 + intensity * 0.75;
+            ctx.fillRect(x - 0.85, y - 0.85, 1.7, 1.7);
+            ctx.globalAlpha = 1;
+          } else {
+            ctx.fillStyle = pal.gridDot;
+            ctx.fillRect(x - 0.5, y - 0.5, 1, 1);
+          }
+        }
+      }
+
+      // 3. Calm drifting geometric constellation with hairline links
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
         if (!reduceMotion) {
@@ -93,73 +176,49 @@ export function CyberMeshCanvas({ theme = "cyber-mesh" }: { theme?: CanvasThemeI
           n.y += n.vy;
           if (n.x < 0 || n.x > width) n.vx *= -1;
           if (n.y < 0 || n.y > height) n.vy *= -1;
-
-          const dxm = mouse.x - n.x;
-          const dym = mouse.y - n.y;
-          const dm = Math.hypot(dxm, dym);
-          if (dm < 170 && dm > 1) {
-            n.x += (dxm / dm) * 0.32;
-            n.y += (dym / dm) * 0.32;
-          }
         }
 
-        // Draw cursor link
-        const cm = Math.hypot(mouse.x - n.x, mouse.y - n.y);
-        if (cm < 185) {
-          ctx.beginPath();
-          ctx.strokeStyle = pal.cursor;
-          ctx.lineWidth = (1 - cm / 185) * 1.4;
-          ctx.moveTo(n.x, n.y);
-          ctx.lineTo(mouse.x, mouse.y);
-          ctx.stroke();
-        }
-
-        // Connect neighboring nodes
         for (let j = i + 1; j < nodes.length; j++) {
           const m = nodes[j];
           const dist = Math.hypot(n.x - m.x, n.y - m.y);
-          if (dist < 145) {
+          if (dist < 165) {
             ctx.beginPath();
             ctx.strokeStyle = pal.line;
-            ctx.globalAlpha = 1 - dist / 145;
-            ctx.lineWidth = 1;
+            ctx.globalAlpha = 1 - dist / 165;
+            ctx.lineWidth = 0.8;
             ctx.moveTo(n.x, n.y);
             ctx.lineTo(m.x, m.y);
             ctx.stroke();
             ctx.globalAlpha = 1;
 
-            if (!reduceMotion && packets.length < 10 && Math.random() < 0.0025) {
-              packets.push({ a: i, b: j, t: 0, speed: 0.015 + Math.random() * 0.02 });
+            if (!reduceMotion && pulses.length < 5 && Math.random() < 0.0016) {
+              pulses.push({ a: i, b: j, t: 0, speed: 0.01 + Math.random() * 0.012 });
             }
           }
         }
 
-        // Draw node
         ctx.beginPath();
         ctx.fillStyle = pal.node;
         ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Draw animated data packets traveling across edges
-      for (let pIdx = packets.length - 1; pIdx >= 0; pIdx--) {
-        const pk = packets[pIdx];
+      // 4. Minimal single-point signal pulses along active edges
+      for (let pIdx = pulses.length - 1; pIdx >= 0; pIdx--) {
+        const pk = pulses[pIdx];
         const a = nodes[pk.a];
         const b = nodes[pk.b];
         pk.t += pk.speed;
-        if (pk.t >= 1 || Math.hypot(a.x - b.x, a.y - b.y) > 170) {
-          packets.splice(pIdx, 1);
+        if (pk.t >= 1 || Math.hypot(a.x - b.x, a.y - b.y) > 180) {
+          pulses.splice(pIdx, 1);
           continue;
         }
         const px = a.x + (b.x - a.x) * pk.t;
         const py = a.y + (b.y - a.y) * pk.t;
         ctx.beginPath();
-        ctx.fillStyle = pal.packet;
-        ctx.shadowColor = pal.packet;
-        ctx.shadowBlur = 10;
-        ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+        ctx.fillStyle = pal.pulse;
+        ctx.arc(px, py, 1.75, 0, Math.PI * 2);
         ctx.fill();
-        ctx.shadowBlur = 0;
       }
 
       if (!reduceMotion) {
@@ -171,7 +230,7 @@ export function CyberMeshCanvas({ theme = "cyber-mesh" }: { theme?: CanvasThemeI
 
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("resize", onResize);
+      window.removeEventListener("resize", resizeCanvas);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerleave", onLeave);
     };
@@ -181,7 +240,7 @@ export function CyberMeshCanvas({ theme = "cyber-mesh" }: { theme?: CanvasThemeI
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="absolute inset-0 w-full h-full pointer-events-none z-[1] opacity-85"
+      className="absolute inset-0 w-full h-full pointer-events-none z-[1] opacity-90"
     />
   );
 }

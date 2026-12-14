@@ -17,7 +17,6 @@ import {
   Gamepad2,
   Globe,
   Layers,
-  MousePointer2,
   Network,
   Palette,
   Repeat,
@@ -37,7 +36,6 @@ import { LightBeamButton } from "@/components/LightBeamButton";
 import { SplitTextSlideDown, TypingHeadline } from "@/components/MotionPrimitives";
 import { NewsletterBox } from "@/components/NewsletterBox";
 import { SpotlightTiltCard } from "@/components/SpotlightTiltCard";
-import { TubesBackground } from "@/components/TubesBackground";
 import { VpsOperationsShowcase } from "@/components/VpsOperationsShowcase";
 
 const LightRays = dynamic(() => import("@/components/LightRays"), { ssr: false });
@@ -55,15 +53,7 @@ import {
   WHY_CHOOSE_POINTS,
 } from "@/data/company";
 
-type HeroThemeId = CanvasThemeId | "neon-tubes";
-
-const ATMOSPHERES: Array<{ id: HeroThemeId; label: string; gradient: string }> = [
-  {
-    id: "neon-tubes",
-    label: "Neon Tubes 3D",
-    gradient:
-      "radial-gradient(ellipse at 30% 30%, rgba(168,85,247,0.14) 0%, rgba(56,189,248,0.08) 45%, #0a0a0a 86%)",
-  },
+const ATMOSPHERES: Array<{ id: CanvasThemeId; label: string; gradient: string }> = [
   {
     id: "cyber-mesh",
     label: "Cyber Mesh",
@@ -141,8 +131,6 @@ export function HomeClient({
   const [roleIdx, setRoleIdx] = useState(0);
   const [atmoIdx, setAtmoIdx] = useState(0);
   const [divisionCategory, setDivisionCategory] = useState<DivisionCategoryId>("all");
-  const [tubeColors, setTubeColors] = useState<string[]>(["#89aacc", "#a855f7", "#34d399"]);
-  const isTubesActive = ATMOSPHERES[atmoIdx].id === "neon-tubes";
   const filteredDivisions = filterDivisions(divisions, divisionCategory);
 
   const deckProjects = projects.slice(0, 5);
@@ -219,7 +207,7 @@ export function HomeClient({
         <div className="w-full max-w-2xl pointer-events-auto space-y-2.5">
           <div className="liquid-glass rounded-3xl sm:rounded-full p-1.5 border border-white/15 bg-black/55 backdrop-blur-xl flex flex-col sm:flex-row items-center justify-between gap-1.5">
             <span className="hidden sm:inline-flex items-center gap-1.5 pl-3 pr-1 text-[10px] font-mono-tech text-neutral-400 uppercase tracking-wider shrink-0">
-              3D STAGE
+              AMBIENCE
             </span>
             <div className="grid grid-cols-2 sm:flex flex-wrap items-center w-full sm:w-auto gap-1">
               {ATMOSPHERES.map((a, idx) => (
@@ -238,30 +226,6 @@ export function HomeClient({
               ))}
             </div>
           </div>
-
-          <AnimatePresence>
-            {isTubesActive && (
-              <motion.div
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                className="flex flex-wrap items-center gap-2.5 text-[11px] font-mono-tech text-neutral-300/85 pl-2"
-              >
-                <MousePointer2 className="w-3.5 h-3.5 text-[#89AACC]" />
-                <span>Move cursor to guide 3D neon tubes · Click open hero space to shift palette</span>
-                <span className="inline-flex items-center gap-1 ml-1">
-                  {tubeColors.map((col, idx) => (
-                    <span
-                      key={`${col}-${idx}`}
-                      className="w-2.5 h-2.5 rounded-full border border-white/30 transition-colors duration-300"
-                      style={{ backgroundColor: col, boxShadow: `0 0 8px ${col}` }}
-                    />
-                  ))}
-                </span>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </div>
       </div>
 
@@ -332,26 +296,17 @@ export function HomeClient({
 
   return (
     <>
-      {/* 1. KINETIC 3D NEON TUBES & CYBER-CONSTELLATION HERO */}
+      {/* 1. CYBER-CONSTELLATION HERO */}
       <section className="relative w-full min-h-[94vh] bg-[#0a0a0a] text-white overflow-hidden flex items-center">
         <div
           className="absolute inset-0 transition-all duration-700 pointer-events-none"
           style={{ background: ATMOSPHERES[atmoIdx].gradient }}
           aria-hidden="true"
         />
-        {isTubesActive ? (
-          <TubesBackground
-            className="relative z-[6] min-h-[94vh] flex items-center pt-28 pb-16 px-6 md:px-12"
-            onPaletteChange={setTubeColors}
-          >
-            {heroContent}
-          </TubesBackground>
-        ) : (
-          <div className="relative z-[6] w-full min-h-[94vh] flex items-center pt-28 pb-16 px-6 md:px-12">
-            <CyberMeshCanvas theme={ATMOSPHERES[atmoIdx].id as CanvasThemeId} />
-            <div className="relative z-10 w-full">{heroContent}</div>
-          </div>
-        )}
+        <div className="relative z-[6] w-full min-h-[94vh] flex items-center pt-28 pb-16 px-6 md:px-12">
+          <CyberMeshCanvas theme={ATMOSPHERES[atmoIdx].id} />
+          <div className="relative z-10 w-full">{heroContent}</div>
+        </div>
         <div
           className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-[#0a0a0a] pointer-events-none z-[7]"
           aria-hidden="true"

@@ -5,7 +5,7 @@ import { COMPANY_ABOUT, FOUNDER_PROFILE } from "@/data/company";
 import { buildMetadata, personJsonLd } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "About Us | Karvion Technologies",
+  title: "About Karvion Technologies | Engineering & Security",
   description:
     "Learn about Karvion Technologies — our mission, engineering standards, security-first principles, and global software, AI, and cybersecurity capabilities.",
   path: "/about/",

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { AmbientBackdrop } from "@/components/AmbientBackdrop";
 import { SplitTextSlideDown } from "@/components/MotionPrimitives";
-import { breadcrumbJsonLd } from "@/lib/seo";
+import { pageGraphJsonLd } from "@/lib/seo";
 
 export function PageHeader({
   eyebrow,
@@ -17,13 +17,23 @@ export function PageHeader({
   description: string;
   breadcrumbs: Array<{ name: string; path: string }>;
 }) {
+  const pageTitle = accentTitle ? `${title} ${accentTitle}` : title;
+  const currentPath = breadcrumbs[breadcrumbs.length - 1]?.path || "/";
+
   return (
     <section className="relative w-full bg-[#0a0a0a] text-white pt-32 pb-14 px-6 md:px-12 border-b border-white/10 overflow-hidden">
       <AmbientBackdrop variant="subtle" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbJsonLd(breadcrumbs)),
+          __html: JSON.stringify(
+            pageGraphJsonLd({
+              name: pageTitle,
+              description,
+              path: currentPath,
+              breadcrumbs,
+            })
+          ),
         }}
       />
       <div className="relative z-10 max-w-[1200px] mx-auto">

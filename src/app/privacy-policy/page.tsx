@@ -2,7 +2,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Privacy Policy | Karvion Technologies",
+  title: "Privacy Policy & Data Protection | Karvion Technologies",
   description: "How Karvion Technologies collects, protects, and retains business enquiry, support, and newsletter information.",
   path: "/privacy-policy/",
 });

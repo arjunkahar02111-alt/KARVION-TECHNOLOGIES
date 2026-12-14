@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Careers | Karvion Technologies",
+  title: "Careers & Engineering Roles | Karvion Technologies",
   description:
     "Explore engineering, cybersecurity, and product collaboration opportunities at Karvion Technologies.",
   path: "/careers/",

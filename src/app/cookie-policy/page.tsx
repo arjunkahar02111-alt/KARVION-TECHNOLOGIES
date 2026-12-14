@@ -2,7 +2,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Cookie Policy | Karvion Technologies",
+  title: "Cookie Policy & Preferences | Karvion Technologies",
   description: "Details on essential security cookies and optional first-party analytics preferences at Karvion Technologies.",
   path: "/cookie-policy/",
 });

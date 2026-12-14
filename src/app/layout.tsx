@@ -70,6 +70,7 @@ export function generateMetadata(): Metadata {
         { url: "/favicon.ico", sizes: "48x48" },
         { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
         { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
+        { url: "/android-chrome-192x192.png", sizes: "192x192", type: "image/png" },
         { url: "/favicon.svg", type: "image/svg+xml" },
       ],
       shortcut: [{ url: "/favicon.ico" }],
