@@ -4,6 +4,7 @@ import { ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { ProjectCaseStudyInteractive } from "@/components/ProjectCaseStudyInteractive";
 import { getProjectBySlug } from "@/lib/db";
+import { ensureMongoHydrated } from "@/lib/mongodb";
 import { buildMetadata, techArticleJsonLd } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -17,6 +18,7 @@ function trimSeo(text: string, max: number): string {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  await ensureMongoHydrated();
   const proj = getProjectBySlug(slug);
   if (!proj || !proj.isPublished) {
     return buildMetadata({ title: "Project Not Found", description: "", path: `/projects/${slug}/`, noindex: true });
@@ -33,6 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ProjectDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  await ensureMongoHydrated();
   const proj = getProjectBySlug(slug);
   if (!proj || !proj.isPublished) notFound();
 

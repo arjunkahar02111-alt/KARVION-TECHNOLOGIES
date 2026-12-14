@@ -289,10 +289,14 @@ export function AdminDashboardClient() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ entity, payload, ...extra }),
     });
-    if (res.ok) {
-      setStatusMsg("Changes saved.");
+    const data = await res.json().catch(() => null);
+    if (res.ok && data?.ok !== false) {
+      setStatusMsg(data?.data?.message || "Changes saved.");
       await loadAll();
-      setTimeout(() => setStatusMsg(""), 2500);
+      setTimeout(() => setStatusMsg(""), 3500);
+    } else if (data?.error?.message) {
+      setStatusMsg(data.error.message);
+      setTimeout(() => setStatusMsg(""), 4000);
     }
   };
 
@@ -1962,13 +1966,22 @@ export function AdminDashboardClient() {
                     Scans titles, descriptions, keyword cannibalization, visuals, and Search Console/Bing verification.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => saveCms("runSeoAudit", {})}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer"
-                >
-                  <Play className="w-3.5 h-3.5" /> Run Automated SEO Audit
-                </button>
+                <div className="flex flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => saveCms("pingIndexNow", {})}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/5 border border-white/15 text-neutral-200 hover:text-white hover:border-[#89AACC]/60 font-semibold text-xs cursor-pointer"
+                  >
+                    <Send className="w-3.5 h-3.5 text-[#89AACC]" /> Ping IndexNow
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => saveCms("runSeoAudit", {})}
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer"
+                  >
+                    <Play className="w-3.5 h-3.5" /> Run Automated SEO Audit
+                  </button>
+                </div>
               </div>
 
               <div className="space-y-2">

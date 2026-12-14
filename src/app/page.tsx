@@ -1,6 +1,7 @@
 import { HomeClient } from "@/components/HomeClient";
 import { SERVICE_DIVISIONS } from "@/data/services";
 import { getAllBlogPosts, getAllProducts, getAllProjects, getSiteConfig, getVerifiedTestimonials } from "@/lib/db";
+import { ensureMongoHydrated } from "@/lib/mongodb";
 import { buildMetadata, pageGraphJsonLd } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -15,7 +16,8 @@ export const metadata = buildMetadata({
   path: "/",
 });
 
-export default function HomePage() {
+export default async function HomePage() {
+  await ensureMongoHydrated();
   const products = getAllProducts();
   const projects = getAllProjects();
   const posts = getAllBlogPosts();

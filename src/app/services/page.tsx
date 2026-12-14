@@ -2,6 +2,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { ServicesDirectoryClient } from "@/components/ServicesDirectoryClient";
 import { SERVICE_DIVISIONS } from "@/data/services";
 import { getAllServices } from "@/lib/db";
+import { ensureMongoHydrated } from "@/lib/mongodb";
 import { buildMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -13,7 +14,8 @@ export const metadata = buildMetadata({
   path: "/services/",
 });
 
-export default function ServicesDirectoryPage() {
+export default async function ServicesDirectoryPage() {
+  await ensureMongoHydrated();
   const allServices = getAllServices();
 
   return (

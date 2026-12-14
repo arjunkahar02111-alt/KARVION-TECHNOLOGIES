@@ -4,12 +4,14 @@ import { AlertTriangle, ArrowRight, ArrowUpRight, CheckCircle2, Info } from "luc
 import { PageHeader } from "@/components/PageHeader";
 import { DELIVERY_PROCESS_STEPS } from "@/data/company";
 import { getAllBlogPosts, getAllServices, getServiceBySlug } from "@/lib/db";
+import { ensureMongoHydrated } from "@/lib/mongodb";
 import { buildMetadata, serviceJsonLd } from "@/lib/seo";
 
 export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  await ensureMongoHydrated();
   const svc = getServiceBySlug(slug);
   if (!svc || svc.isPublished === false) {
     return buildMetadata({ title: "Service Not Found", description: "", path: `/services/${slug}/`, noindex: true });
@@ -23,6 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ServiceDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  await ensureMongoHydrated();
   const svc = getServiceBySlug(slug);
   if (!svc || svc.isPublished === false) notFound();
 

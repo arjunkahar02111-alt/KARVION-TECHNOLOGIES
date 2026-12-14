@@ -3,12 +3,14 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { getProductBySlug } from "@/lib/db";
+import { ensureMongoHydrated } from "@/lib/mongodb";
 import { buildMetadata, canonicalUrl, ORGANIZATION_ID } from "@/lib/seo";
 
 export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  await ensureMongoHydrated();
   const prod = getProductBySlug(slug);
   if (!prod || !prod.isPublished) {
     return buildMetadata({ title: "Product Not Found", description: "", path: `/products/${slug}/`, noindex: true });
@@ -18,6 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  await ensureMongoHydrated();
   const prod = getProductBySlug(slug);
   if (!prod || !prod.isPublished) notFound();
 

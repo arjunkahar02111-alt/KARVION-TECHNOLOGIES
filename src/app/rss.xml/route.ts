@@ -1,4 +1,5 @@
 import { getAllBlogPosts, getSiteConfig } from "@/lib/db";
+import { ensureMongoHydrated } from "@/lib/mongodb";
 import { canonicalUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +14,7 @@ function escapeXml(str: string): string {
 }
 
 export async function GET() {
+  await ensureMongoHydrated();
   const cfg = getSiteConfig();
   const posts = getAllBlogPosts();
 

@@ -59,6 +59,14 @@ export async function getMongoDb(): Promise<Db | null> {
       mongoDb.collection("ticket_messages").createIndex({ id: 1 }, { unique: true }),
       mongoDb.collection("ticket_messages").createIndex({ ticket_id: 1, created_at: 1 }),
       mongoDb.collection("email_logs").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("cms_site_config").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("cms_services").createIndex({ slug: 1 }, { unique: true }),
+      mongoDb.collection("cms_products").createIndex({ slug: 1 }, { unique: true }),
+      mongoDb.collection("cms_projects").createIndex({ slug: 1 }, { unique: true }),
+      mongoDb.collection("cms_blog_posts").createIndex({ slug: 1 }, { unique: true }),
+      mongoDb.collection("cms_faqs").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("cms_testimonials").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("cms_seo_keywords").createIndex({ id: 1 }, { unique: true }),
     ]).catch(() => {
       globalThis.__karvionMongoIndexesReady = false;
     });
@@ -94,6 +102,7 @@ export async function getMongoHealthStatus(): Promise<{
 }
 
 export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }): Promise<void> {
+  if (process.env.NEXT_PHASE === "phase-production-build") return;
   if (!isMongoConfigured()) return;
   if (globalThis.__karvionMongoRetryAfter && Date.now() < globalThis.__karvionMongoRetryAfter) return;
 
@@ -113,18 +122,43 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
         const mongoDb = await getMongoDb();
         if (!mongoDb) return;
 
-        const [customers, customerNotes, enquiries, enquiryNotes, tickets, ticketMsgs, emails, activities, emailLogs] =
-          await Promise.all([
-            mongoDb.collection("customers").find({}).toArray(),
-            mongoDb.collection("customer_notes").find({}).toArray(),
-            mongoDb.collection("enquiries").find({}).toArray(),
-            mongoDb.collection("enquiry_notes").find({}).toArray(),
-            mongoDb.collection("support_tickets").find({}).toArray(),
-            mongoDb.collection("ticket_messages").find({}).toArray(),
-            mongoDb.collection("crm_emails").find({}).toArray(),
-            mongoDb.collection("crm_activities").find({}).toArray(),
-            mongoDb.collection("email_logs").find({}).sort({ created_at: -1 }).limit(200).toArray(),
-          ]);
+        const [
+          customers,
+          customerNotes,
+          enquiries,
+          enquiryNotes,
+          tickets,
+          ticketMsgs,
+          emails,
+          activities,
+          emailLogs,
+          cmsConfigs,
+          cmsServices,
+          cmsProducts,
+          cmsProjects,
+          cmsBlogPosts,
+          cmsFaqs,
+          cmsTestimonials,
+          cmsKeywords,
+        ] = await Promise.all([
+          mongoDb.collection("customers").find({}).toArray(),
+          mongoDb.collection("customer_notes").find({}).toArray(),
+          mongoDb.collection("enquiries").find({}).toArray(),
+          mongoDb.collection("enquiry_notes").find({}).toArray(),
+          mongoDb.collection("support_tickets").find({}).toArray(),
+          mongoDb.collection("ticket_messages").find({}).toArray(),
+          mongoDb.collection("crm_emails").find({}).toArray(),
+          mongoDb.collection("crm_activities").find({}).toArray(),
+          mongoDb.collection("email_logs").find({}).sort({ created_at: -1 }).limit(200).toArray(),
+          mongoDb.collection("cms_site_config").find({}).toArray(),
+          mongoDb.collection("cms_services").find({}).toArray(),
+          mongoDb.collection("cms_products").find({}).toArray(),
+          mongoDb.collection("cms_projects").find({}).toArray(),
+          mongoDb.collection("cms_blog_posts").find({}).toArray(),
+          mongoDb.collection("cms_faqs").find({}).toArray(),
+          mongoDb.collection("cms_testimonials").find({}).toArray(),
+          mongoDb.collection("cms_seo_keywords").find({}).toArray(),
+        ]);
 
         const db = getDb();
         db.exec("BEGIN;");
@@ -391,6 +425,194 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             );
           }
 
+          // Hydrate CMS collections (MongoDB wins when updated_at >= SQLite)
+          const upCfg = db.prepare(
+            `INSERT INTO site_config (id, config_json, updated_at) VALUES (?, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET
+               config_json = excluded.config_json,
+               updated_at = excluded.updated_at
+             WHERE excluded.updated_at >= site_config.updated_at`
+          );
+          for (const cfg of cmsConfigs) {
+            upCfg.run(String(cfg.id || "default"), String(cfg.config_json), String(cfg.updated_at || ""));
+          }
+
+          const upSvc = db.prepare(
+            `INSERT INTO services (slug, division_slug, title, is_published, is_featured, data_json, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(slug) DO UPDATE SET
+               division_slug = excluded.division_slug,
+               title = excluded.title,
+               is_published = excluded.is_published,
+               is_featured = excluded.is_featured,
+               data_json = excluded.data_json,
+               updated_at = excluded.updated_at
+             WHERE excluded.updated_at >= services.updated_at`
+          );
+          for (const s of cmsServices) {
+            upSvc.run(
+              String(s.slug),
+              String(s.division_slug),
+              String(s.title),
+              Number(s.is_published ?? 1),
+              Number(s.is_featured ?? 0),
+              String(s.data_json),
+              String(s.updated_at || "")
+            );
+          }
+
+          const upProd = db.prepare(
+            `INSERT INTO products (slug, name, status, is_published, data_json, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?)
+             ON CONFLICT(slug) DO UPDATE SET
+               name = excluded.name,
+               status = excluded.status,
+               is_published = excluded.is_published,
+               data_json = excluded.data_json,
+               updated_at = excluded.updated_at
+             WHERE excluded.updated_at >= products.updated_at`
+          );
+          for (const p of cmsProducts) {
+            upProd.run(
+              String(p.slug),
+              String(p.name),
+              String(p.status),
+              Number(p.is_published ?? 1),
+              String(p.data_json),
+              String(p.updated_at || "")
+            );
+          }
+
+          const upProj = db.prepare(
+            `INSERT INTO projects (slug, title, category, is_featured, is_published, data_json, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(slug) DO UPDATE SET
+               title = excluded.title,
+               category = excluded.category,
+               is_featured = excluded.is_featured,
+               is_published = excluded.is_published,
+               data_json = excluded.data_json,
+               updated_at = excluded.updated_at
+             WHERE excluded.updated_at >= projects.updated_at`
+          );
+          for (const pr of cmsProjects) {
+            upProj.run(
+              String(pr.slug),
+              String(pr.title),
+              String(pr.category),
+              Number(pr.is_featured ?? 0),
+              Number(pr.is_published ?? 1),
+              String(pr.data_json),
+              String(pr.updated_at || "")
+            );
+          }
+
+          const upBlog = db.prepare(
+            `INSERT INTO blog_posts (slug, title, category, status, is_featured, published_at, data_json, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(slug) DO UPDATE SET
+               title = excluded.title,
+               category = excluded.category,
+               status = excluded.status,
+               is_featured = excluded.is_featured,
+               published_at = excluded.published_at,
+               data_json = excluded.data_json,
+               updated_at = excluded.updated_at
+             WHERE excluded.updated_at >= blog_posts.updated_at`
+          );
+          for (const b of cmsBlogPosts) {
+            upBlog.run(
+              String(b.slug),
+              String(b.title),
+              String(b.category),
+              String(b.status || "Published"),
+              Number(b.is_featured ?? 0),
+              String(b.published_at),
+              String(b.data_json),
+              String(b.updated_at || "")
+            );
+          }
+
+          const upFaq = db.prepare(
+            `INSERT INTO faqs (id, category, question, answer, display_order, is_published, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET
+               category = excluded.category,
+               question = excluded.question,
+               answer = excluded.answer,
+               display_order = excluded.display_order,
+               is_published = excluded.is_published,
+               updated_at = excluded.updated_at
+             WHERE excluded.updated_at >= faqs.updated_at`
+          );
+          for (const f of cmsFaqs) {
+            upFaq.run(
+              String(f.id),
+              String(f.category),
+              String(f.question),
+              String(f.answer),
+              Number(f.display_order ?? 0),
+              Number(f.is_published ?? 1),
+              String(f.updated_at || "")
+            );
+          }
+
+          const upTest = db.prepare(
+            `INSERT INTO testimonials (id, client_name, organization, role, feedback, project_category, has_permission, is_verified, is_published, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET
+               client_name = excluded.client_name,
+               organization = excluded.organization,
+               role = excluded.role,
+               feedback = excluded.feedback,
+               project_category = excluded.project_category,
+               has_permission = excluded.has_permission,
+               is_verified = excluded.is_verified,
+               is_published = excluded.is_published`
+          );
+          for (const t of cmsTestimonials) {
+            upTest.run(
+              String(t.id),
+              String(t.client_name),
+              String(t.organization || ""),
+              String(t.role || ""),
+              String(t.feedback),
+              String(t.project_category || "Custom Software"),
+              Number(t.has_permission ?? 0),
+              Number(t.is_verified ?? 0),
+              Number(t.is_published ?? 0),
+              String(t.created_at || new Date().toISOString())
+            );
+          }
+
+          const upKw = db.prepare(
+            `INSERT INTO seo_keywords (id, keyword, intent, service_category, target_url, market, priority, data_json, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET
+               keyword = excluded.keyword,
+               intent = excluded.intent,
+               service_category = excluded.service_category,
+               target_url = excluded.target_url,
+               market = excluded.market,
+               priority = excluded.priority,
+               data_json = excluded.data_json,
+               updated_at = excluded.updated_at
+             WHERE excluded.updated_at >= seo_keywords.updated_at`
+          );
+          for (const kw of cmsKeywords) {
+            upKw.run(
+              String(kw.id),
+              String(kw.keyword),
+              String(kw.intent),
+              String(kw.service_category),
+              String(kw.target_url),
+              String(kw.market || "Global"),
+              String(kw.priority || "Medium"),
+              String(kw.data_json),
+              String(kw.updated_at || "")
+            );
+          }
+
           db.exec("COMMIT;");
         } catch (err) {
           db.exec("ROLLBACK;");
@@ -400,6 +622,7 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
         // Push any local-only SQLite rows up to MongoDB on initial cold-start backfill only
         if (isInitial) {
           await syncAllSqliteCrmToMongo(mongoDb);
+          await syncAllSqliteCmsDefaultsToMongo(mongoDb);
         }
         globalThis.__karvionMongoHydrated = true;
         globalThis.__karvionMongoLastSyncAt = Date.now();
@@ -441,7 +664,75 @@ async function syncCollectionRows(
       },
     };
   });
+    await mongoDb.collection(collectionName).bulkWrite(ops, { ordered: false });
+}
+
+async function insertMissingCollectionRows(
+  mongoDb: Db,
+  collectionName: string,
+  rows: Array<Record<string, unknown>>,
+  keyField: string
+) {
+  if (rows.length === 0) return;
+  const ops = rows.map((r) => ({
+    updateOne: {
+      filter: { [keyField]: r[keyField] },
+      update: { $setOnInsert: r },
+      upsert: true,
+    },
+  }));
   await mongoDb.collection(collectionName).bulkWrite(ops, { ordered: false });
+}
+
+async function syncAllSqliteCmsDefaultsToMongo(mongoDb: Db) {
+  const db = getDb();
+  await Promise.all([
+    insertMissingCollectionRows(mongoDb, "cms_site_config", db.prepare("SELECT * FROM site_config").all() as Array<Record<string, unknown>>, "id"),
+    insertMissingCollectionRows(mongoDb, "cms_services", db.prepare("SELECT * FROM services").all() as Array<Record<string, unknown>>, "slug"),
+    insertMissingCollectionRows(mongoDb, "cms_products", db.prepare("SELECT * FROM products").all() as Array<Record<string, unknown>>, "slug"),
+    insertMissingCollectionRows(mongoDb, "cms_projects", db.prepare("SELECT * FROM projects").all() as Array<Record<string, unknown>>, "slug"),
+    insertMissingCollectionRows(mongoDb, "cms_blog_posts", db.prepare("SELECT * FROM blog_posts").all() as Array<Record<string, unknown>>, "slug"),
+    insertMissingCollectionRows(mongoDb, "cms_faqs", db.prepare("SELECT * FROM faqs").all() as Array<Record<string, unknown>>, "id"),
+    insertMissingCollectionRows(mongoDb, "cms_testimonials", db.prepare("SELECT * FROM testimonials").all() as Array<Record<string, unknown>>, "id"),
+    insertMissingCollectionRows(mongoDb, "cms_seo_keywords", db.prepare("SELECT * FROM seo_keywords").all() as Array<Record<string, unknown>>, "id"),
+  ]);
+}
+
+export async function syncCmsToMongo(): Promise<void> {
+  if (!isMongoConfigured()) return;
+  if (globalThis.__karvionMongoRetryAfter && Date.now() < globalThis.__karvionMongoRetryAfter) return;
+  try {
+    const mongoDb = await getMongoDb();
+    if (!mongoDb) return;
+    const db = getDb();
+    await Promise.all([
+      syncCollectionRows(mongoDb, "cms_site_config", db.prepare("SELECT * FROM site_config").all() as Array<Record<string, unknown>>, "id"),
+      syncCollectionRows(mongoDb, "cms_services", db.prepare("SELECT * FROM services").all() as Array<Record<string, unknown>>, "slug"),
+      syncCollectionRows(mongoDb, "cms_products", db.prepare("SELECT * FROM products").all() as Array<Record<string, unknown>>, "slug"),
+      syncCollectionRows(mongoDb, "cms_projects", db.prepare("SELECT * FROM projects").all() as Array<Record<string, unknown>>, "slug"),
+      syncCollectionRows(mongoDb, "cms_blog_posts", db.prepare("SELECT * FROM blog_posts").all() as Array<Record<string, unknown>>, "slug"),
+      syncCollectionRows(mongoDb, "cms_faqs", db.prepare("SELECT * FROM faqs").all() as Array<Record<string, unknown>>, "id"),
+      syncCollectionRows(mongoDb, "cms_testimonials", db.prepare("SELECT * FROM testimonials").all() as Array<Record<string, unknown>>, "id"),
+      syncCollectionRows(mongoDb, "cms_seo_keywords", db.prepare("SELECT * FROM seo_keywords").all() as Array<Record<string, unknown>>, "id"),
+    ]);
+    globalThis.__karvionMongoLastSyncAt = Date.now();
+  } catch (err) {
+    console.error("MongoDB CMS sync warning:", err instanceof Error ? err.message : "unknown error");
+  }
+}
+
+export async function deleteCmsDocFromMongo(
+  collectionName: "cms_faqs" | "cms_testimonials" | "cms_seo_keywords",
+  id: string
+): Promise<void> {
+  if (!isMongoConfigured() || !id) return;
+  try {
+    const mongoDb = await getMongoDb();
+    if (!mongoDb) return;
+    await mongoDb.collection(collectionName).deleteOne({ id });
+  } catch (err) {
+    console.error("MongoDB CMS delete sync warning:", err instanceof Error ? err.message : "unknown error");
+  }
 }
 
 async function syncAllSqliteCrmToMongo(mongoDb: Db) {

@@ -5,6 +5,7 @@ import { NewsletterBox } from "@/components/NewsletterBox";
 import { PageHeader } from "@/components/PageHeader";
 import { BLOG_CATEGORIES } from "@/data/company";
 import { getAllBlogPosts } from "@/lib/db";
+import { ensureMongoHydrated } from "@/lib/mongodb";
 import { buildMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +37,7 @@ export default async function BlogPage({
   searchParams: Promise<{ category?: string; q?: string; subscribed?: string; unsubscribed?: string }>;
 }) {
   const sp = await searchParams;
+  await ensureMongoHydrated();
   const activeCat = sp.category || "All";
   const q = (sp.q || "").trim().toLowerCase();
   const posts = getAllBlogPosts().filter((p) => {

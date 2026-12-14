@@ -6,6 +6,7 @@ import {
   getAllServices,
   getCatalogUpdatedAtMap,
 } from "@/lib/db";
+import { ensureMongoHydrated } from "@/lib/mongodb";
 import { canonicalUrl } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -18,7 +19,8 @@ function resolveLastMod(iso?: string): Date {
   return Number.isNaN(parsed.getTime()) ? CATALOG_LAST_MODIFIED : parsed;
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await ensureMongoHydrated();
   const staticPaths = [
     "/",
     "/about/",
