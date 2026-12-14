@@ -5,6 +5,7 @@ import {
   ProductItem,
   ProjectItem,
   SiteConfig,
+  TestimonialItem,
 } from "@/lib/types";
 
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
@@ -1573,3 +1574,9 @@ export const INITIAL_EMAIL_TEMPLATES = [
     body: "Use this time-limited link to reset your password:\n{{resetUrl}}",
   },
 ];
+
+/**
+ * Verified client testimonials with explicit written permission.
+ * Populated only with genuine client approvals (never fabricated reviews).
+ */
+export const INITIAL_TESTIMONIALS: TestimonialItem[] = [];

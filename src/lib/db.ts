@@ -12,6 +12,7 @@ import {
   INITIAL_KEYWORDS,
   INITIAL_PRODUCTS,
   INITIAL_PROJECTS,
+  INITIAL_TESTIMONIALS,
 } from "@/data/company";
 import { INITIAL_SERVICES } from "@/data/services";
 import type {
@@ -645,6 +646,25 @@ function syncCatalogDefaults(db: DatabaseSync) {
   for (const t of INITIAL_EMAIL_TEMPLATES) {
     insTpl.run(t.key, t.subject, t.body, now);
   }
+
+  const insTestimonial = db.prepare(
+    `INSERT OR IGNORE INTO testimonials (id, client_name, organization, role, feedback, project_category, has_permission, is_verified, is_published, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  );
+  for (const tm of INITIAL_TESTIMONIALS) {
+    insTestimonial.run(
+      tm.id,
+      tm.clientName,
+      tm.organization,
+      tm.role,
+      tm.feedback,
+      tm.projectCategory,
+      tm.hasPermission ? 1 : 0,
+      tm.isVerified ? 1 : 0,
+      tm.isPublished ? 1 : 0,
+      now
+    );
+  }
 }
 
 function seedDefaults(db: DatabaseSync) {
@@ -989,6 +1009,39 @@ export function getVerifiedTestimonials(includeUnpublished = false): Testimonial
     isVerified: r.is_verified === 1,
     isPublished: r.is_published === 1,
   }));
+}
+
+export function upsertTestimonial(t: TestimonialItem) {
+  const db = getDb();
+  const id = t.id || `test-${crypto.randomUUID().slice(0, 8)}`;
+  db.prepare(
+    `INSERT INTO testimonials (id, client_name, organization, role, feedback, project_category, has_permission, is_verified, is_published, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       client_name = excluded.client_name,
+       organization = excluded.organization,
+       role = excluded.role,
+       feedback = excluded.feedback,
+       project_category = excluded.project_category,
+       has_permission = excluded.has_permission,
+       is_verified = excluded.is_verified,
+       is_published = excluded.is_published`
+  ).run(
+    id,
+    t.clientName.trim(),
+    t.organization.trim(),
+    t.role.trim(),
+    t.feedback.trim(),
+    t.projectCategory.trim() || "Custom Software",
+    t.hasPermission ? 1 : 0,
+    t.isVerified ? 1 : 0,
+    t.isPublished ? 1 : 0,
+    new Date().toISOString()
+  );
+}
+
+export function deleteTestimonial(id: string) {
+  getDb().prepare("DELETE FROM testimonials WHERE id = ?").run(id);
 }
 
 // --- Enquiries CRM ---

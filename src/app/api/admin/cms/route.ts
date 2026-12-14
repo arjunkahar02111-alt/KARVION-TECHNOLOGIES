@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getAdminSession, getClientIp, verifySameOrigin } from "@/lib/auth";
 import {
   deleteFaq,
+  deleteTestimonial,
   getAllBlogPosts,
   getAllFaqs,
   getAllProducts,
@@ -11,6 +12,7 @@ import {
   getDb,
   getKeywords,
   getSiteConfig,
+  getVerifiedTestimonials,
   listAuditIssues,
   logAudit,
   updateSiteConfig,
@@ -20,6 +22,7 @@ import {
   upsertProduct,
   upsertProject,
   upsertService,
+  upsertTestimonial,
 } from "@/lib/db";
 import { runAutomatedSeoAudit } from "@/lib/seo";
 
@@ -38,6 +41,7 @@ export async function GET() {
       projects: getAllProjects(true),
       posts: getAllBlogPosts(true),
       faqs: getAllFaqs(true),
+      testimonials: getVerifiedTestimonials(true),
       keywords: getKeywords(),
       auditIssues: listAuditIssues(),
       emailLogs,
@@ -85,6 +89,17 @@ export async function POST(req: Request) {
     case "deleteFaq":
       deleteFaq(body.id);
       logAudit(session.userId, "FAQ_DELETED", "FAQ", body.id, undefined, ip);
+      break;
+    case "testimonial":
+      if (!body.payload?.clientName?.trim() || !body.payload?.feedback?.trim()) {
+        return NextResponse.json({ ok: false, error: { message: "Client name and feedback are required." } }, { status: 400 });
+      }
+      upsertTestimonial(body.payload);
+      logAudit(session.userId, "TESTIMONIAL_SAVED", "Testimonial", body.payload?.clientName, undefined, ip);
+      break;
+    case "deleteTestimonial":
+      deleteTestimonial(body.id);
+      logAudit(session.userId, "TESTIMONIAL_DELETED", "Testimonial", body.id, undefined, ip);
       break;
     case "keyword":
       upsertKeyword(body.payload);

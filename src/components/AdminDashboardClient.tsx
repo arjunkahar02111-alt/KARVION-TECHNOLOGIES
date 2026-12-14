@@ -52,6 +52,7 @@ import type {
   ProjectItem,
   ServiceItem,
   SiteConfig,
+  TestimonialItem,
 } from "@/lib/types";
 
 const ENQUIRY_STATUSES: EnquiryStatus[] = ALL_ENQUIRY_STATUSES;
@@ -109,6 +110,7 @@ export function AdminDashboardClient() {
     projects: ProjectItem[];
     posts: BlogPost[];
     faqs: FaqItem[];
+    testimonials?: TestimonialItem[];
     keywords: KeywordEntry[];
     auditIssues: Array<Record<string, string>>;
     emailLogs: Array<Record<string, string>>;
@@ -130,6 +132,16 @@ export function AdminDashboardClient() {
   const [enqPage, setEnqPage] = useState(1);
   const [noteInputs, setNoteInputs] = useState<Record<string, string>>({});
   const [newFaq, setNewFaq] = useState({ category: "General", question: "", answer: "" });
+  const [newTestimonial, setNewTestimonial] = useState({
+    clientName: "",
+    organization: "",
+    role: "",
+    projectCategory: "Custom Software",
+    feedback: "",
+    hasPermission: true,
+    isVerified: true,
+    isPublished: true,
+  });
   const [newKw, setNewKw] = useState({ keyword: "", intent: "Commercial investigation", serviceCategory: "Cybersecurity", targetUrl: "/services/cybersecurity/", priority: "High" });
   const [teamUsers, setTeamUsers] = useState<Array<{ id: string; email: string; full_name: string; role: string; is_active: number; totp_enabled: number; last_login_at: string | null }>>([]);
   const [newUser, setNewUser] = useState({ email: "", fullName: "", password: "", role: "EDITOR" });
@@ -444,7 +456,7 @@ export function AdminDashboardClient() {
     { id: "tickets", label: "Support Tickets", icon: LifeBuoy, badge: openTicketsCount > 0 ? openTicketsCount : undefined },
     { id: "services", label: "Services & SEO", icon: Shield },
     { id: "products", label: "Products & Projects", icon: Globe },
-    { id: "content", label: "Blog & FAQs", icon: FileText },
+    { id: "content", label: "Blog, FAQs & Reviews", icon: FileText },
     { id: "seo", label: "SEO Audit & Keywords", icon: Search },
     { id: "config", label: "Business & Security", icon: Settings },
   ];
@@ -1794,6 +1806,144 @@ export function AdminDashboardClient() {
                     >
                       Delete
                     </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Verified Client Testimonials Manager */}
+            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-semibold flex items-center gap-2">
+                  <UserCheck className="w-4 h-4 text-[#89AACC]" /> Verified Client Testimonials ({(cms.testimonials || []).length})
+                </h2>
+                <span className="text-[11px] font-mono-tech text-neutral-400">
+                  Public site shows entries with Permission + Verified + Published
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                <input
+                  type="text"
+                  value={newTestimonial.clientName}
+                  onChange={(e) => setNewTestimonial({ ...newTestimonial, clientName: e.target.value })}
+                  placeholder="Client Full Name *"
+                  className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                />
+                <input
+                  type="text"
+                  value={newTestimonial.role}
+                  onChange={(e) => setNewTestimonial({ ...newTestimonial, role: e.target.value })}
+                  placeholder="Role (e.g. Founder, CTO)"
+                  className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                />
+                <input
+                  type="text"
+                  value={newTestimonial.organization}
+                  onChange={(e) => setNewTestimonial({ ...newTestimonial, organization: e.target.value })}
+                  placeholder="Company / Organization"
+                  className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                />
+                <input
+                  type="text"
+                  value={newTestimonial.projectCategory}
+                  onChange={(e) => setNewTestimonial({ ...newTestimonial, projectCategory: e.target.value })}
+                  placeholder="Project Category"
+                  className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                />
+              </div>
+
+              <textarea
+                rows={3}
+                value={newTestimonial.feedback}
+                onChange={(e) => setNewTestimonial({ ...newTestimonial, feedback: e.target.value })}
+                placeholder="Authentic client feedback quote..."
+                className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+              />
+
+              <div className="flex flex-wrap items-center gap-5 text-xs text-neutral-300">
+                <label className="inline-flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={newTestimonial.hasPermission}
+                    onChange={(e) => setNewTestimonial({ ...newTestimonial, hasPermission: e.target.checked })}
+                    className="accent-[#89AACC]"
+                  />
+                  Written Permission
+                </label>
+                <label className="inline-flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={newTestimonial.isVerified}
+                    onChange={(e) => setNewTestimonial({ ...newTestimonial, isVerified: e.target.checked })}
+                    className="accent-[#89AACC]"
+                  />
+                  Verified Engagement
+                </label>
+                <label className="inline-flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={newTestimonial.isPublished}
+                    onChange={(e) => setNewTestimonial({ ...newTestimonial, isPublished: e.target.checked })}
+                    className="accent-[#89AACC]"
+                  />
+                  Publish Live
+                </label>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (!newTestimonial.clientName.trim() || !newTestimonial.feedback.trim()) return;
+                  saveCms("testimonial", {
+                    id: "",
+                    ...newTestimonial,
+                  });
+                  setNewTestimonial({
+                    clientName: "",
+                    organization: "",
+                    role: "",
+                    projectCategory: "Custom Software",
+                    feedback: "",
+                    hasPermission: true,
+                    isVerified: true,
+                    isPublished: true,
+                  });
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add Verified Testimonial
+              </button>
+
+              <div className="space-y-2 pt-3 max-h-72 overflow-y-auto">
+                {(cms.testimonials || []).map((t) => (
+                  <div key={t.id} className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-white/[0.025] text-xs">
+                    <div className="min-w-0 flex-1">
+                      <div className="font-semibold text-white truncate">
+                        {t.clientName} — {t.role} · {t.organization}
+                      </div>
+                      <p className="text-neutral-400 truncate mt-0.5">{t.feedback}</p>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => saveCms("testimonial", { ...t, isPublished: !t.isPublished })}
+                        className={`px-2.5 py-1 rounded-full border text-[11px] cursor-pointer ${
+                          t.isPublished && t.isVerified && t.hasPermission
+                            ? "border-emerald-500/40 text-emerald-300 bg-emerald-500/10"
+                            : "border-white/15 text-neutral-300"
+                        }`}
+                      >
+                        {t.isPublished ? "Published" : "Hidden"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => saveCms("deleteTestimonial", null, { id: t.id })}
+                        className="text-red-300 hover:text-red-200 cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
