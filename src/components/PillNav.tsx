@@ -226,8 +226,10 @@ export const PillNav: React.FC<PillNavProps> = ({
         >
           <ul role="menubar" className="list-none flex items-center gap-0.5 m-0 p-0">
             {items.map((item, i) => {
+              const normActive = activeHref && activeHref !== "/" ? activeHref.replace(/\/+$/, "") : activeHref;
+              const normItem = item.href !== "/" ? item.href.replace(/\/+$/, "") : item.href;
               const isActive =
-                activeHref === item.href || (item.href !== "/" && activeHref?.startsWith(item.href));
+                normActive === normItem || (normItem !== "/" && Boolean(normActive?.startsWith(`${normItem}/`)));
 
               return (
                 <li key={item.href} role="none" className="flex items-center">
