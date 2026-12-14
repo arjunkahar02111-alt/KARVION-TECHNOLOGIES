@@ -234,6 +234,7 @@ export const PillNav: React.FC<PillNavProps> = ({
                   <Link
                     role="menuitem"
                     href={item.href}
+                    aria-current={isActive ? "page" : undefined}
                     aria-label={item.ariaLabel || item.label}
                     onMouseEnter={() => {
                       if (!isActive) handleEnter(i);

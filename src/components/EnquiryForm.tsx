@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Loader2, Paperclip, Send, AlertCircle } from "lucide-react";
+import { Check, Loader2, Paperclip, Send, AlertCircle, Copy, Download, ArrowRight, ArrowLeft } from "lucide-react";
 
 export function EnquiryForm({
   defaultService = "Custom Software Development",
@@ -38,6 +38,8 @@ export function EnquiryForm({
   const [attachmentId, setAttachmentId] = useState<string | undefined>(undefined);
   const [attachmentName, setAttachmentName] = useState<string>("");
   const [uploading, setUploading] = useState(false);
+  const [step, setStep] = useState<1 | 2>(1);
+  const [copiedRef, setCopiedRef] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const [referenceCode, setReferenceCode] = useState("");
@@ -65,35 +67,39 @@ export function EnquiryForm({
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const validateEssentialFields = (): boolean => {
     setErrorMsg("");
-
     if (form.fullName.trim().length < 2) {
       setStatus("error");
       setErrorMsg("Please enter your full name (at least 2 characters).");
-      return;
+      return false;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
       setStatus("error");
       setErrorMsg("Please enter a valid business email address.");
-      return;
+      return false;
     }
     if (form.projectTitle.trim().length < 2) {
       setStatus("error");
       setErrorMsg("Please enter a short project title (at least 2 characters).");
-      return;
+      return false;
     }
     if (form.projectDescription.trim().length < 4) {
       setStatus("error");
       setErrorMsg("Please briefly describe your project requirements.");
-      return;
+      return false;
     }
     if (!form.privacyConsent) {
       setStatus("error");
       setErrorMsg("Please accept the Privacy Policy before submitting.");
-      return;
+      return false;
     }
+    return true;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validateEssentialFields()) return;
 
     setStatus("submitting");
 
@@ -167,17 +173,66 @@ export function EnquiryForm({
           ))}
         </div>
 
-        <div className="text-center pt-1">
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <button
+            type="button"
+            onClick={() => {
+              navigator.clipboard?.writeText(referenceCode).catch(() => {});
+              setCopiedRef(true);
+              setTimeout(() => setCopiedRef(false), 1800);
+            }}
+            className="interactive-press inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/5 border border-white/15 text-xs font-mono-tech text-[#89AACC] hover:text-white cursor-pointer"
+          >
+            <Copy className="w-3.5 h-3.5" />
+            {copiedRef ? "Reference Copied" : "Copy Reference"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const summary = [
+                "KARVION TECHNOLOGIES — PROJECT ENQUIRY RECEIPT",
+                `Reference: ${referenceCode}`,
+                `Name: ${form.fullName}`,
+                `Email: ${form.email}`,
+                `Service: ${form.requiredService}`,
+                `Title: ${form.projectTitle}`,
+                `Budget: ${form.estimatedBudget}`,
+                `Timeline: ${form.expectedTimeline}`,
+                `Preferred Channel: ${form.preferredChannel}`,
+                "",
+                "Description:",
+                form.projectDescription,
+              ].join("\n");
+              const blob = new Blob([summary], { type: "text/plain;charset=utf-8" });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `karvion-enquiry-${referenceCode || "receipt"}.txt`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+            className="interactive-press inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/5 border border-white/15 text-xs text-neutral-200 hover:text-white cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5 text-[#89AACC]" />
+            Download Summary
+          </button>
+          <Link
+            href="/support/"
+            className="interactive-press inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full accent-gradient text-black font-semibold text-xs"
+          >
+            Support Center
+          </Link>
           <button
             type="button"
             onClick={() => {
               setStatus("idle");
+              setStep(1);
               setReferenceCode("");
               setForm((f) => ({ ...f, projectTitle: "", projectDescription: "" }));
             }}
-            className="interactive-press px-6 py-2.5 rounded-full liquid-glass text-xs font-semibold text-white hover:bg-white/10 cursor-pointer"
+            className="interactive-press px-5 py-2.5 rounded-full liquid-glass text-xs font-semibold text-white hover:bg-white/10 cursor-pointer"
           >
-            Submit Another Enquiry
+            Submit Another
           </button>
         </div>
       </motion.div>
@@ -186,6 +241,33 @@ export function EnquiryForm({
 
   return (
     <form onSubmit={handleSubmit} className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-5">
+      {/* 2-Step Progressive Indicator */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setStep(1)}
+            className={`px-3 py-1 rounded-full text-[11px] font-mono-tech cursor-pointer transition-colors ${
+              step === 1 ? "bg-white text-black font-semibold" : "bg-white/5 text-neutral-300 border border-white/10"
+            }`}
+          >
+            01 · Essential Scope
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (validateEssentialFields()) setStep(2);
+            }}
+            className={`px-3 py-1 rounded-full text-[11px] font-mono-tech cursor-pointer transition-colors ${
+              step === 2 ? "bg-white text-black font-semibold" : "bg-white/5 text-neutral-300 border border-white/10"
+            }`}
+          >
+            02 · Budget &amp; Brief (Optional)
+          </button>
+        </div>
+        <span className="text-[11px] font-mono-tech text-[#89AACC]">Step {step} of 2</span>
+      </div>
+
       <AnimatePresence>
         {errorMsg && (
           <motion.div
@@ -214,285 +296,335 @@ export function EnquiryForm({
         aria-hidden="true"
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label htmlFor="enq-kind" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
-            Enquiry Type *
-          </label>
-          <select
-            id="enq-kind"
-            value={form.kind}
-            onChange={(e) => setForm({ ...form, kind: e.target.value })}
-            className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
-          >
-            <option value="Project">Start a Project</option>
-            <option value="Quote">Request a Quote</option>
-            <option value="Consultation">Book Technical Consultation</option>
-            <option value="Security Assessment">Request Security Assessment</option>
-            <option value="Partnership">Partnership / Agency Collaboration</option>
-            <option value="Product Access">Product Early Access</option>
-          </select>
-        </div>
+      {step === 1 ? (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="enq-kind" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+                Enquiry Type *
+              </label>
+              <select
+                id="enq-kind"
+                value={form.kind}
+                onChange={(e) => setForm({ ...form, kind: e.target.value })}
+                className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+              >
+                <option value="Project">Start a Project</option>
+                <option value="Quote">Request a Quote</option>
+                <option value="Consultation">Book Technical Consultation</option>
+                <option value="Security Assessment">Request Security Assessment</option>
+                <option value="Partnership">Partnership / Agency Collaboration</option>
+                <option value="Product Access">Product Early Access</option>
+              </select>
+            </div>
 
-        <div>
-          <label htmlFor="enq-client-type" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
-            Client Type *
-          </label>
-          <select
-            id="enq-client-type"
-            value={form.clientType}
-            onChange={(e) => setForm({ ...form, clientType: e.target.value })}
-            className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
-          >
-            {["Individual", "Startup", "Small Business", "Medium Business", "Enterprise", "Agency", "Developer", "Other"].map(
-              (c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              )
-            )}
-          </select>
-        </div>
-      </div>
+            <div>
+              <label htmlFor="enq-service" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+                Required Service *
+              </label>
+              <select
+                id="enq-service"
+                value={form.requiredService}
+                onChange={(e) => setForm({ ...form, requiredService: e.target.value })}
+                className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+              >
+                {servicesList.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label htmlFor="enq-full-name" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
-            Full Name *
-          </label>
-          <input
-            id="enq-full-name"
-            type="text"
-            required
-            value={form.fullName}
-            onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-            placeholder="Your full name"
-            className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
-          />
-        </div>
-        <div>
-          <label htmlFor="enq-org" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
-            Business / Organization
-          </label>
-          <input
-            id="enq-org"
-            type="text"
-            value={form.organizationName}
-            onChange={(e) => setForm({ ...form, organizationName: e.target.value })}
-            placeholder="Company or Individual"
-            className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
-          />
-        </div>
-      </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="enq-full-name" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+                Full Name *
+              </label>
+              <input
+                id="enq-full-name"
+                type="text"
+                required
+                value={form.fullName}
+                onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                placeholder="Your full name"
+                className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
+              />
+            </div>
+            <div>
+              <label htmlFor="enq-email" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+                Email Address *
+              </label>
+              <input
+                id="enq-email"
+                type="email"
+                required
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                placeholder="you@company.com"
+                className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
+              />
+            </div>
+          </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div>
-          <label htmlFor="enq-email" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
-            Email Address *
-          </label>
-          <input
-            id="enq-email"
-            type="email"
-            required
-            value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })}
-            placeholder="you@company.com"
-            className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
-          />
-        </div>
-        <div>
-          <label htmlFor="enq-phone" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
-            Phone (with Country Code)
-          </label>
-          <div className="flex gap-2">
+          <div>
+            <label htmlFor="enq-title" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+              Project Title *
+            </label>
             <input
+              id="enq-title"
               type="text"
-              value={form.phoneCountryCode}
-              onChange={(e) => setForm({ ...form, phoneCountryCode: e.target.value })}
-              className="w-16 bg-white/5 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-white text-center"
-              aria-label="Country code"
-            />
-            <input
-              id="enq-phone"
-              type="tel"
-              value={form.phoneNumber}
-              onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })}
-              placeholder="Phone number"
-              className="flex-1 bg-white/5 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white placeholder-neutral-500 min-w-0"
+              required
+              minLength={2}
+              data-gramm="false"
+              value={form.projectTitle}
+              onChange={(e) => setForm({ ...form, projectTitle: e.target.value })}
+              placeholder="Short title for your requirement"
+              className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
             />
           </div>
-        </div>
-        <div>
-          <label htmlFor="enq-country" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
-            Country
-          </label>
-          <input
-            id="enq-country"
-            type="text"
-            value={form.country}
-            onChange={(e) => setForm({ ...form, country: e.target.value })}
-            placeholder="e.g. India, USA, UK, UAE"
-            className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
-          />
-        </div>
-      </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label htmlFor="enq-service" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
-            Required Service *
-          </label>
-          <select
-            id="enq-service"
-            value={form.requiredService}
-            onChange={(e) => setForm({ ...form, requiredService: e.target.value })}
-            className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
-          >
-            {servicesList.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="enq-title" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
-            Project Title *
-          </label>
-          <input
-            id="enq-title"
-            type="text"
-            required
-            minLength={2}
-            data-gramm="false"
-            value={form.projectTitle}
-            onChange={(e) => setForm({ ...form, projectTitle: e.target.value })}
-            placeholder="Short title for your requirement"
-            className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
-          />
-        </div>
-      </div>
+          <div>
+            <label htmlFor="enq-description" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+              Project Description &amp; Technical Requirements *
+            </label>
+            <textarea
+              id="enq-description"
+              rows={4}
+              required
+              minLength={4}
+              data-gramm="false"
+              value={form.projectDescription}
+              onChange={(e) => setForm({ ...form, projectDescription: e.target.value })}
+              placeholder="Describe your objectives, features, integrations, or security scope..."
+              className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
+            />
+          </div>
 
-      <div>
-        <label htmlFor="enq-description" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
-          Project Description &amp; Technical Requirements *
-        </label>
-        <textarea
-          id="enq-description"
-          rows={4}
-          required
-          minLength={4}
-          data-gramm="false"
-          value={form.projectDescription}
-          onChange={(e) => setForm({ ...form, projectDescription: e.target.value })}
-          placeholder="Describe your objectives, features, integrations, or security scope..."
-          className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
-        />
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div>
-          <label htmlFor="enq-budget" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
-            Estimated Budget
+          <label className="flex items-start gap-2.5 text-xs text-neutral-300 cursor-pointer">
+            <input
+              type="checkbox"
+              required
+              checked={form.privacyConsent}
+              onChange={(e) => setForm({ ...form, privacyConsent: e.target.checked })}
+              className="mt-0.5 accent-[#89AACC]"
+            />
+            <span>
+              I consent to Karvion Technologies processing this enquiry in accordance with the{" "}
+              <Link href="/privacy-policy/" className="text-[#89AACC] underline">
+                Privacy Policy
+              </Link>
+              .
+            </span>
           </label>
-          <select
-            id="enq-budget"
-            value={form.estimatedBudget}
-            onChange={(e) => setForm({ ...form, estimatedBudget: e.target.value })}
-            className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
-          >
-            {budgetTiers.map((b) => (
-              <option key={b} value={b}>
-                {b}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="enq-timeline" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
-            Expected Timeline
-          </label>
-          <select
-            id="enq-timeline"
-            value={form.expectedTimeline}
-            onChange={(e) => setForm({ ...form, expectedTimeline: e.target.value })}
-            className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
-          >
-            <option value="Immediate (1-2 Weeks)">Immediate (1–2 Weeks)</option>
-            <option value="1 – 2 Months">1 – 2 Months</option>
-            <option value="3 – 6 Months">3 – 6 Months</option>
-            <option value="Ongoing Retainer">Ongoing Retainer</option>
-            <option value="Flexible / Exploring">Flexible / Exploring</option>
-          </select>
-        </div>
-        <div>
-          <label htmlFor="enq-channel" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
-            Preferred Communication
-          </label>
-          <select
-            id="enq-channel"
-            value={form.preferredChannel}
-            onChange={(e) => setForm({ ...form, preferredChannel: e.target.value })}
-            className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
-          >
-            <option value="Email">Email</option>
-            <option value="Video Call">Video Call</option>
-            <option value="WhatsApp">WhatsApp</option>
-            <option value="Phone Call">Phone Call</option>
-          </select>
-        </div>
-      </div>
 
-      <div>
-        <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
-          Optional Scope Document / Brief (PDF, PNG, JPG, DOCX, TXT · Max 10MB)
-        </label>
-        <label className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/5 border border-dashed border-white/20 hover:border-[#89AACC]/60 cursor-pointer text-xs text-neutral-300">
-          <Paperclip className="w-4 h-4 text-[#89AACC] shrink-0" />
-          <span className="truncate">
-            {uploading ? "Verifying & uploading..." : attachmentName || "Attach project brief or RFP (optional)"}
-          </span>
-          <input type="file" onChange={handleFile} className="sr-only" />
-        </label>
-      </div>
+          <div className="flex flex-col sm:flex-row gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                if (validateEssentialFields()) setStep(2);
+              }}
+              className="flex-1 liquid-glass interactive-press rounded-full py-3.5 px-5 text-xs sm:text-sm font-medium text-white border border-white/15 hover:border-[#89AACC]/60 cursor-pointer inline-flex items-center justify-center gap-2"
+            >
+              <span>Add Budget, Timeline &amp; Brief</span>
+              <ArrowRight className="w-4 h-4 text-[#89AACC]" />
+            </button>
+            <motion.button
+              type="submit"
+              disabled={status === "submitting" || uploading}
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.985 }}
+              transition={{ duration: 0.16 }}
+              className="flex-1 accent-gradient text-black font-semibold rounded-full py-3.5 px-6 text-xs sm:text-sm hover:opacity-95 transition-opacity cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              {status === "submitting" ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Submitting Enquiry...
+                </>
+              ) : (
+                <>
+                  Submit Enquiry Now
+                  <Send className="w-4 h-4" />
+                </>
+              )}
+            </motion.button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="enq-client-type" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+                Client Type
+              </label>
+              <select
+                id="enq-client-type"
+                value={form.clientType}
+                onChange={(e) => setForm({ ...form, clientType: e.target.value })}
+                className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+              >
+                {["Individual", "Startup", "Small Business", "Medium Business", "Enterprise", "Agency", "Developer", "Other"].map(
+                  (c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  )
+                )}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="enq-org" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+                Business / Organization
+              </label>
+              <input
+                id="enq-org"
+                type="text"
+                value={form.organizationName}
+                onChange={(e) => setForm({ ...form, organizationName: e.target.value })}
+                placeholder="Company or Individual"
+                className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
+              />
+            </div>
+          </div>
 
-      <label className="flex items-start gap-2.5 text-xs text-neutral-300 cursor-pointer">
-        <input
-          type="checkbox"
-          required
-          checked={form.privacyConsent}
-          onChange={(e) => setForm({ ...form, privacyConsent: e.target.checked })}
-          className="mt-0.5 accent-[#89AACC]"
-        />
-        <span>
-          I consent to Karvion Technologies processing this enquiry in accordance with the{" "}
-          <Link href="/privacy-policy/" className="text-[#89AACC] underline">
-            Privacy Policy
-          </Link>
-          .
-        </span>
-      </label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="enq-phone" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+                Phone (with Country Code)
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={form.phoneCountryCode}
+                  onChange={(e) => setForm({ ...form, phoneCountryCode: e.target.value })}
+                  className="w-16 bg-white/5 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-white text-center"
+                  aria-label="Country code"
+                />
+                <input
+                  id="enq-phone"
+                  type="tel"
+                  value={form.phoneNumber}
+                  onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })}
+                  placeholder="Phone number"
+                  className="flex-1 bg-white/5 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white placeholder-neutral-500 min-w-0"
+                />
+              </div>
+            </div>
+            <div>
+              <label htmlFor="enq-country" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+                Country
+              </label>
+              <input
+                id="enq-country"
+                type="text"
+                value={form.country}
+                onChange={(e) => setForm({ ...form, country: e.target.value })}
+                placeholder="e.g. India, USA, UK, UAE"
+                className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
+              />
+            </div>
+          </div>
 
-      <motion.button
-        type="submit"
-        disabled={status === "submitting" || uploading}
-        whileHover={{ y: -1 }}
-        whileTap={{ scale: 0.985 }}
-        transition={{ duration: 0.16 }}
-        className="w-full accent-gradient text-black font-semibold rounded-full py-3.5 px-6 text-sm hover:opacity-95 transition-opacity cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
-      >
-        {status === "submitting" ? (
-          <>
-            <Loader2 className="w-4 h-4 animate-spin" />
-            Submitting Enquiry...
-          </>
-        ) : (
-          <>
-            Submit Business Enquiry
-            <Send className="w-4 h-4" />
-          </>
-        )}
-      </motion.button>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label htmlFor="enq-budget" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+                Estimated Budget
+              </label>
+              <select
+                id="enq-budget"
+                value={form.estimatedBudget}
+                onChange={(e) => setForm({ ...form, estimatedBudget: e.target.value })}
+                className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+              >
+                {budgetTiers.map((b) => (
+                  <option key={b} value={b}>
+                    {b}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="enq-timeline" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+                Expected Timeline
+              </label>
+              <select
+                id="enq-timeline"
+                value={form.expectedTimeline}
+                onChange={(e) => setForm({ ...form, expectedTimeline: e.target.value })}
+                className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+              >
+                <option value="Immediate (1-2 Weeks)">Immediate (1–2 Weeks)</option>
+                <option value="1 – 2 Months">1 – 2 Months</option>
+                <option value="3 – 6 Months">3 – 6 Months</option>
+                <option value="Ongoing Retainer">Ongoing Retainer</option>
+                <option value="Flexible / Exploring">Flexible / Exploring</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="enq-channel" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+                Preferred Communication
+              </label>
+              <select
+                id="enq-channel"
+                value={form.preferredChannel}
+                onChange={(e) => setForm({ ...form, preferredChannel: e.target.value })}
+                className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+              >
+                <option value="Email">Email</option>
+                <option value="Video Call">Video Call</option>
+                <option value="WhatsApp">WhatsApp</option>
+                <option value="Phone Call">Phone Call</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+              Optional Scope Document / Brief (PDF, PNG, JPG, DOCX, TXT · Max 10MB)
+            </label>
+            <label className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/5 border border-dashed border-white/20 hover:border-[#89AACC]/60 cursor-pointer text-xs text-neutral-300">
+              <Paperclip className="w-4 h-4 text-[#89AACC] shrink-0" />
+              <span className="truncate">
+                {uploading ? "Verifying & uploading..." : attachmentName || "Attach project brief or RFP (optional)"}
+              </span>
+              <input type="file" onChange={handleFile} className="sr-only" />
+            </label>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => setStep(1)}
+              className="sm:w-44 liquid-glass interactive-press rounded-full py-3.5 px-5 text-xs sm:text-sm font-medium text-neutral-200 border border-white/15 hover:text-white cursor-pointer inline-flex items-center justify-center gap-2"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Scope</span>
+            </button>
+            <motion.button
+              type="submit"
+              disabled={status === "submitting" || uploading}
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.985 }}
+              transition={{ duration: 0.16 }}
+              className="flex-1 accent-gradient text-black font-semibold rounded-full py-3.5 px-6 text-sm hover:opacity-95 transition-opacity cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              {status === "submitting" ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Submitting Enquiry...
+                </>
+              ) : (
+                <>
+                  Submit Business Enquiry
+                  <Send className="w-4 h-4" />
+                </>
+              )}
+            </motion.button>
+          </div>
+        </>
+      )}
     </form>
   );
 }

@@ -22,7 +22,7 @@ import {
 import { CursorAura } from "@/components/CursorAura";
 import { AmbientBackdrop } from "@/components/AmbientBackdrop";
 import { PillNav } from "@/components/PillNav";
-import { LiveBottomTimer } from "@/components/RollingCounter";
+import { SystemHealthBadge } from "@/components/SystemHealthBadge";
 import type { SiteConfig } from "@/lib/types";
 
 interface SearchHit {
@@ -422,14 +422,13 @@ export function SiteShell({
                 <h3 className="text-xs font-mono-tech uppercase tracking-wider text-neutral-300 mb-4">Company</h3>
                 <ul className="space-y-2.5 text-xs text-neutral-400">
                   <li><Link href="/about/" className="hover:text-white transition-colors">About Us</Link></li>
-                  <li><Link href="/mission-vision/" className="hover:text-white transition-colors">Our Mission &amp; Vision</Link></li>
+                  <li><Link href="/mission-vision/" className="hover:text-white transition-colors">Mission &amp; Vision</Link></li>
                   <li><Link href="/why-choose-us/" className="hover:text-white transition-colors">Why Choose Us</Link></li>
                   <li><Link href="/how-we-work/" className="hover:text-white transition-colors">How We Work</Link></li>
                   <li><Link href="/industries/" className="hover:text-white transition-colors">Industries</Link></li>
                   <li><Link href="/technologies/" className="hover:text-white transition-colors">Technologies</Link></li>
                   <li><Link href="/projects/" className="hover:text-white transition-colors">Our Projects</Link></li>
                   <li><Link href="/case-studies/" className="hover:text-white transition-colors">Case Studies</Link></li>
-                  <li><Link href="/pricing/" className="hover:text-white transition-colors">Pricing &amp; Models</Link></li>
                   <li><Link href="/careers/" className="hover:text-white transition-colors">Careers</Link></li>
                   <li><Link href="/partnerships/" className="hover:text-white transition-colors">Partnerships</Link></li>
                   <li><Link href="/contact/" className="hover:text-white transition-colors">Contact Us</Link></li>
@@ -439,10 +438,11 @@ export function SiteShell({
               <div className="lg:col-span-2">
                 <h3 className="text-xs font-mono-tech uppercase tracking-wider text-neutral-300 mb-4">Services</h3>
                 <ul className="space-y-2.5 text-xs text-neutral-400">
+                  <li><Link href="/services/" className="hover:text-white transition-colors">All 14 Divisions</Link></li>
                   <li><Link href="/services/cybersecurity/" className="hover:text-white transition-colors">Cybersecurity</Link></li>
                   <li><Link href="/services/software-development/" className="hover:text-white transition-colors">Software Development</Link></li>
                   <li><Link href="/services/web-development/" className="hover:text-white transition-colors">Web Development</Link></li>
-                  <li><Link href="/services/mobile-app-development/" className="hover:text-white transition-colors">Mobile App Development</Link></li>
+                  <li><Link href="/services/mobile-app-development/" className="hover:text-white transition-colors">Mobile Apps</Link></li>
                   <li><Link href="/services/ai-development/" className="hover:text-white transition-colors">AI Engineering</Link></li>
                   <li><Link href="/services/api-development/" className="hover:text-white transition-colors">API Development</Link></li>
                   <li><Link href="/services/game-development/" className="hover:text-white transition-colors">Game Development</Link></li>
@@ -453,29 +453,31 @@ export function SiteShell({
               </div>
 
               <div className="lg:col-span-2">
-                <h3 className="text-xs font-mono-tech uppercase tracking-wider text-neutral-300 mb-4">Resources</h3>
+                <h3 className="text-xs font-mono-tech uppercase tracking-wider text-neutral-300 mb-4">Tools &amp; Hubs</h3>
                 <ul className="space-y-2.5 text-xs text-neutral-400">
                   <li><Link href="/free-tools/" className="hover:text-white transition-colors">Free Dev Tools</Link></li>
                   <li><Link href="/free-seo-tools/" className="hover:text-white transition-colors">Free SEO Tools</Link></li>
-                  <li><Link href="/resources/" className="hover:text-white transition-colors">Code Templates</Link></li>
-                  <li><Link href="/docs/" className="hover:text-white transition-colors">Documentation</Link></li>
-                  <li><Link href="/guides/" className="hover:text-white transition-colors">Technical Guides</Link></li>
-                  <li><Link href="/insights/" className="hover:text-white transition-colors">Insights &amp; Research</Link></li>
-                  <li><Link href="/knowledge-base/" className="hover:text-white transition-colors">Knowledge Base</Link></li>
-                  <li><Link href="/glossary/" className="hover:text-white transition-colors">Glossary</Link></li>
-                  <li><Link href="/security-center/" className="hover:text-white transition-colors">Security Center</Link></li>
                   <li><Link href="/project-planner/" className="hover:text-white transition-colors">Project Planner</Link></li>
                   <li><Link href="/project-estimator/" className="hover:text-white transition-colors">Cost Estimator</Link></li>
+                  <li><Link href="/pricing/" className="hover:text-white transition-colors">Pricing &amp; Models</Link></li>
+                  <li><Link href="/consultation/" className="hover:text-white transition-colors">Consultation</Link></li>
                   <li><Link href="/assistant/" className="hover:text-white transition-colors">Company Assistant</Link></li>
-                  <li><Link href="/blog/" className="hover:text-white transition-colors">Blog &amp; Insights</Link></li>
-                  <li><Link href="/faq/" className="hover:text-white transition-colors">FAQs</Link></li>
                   <li><Link href="/support/" className="hover:text-white transition-colors">Support Center</Link></li>
+                  <li><Link href="/security-center/" className="hover:text-white transition-colors">Security Center</Link></li>
                 </ul>
               </div>
 
               <div className="lg:col-span-2">
-                <h3 className="text-xs font-mono-tech uppercase tracking-wider text-neutral-300 mb-4">Legal</h3>
+                <h3 className="text-xs font-mono-tech uppercase tracking-wider text-neutral-300 mb-4">Docs &amp; Legal</h3>
                 <ul className="space-y-2.5 text-xs text-neutral-400">
+                  <li><Link href="/blog/" className="hover:text-white transition-colors">Blog &amp; Insights</Link></li>
+                  <li><Link href="/guides/" className="hover:text-white transition-colors">Technical Guides</Link></li>
+                  <li><Link href="/insights/" className="hover:text-white transition-colors">Research Insights</Link></li>
+                  <li><Link href="/docs/" className="hover:text-white transition-colors">Documentation</Link></li>
+                  <li><Link href="/knowledge-base/" className="hover:text-white transition-colors">Knowledge Base</Link></li>
+                  <li><Link href="/resources/" className="hover:text-white transition-colors">Code Templates</Link></li>
+                  <li><Link href="/glossary/" className="hover:text-white transition-colors">Glossary</Link></li>
+                  <li><Link href="/faq/" className="hover:text-white transition-colors">FAQs</Link></li>
                   <li><Link href="/privacy-policy/" className="hover:text-white transition-colors">Privacy Policy</Link></li>
                   <li><Link href="/terms/" className="hover:text-white transition-colors">Terms &amp; Conditions</Link></li>
                   <li><Link href="/cookie-policy/" className="hover:text-white transition-colors">Cookie Policy</Link></li>
@@ -486,7 +488,10 @@ export function SiteShell({
             </div>
 
             <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono-tech text-neutral-400">
-              <p>© {new Date().getFullYear()} {config.companyName}. All rights reserved.</p>
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+                <p>© {new Date().getFullYear()} {config.companyName}. All rights reserved.</p>
+                <SystemHealthBadge />
+              </div>
               <div className="flex flex-wrap items-center gap-4">
                 <a
                   href="https://www.arjunkaharofficial.in/"
@@ -524,9 +529,6 @@ export function SiteShell({
           </div>
         </footer>
 
-        {/* Small Live Mechanical Rolling Timer at Bottom */}
-        <LiveBottomTimer />
-
         {/* Scroll-to-Top Floating Button */}
         <AnimatePresence>
           {scrolled && (
@@ -557,7 +559,7 @@ export function SiteShell({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.98 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed bottom-14 sm:bottom-4 right-4 left-4 sm:left-auto sm:max-w-md z-[65] liquid-glass-strong rounded-2xl p-4 border border-white/15 shadow-2xl"
+              className="fixed bottom-4 right-4 left-4 sm:left-auto sm:max-w-md z-[65] liquid-glass-strong rounded-2xl p-4 border border-white/15 shadow-2xl"
             >
               <p className="text-xs text-neutral-300 leading-relaxed mb-3">
                 We use essential cookies for security and optional first-party analytics to improve service pages. See our{" "}

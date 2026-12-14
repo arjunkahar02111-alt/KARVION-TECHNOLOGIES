@@ -1,6 +1,6 @@
 import { HomeClient } from "@/components/HomeClient";
 import { SERVICE_DIVISIONS } from "@/data/services";
-import { getAllBlogPosts, getAllProducts, getAllProjects, getSiteConfig } from "@/lib/db";
+import { getAllBlogPosts, getAllProducts, getAllProjects, getSiteConfig, getVerifiedTestimonials } from "@/lib/db";
 import { buildMetadata, pageGraphJsonLd } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -20,6 +20,7 @@ export default function HomePage() {
   const projects = getAllProjects();
   const posts = getAllBlogPosts();
   const config = getSiteConfig();
+  const testimonials = getVerifiedTestimonials();
 
   return (
     <>
@@ -40,6 +41,7 @@ export default function HomePage() {
         products={products}
         projects={projects}
         posts={posts}
+        testimonials={testimonials}
         officialEmail={config.officialEmail}
       />
     </>

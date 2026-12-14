@@ -10,6 +10,7 @@ import {
   Binary,
   Bot,
   Calculator,
+  CheckCircle2,
   Cloud,
   Compass,
   Cpu,
@@ -39,7 +40,7 @@ import { SpotlightTiltCard } from "@/components/SpotlightTiltCard";
 import { VpsOperationsShowcase } from "@/components/VpsOperationsShowcase";
 
 const LightRays = dynamic(() => import("@/components/LightRays"), { ssr: false });
-import type { BlogPost, ProductItem, ProjectItem, ServiceDivision } from "@/lib/types";
+import type { BlogPost, ProductItem, ProjectItem, ServiceDivision, TestimonialItem } from "@/lib/types";
 import {
   DIVISION_CATEGORIES,
   DivisionCategoryId,
@@ -120,20 +121,26 @@ export function HomeClient({
   products,
   projects,
   posts,
+  testimonials,
   officialEmail,
 }: {
   divisions: ServiceDivision[];
   products: ProductItem[];
   projects: ProjectItem[];
   posts: BlogPost[];
+  testimonials: TestimonialItem[];
   officialEmail: string;
 }) {
   const [roleIdx, setRoleIdx] = useState(0);
   const [atmoIdx, setAtmoIdx] = useState(0);
   const [divisionCategory, setDivisionCategory] = useState<DivisionCategoryId>("all");
+  const [showAllDivisions, setShowAllDivisions] = useState(false);
   const filteredDivisions = filterDivisions(divisions, divisionCategory);
+  const visibleDivisions =
+    divisionCategory === "all" && !showAllDivisions ? filteredDivisions.slice(0, 6) : filteredDivisions;
 
-  const deckProjects = projects.slice(0, 5);
+  const deckProjects = projects.slice(0, 4);
+  const secondaryProjects = projects.length > 4 ? projects.slice(4, 7) : projects.slice(0, 3);
   const [activeCardIdx, setActiveCardIdx] = useState(0);
   const swapRef = useRef<CardSwapHandle>(null);
   const activeDeckProject = deckProjects[activeCardIdx] || deckProjects[0];
@@ -183,7 +190,7 @@ export function HomeClient({
           third-party selling platforms—backed by hardened VPS selling, management, and authorized cybersecurity.
         </p>
 
-        <div className="flex flex-wrap items-center gap-3.5 mb-8 w-full pointer-events-auto">
+        <div className="flex flex-wrap items-center gap-3.5 mb-6 w-full pointer-events-auto">
           <LightBeamButton href="/contact/">
             <span>Start a Project</span>
             <ArrowUpRight className="w-4 h-4" />
@@ -203,28 +210,40 @@ export function HomeClient({
           </Link>
         </div>
 
-        {/* Interactive 3D / Mesh Canvas Theme Switcher */}
-        <div className="w-full max-w-2xl pointer-events-auto space-y-2.5">
-          <div className="liquid-glass rounded-3xl sm:rounded-full p-1.5 border border-white/15 bg-black/55 backdrop-blur-xl flex flex-col sm:flex-row items-center justify-between gap-1.5">
-            <span className="hidden sm:inline-flex items-center gap-1.5 pl-3 pr-1 text-[10px] font-mono-tech text-neutral-400 uppercase tracking-wider shrink-0">
+        {/* Verified Governance & Trust Strip */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-mono-tech text-neutral-400 mb-6">
+          {[
+            "Written RoE Security Governance",
+            "Milestone-Based Delivery",
+            "Full IP & Source Handover",
+          ].map((badge) => (
+            <span key={badge} className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <span>{badge}</span>
+            </span>
+          ))}
+        </div>
+
+        {/* Subtle Minimalist Canvas Ambience Switcher */}
+        <div className="pointer-events-auto">
+          <div className="liquid-glass rounded-2xl sm:rounded-full p-1 border border-white/10 bg-black/45 backdrop-blur-xl inline-flex flex-wrap items-center gap-1">
+            <span className="hidden sm:inline-flex items-center pl-3 pr-1.5 text-[10px] font-mono-tech text-neutral-500 uppercase tracking-wider shrink-0">
               AMBIENCE
             </span>
-            <div className="grid grid-cols-2 sm:flex flex-wrap items-center w-full sm:w-auto gap-1">
-              {ATMOSPHERES.map((a, idx) => (
-                <button
-                  key={a.id}
-                  type="button"
-                  onClick={() => setAtmoIdx(idx)}
-                  className={`interactive-press px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap min-h-[36px] ${
-                    atmoIdx === idx
-                      ? "bg-white text-black font-semibold shadow-md"
-                      : "text-neutral-300 hover:text-white hover:bg-white/10"
-                  }`}
-                >
-                  {a.label}
-                </button>
-              ))}
-            </div>
+            {ATMOSPHERES.map((a, idx) => (
+              <button
+                key={a.id}
+                type="button"
+                onClick={() => setAtmoIdx(idx)}
+                className={`interactive-press px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer whitespace-nowrap transition-colors ${
+                  atmoIdx === idx
+                    ? "bg-white/90 text-black font-semibold"
+                    : "text-neutral-400 hover:text-white hover:bg-white/10"
+                }`}
+              >
+                {a.label}
+              </button>
+            ))}
           </div>
         </div>
       </div>
@@ -461,7 +480,7 @@ export function HomeClient({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredDivisions.map((div, idx) => {
+            {visibleDivisions.map((div, idx) => {
               const Icon = ICON_MAP[div.icon] || Layers;
               return (
                 <motion.div
@@ -507,6 +526,26 @@ export function HomeClient({
               );
             })}
           </div>
+
+          {divisionCategory === "all" && filteredDivisions.length > 6 && (
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setShowAllDivisions((v) => !v)}
+                className="interactive-press px-6 py-2.5 rounded-full liquid-glass border border-white/15 text-xs font-medium text-white hover:border-[#89AACC]/60 cursor-pointer"
+              >
+                {showAllDivisions
+                  ? "Show Featured 6 Divisions"
+                  : `Show All ${filteredDivisions.length} Divisions (+${filteredDivisions.length - 6} more)`}
+              </button>
+              <Link
+                href="/services/"
+                className="px-5 py-2.5 rounded-full bg-white/5 border border-white/10 text-xs font-mono-tech text-[#89AACC] hover:text-white transition-colors"
+              >
+                Compare Full Directory →
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
@@ -764,7 +803,7 @@ export function HomeClient({
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {projects.slice(0, 3).map((proj) => (
+            {secondaryProjects.map((proj) => (
               <SpotlightTiltCard key={proj.slug} maxTilt={4}>
                 <Link
                   href={`/projects/${proj.slug}/`}
@@ -857,6 +896,54 @@ export function HomeClient({
               ))}
             </div>
           </div>
+        </div>
+
+        {/* Verified Delivery Proof & Client Reviews */}
+        <div className="relative z-10 max-w-[1200px] mx-auto mt-10 pt-10 border-t border-white/10 space-y-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {[
+              { value: `${divisions.length}`, label: "Specialized Divisions" },
+              { value: `${projects.length}`, label: "Documented Architectures" },
+              { value: `${products.length}`, label: "Proprietary Platforms" },
+              { value: "4–12h", label: "Typical Enquiry Response" },
+            ].map((stat) => (
+              <div key={stat.label} className="liquid-glass rounded-2xl p-4 border border-white/10">
+                <div className="text-2xl sm:text-3xl font-display italic accent-text-gradient">{stat.value}</div>
+                <div className="text-[11px] font-mono-tech text-neutral-400 uppercase mt-1">{stat.label}</div>
+              </div>
+            ))}
+          </div>
+
+          {testimonials.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {testimonials.slice(0, 3).map((t) => (
+                <div key={t.id} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
+                  <p className="text-xs sm:text-sm text-neutral-200 font-light leading-relaxed">&ldquo;{t.feedback}&rdquo;</p>
+                  <div className="pt-3 border-t border-white/10">
+                    <div className="text-xs font-semibold text-white">{t.clientName}</div>
+                    <div className="text-[11px] font-mono-tech text-[#89AACC]">
+                      {t.role} · {t.organization}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="liquid-glass rounded-2xl p-5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="text-[11px] font-mono-tech uppercase text-[#89AACC]">VERIFIED DELIVERY GOVERNANCE</div>
+                <p className="text-xs sm:text-sm text-neutral-300">
+                  Every client engagement includes milestone acceptance, full source-code ownership, and post-launch documentation—we publish client testimonials only with explicit written permission.
+                </p>
+              </div>
+              <Link
+                href="/case-studies/"
+                className="px-4 py-2 rounded-full bg-white/5 border border-white/15 text-xs font-mono-tech text-white hover:border-[#89AACC]/60 shrink-0"
+              >
+                Inspect Case Studies →
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
