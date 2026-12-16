@@ -81,11 +81,44 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-8 space-y-6">
             <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+              {(proj.clientName || proj.completionDate) ? (
+                <div className="flex flex-wrap gap-4 text-xs font-mono-tech text-[#89AACC] pb-2 border-b border-white/10">
+                  {proj.clientName ? <span>Client: {proj.clientName}</span> : null}
+                  {proj.completionDate ? <span>Completed: {proj.completionDate}</span> : null}
+                </div>
+              ) : null}
               <h2 className="text-2xl font-display italic text-white">Problem Statement</h2>
               <p className="text-sm text-neutral-300 font-light leading-relaxed">{proj.problemStatement}</p>
               <h2 className="text-2xl font-display italic text-white pt-2">Engineered Solution</h2>
               <p className="text-sm text-neutral-300 font-light leading-relaxed">{proj.solutionProvided}</p>
+              {proj.resultsSummary ? (
+                <>
+                  <h2 className="text-2xl font-display italic text-white pt-2">Measured Outcomes &amp; Results</h2>
+                  <p className="text-sm text-emerald-200/90 font-light leading-relaxed">{proj.resultsSummary}</p>
+                </>
+              ) : null}
             </div>
+
+            {Array.isArray(proj.screenshots) && proj.screenshots.length > 0 ? (
+              <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+                <h2 className="text-xl font-semibold text-white">Project Screenshots</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {proj.screenshots.map((shotUrl, idx) => (
+                    <div key={`${shotUrl}-${idx}`} className="rounded-2xl overflow-hidden border border-white/10 bg-[#0c0e12]">
+                      <img
+                        src={shotUrl}
+                        alt={`${proj.title} screenshot ${idx + 1}`}
+                        width={800}
+                        height={450}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-48 object-cover"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
 
             {proj.caseStudySections.map((sec) => (
               <div key={sec.heading} className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10">

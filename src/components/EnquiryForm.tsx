@@ -1,10 +1,124 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Loader2, Paperclip, Send, AlertCircle, Copy, Download, ArrowRight, ArrowLeft } from "lucide-react";
 import { trackAnnouncementConversionIfAttributed } from "@/lib/announcement-tracking";
+
+interface DynamicFieldDef {
+  key: string;
+  label: string;
+  placeholder: string;
+  options?: string[];
+}
+
+function getDynamicServiceFields(serviceName: string): DynamicFieldDef[] {
+  const s = serviceName.toLowerCase();
+  if (s.includes("cybersecurity") || s.includes("penetration") || s.includes("security")) {
+    return [
+      {
+        key: "Target Asset Scope",
+        label: "Target Asset Scope",
+        placeholder: "Web App, REST API, Mobile App, or Linux Server",
+        options: ["Web Application", "REST / GraphQL API", "Linux VPS / Cloud", "Mobile App", "Full Stack Scope"],
+      },
+      {
+        key: "Authorization / RoE Status",
+        label: "Written Authorization Status",
+        placeholder: "Asset ownership / written RoE status",
+        options: ["Owned Asset — Ready to Sign RoE", "Authorized Client Asset (Written Consent)", "Advisory / Hardening Only"],
+      },
+    ];
+  }
+  if (s.includes("ai") || s.includes("rag") || s.includes("llm")) {
+    return [
+      {
+        key: "AI Architecture Type",
+        label: "AI Architecture Focus",
+        placeholder: "RAG Assistant, Autonomous Agent, or Workflow Pipeline",
+        options: ["Grounded RAG Knowledge Assistant", "Multi-Step AI Workflow Agent", "Document Extraction / Classification", "Custom LLM API Integration"],
+      },
+      {
+        key: "Knowledge & Data Source",
+        label: "Primary Data Source",
+        placeholder: "PDFs, SQL DB, CRM docs, internal wiki",
+      },
+    ];
+  }
+  if (s.includes("vps") || s.includes("cloud") || s.includes("devops")) {
+    return [
+      {
+        key: "Preferred Region & Spec",
+        label: "Target Region & Compute Spec",
+        placeholder: "e.g. India/EU/US · 4 vCPU / 8 GB RAM · Ubuntu 24.04",
+      },
+      {
+        key: "Management Tier",
+        label: "Infrastructure Requirement",
+        placeholder: "Hardened VPS + Docker + Backups",
+        options: ["VPS Selling & Provisioning", "Full Managed DevOps + Security Patching", "CI/CD & High-Availability Migration"],
+      },
+    ];
+  }
+  if (s.includes("telegram") || s.includes("discord") || s.includes("bot") || s.includes("automation")) {
+    return [
+      {
+        key: "Automation Platform",
+        label: "Target Platform / Channels",
+        placeholder: "Telegram, Discord, Webhook APIs, CRM",
+        options: ["Telegram Bot + Admin Ops", "Discord Community / Role Bot", "Cross-Platform Webhook Automation", "Telegram + Payment/API Integration"],
+      },
+      {
+        key: "Integration Endpoints",
+        label: "APIs / Databases to Connect",
+        placeholder: "e.g. Stripe, PostgreSQL, Google Sheets, Custom REST API",
+      },
+    ];
+  }
+  if (s.includes("api")) {
+    return [
+      {
+        key: "API Protocol & Auth",
+        label: "API Style & Authentication",
+        placeholder: "REST/GraphQL · JWT, OAuth2, or API Keys",
+        options: ["REST API (OpenAPI / Zod)", "GraphQL / Realtime WebSocket", "Third-Party API Gateway & Rate Limiter"],
+      },
+      {
+        key: "Expected Throughput",
+        label: "Expected Traffic Scale",
+        placeholder: "e.g. 50k requests/day, low-latency webhooks",
+      },
+    ];
+  }
+  if (s.includes("mobile") || s.includes("app")) {
+    return [
+      {
+        key: "Target Mobile Platforms",
+        label: "Target Platforms",
+        placeholder: "iOS, Android, or Cross-Platform",
+        options: ["iOS & Android (Cross-Platform)", "Android Native / Play Store", "iOS Native / App Store", "Mobile App + Backend API"],
+      },
+      {
+        key: "Core App Capabilities",
+        label: "Key Features Needed",
+        placeholder: "e.g. Push notifications, auth, offline sync, payments",
+      },
+    ];
+  }
+  return [
+    {
+      key: "Target Platform & Stack",
+      label: "Preferred Platform / Stack",
+      placeholder: "e.g. Next.js Web Platform, SaaS Dashboard, or Custom Stack",
+    },
+    {
+      key: "Key Integrations",
+      label: "Required Integrations",
+      placeholder: "e.g. Auth, CRM, Admin CMS, Analytics, or Email",
+    },
+  ];
+}
 
 export function EnquiryForm({
   defaultService = "Custom Software Development",
@@ -38,12 +152,61 @@ export function EnquiryForm({
 
   const [attachmentId, setAttachmentId] = useState<string | undefined>(undefined);
   const [attachmentName, setAttachmentName] = useState<string>("");
+  const [additionalReqs, setAdditionalReqs] = useState<Record<string, string>>({});
+  const [utmParams, setUtmParams] = useState({ utmSource: "", utmMedium: "", utmCampaign: "" });
   const [uploading, setUploading] = useState(false);
   const [step, setStep] = useState<1 | 2>(1);
   const [copiedRef, setCopiedRef] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const [referenceCode, setReferenceCode] = useState("");
+  const startedRef = useRef(false);
+  const submittedRef = useRef(false);
+
+  const dynamicFields = useMemo(
+    () => getDynamicServiceFields(form.requiredService),
+    [form.requiredService]
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    setUtmParams({
+      utmSource: (sp.get("utm_source") || "").slice(0, 80),
+      utmMedium: (sp.get("utm_medium") || "").slice(0, 80),
+      utmCampaign: (sp.get("utm_campaign") || "").slice(0, 120),
+    });
+
+    const onLeave = () => {
+      if (startedRef.current && !submittedRef.current && typeof navigator !== "undefined" && navigator.sendBeacon) {
+        const blob = new Blob(
+          [
+            JSON.stringify({
+              eventType: "ENQUIRY_ABANDONED",
+              path: window.location.pathname || "/contact/",
+            }),
+          ],
+          { type: "application/json" }
+        );
+        navigator.sendBeacon("/api/analytics/event/", blob);
+      }
+    };
+    window.addEventListener("pagehide", onLeave);
+    return () => window.removeEventListener("pagehide", onLeave);
+  }, []);
+
+  const markStarted = () => {
+    if (startedRef.current || typeof window === "undefined") return;
+    startedRef.current = true;
+    void fetch("/api/analytics/event/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        eventType: "ENQUIRY_STARTED",
+        path: window.location.pathname || "/contact/",
+      }),
+    }).catch(() => {});
+  };
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -111,6 +274,8 @@ export function EnquiryForm({
         body: JSON.stringify({
           ...form,
           attachmentId,
+          additionalRequirements: additionalReqs,
+          ...utmParams,
           sourcePath: typeof window !== "undefined" ? window.location.pathname : "/contact/",
         }),
       });
@@ -120,6 +285,7 @@ export function EnquiryForm({
         setErrorMsg(data.error?.message || "Please verify your details and try again.");
         return;
       }
+      submittedRef.current = true;
       setReferenceCode(data.data.referenceCode);
       trackAnnouncementConversionIfAttributed(String(data.data.referenceCode));
       setStatus("success");
@@ -327,7 +493,11 @@ export function EnquiryForm({
               <select
                 id="enq-service"
                 value={form.requiredService}
-                onChange={(e) => setForm({ ...form, requiredService: e.target.value })}
+                onChange={(e) => {
+                  markStarted();
+                  setForm({ ...form, requiredService: e.target.value });
+                  setAdditionalReqs({});
+                }}
                 className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
               >
                 {servicesList.map((s) => (
@@ -349,7 +519,10 @@ export function EnquiryForm({
                 type="text"
                 required
                 value={form.fullName}
-                onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                onChange={(e) => {
+                  markStarted();
+                  setForm({ ...form, fullName: e.target.value });
+                }}
                 placeholder="Your full name"
                 className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
               />
@@ -404,6 +577,43 @@ export function EnquiryForm({
             />
           </div>
 
+          {/* Dynamic Service-Specific Technical Scope Fields */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-white/[0.02] border border-white/10">
+            {dynamicFields.map((df) => (
+              <div key={df.key}>
+                <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC] mb-1.5">
+                  {df.label} (Optional)
+                </label>
+                {df.options ? (
+                  <select
+                    value={additionalReqs[df.key] || ""}
+                    onChange={(e) =>
+                      setAdditionalReqs((prev) => ({ ...prev, [df.key]: e.target.value }))
+                    }
+                    className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+                  >
+                    <option value="">Select option...</option>
+                    {df.options.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    type="text"
+                    value={additionalReqs[df.key] || ""}
+                    onChange={(e) =>
+                      setAdditionalReqs((prev) => ({ ...prev, [df.key]: e.target.value }))
+                    }
+                    placeholder={df.placeholder}
+                    className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+
           <label className="flex items-start gap-2.5 text-xs text-neutral-300 cursor-pointer">
             <input
               type="checkbox"
@@ -425,7 +635,17 @@ export function EnquiryForm({
             <button
               type="button"
               onClick={() => {
-                if (validateEssentialFields()) setStep(2);
+                if (validateEssentialFields()) {
+                  setStep(2);
+                  void fetch("/api/analytics/event/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      eventType: "ENQUIRY_STEP_2",
+                      path: typeof window !== "undefined" ? window.location.pathname || "/contact/" : "/contact/",
+                    }),
+                  }).catch(() => {});
+                }
               }}
               className="flex-1 liquid-glass interactive-press rounded-full py-3.5 px-5 text-xs sm:text-sm font-medium text-white border border-white/15 hover:border-[#89AACC]/60 cursor-pointer inline-flex items-center justify-center gap-2"
             >

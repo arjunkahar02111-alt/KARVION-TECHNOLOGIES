@@ -1,7 +1,17 @@
 import { NextResponse } from "next/server";
 import { getPortalSession } from "@/lib/auth";
-import { getClientEngagements, listAllTickets } from "@/lib/db";
+import { getActiveAnnouncements, getClientEngagements, listAllTickets } from "@/lib/db";
+import {
+  getPortalAccountProfile,
+  listClientInvoices,
+  listClientPortalEnquiries,
+  listClientServices,
+  listPortalNotifications,
+  listProjectMessages,
+} from "@/lib/ecosystem-db";
 import { ensureMongoHydrated } from "@/lib/mongodb";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   const session = await getPortalSession();
@@ -13,18 +23,40 @@ export async function GET() {
   }
 
   await ensureMongoHydrated({ forceRefresh: true });
-  const isAdminPreview = session.role === "SUPER_ADMIN" || session.role === "ADMIN";
-  const engagements = getClientEngagements(session.email, isAdminPreview);
-  const allTickets = listAllTickets() as Array<Record<string, unknown>>;
-  const clientTickets = isAdminPreview
-    ? allTickets.slice(0, 10)
-    : allTickets.filter((t) => String(t.requester_email || "").toLowerCase() === session.email.toLowerCase());
+  const account = getPortalAccountProfile(session.userId);
+  const rawEngagements = getClientEngagements(session.email, false);
+  const engagements = rawEngagements.map((eng) => ({
+    ...eng,
+    messages: listProjectMessages(eng.id),
+  }));
 
-  return NextResponse.json({
-    ok: true,
-    data: {
-      engagements,
-      tickets: clientTickets,
+  const services = listClientServices(session.email, false);
+  const invoices = listClientInvoices(session.email, false);
+  const inquiries = listClientPortalEnquiries(session.email);
+  const notifications = listPortalNotifications(session.email, false);
+  const announcements = getActiveAnnouncements().slice(0, 3);
+
+  const allTickets = listAllTickets() as Array<Record<string, unknown>>;
+  const tickets = allTickets.filter(
+    (t) => String(t.requester_email || "").toLowerCase() === session.email.toLowerCase()
+  );
+
+  return NextResponse.json(
+    {
+      ok: true,
+      data: {
+        account,
+        engagements,
+        services,
+        invoices,
+        inquiries,
+        tickets,
+        notifications,
+        announcements,
+      },
     },
-  });
+    {
+      headers: { "Cache-Control": "no-store, no-cache, must-revalidate" },
+    }
+  );
 }

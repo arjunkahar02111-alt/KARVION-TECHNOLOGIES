@@ -203,6 +203,9 @@ export interface ProjectItem {
   category: string;
   designation: "Internal Product R&D" | "Verified Engineering Build" | "Client Engagement";
   status: "Deployed" | "Active" | "In Development" | "Archived";
+  clientName?: string;
+  resultsSummary?: string;
+  screenshots?: string[];
   description: string;
   problemStatement: string;
   solutionProvided: string;
@@ -248,6 +251,8 @@ export interface FaqItem {
   isPublished: boolean;
 }
 
+export type TestimonialApprovalStatus = "Pending" | "Approved" | "Rejected";
+
 export interface TestimonialItem {
   id: string;
   clientName: string;
@@ -255,9 +260,145 @@ export interface TestimonialItem {
   role: string;
   feedback: string;
   projectCategory: string;
+  avatarUrl?: string;
+  externalReviewUrl?: string;
+  publishedAt?: string;
+  approvalStatus?: TestimonialApprovalStatus;
+  isFeatured?: boolean;
   hasPermission: boolean;
   isVerified: boolean;
   isPublished: boolean;
+}
+
+export type LeadPriority = "High Priority" | "Medium Priority" | "Low Priority";
+
+export interface LeadScoreCriterion {
+  factor: string;
+  points: number;
+  maxPoints: number;
+  reason: string;
+}
+
+export interface LeadScoreBreakdown {
+  score: number;
+  priority: LeadPriority;
+  criteria: LeadScoreCriterion[];
+}
+
+export type ClientProjectStatus =
+  | "Inquiry Received"
+  | "Under Review"
+  | "Planning"
+  | "In Development"
+  | "Testing"
+  | "Completed"
+  | "On Hold";
+
+export interface ClientEngagementMilestone {
+  title: string;
+  state: string;
+  targetDate: string;
+}
+
+export interface ClientEngagementDeliverable {
+  name: string;
+  type: string;
+  status: string;
+  fileId?: string;
+}
+
+export interface ClientEngagementInvoiceRef {
+  invoiceNo: string;
+  description: string;
+  amount: string;
+  status: string;
+}
+
+export interface ClientEngagementItem {
+  id: string;
+  clientEmail: string;
+  projectCode: string;
+  title: string;
+  division: string;
+  status: string;
+  progressPct: number;
+  deadlineAt?: string | null;
+  enquiryId?: string | null;
+  details: {
+    milestones: ClientEngagementMilestone[];
+    deliverables: ClientEngagementDeliverable[];
+    invoices: ClientEngagementInvoiceRef[];
+    summary?: string;
+  };
+  updatedAt: string;
+}
+
+export type ClientServiceStatus = "Active" | "Expiring Soon" | "Pending Renewal" | "Paused" | "Expired";
+
+export interface ClientServiceItem {
+  id: string;
+  clientEmail: string;
+  serviceName: string;
+  planTier: string;
+  billingCycle: string;
+  status: ClientServiceStatus;
+  startedAt: string;
+  expiresAt: string | null;
+  renewalRequested: boolean;
+  renewalNote: string;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ClientInvoiceStatus = "Unpaid" | "Paid" | "Partially Paid" | "Overdue" | "Void";
+
+export interface ClientInvoiceItem {
+  id: string;
+  clientEmail: string;
+  projectCode: string;
+  invoiceNumber: string;
+  title: string;
+  description: string;
+  amountDisplay: string;
+  currency: string;
+  status: ClientInvoiceStatus;
+  dueDate: string | null;
+  paidAt: string | null;
+  receiptRef: string;
+  documentId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type PortalNotificationCategory =
+  | "project_update"
+  | "milestone"
+  | "support_reply"
+  | "invoice"
+  | "service_expiry"
+  | "announcement"
+  | "account";
+
+export interface PortalNotificationItem {
+  id: string;
+  clientEmail: string;
+  category: PortalNotificationCategory;
+  title: string;
+  message: string;
+  href: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface ProjectMessageItem {
+  id: string;
+  engagementId: string;
+  senderType: "CLIENT" | "ADMIN";
+  senderName: string;
+  senderEmail: string;
+  messageText: string;
+  createdAt: string;
 }
 
 export interface KeywordEntry {

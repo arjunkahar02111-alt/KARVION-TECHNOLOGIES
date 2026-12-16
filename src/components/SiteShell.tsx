@@ -424,6 +424,7 @@ export function SiteShell({
                   <li><Link href="/about/" className="hover:text-white transition-colors">About Us</Link></li>
                   <li><Link href="/mission-vision/" className="hover:text-white transition-colors">Mission &amp; Vision</Link></li>
                   <li><Link href="/why-choose-us/" className="hover:text-white transition-colors">Why Choose Us</Link></li>
+                  <li><Link href="/trust-center/" className="hover:text-white transition-colors">Trust Center</Link></li>
                   <li><Link href="/how-we-work/" className="hover:text-white transition-colors">How We Work</Link></li>
                   <li><Link href="/industries/" className="hover:text-white transition-colors">Industries</Link></li>
                   <li><Link href="/technologies/" className="hover:text-white transition-colors">Technologies</Link></li>

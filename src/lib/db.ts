@@ -15,6 +15,7 @@ import {
   INITIAL_TESTIMONIALS,
 } from "@/data/company";
 import { INITIAL_SERVICES } from "@/data/services";
+import { computeLeadQualification } from "@/lib/lead-scoring";
 import {
   derivePriorityLevel,
   getAnnouncementLifecycleStatus,
@@ -101,6 +102,9 @@ function initSchema(db: DatabaseSync) {
       full_name TEXT NOT NULL,
       role TEXT NOT NULL DEFAULT 'ADMIN',
       is_active INTEGER NOT NULL DEFAULT 1,
+      email_verified INTEGER NOT NULL DEFAULT 1,
+      company_name TEXT,
+      phone TEXT,
       totp_secret TEXT,
       totp_enabled INTEGER NOT NULL DEFAULT 0,
       failed_attempts INTEGER NOT NULL DEFAULT 0,
@@ -195,6 +199,11 @@ function initSchema(db: DatabaseSync) {
       role TEXT NOT NULL,
       feedback TEXT NOT NULL,
       project_category TEXT NOT NULL,
+      avatar_url TEXT,
+      external_review_url TEXT,
+      published_at TEXT,
+      approval_status TEXT NOT NULL DEFAULT 'Approved',
+      is_featured INTEGER NOT NULL DEFAULT 0,
       has_permission INTEGER NOT NULL DEFAULT 0,
       is_verified INTEGER NOT NULL DEFAULT 0,
       is_published INTEGER NOT NULL DEFAULT 0,
@@ -242,6 +251,15 @@ function initSchema(db: DatabaseSync) {
       message_id TEXT,
       received_at TEXT,
       duplicate_of TEXT,
+      additional_requirements_json TEXT,
+      lead_score INTEGER NOT NULL DEFAULT 40,
+      lead_priority TEXT NOT NULL DEFAULT 'Medium Priority',
+      lead_score_json TEXT,
+      lead_priority_override INTEGER NOT NULL DEFAULT 0,
+      assigned_to TEXT,
+      utm_source TEXT,
+      utm_medium TEXT,
+      utm_campaign TEXT,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
@@ -296,8 +314,76 @@ function initSchema(db: DatabaseSync) {
       division TEXT NOT NULL,
       status TEXT NOT NULL DEFAULT 'Active',
       progress_pct INTEGER NOT NULL DEFAULT 0,
+      deadline_at TEXT,
+      enquiry_id TEXT,
       data_json TEXT NOT NULL,
       updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS portal_tokens (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      email TEXT NOT NULL,
+      token_type TEXT NOT NULL,
+      token_hash TEXT UNIQUE NOT NULL,
+      expires_at TEXT NOT NULL,
+      used_at TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS client_services (
+      id TEXT PRIMARY KEY,
+      client_email TEXT NOT NULL,
+      service_name TEXT NOT NULL,
+      plan_tier TEXT NOT NULL DEFAULT 'Standard',
+      billing_cycle TEXT NOT NULL DEFAULT 'One-Time / Milestone',
+      status TEXT NOT NULL DEFAULT 'Active',
+      started_at TEXT NOT NULL,
+      expires_at TEXT,
+      renewal_requested INTEGER NOT NULL DEFAULT 0,
+      renewal_note TEXT NOT NULL DEFAULT '',
+      notes TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS client_invoices (
+      id TEXT PRIMARY KEY,
+      client_email TEXT NOT NULL,
+      project_code TEXT NOT NULL DEFAULT '',
+      invoice_number TEXT UNIQUE NOT NULL,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      amount_display TEXT NOT NULL,
+      currency TEXT NOT NULL DEFAULT 'USD',
+      status TEXT NOT NULL DEFAULT 'Unpaid',
+      due_date TEXT,
+      paid_at TEXT,
+      receipt_ref TEXT NOT NULL DEFAULT '',
+      document_id TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS portal_notifications (
+      id TEXT PRIMARY KEY,
+      client_email TEXT NOT NULL,
+      category TEXT NOT NULL DEFAULT 'project_update',
+      title TEXT NOT NULL,
+      message TEXT NOT NULL,
+      href TEXT NOT NULL DEFAULT '/portal/',
+      is_read INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS project_messages (
+      id TEXT PRIMARY KEY,
+      engagement_id TEXT NOT NULL REFERENCES client_engagements(id) ON DELETE CASCADE,
+      sender_type TEXT NOT NULL,
+      sender_name TEXT NOT NULL,
+      sender_email TEXT NOT NULL,
+      message_text TEXT NOT NULL,
+      created_at TEXT NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS email_templates (
@@ -492,6 +578,28 @@ function syncCatalogDefaults(db: DatabaseSync) {
   if (!colNames.has("totp_enabled")) {
     db.exec("ALTER TABLE users ADD COLUMN totp_enabled INTEGER NOT NULL DEFAULT 0;");
   }
+  if (!colNames.has("email_verified")) {
+    db.exec("ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 1;");
+  }
+  if (!colNames.has("company_name")) {
+    db.exec("ALTER TABLE users ADD COLUMN company_name TEXT;");
+  }
+  if (!colNames.has("phone")) {
+    db.exec("ALTER TABLE users ADD COLUMN phone TEXT;");
+  }
+
+  const testCols = new Set(
+    (db.prepare("PRAGMA table_info(testimonials)").all() as Array<{ name: string }>).map((c) => c.name)
+  );
+  if (!testCols.has("avatar_url")) db.exec("ALTER TABLE testimonials ADD COLUMN avatar_url TEXT;");
+  if (!testCols.has("external_review_url")) db.exec("ALTER TABLE testimonials ADD COLUMN external_review_url TEXT;");
+  if (!testCols.has("published_at")) db.exec("ALTER TABLE testimonials ADD COLUMN published_at TEXT;");
+  if (!testCols.has("approval_status")) {
+    db.exec("ALTER TABLE testimonials ADD COLUMN approval_status TEXT NOT NULL DEFAULT 'Approved';");
+  }
+  if (!testCols.has("is_featured")) {
+    db.exec("ALTER TABLE testimonials ADD COLUMN is_featured INTEGER NOT NULL DEFAULT 0;");
+  }
 
   const subCols = db.prepare("PRAGMA table_info(newsletter_subscribers)").all() as Array<{ name: string }>;
   if (!subCols.some((c) => c.name === "unsubscribe_token_hash")) {
@@ -509,6 +617,25 @@ function syncCatalogDefaults(db: DatabaseSync) {
   if (!enqCols.has("message_id")) db.exec("ALTER TABLE enquiries ADD COLUMN message_id TEXT;");
   if (!enqCols.has("received_at")) db.exec("ALTER TABLE enquiries ADD COLUMN received_at TEXT;");
   if (!enqCols.has("duplicate_of")) db.exec("ALTER TABLE enquiries ADD COLUMN duplicate_of TEXT;");
+  if (!enqCols.has("additional_requirements_json")) {
+    db.exec("ALTER TABLE enquiries ADD COLUMN additional_requirements_json TEXT;");
+  }
+  if (!enqCols.has("lead_score")) {
+    db.exec("ALTER TABLE enquiries ADD COLUMN lead_score INTEGER NOT NULL DEFAULT 40;");
+  }
+  if (!enqCols.has("lead_priority")) {
+    db.exec("ALTER TABLE enquiries ADD COLUMN lead_priority TEXT NOT NULL DEFAULT 'Medium Priority';");
+  }
+  if (!enqCols.has("lead_score_json")) {
+    db.exec("ALTER TABLE enquiries ADD COLUMN lead_score_json TEXT;");
+  }
+  if (!enqCols.has("lead_priority_override")) {
+    db.exec("ALTER TABLE enquiries ADD COLUMN lead_priority_override INTEGER NOT NULL DEFAULT 0;");
+  }
+  if (!enqCols.has("assigned_to")) db.exec("ALTER TABLE enquiries ADD COLUMN assigned_to TEXT;");
+  if (!enqCols.has("utm_source")) db.exec("ALTER TABLE enquiries ADD COLUMN utm_source TEXT;");
+  if (!enqCols.has("utm_medium")) db.exec("ALTER TABLE enquiries ADD COLUMN utm_medium TEXT;");
+  if (!enqCols.has("utm_campaign")) db.exec("ALTER TABLE enquiries ADD COLUMN utm_campaign TEXT;");
   db.exec("UPDATE enquiries SET received_at = created_at WHERE received_at IS NULL;");
 
   db.exec(`
@@ -647,10 +774,90 @@ function syncCatalogDefaults(db: DatabaseSync) {
       division TEXT NOT NULL,
       status TEXT NOT NULL DEFAULT 'Active',
       progress_pct INTEGER NOT NULL DEFAULT 0,
+      deadline_at TEXT,
+      enquiry_id TEXT,
       data_json TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS portal_tokens (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      email TEXT NOT NULL,
+      token_type TEXT NOT NULL,
+      token_hash TEXT UNIQUE NOT NULL,
+      expires_at TEXT NOT NULL,
+      used_at TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS client_services (
+      id TEXT PRIMARY KEY,
+      client_email TEXT NOT NULL,
+      service_name TEXT NOT NULL,
+      plan_tier TEXT NOT NULL DEFAULT 'Standard',
+      billing_cycle TEXT NOT NULL DEFAULT 'One-Time / Milestone',
+      status TEXT NOT NULL DEFAULT 'Active',
+      started_at TEXT NOT NULL,
+      expires_at TEXT,
+      renewal_requested INTEGER NOT NULL DEFAULT 0,
+      renewal_note TEXT NOT NULL DEFAULT '',
+      notes TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS client_invoices (
+      id TEXT PRIMARY KEY,
+      client_email TEXT NOT NULL,
+      project_code TEXT NOT NULL DEFAULT '',
+      invoice_number TEXT UNIQUE NOT NULL,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      amount_display TEXT NOT NULL,
+      currency TEXT NOT NULL DEFAULT 'USD',
+      status TEXT NOT NULL DEFAULT 'Unpaid',
+      due_date TEXT,
+      paid_at TEXT,
+      receipt_ref TEXT NOT NULL DEFAULT '',
+      document_id TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS portal_notifications (
+      id TEXT PRIMARY KEY,
+      client_email TEXT NOT NULL,
+      category TEXT NOT NULL DEFAULT 'project_update',
+      title TEXT NOT NULL,
+      message TEXT NOT NULL,
+      href TEXT NOT NULL DEFAULT '/portal/',
+      is_read INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS project_messages (
+      id TEXT PRIMARY KEY,
+      engagement_id TEXT NOT NULL REFERENCES client_engagements(id) ON DELETE CASCADE,
+      sender_type TEXT NOT NULL,
+      sender_name TEXT NOT NULL,
+      sender_email TEXT NOT NULL,
+      message_text TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_portal_tokens_hash ON portal_tokens(token_hash);
+    CREATE INDEX IF NOT EXISTS idx_client_services_email ON client_services(lower(client_email));
+    CREATE INDEX IF NOT EXISTS idx_client_invoices_email ON client_invoices(lower(client_email));
+    CREATE INDEX IF NOT EXISTS idx_portal_notifications_email ON portal_notifications(lower(client_email), created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_project_messages_eng ON project_messages(engagement_id, created_at ASC);
   `);
+
+  const engCols = new Set(
+    (db.prepare("PRAGMA table_info(client_engagements)").all() as Array<{ name: string }>).map((c) => c.name)
+  );
+  if (!engCols.has("deadline_at")) db.exec("ALTER TABLE client_engagements ADD COLUMN deadline_at TEXT;");
+  if (!engCols.has("enquiry_id")) db.exec("ALTER TABLE client_engagements ADD COLUMN enquiry_id TEXT;");
 
   const clientEmail = (process.env.CLIENT_PORTAL_DEMO_EMAIL || "client@karviontechnologies.in").toLowerCase();
   const hasClient = db.prepare("SELECT id FROM users WHERE email = ?").get(clientEmail);
@@ -683,8 +890,8 @@ function syncCatalogDefaults(db: DatabaseSync) {
       ],
     };
     db.prepare(
-      `INSERT INTO client_engagements (id, client_email, project_code, title, division, status, progress_pct, data_json, updated_at)
-       VALUES (?, ?, ?, ?, ?, 'Active', 68, ?, ?)`
+      `INSERT INTO client_engagements (id, client_email, project_code, title, division, status, progress_pct, deadline_at, data_json, updated_at)
+       VALUES (?, ?, ?, ?, ?, 'In Development', 68, '2026-12-28', ?, ?)`
     ).run(
       crypto.randomUUID(),
       clientEmail,
@@ -692,6 +899,63 @@ function syncCatalogDefaults(db: DatabaseSync) {
       "Hardened SaaS Platform & VPS Security Rollout",
       "Cloud Computing, VPS Management & DevOps",
       JSON.stringify(sampleData),
+      now
+    );
+
+    db.prepare(
+      `INSERT OR IGNORE INTO client_services (id, client_email, service_name, plan_tier, billing_cycle, status, started_at, expires_at, notes, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, 'Active', ?, ?, ?, ?, ?)`
+    ).run(
+      crypto.randomUUID(),
+      clientEmail,
+      "Managed Ubuntu VPS & Security Monitoring",
+      "Enterprise Guard",
+      "Quarterly Retainer",
+      now,
+      new Date(Date.now() + 30 * 86400_000).toISOString(),
+      "24/7 uptime checks, unattended CVE patching, and monthly security header audits.",
+      now,
+      now
+    );
+
+    db.prepare(
+      `INSERT OR IGNORE INTO client_invoices (id, client_email, project_code, invoice_number, title, description, amount_display, currency, status, due_date, paid_at, receipt_ref, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'USD', 'Paid', '2026-12-01', '2026-11-28', 'KT-RCPT-2026-0104', ?, ?)`
+    ).run(
+      crypto.randomUUID(),
+      clientEmail,
+      "KT-PRJ-2026-01",
+      "KT-INV-2026-0104",
+      "Phase 1: Architecture & Core Platform",
+      "System architecture, threat modeling, and core Next.js API gateway setup.",
+      "USD 4,500",
+      now,
+      now
+    );
+
+    db.prepare(
+      `INSERT OR IGNORE INTO client_invoices (id, client_email, project_code, invoice_number, title, description, amount_display, currency, status, due_date, receipt_ref, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'USD', 'Unpaid', '2026-12-28', '', ?, ?)`
+    ).run(
+      crypto.randomUUID(),
+      clientEmail,
+      "KT-PRJ-2026-01",
+      "KT-INV-2026-0118",
+      "Phase 2: VPS Security & Production Rollout",
+      "Ubuntu VPS hardening, Nginx TLS cutover, and penetration verification.",
+      "USD 3,200",
+      now,
+      now
+    );
+
+    db.prepare(
+      `INSERT OR IGNORE INTO portal_notifications (id, client_email, category, title, message, href, is_read, created_at)
+       VALUES (?, ?, 'milestone', ?, ?, '/portal/', 0, ?)`
+    ).run(
+      crypto.randomUUID(),
+      clientEmail,
+      "Milestone Update: Ubuntu VPS + Nginx TLS Cutover",
+      "Phase 2 server hardening is actively in progress (68% complete).",
       now
     );
   }
@@ -1079,8 +1343,12 @@ export function getVerifiedTestimonials(includeUnpublished = false): Testimonial
   const db = getDb();
   const rows = (
     includeUnpublished
-      ? db.prepare("SELECT * FROM testimonials ORDER BY created_at DESC").all()
-      : db.prepare("SELECT * FROM testimonials WHERE is_published = 1 AND is_verified = 1 AND has_permission = 1 ORDER BY created_at DESC").all()
+      ? db.prepare("SELECT * FROM testimonials ORDER BY is_featured DESC, created_at DESC").all()
+      : db
+          .prepare(
+            "SELECT * FROM testimonials WHERE is_published = 1 AND is_verified = 1 AND has_permission = 1 AND approval_status = 'Approved' ORDER BY is_featured DESC, created_at DESC"
+          )
+          .all()
   ) as Array<{
     id: string;
     client_name: string;
@@ -1088,9 +1356,15 @@ export function getVerifiedTestimonials(includeUnpublished = false): Testimonial
     role: string;
     feedback: string;
     project_category: string;
+    avatar_url?: string | null;
+    external_review_url?: string | null;
+    published_at?: string | null;
+    approval_status?: string | null;
+    is_featured?: number | null;
     has_permission: number;
     is_verified: number;
     is_published: number;
+    created_at: string;
   }>;
   return rows.map((r) => ({
     id: r.id,
@@ -1099,6 +1373,13 @@ export function getVerifiedTestimonials(includeUnpublished = false): Testimonial
     role: r.role,
     feedback: r.feedback,
     projectCategory: r.project_category,
+    avatarUrl: r.avatar_url || "",
+    externalReviewUrl: r.external_review_url || "",
+    publishedAt: r.published_at || r.created_at,
+    approvalStatus: (r.approval_status === "Pending" || r.approval_status === "Rejected"
+      ? r.approval_status
+      : "Approved") as TestimonialItem["approvalStatus"],
+    isFeatured: r.is_featured === 1,
     hasPermission: r.has_permission === 1,
     isVerified: r.is_verified === 1,
     isPublished: r.is_published === 1,
@@ -1108,15 +1389,26 @@ export function getVerifiedTestimonials(includeUnpublished = false): Testimonial
 export function upsertTestimonial(t: TestimonialItem) {
   const db = getDb();
   const id = t.id || `test-${crypto.randomUUID().slice(0, 8)}`;
+  const now = new Date().toISOString();
+  const approvalStatus = t.approvalStatus || (t.isVerified ? "Approved" : "Pending");
+  const isPublished = approvalStatus === "Approved" && t.isVerified && t.hasPermission && t.isPublished;
   db.prepare(
-    `INSERT INTO testimonials (id, client_name, organization, role, feedback, project_category, has_permission, is_verified, is_published, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO testimonials (
+      id, client_name, organization, role, feedback, project_category,
+      avatar_url, external_review_url, published_at, approval_status, is_featured,
+      has_permission, is_verified, is_published, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET
        client_name = excluded.client_name,
        organization = excluded.organization,
        role = excluded.role,
        feedback = excluded.feedback,
        project_category = excluded.project_category,
+       avatar_url = excluded.avatar_url,
+       external_review_url = excluded.external_review_url,
+       published_at = excluded.published_at,
+       approval_status = excluded.approval_status,
+       is_featured = excluded.is_featured,
        has_permission = excluded.has_permission,
        is_verified = excluded.is_verified,
        is_published = excluded.is_published`
@@ -1127,10 +1419,15 @@ export function upsertTestimonial(t: TestimonialItem) {
     t.role.trim(),
     t.feedback.trim(),
     t.projectCategory.trim() || "Custom Software",
+    t.avatarUrl?.trim() || null,
+    t.externalReviewUrl?.trim() || null,
+    t.publishedAt?.trim() || now,
+    approvalStatus,
+    t.isFeatured ? 1 : 0,
     t.hasPermission ? 1 : 0,
     t.isVerified ? 1 : 0,
-    t.isPublished ? 1 : 0,
-    new Date().toISOString()
+    isPublished ? 1 : 0,
+    now
   );
 }
 
@@ -1522,6 +1819,10 @@ export interface CreateEnquiryInput {
   expectedTimeline?: string;
   preferredChannel: string;
   attachmentId?: string;
+  additionalRequirements?: Record<string, string>;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
   privacyConsent: boolean;
   sourcePath?: string;
   ipHash?: string;
@@ -1551,14 +1852,28 @@ export function createEnquiry(input: CreateEnquiryInput) {
   const now = new Date().toISOString();
   const referenceCode = nextSequenceCode(db, "enquiries", "reference_code", "KT-ENQ");
   const messageId = `<${referenceCode.toLowerCase()}@karviontechnologies.in>`;
+  const extraCount = Object.values(input.additionalRequirements || {}).filter((v) => String(v || "").trim()).length;
+  const qual = computeLeadQualification({
+    requiredService: input.requiredService,
+    estimatedBudget: input.estimatedBudget,
+    expectedTimeline: input.expectedTimeline,
+    clientType: input.clientType,
+    organizationName: input.organizationName,
+    phoneNumber: input.phoneNumber,
+    country: input.country,
+    projectDescription: input.projectDescription,
+    hasAttachment: Boolean(input.attachmentId),
+    additionalRequirementsCount: extraCount,
+  });
 
   db.prepare(
     `INSERT INTO enquiries (
       id, reference_code, kind, full_name, organization_name, email, phone_country_code, phone_number,
       country, client_type, required_service, project_title, project_description, estimated_budget,
       expected_timeline, preferred_channel, attachment_id, privacy_consent, status, source_path, ip_hash,
-      message_id, received_at, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'New', ?, ?, ?, ?, ?, ?)`
+      message_id, received_at, additional_requirements_json, lead_score, lead_priority, lead_score_json,
+      utm_source, utm_medium, utm_campaign, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'New', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).run(
     id,
     referenceCode,
@@ -1582,11 +1897,18 @@ export function createEnquiry(input: CreateEnquiryInput) {
     input.ipHash || null,
     messageId,
     now,
+    extraCount > 0 ? JSON.stringify(input.additionalRequirements) : null,
+    qual.score,
+    qual.priority,
+    JSON.stringify(qual),
+    input.utmSource || null,
+    input.utmMedium || null,
+    input.utmCampaign || null,
     now,
     now
   );
 
-  return { id, referenceCode, createdAt: now };
+  return { id, referenceCode, createdAt: now, leadScore: qual.score, leadPriority: qual.priority };
 }
 
 export function listEnquiries(statusFilter?: string, query?: string) {
@@ -1915,7 +2237,7 @@ export function getClientEngagements(clientEmail: string, includeAll = false) {
   const rows = (
     includeAll
       ? db.prepare("SELECT * FROM client_engagements ORDER BY updated_at DESC").all()
-      : db.prepare("SELECT * FROM client_engagements WHERE client_email = ? ORDER BY updated_at DESC").all(clientEmail.toLowerCase())
+      : db.prepare("SELECT * FROM client_engagements WHERE lower(client_email) = lower(?) ORDER BY updated_at DESC").all(clientEmail)
   ) as Array<{
     id: string;
     client_email: string;
@@ -1924,6 +2246,8 @@ export function getClientEngagements(clientEmail: string, includeAll = false) {
     division: string;
     status: string;
     progress_pct: number;
+    deadline_at?: string | null;
+    enquiry_id?: string | null;
     data_json: string;
     updated_at: string;
   }>;
@@ -1936,10 +2260,13 @@ export function getClientEngagements(clientEmail: string, includeAll = false) {
     division: r.division,
     status: r.status,
     progressPct: r.progress_pct,
+    deadlineAt: r.deadline_at || null,
+    enquiryId: r.enquiry_id || null,
     details: JSON.parse(r.data_json) as {
       milestones: Array<{ title: string; state: string; targetDate: string }>;
-      deliverables: Array<{ name: string; type: string; status: string }>;
+      deliverables: Array<{ name: string; type: string; status: string; fileId?: string }>;
       invoices: Array<{ invoiceNo: string; description: string; amount: string; status: string }>;
+      summary?: string;
     },
     updatedAt: r.updated_at,
   }));

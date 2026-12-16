@@ -304,12 +304,23 @@ export async function authenticatePortalUser(email: string, password: string, ip
         password_hash: string;
         full_name: string;
         role: string;
+        email_verified?: number;
         failed_attempts: number;
         locked_until: string | null;
       }
     | undefined;
 
   if (!user) return { ok: false as const, reason: "Invalid client portal credentials." };
+  if (user.role !== "CLIENT") {
+    logAudit(user.id, "PORTAL_LOGIN_NON_CLIENT_BLOCKED", "User", user.id, { role: user.role }, ip);
+    return { ok: false as const, reason: "Administrator accounts must sign in through /admin/." };
+  }
+  if (user.email_verified === 0) {
+    return {
+      ok: false as const,
+      reason: "Please verify your email address before signing in. Check your inbox for the verification link.",
+    };
+  }
   if (user.locked_until && new Date(user.locked_until).getTime() > Date.now()) {
     return { ok: false as const, reason: "Portal account temporarily locked due to repeated failed attempts." };
   }
@@ -327,7 +338,10 @@ export async function authenticatePortalUser(email: string, password: string, ip
     return { ok: false as const, reason: "Invalid client portal credentials." };
   }
 
-  db.prepare("UPDATE users SET failed_attempts = 0, locked_until = NULL WHERE id = ?").run(user.id);
+  db.prepare("UPDATE users SET failed_attempts = 0, locked_until = NULL, last_login_at = ? WHERE id = ?").run(
+    new Date().toISOString(),
+    user.id
+  );
 
   const sessionId = crypto.randomUUID();
   const now = Date.now();
@@ -376,6 +390,10 @@ export async function getPortalSession() {
       .get(tokenHash) as { revoked_at: string | null; expires_at: string } | undefined;
     if (row && row.revoked_at) return null;
     if (row && new Date(row.expires_at).getTime() <= Date.now()) return null;
+    const userRow = getDb()
+      .prepare("SELECT is_active, role FROM users WHERE id = ?")
+      .get(verified.uid) as { is_active: number; role: string } | undefined;
+    if (userRow && (userRow.is_active !== 1 || userRow.role !== "CLIENT")) return null;
   } catch {
     // allow verified stateless token on serverless cold instance
   }

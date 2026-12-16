@@ -7,6 +7,7 @@ import {
   AlertTriangle,
   Archive,
   ArrowUpDown,
+  Briefcase,
   Clock,
   Download,
   FileText,
@@ -32,6 +33,7 @@ import {
   Users,
 } from "lucide-react";
 import { AdminAnnouncementsPanel } from "@/components/AdminAnnouncementsPanel";
+import { AdminPortalEcosystemPanel } from "@/components/crm/AdminPortalEcosystemPanel";
 import { CrmAnalyticsSection } from "@/components/crm/CrmAnalyticsSection";
 import { CrmCustomersDirectory, CrmLeadPipeline, Customer360Drawer } from "@/components/crm/CrmCustomersPipeline";
 import { CrmEmailInbox } from "@/components/crm/CrmEmailInbox";
@@ -84,7 +86,7 @@ function computeLeadScore(enq: Record<string, unknown>): { label: string; score:
   return { label: "Standard", score, cls: "bg-white/10 text-neutral-300 border-white/15" };
 }
 
-type TabKey = "overview" | "enquiries" | "tickets" | "announcements" | "services" | "products" | "content" | "seo" | "config";
+type TabKey = "overview" | "enquiries" | "tickets" | "announcements" | "portal" | "services" | "products" | "content" | "seo" | "config";
 
 export function AdminDashboardClient() {
   const [user, setUser] = useState<{ email: string; fullName: string; role: string; totpEnabled?: boolean } | null>(null);
@@ -104,7 +106,20 @@ export function AdminDashboardClient() {
   const [crmSubTab, setCrmSubTab] = useState<"inbox" | "pipeline" | "enquiries" | "customers">("inbox");
   const [customer360Key, setCustomer360Key] = useState<string | null>(null);
   const [crmRefreshToken, setCrmRefreshToken] = useState(0);
-  const [overview, setOverview] = useState<(Record<string, unknown> & { crmAnalytics?: CrmAnalyticsSummary }) | null>(null);
+  const [prefillPortalInvite, setPrefillPortalInvite] = useState<{ email: string; fullName: string; companyName?: string } | null>(null);
+  const [notifyEnqStatusMap, setNotifyEnqStatusMap] = useState<Record<string, boolean>>({});
+  const [overview, setOverview] = useState<(Record<string, unknown> & {
+    crmAnalytics?: CrmAnalyticsSummary;
+    leadFunnel?: {
+      started: number;
+      step2: number;
+      abandoned: number;
+      submitted: number;
+      completionRatePct: number;
+      utmSources: Array<{ source: string; count: number }>;
+      priorityMix: Array<{ priority: string; count: number }>;
+    };
+  }) | null>(null);
   const [enquiries, setEnquiries] = useState<Array<Record<string, unknown>>>([]);
   const [tickets, setTickets] = useState<SupportTicketItem[]>([]);
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
@@ -143,6 +158,10 @@ export function AdminDashboardClient() {
     role: "",
     projectCategory: "Custom Software",
     feedback: "",
+    avatarUrl: "",
+    externalReviewUrl: "",
+    approvalStatus: "Approved" as "Pending" | "Approved" | "Rejected",
+    isFeatured: false,
     hasPermission: true,
     isVerified: true,
     isPublished: true,
@@ -191,7 +210,19 @@ export function AdminDashboardClient() {
   const [pwdSaving, setPwdSaving] = useState(false);
   const [newService, setNewService] = useState({ slug: "", title: "", divisionSlug: "software-development", divisionTitle: "Software Development", tagline: "", whatItIs: "", whatWeProvide: "" });
   const [newProduct, setNewProduct] = useState({ slug: "", name: "", tagline: "", status: "In Development" as ProductStatus, overview: "" });
-  const [newProject, setNewProject] = useState({ slug: "", title: "", subtitle: "", category: "Cloud & Infrastructure", description: "", problemStatement: "", solutionProvided: "" });
+  const [newProject, setNewProject] = useState({
+    slug: "",
+    title: "",
+    subtitle: "",
+    category: "Cloud & Infrastructure",
+    description: "",
+    problemStatement: "",
+    solutionProvided: "",
+    clientName: "",
+    resultsSummary: "",
+    completionDate: "",
+    screenshots: "",
+  });
   const [newPost, setNewPost] = useState({ slug: "", title: "", subtitle: "", category: "Cybersecurity", excerpt: "", body: "" });
 
   const loadAll = useCallback(async (role?: string) => {
@@ -470,6 +501,7 @@ export function AdminDashboardClient() {
     { id: "enquiries", label: "Enquiry CRM", icon: Inbox, badge: unreadInboxCount > 0 ? unreadInboxCount : undefined },
     { id: "tickets", label: "Support Tickets", icon: LifeBuoy, badge: openTicketsCount > 0 ? openTicketsCount : undefined },
     { id: "announcements", label: "Announcements", icon: Megaphone, badge: activeAnnouncementsCount > 0 ? activeAnnouncementsCount : undefined },
+    { id: "portal", label: "Portal & Delivery", icon: Briefcase },
     { id: "services", label: "Services & SEO", icon: Shield },
     { id: "products", label: "Products & Projects", icon: Globe },
     { id: "content", label: "Blog, FAQs & Reviews", icon: FileText },
@@ -609,6 +641,66 @@ export function AdminDashboardClient() {
                       </span>
                     </div>
                   ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Lead Conversion Funnel & Connected Ecosystem Summary */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2 liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-base font-semibold">Smart Lead Conversion Funnel</h2>
+                  <span className="text-xs font-mono-tech text-[#89AACC]">
+                    Completion Rate: {overview.leadFunnel?.completionRatePct ?? 0}%
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {[
+                    { label: "Started", val: overview.leadFunnel?.started ?? 0 },
+                    { label: "Reached Step 2", val: overview.leadFunnel?.step2 ?? 0 },
+                    { label: "Abandoned", val: overview.leadFunnel?.abandoned ?? 0 },
+                    { label: "Submitted", val: overview.leadFunnel?.submitted ?? 0 },
+                  ].map((f) => (
+                    <div key={f.label} className="p-3 rounded-2xl bg-white/[0.03] border border-white/10">
+                      <div className="text-[11px] text-neutral-400">{f.label}</div>
+                      <div className="text-xl font-semibold text-white mt-1 tabular-nums">{f.val}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-3 text-xs">
+                  {(overview.leadFunnel?.priorityMix || []).map((p) => (
+                    <span key={p.priority} className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-neutral-200">
+                      {p.priority}: <strong className="text-white">{p.count}</strong>
+                    </span>
+                  ))}
+                  {(overview.leadFunnel?.utmSources || []).slice(0, 4).map((u) => (
+                    <span key={u.source} className="px-3 py-1 rounded-full bg-[#89AACC]/10 border border-[#89AACC]/25 text-[#a8c6e5] font-mono-tech">
+                      utm:{u.source} ({u.count})
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
+                <div>
+                  <h2 className="text-base font-semibold">Connected Business Ecosystem</h2>
+                  <p className="text-xs text-neutral-400 mt-1.5 leading-relaxed">
+                    Manage Trust Center credibility profiles, client portal onboarding, milestones, shared documents, and invoices.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setTab("portal")}
+                    className="px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer"
+                  >
+                    Open Portal &amp; Delivery
+                  </button>
+                  <Link
+                    href="/trust-center/"
+                    className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs text-white"
+                  >
+                    Trust Center ↗
+                  </Link>
                 </div>
               </div>
             </div>
@@ -959,7 +1051,7 @@ export function AdminDashboardClient() {
                                   <span>·</span>
                                   <span>{String(enq.client_type)}</span>
                                   <span className={`px-2.5 py-0.5 rounded-full text-[11px] border ${lead.cls}`}>
-                                    Score: {lead.score} ({lead.label})
+                                    Score: {String(enq.lead_score ?? lead.score)} ({String(enq.lead_priority || lead.label)})
                                   </span>
                                   <span className={`px-2.5 py-0.5 rounded-full text-[11px] border ${getStatusBadgeClass(String(enq.status))}`}>
                                     {String(enq.status)}
@@ -1023,6 +1115,20 @@ export function AdminDashboardClient() {
                               </button>
                               <button
                                 type="button"
+                                onClick={() => {
+                                  setPrefillPortalInvite({
+                                    email: enqEmail,
+                                    fullName: String(enq.full_name || ""),
+                                    companyName: String(enq.organization_name || ""),
+                                  });
+                                  setTab("portal");
+                                }}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#89AACC]/15 border border-[#89AACC]/30 hover:bg-[#89AACC]/25 text-xs text-[#a8c6e5] cursor-pointer"
+                              >
+                                <Briefcase className="w-3.5 h-3.5" /> Invite to Portal
+                              </button>
+                              <button
+                                type="button"
                                 onClick={() =>
                                   setReplyComposer({
                                     key: compKey,
@@ -1038,13 +1144,39 @@ export function AdminDashboardClient() {
                                 <Send className="w-3.5 h-3.5" /> Reply
                               </button>
                               <select
+                                value={String(enq.lead_priority || (lead.label === "High Priority" ? "High Priority" : lead.label === "Medium" ? "Medium Priority" : "Low Priority"))}
+                                aria-label={`Override priority for ${enqRef}`}
+                                onChange={async (e) => {
+                                  await fetch("/api/admin/enquiries/", {
+                                    method: "PATCH",
+                                    headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify({ id, leadPriority: e.target.value }),
+                                  });
+                                  loadAll(user.role);
+                                }}
+                                className="bg-[#121318] border border-white/20 rounded-full px-3 py-1.5 text-xs text-white"
+                              >
+                                <option value="High Priority">High Priority</option>
+                                <option value="Medium Priority">Medium Priority</option>
+                                <option value="Low Priority">Low Priority</option>
+                              </select>
+                              <label className="inline-flex items-center gap-1.5 text-[11px] text-neutral-300 cursor-pointer px-2">
+                                <input
+                                  type="checkbox"
+                                  checked={Boolean(notifyEnqStatusMap[id])}
+                                  onChange={(ev) => setNotifyEnqStatusMap((prev) => ({ ...prev, [id]: ev.target.checked }))}
+                                  className="accent-[#89AACC]"
+                                />
+                                Notify Client
+                              </label>
+                              <select
                                 value={String(enq.status)}
                                 aria-label={`Update status for ${enqRef}`}
                                 onChange={async (e) => {
                                   await fetch("/api/admin/enquiries/", {
                                     method: "PATCH",
                                     headers: { "Content-Type": "application/json" },
-                                    body: JSON.stringify({ id, status: e.target.value }),
+                                    body: JSON.stringify({ id, status: e.target.value, notifyClient: Boolean(notifyEnqStatusMap[id]) }),
                                   });
                                   loadAll(user.role);
                                 }}
@@ -1557,10 +1689,29 @@ export function AdminDashboardClient() {
                         body: newProject.solutionProvided.trim() || newProject.description.trim(),
                       },
                     ],
+                    clientName: newProject.clientName.trim() || undefined,
+                    resultsSummary: newProject.resultsSummary.trim() || undefined,
+                    completionDate: newProject.completionDate.trim() || undefined,
+                    screenshots: newProject.screenshots
+                      .split(",")
+                      .map((s) => s.trim())
+                      .filter(Boolean),
                     isFeatured: false,
                     isPublished: true,
                   });
-                  setNewProject({ slug: "", title: "", subtitle: "", category: "Cloud & Infrastructure", description: "", problemStatement: "", solutionProvided: "" });
+                  setNewProject({
+                    slug: "",
+                    title: "",
+                    subtitle: "",
+                    category: "Cloud & Infrastructure",
+                    description: "",
+                    problemStatement: "",
+                    solutionProvided: "",
+                    clientName: "",
+                    resultsSummary: "",
+                    completionDate: "",
+                    screenshots: "",
+                  });
                 }}
                 className="liquid-glass rounded-3xl p-5 border border-white/10 space-y-3"
               >
@@ -1606,6 +1757,36 @@ export function AdminDashboardClient() {
                   value={newProject.description}
                   onChange={(e) => setNewProject({ ...newProject, description: e.target.value })}
                   placeholder="Description & engineered solution..."
+                  className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <input
+                    type="text"
+                    value={newProject.clientName}
+                    onChange={(e) => setNewProject({ ...newProject, clientName: e.target.value })}
+                    placeholder="Authorized Client Name (optional)"
+                    className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                  />
+                  <input
+                    type="text"
+                    value={newProject.completionDate}
+                    onChange={(e) => setNewProject({ ...newProject, completionDate: e.target.value })}
+                    placeholder="Completion Date (e.g. Q4 2025)"
+                    className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                  />
+                  <input
+                    type="text"
+                    value={newProject.screenshots}
+                    onChange={(e) => setNewProject({ ...newProject, screenshots: e.target.value })}
+                    placeholder="Screenshot URLs (comma-separated)"
+                    className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                  />
+                </div>
+                <input
+                  type="text"
+                  value={newProject.resultsSummary}
+                  onChange={(e) => setNewProject({ ...newProject, resultsSummary: e.target.value })}
+                  placeholder="Measured Results Summary (e.g. Reduced p95 latency by 42%)"
                   className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
                 />
                 <button type="submit" className="px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer">
@@ -1877,6 +2058,33 @@ export function AdminDashboardClient() {
                 className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
               />
 
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <input
+                  type="url"
+                  value={newTestimonial.avatarUrl}
+                  onChange={(e) => setNewTestimonial({ ...newTestimonial, avatarUrl: e.target.value })}
+                  placeholder="Authorized Photo / Logo URL (optional)"
+                  className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                />
+                <input
+                  type="url"
+                  value={newTestimonial.externalReviewUrl}
+                  onChange={(e) => setNewTestimonial({ ...newTestimonial, externalReviewUrl: e.target.value })}
+                  placeholder="External Review Link (optional)"
+                  className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                />
+                <select
+                  value={newTestimonial.approvalStatus}
+                  onChange={(e) => setNewTestimonial({ ...newTestimonial, approvalStatus: e.target.value as "Pending" | "Approved" | "Rejected" })}
+                  aria-label="Testimonial approval status"
+                  className="bg-[#121318] border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                >
+                  <option value="Approved">Approved</option>
+                  <option value="Pending">Pending Review</option>
+                  <option value="Rejected">Rejected</option>
+                </select>
+              </div>
+
               <div className="flex flex-wrap items-center gap-5 text-xs text-neutral-300">
                 <label className="inline-flex items-center gap-2 cursor-pointer">
                   <input
@@ -1905,6 +2113,15 @@ export function AdminDashboardClient() {
                   />
                   Publish Live
                 </label>
+                <label className="inline-flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={newTestimonial.isFeatured}
+                    onChange={(e) => setNewTestimonial({ ...newTestimonial, isFeatured: e.target.checked })}
+                    className="accent-[#89AACC]"
+                  />
+                  Featured on Trust Center
+                </label>
               </div>
 
               <button
@@ -1914,6 +2131,8 @@ export function AdminDashboardClient() {
                   saveCms("testimonial", {
                     id: "",
                     ...newTestimonial,
+                    avatarUrl: newTestimonial.avatarUrl.trim() || undefined,
+                    externalReviewUrl: newTestimonial.externalReviewUrl.trim() || undefined,
                   });
                   setNewTestimonial({
                     clientName: "",
@@ -1921,6 +2140,10 @@ export function AdminDashboardClient() {
                     role: "",
                     projectCategory: "Custom Software",
                     feedback: "",
+                    avatarUrl: "",
+                    externalReviewUrl: "",
+                    approvalStatus: "Approved",
+                    isFeatured: false,
                     hasPermission: true,
                     isVerified: true,
                     isPublished: true,
@@ -1937,10 +2160,36 @@ export function AdminDashboardClient() {
                     <div className="min-w-0 flex-1">
                       <div className="font-semibold text-white truncate">
                         {t.clientName} — {t.role} · {t.organization}
+                        <span className="ml-2 text-[10px] font-mono-tech text-[#89AACC]">
+                          [{t.approvalStatus || (t.isPublished ? "Approved" : "Pending")}]
+                        </span>
                       </div>
                       <p className="text-neutral-400 truncate mt-0.5">{t.feedback}</p>
                     </div>
-                    <div className="flex items-center gap-3 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => saveCms("testimonial", { ...t, approvalStatus: "Approved", isPublished: true })}
+                        className="px-2.5 py-1 rounded-full border border-emerald-500/30 text-emerald-300 text-[11px] cursor-pointer"
+                      >
+                        Approve
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => saveCms("testimonial", { ...t, approvalStatus: "Rejected", isPublished: false })}
+                        className="px-2.5 py-1 rounded-full border border-amber-500/30 text-amber-300 text-[11px] cursor-pointer"
+                      >
+                        Reject
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => saveCms("testimonial", { ...t, isFeatured: !t.isFeatured })}
+                        className={`px-2.5 py-1 rounded-full border text-[11px] cursor-pointer ${
+                          t.isFeatured ? "border-[#89AACC]/50 text-[#a8c6e5] bg-[#89AACC]/15" : "border-white/15 text-neutral-300"
+                        }`}
+                      >
+                        {t.isFeatured ? "Featured" : "Feature"}
+                      </button>
                       <button
                         type="button"
                         onClick={() => saveCms("testimonial", { ...t, isPublished: !t.isPublished })}
@@ -1972,6 +2221,17 @@ export function AdminDashboardClient() {
           <AdminAnnouncementsPanel
             announcements={announcements}
             onChanged={setAnnouncements}
+            onNotify={(msg) => {
+              setStatusMsg(msg);
+              setTimeout(() => setStatusMsg(""), 3500);
+            }}
+          />
+        )}
+
+        {/* TAB 3C: CLIENT PORTAL & DELIVERY ECOSYSTEM */}
+        {tab === "portal" && (
+          <AdminPortalEcosystemPanel
+            prefillInvite={prefillPortalInvite}
             onNotify={(msg) => {
               setStatusMsg(msg);
               setTimeout(() => setStatusMsg(""), 3500);

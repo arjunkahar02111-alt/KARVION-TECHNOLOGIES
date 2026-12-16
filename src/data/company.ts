@@ -1573,6 +1573,16 @@ export const INITIAL_EMAIL_TEMPLATES = [
     subject: "Password Reset Request — Karvion Technologies",
     body: "Use this time-limited link to reset your password:\n{{resetUrl}}",
   },
+  {
+    key: "portal_invitation",
+    subject: "Your Karvion Client Portal Access Is Ready",
+    body: "Hello {{fullName}},\n\nYour private Karvion Client Portal workspace has been provisioned for {{email}}.\n\nActivate and set your workspace password using this secure link:\n{{inviteUrl}}\n\nInside the portal, you can track project milestones, review deliverables, access invoices, and communicate directly with our engineering team.\n\nRegards,\nKarvion Technologies\nadmin@karviontechnologies.in",
+  },
+  {
+    key: "lead_status_update",
+    subject: "Update on Your Enquiry ({{referenceCode}}) — Karvion Technologies",
+    body: "Hello {{fullName}},\n\nYour enquiry {{referenceCode}} ('{{projectTitle}}') has been updated to: {{status}}.\n\n{{message}}\n\nYou can reply directly to this email if you would like to share additional details.\n\nRegards,\nKarvion Technologies\nadmin@karviontechnologies.in",
+  },
 ];
 
 /**

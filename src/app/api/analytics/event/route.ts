@@ -4,6 +4,9 @@ import { recordAnalyticsEvent } from "@/lib/db";
 
 const ALLOWED_EVENTS = new Set([
   "PAGE_VIEW",
+  "ENQUIRY_STARTED",
+  "ENQUIRY_STEP_2",
+  "ENQUIRY_ABANDONED",
   "ENQUIRY_SUBMIT",
   "TOOL_RUN",
   "SEARCH",

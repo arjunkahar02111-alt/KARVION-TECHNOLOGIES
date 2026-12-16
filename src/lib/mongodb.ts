@@ -70,6 +70,13 @@ export async function getMongoDb(): Promise<Db | null> {
       mongoDb.collection("cms_announcements").createIndex({ id: 1 }, { unique: true }),
       mongoDb.collection("announcement_events").createIndex({ dedupe_key: 1 }, { unique: true }),
       mongoDb.collection("announcement_events").createIndex({ announcement_id: 1, created_at: -1 }),
+      mongoDb.collection("portal_users").createIndex({ email: 1 }, { unique: true }),
+      mongoDb.collection("portal_tokens").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("client_engagements").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("client_services").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("client_invoices").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("portal_notifications").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("project_messages").createIndex({ id: 1 }, { unique: true }),
     ]).catch(() => {
       globalThis.__karvionMongoIndexesReady = false;
     });
@@ -145,6 +152,13 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
           cmsKeywords,
           cmsAnnouncements,
           annEvents,
+          portalUsers,
+          portalTokens,
+          clientEngagements,
+          clientServices,
+          clientInvoices,
+          portalNotifications,
+          projectMessages,
         ] = await Promise.all([
           mongoDb.collection("customers").find({}).toArray(),
           mongoDb.collection("customer_notes").find({}).toArray(),
@@ -165,6 +179,13 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
           mongoDb.collection("cms_seo_keywords").find({}).toArray(),
           mongoDb.collection("cms_announcements").find({}).toArray(),
           mongoDb.collection("announcement_events").find({}).sort({ created_at: -1 }).limit(5000).toArray(),
+          mongoDb.collection("portal_users").find({}).toArray(),
+          mongoDb.collection("portal_tokens").find({}).sort({ created_at: -1 }).limit(500).toArray(),
+          mongoDb.collection("client_engagements").find({}).toArray(),
+          mongoDb.collection("client_services").find({}).toArray(),
+          mongoDb.collection("client_invoices").find({}).toArray(),
+          mongoDb.collection("portal_notifications").find({}).sort({ created_at: -1 }).limit(1000).toArray(),
+          mongoDb.collection("project_messages").find({}).toArray(),
         ]);
 
         const db = getDb();
@@ -218,8 +239,10 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
               country, client_type, required_service, project_title, project_description, estimated_budget,
               expected_timeline, preferred_channel, attachment_id, privacy_consent, status, follow_up_at,
               source_path, ip_hash, is_read, is_starred, is_important, is_archived, category,
-              message_id, received_at, duplicate_of, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+              message_id, received_at, duplicate_of, additional_requirements_json, lead_score,
+              lead_priority, lead_score_json, lead_priority_override, assigned_to,
+              utm_source, utm_medium, utm_campaign, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
               status = excluded.status,
               follow_up_at = excluded.follow_up_at,
@@ -228,6 +251,11 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
               is_important = excluded.is_important,
               is_archived = excluded.is_archived,
               category = excluded.category,
+              lead_score = excluded.lead_score,
+              lead_priority = excluded.lead_priority,
+              lead_score_json = excluded.lead_score_json,
+              lead_priority_override = excluded.lead_priority_override,
+              assigned_to = excluded.assigned_to,
               updated_at = excluded.updated_at
             WHERE excluded.updated_at >= enquiries.updated_at`
           );
@@ -268,6 +296,15 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
               e.message_id ? String(e.message_id) : null,
               String(e.received_at || e.created_at),
               e.duplicate_of ? String(e.duplicate_of) : null,
+              e.additional_requirements_json ? String(e.additional_requirements_json) : null,
+              Number(e.lead_score ?? 40),
+              String(e.lead_priority || "Medium Priority"),
+              e.lead_score_json ? String(e.lead_score_json) : null,
+              Number(e.lead_priority_override || 0),
+              e.assigned_to ? String(e.assigned_to) : null,
+              e.utm_source ? String(e.utm_source) : null,
+              e.utm_medium ? String(e.utm_medium) : null,
+              e.utm_campaign ? String(e.utm_campaign) : null,
               String(e.created_at),
               String(e.updated_at || e.created_at)
             );
@@ -565,14 +602,22 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
           }
 
           const upTest = db.prepare(
-            `INSERT INTO testimonials (id, client_name, organization, role, feedback, project_category, has_permission, is_verified, is_published, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `INSERT INTO testimonials (
+              id, client_name, organization, role, feedback, project_category,
+              avatar_url, external_review_url, published_at, approval_status, is_featured,
+              has_permission, is_verified, is_published, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
              ON CONFLICT(id) DO UPDATE SET
                client_name = excluded.client_name,
                organization = excluded.organization,
                role = excluded.role,
                feedback = excluded.feedback,
                project_category = excluded.project_category,
+               avatar_url = excluded.avatar_url,
+               external_review_url = excluded.external_review_url,
+               published_at = excluded.published_at,
+               approval_status = excluded.approval_status,
+               is_featured = excluded.is_featured,
                has_permission = excluded.has_permission,
                is_verified = excluded.is_verified,
                is_published = excluded.is_published`
@@ -585,6 +630,11 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
               String(t.role || ""),
               String(t.feedback),
               String(t.project_category || "Custom Software"),
+              t.avatar_url ? String(t.avatar_url) : null,
+              t.external_review_url ? String(t.external_review_url) : null,
+              t.published_at ? String(t.published_at) : null,
+              String(t.approval_status || "Approved"),
+              Number(t.is_featured ?? 0),
               Number(t.has_permission ?? 0),
               Number(t.is_verified ?? 0),
               Number(t.is_published ?? 0),
@@ -697,6 +747,189 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
               String(ev.device_category || "Desktop"),
               String(ev.dedupe_key),
               String(ev.created_at)
+            );
+          }
+
+          const upPortalUser = db.prepare(
+            `INSERT INTO users (
+              id, email, password_hash, full_name, role, is_active, email_verified,
+              company_name, phone, failed_attempts, locked_until, last_login_at, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, 'CLIENT', ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(email) DO UPDATE SET
+              password_hash = excluded.password_hash,
+              full_name = excluded.full_name,
+              is_active = excluded.is_active,
+              email_verified = excluded.email_verified,
+              company_name = excluded.company_name,
+              phone = excluded.phone,
+              updated_at = excluded.updated_at
+            WHERE excluded.updated_at >= users.updated_at`
+          );
+          for (const pu of portalUsers) {
+            upPortalUser.run(
+              String(pu.id),
+              String(pu.email).toLowerCase(),
+              String(pu.password_hash),
+              String(pu.full_name),
+              Number(pu.is_active ?? 1),
+              Number(pu.email_verified ?? 1),
+              pu.company_name ? String(pu.company_name) : null,
+              pu.phone ? String(pu.phone) : null,
+              Number(pu.failed_attempts ?? 0),
+              pu.locked_until ? String(pu.locked_until) : null,
+              pu.last_login_at ? String(pu.last_login_at) : null,
+              String(pu.created_at),
+              String(pu.updated_at || pu.created_at)
+            );
+          }
+
+          const upPToken = db.prepare(
+            `INSERT INTO portal_tokens (id, user_id, email, token_type, token_hash, expires_at, used_at, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET used_at = excluded.used_at`
+          );
+          for (const pt of portalTokens) {
+            upPToken.run(
+              String(pt.id),
+              String(pt.user_id),
+              String(pt.email),
+              String(pt.token_type),
+              String(pt.token_hash),
+              String(pt.expires_at),
+              pt.used_at ? String(pt.used_at) : null,
+              String(pt.created_at)
+            );
+          }
+
+          const upEng = db.prepare(
+            `INSERT INTO client_engagements (
+              id, client_email, project_code, title, division, status, progress_pct, deadline_at, enquiry_id, data_json, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+              client_email = excluded.client_email,
+              project_code = excluded.project_code,
+              title = excluded.title,
+              division = excluded.division,
+              status = excluded.status,
+              progress_pct = excluded.progress_pct,
+              deadline_at = excluded.deadline_at,
+              enquiry_id = excluded.enquiry_id,
+              data_json = excluded.data_json,
+              updated_at = excluded.updated_at
+            WHERE excluded.updated_at >= client_engagements.updated_at`
+          );
+          for (const ce of clientEngagements) {
+            upEng.run(
+              String(ce.id),
+              String(ce.client_email).toLowerCase(),
+              String(ce.project_code),
+              String(ce.title),
+              String(ce.division),
+              String(ce.status),
+              Number(ce.progress_pct ?? 0),
+              ce.deadline_at ? String(ce.deadline_at) : null,
+              ce.enquiry_id ? String(ce.enquiry_id) : null,
+              String(ce.data_json),
+              String(ce.updated_at)
+            );
+          }
+
+          const upCSvc = db.prepare(
+            `INSERT INTO client_services (
+              id, client_email, service_name, plan_tier, billing_cycle, status,
+              started_at, expires_at, renewal_requested, renewal_note, notes, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+              status = excluded.status,
+              expires_at = excluded.expires_at,
+              renewal_requested = excluded.renewal_requested,
+              renewal_note = excluded.renewal_note,
+              notes = excluded.notes,
+              updated_at = excluded.updated_at
+            WHERE excluded.updated_at >= client_services.updated_at`
+          );
+          for (const cs of clientServices) {
+            upCSvc.run(
+              String(cs.id),
+              String(cs.client_email).toLowerCase(),
+              String(cs.service_name),
+              String(cs.plan_tier || "Standard"),
+              String(cs.billing_cycle || "Quarterly"),
+              String(cs.status || "Active"),
+              String(cs.started_at),
+              cs.expires_at ? String(cs.expires_at) : null,
+              Number(cs.renewal_requested ?? 0),
+              String(cs.renewal_note || ""),
+              String(cs.notes || ""),
+              String(cs.created_at),
+              String(cs.updated_at || cs.created_at)
+            );
+          }
+
+          const upCInv = db.prepare(
+            `INSERT INTO client_invoices (
+              id, client_email, project_code, invoice_number, title, description, amount_display, currency,
+              status, due_date, paid_at, receipt_ref, document_id, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+              status = excluded.status,
+              paid_at = excluded.paid_at,
+              receipt_ref = excluded.receipt_ref,
+              document_id = excluded.document_id,
+              updated_at = excluded.updated_at
+            WHERE excluded.updated_at >= client_invoices.updated_at`
+          );
+          for (const ci of clientInvoices) {
+            upCInv.run(
+              String(ci.id),
+              String(ci.client_email).toLowerCase(),
+              String(ci.project_code || ""),
+              String(ci.invoice_number),
+              String(ci.title),
+              String(ci.description || ""),
+              String(ci.amount_display),
+              String(ci.currency || "USD"),
+              String(ci.status || "Unpaid"),
+              ci.due_date ? String(ci.due_date) : null,
+              ci.paid_at ? String(ci.paid_at) : null,
+              String(ci.receipt_ref || ""),
+              ci.document_id ? String(ci.document_id) : null,
+              String(ci.created_at),
+              String(ci.updated_at || ci.created_at)
+            );
+          }
+
+          const upPNotif = db.prepare(
+            `INSERT INTO portal_notifications (id, client_email, category, title, message, href, is_read, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET is_read = excluded.is_read`
+          );
+          for (const pn of portalNotifications) {
+            upPNotif.run(
+              String(pn.id),
+              String(pn.client_email).toLowerCase(),
+              String(pn.category || "project_update"),
+              String(pn.title),
+              String(pn.message),
+              String(pn.href || "/portal/"),
+              Number(pn.is_read ?? 0),
+              String(pn.created_at)
+            );
+          }
+
+          const upPMsg = db.prepare(
+            `INSERT OR IGNORE INTO project_messages (id, engagement_id, sender_type, sender_name, sender_email, message_text, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?)`
+          );
+          for (const pm of projectMessages) {
+            upPMsg.run(
+              String(pm.id),
+              String(pm.engagement_id),
+              String(pm.sender_type),
+              String(pm.sender_name),
+              String(pm.sender_email),
+              String(pm.message_text),
+              String(pm.created_at)
             );
           }
 
@@ -855,6 +1088,13 @@ async function syncAllSqliteCrmToMongo(mongoDb: Db) {
   const emailLogs = db.prepare("SELECT * FROM email_logs ORDER BY created_at DESC LIMIT 200").all() as Array<
     Record<string, unknown>
   >;
+  const portalUsers = db.prepare("SELECT * FROM users WHERE role = 'CLIENT'").all() as Array<Record<string, unknown>>;
+  const portalTokens = db.prepare("SELECT * FROM portal_tokens ORDER BY created_at DESC LIMIT 500").all() as Array<Record<string, unknown>>;
+  const clientEngagements = db.prepare("SELECT * FROM client_engagements").all() as Array<Record<string, unknown>>;
+  const clientServices = db.prepare("SELECT * FROM client_services").all() as Array<Record<string, unknown>>;
+  const clientInvoices = db.prepare("SELECT * FROM client_invoices").all() as Array<Record<string, unknown>>;
+  const portalNotifications = db.prepare("SELECT * FROM portal_notifications ORDER BY created_at DESC LIMIT 1000").all() as Array<Record<string, unknown>>;
+  const projectMessages = db.prepare("SELECT * FROM project_messages").all() as Array<Record<string, unknown>>;
 
   await Promise.all([
     syncCollectionRows(mongoDb, "enquiries", enquiries, "id"),
@@ -866,6 +1106,13 @@ async function syncAllSqliteCrmToMongo(mongoDb: Db) {
     syncCollectionRows(mongoDb, "support_tickets", supportTickets, "id"),
     syncCollectionRows(mongoDb, "ticket_messages", ticketMessages),
     syncCollectionRows(mongoDb, "email_logs", emailLogs),
+    syncCollectionRows(mongoDb, "portal_users", portalUsers, "email"),
+    syncCollectionRows(mongoDb, "portal_tokens", portalTokens, "id"),
+    syncCollectionRows(mongoDb, "client_engagements", clientEngagements, "id"),
+    syncCollectionRows(mongoDb, "client_services", clientServices, "id"),
+    syncCollectionRows(mongoDb, "client_invoices", clientInvoices, "id"),
+    syncCollectionRows(mongoDb, "portal_notifications", portalNotifications, "id"),
+    syncCollectionRows(mongoDb, "project_messages", projectMessages, "id"),
   ]);
 }
 

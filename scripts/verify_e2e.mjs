@@ -22,8 +22,9 @@ async function main() {
   await checkRoute("/projects/api-management-platform/", 200, "System Topology");
   await checkRoute("/admin/", 200, "Verifying admin session");
   await checkRoute("/portal/", 200, "Client Portal");
+  await checkRoute("/trust-center/", 200, "Verified Platform Indicators");
   await checkRoute("/rss.xml", 200, "<rss version=\"2.0\"");
-  await checkRoute("/sitemap.xml", 200, "/company-profile/");
+  await checkRoute("/sitemap.xml", 200, "/trust-center/");
   await checkRoute("/robots.txt", 200, "Sitemap:");
   await checkRoute("/api/health/", 200);
 
@@ -42,6 +43,12 @@ async function main() {
   assert.equal(enqUnauth.status, 401, "Expected /api/admin/enquiries/ to return 401 without session");
   const portalRes = await fetch(`${BASE}/api/portal/overview/`);
   assert.equal(portalRes.status, 401, "Expected /api/portal/overview/ to return 401 without session");
+  const adminPortalUnauth = await fetch(`${BASE}/api/admin/portal/`);
+  assert.equal(adminPortalUnauth.status, 401, "Expected /api/admin/portal/ to return 401 without session");
+  const portalDocsUnauth = await fetch(`${BASE}/api/portal/documents/?id=missing`);
+  assert.equal(portalDocsUnauth.status, 401, "Expected /api/portal/documents/ to return 401 without session");
+  const portalInvUnauth = await fetch(`${BASE}/api/portal/invoices/download/?id=missing`);
+  assert.equal(portalInvUnauth.status, 401, "Expected /api/portal/invoices/download/ to return 401 without session");
 
   // Verify admin login + MFA status endpoint + logout roundtrip
   const loginRes = await fetch(`${BASE}/api/admin/auth/login/`, {
@@ -510,6 +517,214 @@ async function main() {
       headers: { Cookie: cookieHeader },
     });
     assert.equal(delAnnRes.status, 200, `Expected cleanup DELETE of announcement ${id} to succeed`);
+  }
+
+  // Verify Enterprise Ecosystem: Admin provisioning, Client Portal onboarding, IDOR blocks & Logout-All
+  if (process.env.ENABLE_CLIENT_PORTAL === "true") {
+    const adminPortalRes = await fetch(`${BASE}/api/admin/portal/`, {
+      headers: { Cookie: cookieHeader },
+    });
+    assert.equal(adminPortalRes.status, 200, "Expected /api/admin/portal/ GET to return 200 for Admin");
+    const adminPortalData = await adminPortalRes.json();
+    assert.ok(adminPortalData?.data?.leadFunnel, "Expected leadFunnel analytics in /api/admin/portal/");
+
+    const demoEmail = (process.env.CLIENT_PORTAL_DEMO_EMAIL || "client@karviontechnologies.in").toLowerCase();
+    const demoEng = (adminPortalData.data.engagements || []).find((e) => String(e.clientEmail).toLowerCase() === demoEmail);
+    const demoSvc = (adminPortalData.data.services || []).find((s) => String(s.clientEmail).toLowerCase() === demoEmail);
+    const demoInv = (adminPortalData.data.invoices || []).find((i) => String(i.clientEmail).toLowerCase() === demoEmail);
+
+    const e2eClientEmail = `e2e.client.${Date.now()}@example.com`;
+    const inviteRes = await fetch(`${BASE}/api/admin/portal/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+      body: JSON.stringify({
+        action: "inviteClient",
+        email: e2eClientEmail,
+        fullName: "E2E Ecosystem Client",
+        companyName: "E2E Security Lab",
+      }),
+    });
+    assert.equal(inviteRes.status, 200, "Expected admin client portal invitation to succeed");
+    const inviteData = await inviteRes.json();
+    const inviteToken = new URL(inviteData.data.inviteUrl).searchParams.get("token");
+    assert.ok(inviteToken && inviteToken.length >= 16, "Expected raw invitation token");
+
+    const activateRes = await fetch(`${BASE}/api/portal/auth/reset-password/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: inviteToken, newPassword: "PortalUser!2026" }),
+    });
+    assert.equal(activateRes.status, 200, "Expected invited client password activation to succeed");
+
+    // Admin provisions project, service, invoice, notification for the synthetic client
+    const saveEngRes = await fetch(`${BASE}/api/admin/portal/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+      body: JSON.stringify({
+        action: "saveEngagement",
+        payload: {
+          clientEmail: e2eClientEmail,
+          projectCode: `KRV-E2E-${Date.now().toString().slice(-4)}`,
+          title: "E2E Hardened Portal Rollout",
+          division: "Cybersecurity",
+          status: "In Development",
+          progressPct: 45,
+          details: { milestones: [{ title: "Auth & RBAC", state: "Done", targetDate: "2026-12-30" }], deliverables: [], invoices: [] },
+        },
+      }),
+    });
+    assert.equal(saveEngRes.status, 200, "Expected admin engagement provisioning to succeed");
+    const e2eEngId = (await saveEngRes.json()).data.id;
+
+    const saveSvcRes = await fetch(`${BASE}/api/admin/portal/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+      body: JSON.stringify({
+        action: "saveService",
+        payload: {
+          clientEmail: e2eClientEmail,
+          serviceName: "Managed Walled Cloud",
+          planTier: "Enterprise",
+          billingCycle: "Annual",
+          status: "Active",
+        },
+      }),
+    });
+    assert.equal(saveSvcRes.status, 200, "Expected admin service provisioning to succeed");
+    const e2eSvcId = (await saveSvcRes.json()).data.id;
+
+    const saveInvRes = await fetch(`${BASE}/api/admin/portal/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+      body: JSON.stringify({
+        action: "saveInvoice",
+        payload: {
+          clientEmail: e2eClientEmail,
+          invoiceNumber: `INV-E2E-${Date.now().toString().slice(-5)}`,
+          title: "Architecture Milestone",
+          amountDisplay: "$2,500",
+          currency: "USD",
+          status: "Unpaid",
+        },
+      }),
+    });
+    assert.equal(saveInvRes.status, 200, "Expected admin invoice provisioning to succeed");
+    const e2eInvId = (await saveInvRes.json()).data.id;
+
+    const sendNotifRes = await fetch(`${BASE}/api/admin/portal/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+      body: JSON.stringify({
+        action: "sendNotification",
+        payload: {
+          clientEmail: e2eClientEmail,
+          category: "project_update",
+          title: "E2E Kickoff Confirmed",
+          message: "Workspace initialized for E2E verification.",
+        },
+      }),
+    });
+    assert.equal(sendNotifRes.status, 200, "Expected portal notification send to succeed");
+
+    // Sign in as synthetic E2E client
+    const e2eLoginRes = await fetch(`${BASE}/api/portal/auth/login/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: e2eClientEmail, password: "PortalUser!2026" }),
+    });
+    assert.equal(e2eLoginRes.status, 200, "Expected newly activated client login to succeed");
+    const e2eCookie = (e2eLoginRes.headers.get("set-cookie") || "").split(";")[0];
+
+    const e2eOvRes = await fetch(`${BASE}/api/portal/overview/`, { headers: { Cookie: e2eCookie } });
+    assert.equal(e2eOvRes.status, 200);
+    const e2eOv = await e2eOvRes.json();
+    assert.ok(e2eOv.data.engagements.some((e) => e.id === e2eEngId), "Expected E2E client to see own engagement");
+    assert.ok(!e2eOv.data.engagements.some((e) => demoEng && e.id === demoEng.id), "Expected zero cross-tenant leakage in portal overview");
+
+    // Strict IDOR & Privilege Escalation assertions
+    const escalRes = await fetch(`${BASE}/api/admin/portal/`, { headers: { Cookie: e2eCookie } });
+    assert.equal(escalRes.status, 401, "Expected CLIENT cookie to be blocked from /api/admin/portal/");
+    if (demoEng) {
+      const idorMsgRes = await fetch(`${BASE}/api/portal/projects/messages/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Cookie: e2eCookie },
+        body: JSON.stringify({ engagementId: demoEng.id, messageText: "IDOR attempt" }),
+      });
+      assert.equal(idorMsgRes.status, 403, "Expected IDOR project message on another client project to return 403");
+    }
+    if (demoInv) {
+      const idorInvRes = await fetch(`${BASE}/api/portal/invoices/download/?id=${encodeURIComponent(demoInv.id)}`, {
+        headers: { Cookie: e2eCookie },
+      });
+      assert.equal(idorInvRes.status, 403, "Expected IDOR invoice download for another client to return 403");
+    }
+    if (demoSvc) {
+      const idorSvcRes = await fetch(`${BASE}/api/portal/services/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Cookie: e2eCookie },
+        body: JSON.stringify({ serviceId: demoSvc.id, note: "IDOR renewal" }),
+      });
+      assert.equal(idorSvcRes.status, 403, "Expected IDOR service renewal for another client to return 403");
+    }
+
+    // Positive E2E Client Portal flows
+    const ownInvRes = await fetch(`${BASE}/api/portal/invoices/download/?id=${encodeURIComponent(e2eInvId)}`, {
+      headers: { Cookie: e2eCookie },
+    });
+    assert.equal(ownInvRes.status, 200, "Expected own invoice download to succeed");
+    const ownInvHtml = await ownInvRes.text();
+    assert.ok(ownInvHtml.includes("INV-E2E-"), "Expected downloaded invoice HTML to contain invoice number");
+
+    const ownMsgRes = await fetch(`${BASE}/api/portal/projects/messages/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: e2eCookie },
+      body: JSON.stringify({ engagementId: e2eEngId, messageText: "Milestone reviewed cleanly." }),
+    });
+    assert.equal(ownMsgRes.status, 201, "Expected own project message to succeed");
+
+    const ownRenewalRes = await fetch(`${BASE}/api/portal/services/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: e2eCookie },
+      body: JSON.stringify({ serviceId: e2eSvcId, note: "Approve Q1 renewal quote." }),
+    });
+    assert.equal(ownRenewalRes.status, 200, "Expected own service renewal request to succeed");
+    assert.equal((await ownRenewalRes.json()).data.status, "Pending Renewal");
+
+    const markReadRes = await fetch(`${BASE}/api/portal/notifications/`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Cookie: e2eCookie },
+      body: JSON.stringify({ markAll: true }),
+    });
+    assert.equal(markReadRes.status, 200, "Expected notifications markAll read to succeed");
+
+    const acctRes = await fetch(`${BASE}/api/portal/account/`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Cookie: e2eCookie },
+      body: JSON.stringify({ action: "updateProfile", fullName: "E2E Ecosystem Client", companyName: "E2E Verified Org" }),
+    });
+    assert.equal(acctRes.status, 200, "Expected client account update to succeed");
+
+    const logoutAllRes = await fetch(`${BASE}/api/portal/auth/logout-all/`, {
+      method: "POST",
+      headers: { Cookie: e2eCookie },
+    });
+    assert.equal(logoutAllRes.status, 200, "Expected logout-all to succeed");
+    const postLogoutAll = await fetch(`${BASE}/api/portal/overview/`, { headers: { Cookie: e2eCookie } });
+    assert.equal(postLogoutAll.status, 401, "Expected old session token to be invalidated after logout-all");
+
+    // Admin cleanup of synthetic E2E portal records
+    for (const [type, recId] of [["engagement", e2eEngId], ["service", e2eSvcId], ["invoice", e2eInvId]]) {
+      const delRes = await fetch(`${BASE}/api/admin/portal/?type=${type}&id=${encodeURIComponent(recId)}`, {
+        method: "DELETE",
+        headers: { Cookie: cookieHeader },
+      });
+      assert.equal(delRes.status, 200, `Expected cleanup DELETE of ${type} ${recId} to succeed`);
+    }
+    await fetch(`${BASE}/api/admin/portal/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+      body: JSON.stringify({ action: "toggleClientActive", userId: inviteData.data.userId, isActive: false }),
+    });
   }
 
   await fetch(`${BASE}/api/admin/auth/logout/`, {

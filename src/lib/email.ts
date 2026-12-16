@@ -56,6 +56,9 @@ function buildCoolHtmlEmail(opts: {
   } else if (templateKey === "password_reset" && vars.resetUrl) {
     ctaLabel = "Reset Password";
     ctaUrl = vars.resetUrl;
+  } else if (templateKey === "portal_invitation" && vars.inviteUrl) {
+    ctaLabel = "Activate Client Portal";
+    ctaUrl = vars.inviteUrl;
   } else if (isClientAck) {
     ctaLabel = "Explore Our Services & Builds";
     ctaUrl = `${domain.replace(/\/$/, "")}/services/`;

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { getCrmAnalytics } from "@/lib/crm-db";
 import { getAdminOverview } from "@/lib/db";
+import { getLeadConversionFunnelAnalytics } from "@/lib/ecosystem-db";
 import { ensureMongoHydrated } from "@/lib/mongodb";
 
 export async function GET() {
@@ -15,6 +16,7 @@ export async function GET() {
     data: {
       ...getAdminOverview(),
       crmAnalytics: getCrmAnalytics(),
+      leadFunnel: getLeadConversionFunnelAnalytics(),
     },
   });
 }

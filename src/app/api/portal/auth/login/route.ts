@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authenticatePortalUser, checkRateLimit, getClientIp, PORTAL_COOKIE, verifySameOrigin } from "@/lib/auth";
+import { ensureMongoHydrated } from "@/lib/mongodb";
 
 const PortalLoginSchema = z.object({
   email: z.string().email(),
@@ -38,6 +39,7 @@ export async function POST(req: Request) {
     );
   }
 
+  await ensureMongoHydrated({ forceRefresh: true });
   const auth = await authenticatePortalUser(
     parsed.data.email,
     parsed.data.password,

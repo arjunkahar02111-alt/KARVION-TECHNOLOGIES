@@ -28,6 +28,12 @@ const EnquirySchema = z.object({
     .or(z.literal(""))
     .transform((v) => v || undefined),
   privacyConsent: z.literal(true, { error: () => "Privacy policy consent is required." }),
+  additionalRequirements: z
+    .record(z.string().max(60), z.string().trim().max(300))
+    .optional(),
+  utmSource: z.string().trim().max(80).optional().default(""),
+  utmMedium: z.string().trim().max(80).optional().default(""),
+  utmCampaign: z.string().trim().max(120).optional().default(""),
   sourcePath: z.string().trim().max(200).optional().default("/contact/"),
   websiteHp: z.string().optional().default(""),
 });
@@ -78,6 +84,18 @@ export async function POST(req: Request) {
 
   await ensureMongoHydrated({ forceRefresh: true });
 
+  const extraPairs = Object.entries(parsed.data.additionalRequirements || {})
+    .map(([k, v]) => [k.trim(), String(v || "").trim()] as const)
+    .filter(([k, v]) => k.length > 0 && v.length > 0)
+    .slice(0, 10);
+
+  const enrichedDescription =
+    extraPairs.length > 0
+      ? `${parsed.data.projectDescription}\n\nService-Specific Technical Parameters:\n${extraPairs
+          .map(([k, v]) => `- ${k}: ${v}`)
+          .join("\n")}`
+      : parsed.data.projectDescription;
+
   const created = createEnquiry({
     kind: parsed.data.kind,
     fullName: parsed.data.fullName,
@@ -89,11 +107,15 @@ export async function POST(req: Request) {
     clientType: parsed.data.clientType,
     requiredService: parsed.data.requiredService,
     projectTitle: parsed.data.projectTitle,
-    projectDescription: parsed.data.projectDescription,
+    projectDescription: enrichedDescription,
     estimatedBudget: parsed.data.estimatedBudget,
     expectedTimeline: parsed.data.expectedTimeline,
     preferredChannel: parsed.data.preferredChannel,
     attachmentId: parsed.data.attachmentId,
+    additionalRequirements: extraPairs.length > 0 ? Object.fromEntries(extraPairs) : undefined,
+    utmSource: parsed.data.utmSource,
+    utmMedium: parsed.data.utmMedium,
+    utmCampaign: parsed.data.utmCampaign,
     privacyConsent: parsed.data.privacyConsent,
     sourcePath: parsed.data.sourcePath,
     ipHash: hashIp(ip),
@@ -157,7 +179,7 @@ export async function POST(req: Request) {
       estimatedBudget: parsed.data.estimatedBudget || "Not specified",
       expectedTimeline: parsed.data.expectedTimeline || "Not specified",
       preferredChannel: parsed.data.preferredChannel,
-      projectDescription: parsed.data.projectDescription,
+      projectDescription: enrichedDescription,
       adminUrl: `${cfg.domain.replace(/\/$/, "")}/admin/`,
     },
     { replyTo: parsed.data.email }

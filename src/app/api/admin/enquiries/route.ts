@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAdminSession, getClientIp, verifySameOrigin } from "@/lib/auth";
 import { listEnquiriesFiltered, recordCrmActivity, upsertCustomerFromInteraction } from "@/lib/crm-db";
-import { addEnquiryNote, deleteEnquiry, getDb, logAudit, updateEnquiryStatus } from "@/lib/db";
+import { addEnquiryNote, deleteEnquiry, getDb, getSiteConfig, logAudit, updateEnquiryStatus } from "@/lib/db";
+import { sendTemplatedEmail } from "@/lib/email";
 import { deleteEnquiriesFromMongo, ensureMongoHydrated, syncCrmSnapshotToMongo } from "@/lib/mongodb";
 import type { EnquiryStatus } from "@/lib/types";
 
@@ -156,6 +157,51 @@ export async function PATCH(req: Request) {
       detail: `Reference ${String(enqRow.reference_code)} (was ${String(enqRow.status)})`,
     });
     logAudit(session.userId, "ENQUIRY_STATUS_UPDATED", "Enquiry", body.id, { status: body.status }, ip);
+
+    if (body.notifyClient === true && emailLower) {
+      const cfg = getSiteConfig();
+      await sendTemplatedEmail(
+        "lead_status_update",
+        emailLower,
+        {
+          fullName: String(enqRow.full_name || "Client"),
+          referenceCode: String(enqRow.reference_code || ""),
+          projectTitle: String(enqRow.project_title || "Your Inquiry"),
+          status: String(body.status),
+          message: String(body.clientUpdateMessage || "Our team has updated your inquiry status."),
+        },
+        { replyTo: cfg.officialEmail }
+      );
+    }
+  }
+
+  if (
+    body.leadPriority === "High Priority" ||
+    body.leadPriority === "Medium Priority" ||
+    body.leadPriority === "Low Priority"
+  ) {
+    db.prepare(
+      "UPDATE enquiries SET lead_priority = ?, lead_priority_override = 1, updated_at = ? WHERE id = ?"
+    ).run(body.leadPriority, now, body.id);
+    recordCrmActivity({
+      customerId: custId,
+      enquiryId: body.id,
+      actorEmail: session.email,
+      activityType: "LEAD_PRIORITY_OVERRIDDEN",
+      title: `Lead priority set to ${body.leadPriority}`,
+      detail: String(enqRow.reference_code),
+    });
+    logAudit(session.userId, "ENQUIRY_PRIORITY_OVERRIDDEN", "Enquiry", body.id, { leadPriority: body.leadPriority }, ip);
+  }
+
+  if (typeof body.assignedTo === "string") {
+    const cleanAssignee = body.assignedTo.trim().slice(0, 120);
+    db.prepare("UPDATE enquiries SET assigned_to = ?, updated_at = ? WHERE id = ?").run(
+      cleanAssignee || null,
+      now,
+      body.id
+    );
+    logAudit(session.userId, "ENQUIRY_ASSIGNED", "Enquiry", body.id, { assignedTo: cleanAssignee }, ip);
   }
 
   if (typeof body.isRead === "boolean") {
