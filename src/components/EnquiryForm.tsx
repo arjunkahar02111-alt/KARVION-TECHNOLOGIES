@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Loader2, Paperclip, Send, AlertCircle, Copy, Download, ArrowRight, ArrowLeft } from "lucide-react";
+import { trackAnnouncementConversionIfAttributed } from "@/lib/announcement-tracking";
 
 export function EnquiryForm({
   defaultService = "Custom Software Development",
@@ -120,6 +121,7 @@ export function EnquiryForm({
         return;
       }
       setReferenceCode(data.data.referenceCode);
+      trackAnnouncementConversionIfAttributed(String(data.data.referenceCode));
       setStatus("success");
     } catch {
       setStatus("error");

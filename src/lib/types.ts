@@ -300,3 +300,107 @@ export interface SiteConfig {
   bingVerification: string;
   yandexVerification: string;
 }
+
+export type AnnouncementCategory =
+  | "General Update"
+  | "Special Offer"
+  | "Limited-Time Deal"
+  | "New Service"
+  | "Important Notice"
+  | "Maintenance"
+  | "Company News"
+  | "Custom Announcement";
+
+export type AnnouncementIcon =
+  | "sparkles"
+  | "tag"
+  | "zap"
+  | "rocket"
+  | "megaphone"
+  | "shield"
+  | "wrench"
+  | "calendar"
+  | "gift"
+  | "bell"
+  | "none";
+
+export type AnnouncementScrollSpeed = "slow" | "normal" | "fast";
+
+export type AnnouncementPriorityLevel = "Normal" | "High" | "Critical";
+
+export type AnnouncementEventType = "IMPRESSION" | "CTA_CLICK" | "DISMISS" | "CONVERSION";
+
+export type AnnouncementDeviceCategory = "Desktop" | "Mobile" | "Tablet";
+
+export interface AnnouncementItem {
+  id: string;
+  title: string;
+  message: string;
+  category: AnnouncementCategory;
+  icon: AnnouncementIcon;
+  ctaText: string;
+  ctaUrl: string;
+  startAt: string | null;
+  expiresAt: string | null;
+  priority: number;
+  priorityLevel: AnnouncementPriorityLevel;
+  countdownEnabled: boolean;
+  countdownLabel: string;
+  displayDurationSec: number;
+  scrollingEnabled: boolean;
+  scrollSpeed: AnnouncementScrollSpeed;
+  isActive: boolean;
+  dismissible: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AnnouncementDeviceBreakdown {
+  device: AnnouncementDeviceCategory;
+  impressions: number;
+  uniqueImpressions: number;
+  clicks: number;
+  ctrPct: number;
+  conversions: number;
+  dismissals: number;
+}
+
+export interface AnnouncementCampaignMetrics {
+  announcementId: string;
+  title: string;
+  category: AnnouncementCategory;
+  priorityLevel: AnnouncementPriorityLevel;
+  lifecycleStatus: "active" | "scheduled" | "expired" | "disabled";
+  totalImpressions: number;
+  uniqueImpressions: number;
+  ctaClicks: number;
+  ctrPct: number;
+  conversions: number;
+  conversionRatePct: number;
+  dismissals: number;
+  dismissalRatePct: number;
+  desktopImpressions: number;
+  mobileImpressions: number;
+  desktopClicks: number;
+  mobileClicks: number;
+}
+
+export interface AnnouncementAnalyticsSummary {
+  rangeDays: number | null;
+  totalImpressions: number;
+  uniqueImpressions: number;
+  ctaClicks: number;
+  ctrPct: number;
+  conversions: number;
+  conversionRatePct: number;
+  dismissals: number;
+  dismissalRatePct: number;
+  byDevice: AnnouncementDeviceBreakdown[];
+  byCampaign: AnnouncementCampaignMetrics[];
+  dailyTrend: Array<{
+    date: string;
+    impressions: number;
+    clicks: number;
+    conversions: number;
+  }>;
+}

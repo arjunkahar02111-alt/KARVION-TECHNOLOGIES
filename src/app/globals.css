@@ -563,6 +563,61 @@ body {
   will-change: transform, opacity;
 }
 
+@keyframes announcement-shimmer-glide {
+  0% {
+    transform: translateX(-130%) skewX(-18deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.7;
+  }
+  45% {
+    transform: translateX(260%) skewX(-18deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(260%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes announcement-dot-ripple {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.announcement-shimmer {
+  animation: announcement-shimmer-glide 7.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.announcement-dot-ring {
+  animation: announcement-dot-ripple 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.announcement-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll var(--ticker-duration, 18s) linear infinite;
+  will-change: transform;
+}
+
+.announcement-ticker-container:hover .announcement-ticker-track,
+.announcement-ticker-container:focus-within .announcement-ticker-track {
+  animation-play-state: paused;
+}
+
 .cv-auto {
   content-visibility: auto;
   contain-intrinsic-size: auto 760px;
@@ -598,7 +653,10 @@ body {
   .aurora-swirl,
   .animate-orbit-slow,
   .animate-orbit-reverse,
-  .backdrop-streak {
+  .backdrop-streak,
+  .announcement-shimmer,
+  .announcement-dot-ring,
+  .announcement-ticker-track {
     animation: none !important;
   }
   .lightbeam-btn,

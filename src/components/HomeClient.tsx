@@ -33,6 +33,7 @@ import { ArchitectureShowcase } from "@/components/ArchitectureShowcase";
 import CardSwap, { Card, CardSwapHandle } from "@/components/CardSwap";
 import { CyberMeshCanvas, CanvasThemeId } from "@/components/CyberMeshCanvas";
 import { FloatingAuroraCharacter } from "@/components/FloatingAuroraCharacter";
+import { HeroAnnouncementBar } from "@/components/HeroAnnouncementBar";
 import { LightBeamButton } from "@/components/LightBeamButton";
 import { SplitTextSlideDown, TypingHeadline } from "@/components/MotionPrimitives";
 import { NewsletterBox } from "@/components/NewsletterBox";
@@ -40,7 +41,7 @@ import { SpotlightTiltCard } from "@/components/SpotlightTiltCard";
 import { VpsOperationsShowcase } from "@/components/VpsOperationsShowcase";
 
 const LightRays = dynamic(() => import("@/components/LightRays"), { ssr: false });
-import type { BlogPost, ProductItem, ProjectItem, ServiceDivision, TestimonialItem } from "@/lib/types";
+import type { AnnouncementItem, BlogPost, ProductItem, ProjectItem, ServiceDivision, TestimonialItem } from "@/lib/types";
 import {
   DIVISION_CATEGORIES,
   DivisionCategoryId,
@@ -122,6 +123,7 @@ export function HomeClient({
   projects,
   posts,
   testimonials,
+  announcements = [],
   officialEmail,
 }: {
   divisions: ServiceDivision[];
@@ -129,6 +131,7 @@ export function HomeClient({
   projects: ProjectItem[];
   posts: BlogPost[];
   testimonials: TestimonialItem[];
+  announcements?: AnnouncementItem[];
   officialEmail: string;
 }) {
   const [roleIdx, setRoleIdx] = useState(0);
@@ -154,10 +157,7 @@ export function HomeClient({
     <div className="relative z-10 max-w-[1200px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
       {/* Left Hero Column */}
       <div className="lg:col-span-7 flex flex-col items-start text-left">
-        <div className="liquid-glass rounded-full px-4 py-1.5 text-[11px] text-neutral-200 uppercase tracking-[0.2em] inline-flex items-center gap-2 border border-white/15 mb-6 shadow-lg pointer-events-auto">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span>KARVION TECHNOLOGIES · GLOBAL ENGINEERING</span>
-        </div>
+        <HeroAnnouncementBar initialAnnouncements={announcements} />
 
         <h1 className="text-4xl sm:text-6xl lg:text-[64px] font-display italic leading-[0.98] tracking-tight text-white mb-5 drop-shadow-2xl">
           <TypingHeadline

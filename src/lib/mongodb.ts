@@ -67,6 +67,9 @@ export async function getMongoDb(): Promise<Db | null> {
       mongoDb.collection("cms_faqs").createIndex({ id: 1 }, { unique: true }),
       mongoDb.collection("cms_testimonials").createIndex({ id: 1 }, { unique: true }),
       mongoDb.collection("cms_seo_keywords").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("cms_announcements").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("announcement_events").createIndex({ dedupe_key: 1 }, { unique: true }),
+      mongoDb.collection("announcement_events").createIndex({ announcement_id: 1, created_at: -1 }),
     ]).catch(() => {
       globalThis.__karvionMongoIndexesReady = false;
     });
@@ -140,6 +143,8 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
           cmsFaqs,
           cmsTestimonials,
           cmsKeywords,
+          cmsAnnouncements,
+          annEvents,
         ] = await Promise.all([
           mongoDb.collection("customers").find({}).toArray(),
           mongoDb.collection("customer_notes").find({}).toArray(),
@@ -158,6 +163,8 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
           mongoDb.collection("cms_faqs").find({}).toArray(),
           mongoDb.collection("cms_testimonials").find({}).toArray(),
           mongoDb.collection("cms_seo_keywords").find({}).toArray(),
+          mongoDb.collection("cms_announcements").find({}).toArray(),
+          mongoDb.collection("announcement_events").find({}).sort({ created_at: -1 }).limit(5000).toArray(),
         ]);
 
         const db = getDb();
@@ -613,6 +620,86 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             );
           }
 
+          const upAnn = db.prepare(
+            `INSERT INTO announcements (
+              id, title, message, category, icon, cta_text, cta_url, start_at, expires_at,
+              priority, priority_level, countdown_enabled, countdown_label,
+              display_duration_sec, scrolling_enabled, scroll_speed, is_active, dismissible,
+              created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+              title = excluded.title,
+              message = excluded.message,
+              category = excluded.category,
+              icon = excluded.icon,
+              cta_text = excluded.cta_text,
+              cta_url = excluded.cta_url,
+              start_at = excluded.start_at,
+              expires_at = excluded.expires_at,
+              priority = excluded.priority,
+              priority_level = excluded.priority_level,
+              countdown_enabled = excluded.countdown_enabled,
+              countdown_label = excluded.countdown_label,
+              display_duration_sec = excluded.display_duration_sec,
+              scrolling_enabled = excluded.scrolling_enabled,
+              scroll_speed = excluded.scroll_speed,
+              is_active = excluded.is_active,
+              dismissible = excluded.dismissible,
+              updated_at = excluded.updated_at
+            WHERE excluded.updated_at >= announcements.updated_at`
+          );
+          for (const a of cmsAnnouncements) {
+            upAnn.run(
+              String(a.id),
+              String(a.title),
+              String(a.message),
+              String(a.category || "General Update"),
+              String(a.icon || "sparkles"),
+              String(a.cta_text || ""),
+              String(a.cta_url || ""),
+              a.start_at ? String(a.start_at) : null,
+              a.expires_at ? String(a.expires_at) : null,
+              Number(a.priority ?? 50),
+              String(a.priority_level || (Number(a.priority ?? 50) >= 95 ? "Critical" : Number(a.priority ?? 50) >= 70 ? "High" : "Normal")),
+              Number(a.countdown_enabled ?? 0),
+              String(a.countdown_label || "Ends in"),
+              Number(a.display_duration_sec ?? 7),
+              Number(a.scrolling_enabled ?? 0),
+              String(a.scroll_speed || "normal"),
+              Number(a.is_active ?? 1),
+              Number(a.dismissible ?? 1),
+              String(a.created_at || new Date().toISOString()),
+              String(a.updated_at || new Date().toISOString())
+            );
+          }
+          if (!isInitial) {
+            const mongoAnnIds = new Set(cmsAnnouncements.map((a) => String(a.id)));
+            const localAnnRows = db.prepare("SELECT id FROM announcements").all() as Array<{ id: string }>;
+            for (const row of localAnnRows) {
+              if (!mongoAnnIds.has(row.id)) {
+                db.prepare("DELETE FROM announcements WHERE id = ?").run(row.id);
+                db.prepare("DELETE FROM announcement_events WHERE announcement_id = ?").run(row.id);
+              }
+            }
+          }
+
+          const upAnnEv = db.prepare(
+            `INSERT OR IGNORE INTO announcement_events (
+              id, announcement_id, event_type, visitor_hash, device_category, dedupe_key, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)`
+          );
+          for (const ev of annEvents) {
+            upAnnEv.run(
+              String(ev.id),
+              String(ev.announcement_id),
+              String(ev.event_type),
+              String(ev.visitor_hash),
+              String(ev.device_category || "Desktop"),
+              String(ev.dedupe_key),
+              String(ev.created_at)
+            );
+          }
+
           db.exec("COMMIT;");
         } catch (err) {
           db.exec("ROLLBACK;");
@@ -695,6 +782,7 @@ async function syncAllSqliteCmsDefaultsToMongo(mongoDb: Db) {
     insertMissingCollectionRows(mongoDb, "cms_faqs", db.prepare("SELECT * FROM faqs").all() as Array<Record<string, unknown>>, "id"),
     insertMissingCollectionRows(mongoDb, "cms_testimonials", db.prepare("SELECT * FROM testimonials").all() as Array<Record<string, unknown>>, "id"),
     insertMissingCollectionRows(mongoDb, "cms_seo_keywords", db.prepare("SELECT * FROM seo_keywords").all() as Array<Record<string, unknown>>, "id"),
+    insertMissingCollectionRows(mongoDb, "cms_announcements", db.prepare("SELECT * FROM announcements").all() as Array<Record<string, unknown>>, "id"),
   ]);
 }
 
@@ -714,6 +802,7 @@ export async function syncCmsToMongo(): Promise<void> {
       syncCollectionRows(mongoDb, "cms_faqs", db.prepare("SELECT * FROM faqs").all() as Array<Record<string, unknown>>, "id"),
       syncCollectionRows(mongoDb, "cms_testimonials", db.prepare("SELECT * FROM testimonials").all() as Array<Record<string, unknown>>, "id"),
       syncCollectionRows(mongoDb, "cms_seo_keywords", db.prepare("SELECT * FROM seo_keywords").all() as Array<Record<string, unknown>>, "id"),
+      syncCollectionRows(mongoDb, "cms_announcements", db.prepare("SELECT * FROM announcements").all() as Array<Record<string, unknown>>, "id"),
     ]);
     globalThis.__karvionMongoLastSyncAt = Date.now();
   } catch (err) {
@@ -722,7 +811,7 @@ export async function syncCmsToMongo(): Promise<void> {
 }
 
 export async function deleteCmsDocFromMongo(
-  collectionName: "cms_faqs" | "cms_testimonials" | "cms_seo_keywords",
+  collectionName: "cms_faqs" | "cms_testimonials" | "cms_seo_keywords" | "cms_announcements",
   id: string
 ): Promise<void> {
   if (!isMongoConfigured() || !id) return;
@@ -730,8 +819,26 @@ export async function deleteCmsDocFromMongo(
     const mongoDb = await getMongoDb();
     if (!mongoDb) return;
     await mongoDb.collection(collectionName).deleteOne({ id });
+    if (collectionName === "cms_announcements") {
+      await mongoDb.collection("announcement_events").deleteMany({ announcement_id: id });
+    }
   } catch (err) {
     console.error("MongoDB CMS delete sync warning:", err instanceof Error ? err.message : "unknown error");
+  }
+}
+
+export async function syncAnnouncementEventToMongo(dedupeKey: string): Promise<void> {
+  if (!isMongoConfigured() || !dedupeKey) return;
+  if (globalThis.__karvionMongoRetryAfter && Date.now() < globalThis.__karvionMongoRetryAfter) return;
+  try {
+    const mongoDb = await getMongoDb();
+    if (!mongoDb) return;
+    const rows = getDb()
+      .prepare("SELECT * FROM announcement_events WHERE dedupe_key = ?")
+      .all(dedupeKey) as Array<Record<string, unknown>>;
+    await syncCollectionRows(mongoDb, "announcement_events", rows, "dedupe_key");
+  } catch (err) {
+    console.error("MongoDB announcement event sync warning:", err instanceof Error ? err.message : "unknown error");
   }
 }
 

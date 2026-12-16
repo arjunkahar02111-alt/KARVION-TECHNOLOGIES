@@ -15,7 +15,19 @@ import {
   INITIAL_TESTIMONIALS,
 } from "@/data/company";
 import { INITIAL_SERVICES } from "@/data/services";
+import {
+  derivePriorityLevel,
+  getAnnouncementLifecycleStatus,
+  isAnnouncementActiveAt,
+  sortAnnouncementsForDisplay,
+} from "@/lib/announcements";
 import type {
+  AnnouncementAnalyticsSummary,
+  AnnouncementCampaignMetrics,
+  AnnouncementDeviceBreakdown,
+  AnnouncementDeviceCategory,
+  AnnouncementEventType,
+  AnnouncementItem,
   BlogPost,
   EnquiryStatus,
   FaqItem,
@@ -429,6 +441,42 @@ function initSchema(db: DatabaseSync) {
     CREATE INDEX IF NOT EXISTS idx_customers_last_interaction ON customers(last_interaction_at DESC);
     CREATE INDEX IF NOT EXISTS idx_crm_activities_customer ON crm_activities(customer_id, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_crm_activities_enquiry ON crm_activities(enquiry_id, created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS announcements (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      message TEXT NOT NULL,
+      category TEXT NOT NULL,
+      icon TEXT NOT NULL DEFAULT 'sparkles',
+      cta_text TEXT NOT NULL DEFAULT '',
+      cta_url TEXT NOT NULL DEFAULT '',
+      start_at TEXT,
+      expires_at TEXT,
+      priority INTEGER NOT NULL DEFAULT 50,
+      priority_level TEXT NOT NULL DEFAULT 'Normal',
+      countdown_enabled INTEGER NOT NULL DEFAULT 0,
+      countdown_label TEXT NOT NULL DEFAULT 'Ends in',
+      display_duration_sec INTEGER NOT NULL DEFAULT 7,
+      scrolling_enabled INTEGER NOT NULL DEFAULT 0,
+      scroll_speed TEXT NOT NULL DEFAULT 'normal',
+      is_active INTEGER NOT NULL DEFAULT 1,
+      dismissible INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_announcements_active_priority ON announcements(is_active, priority DESC, updated_at DESC);
+
+    CREATE TABLE IF NOT EXISTS announcement_events (
+      id TEXT PRIMARY KEY,
+      announcement_id TEXT NOT NULL,
+      event_type TEXT NOT NULL,
+      visitor_hash TEXT NOT NULL,
+      device_category TEXT NOT NULL DEFAULT 'Desktop',
+      dedupe_key TEXT UNIQUE NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_ann_events_ann_type ON announcement_events(announcement_id, event_type, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_ann_events_created ON announcement_events(created_at DESC);
   `);
 }
 
@@ -542,7 +590,53 @@ function syncCatalogDefaults(db: DatabaseSync) {
     CREATE INDEX IF NOT EXISTS idx_customers_last_interaction ON customers(last_interaction_at DESC);
     CREATE INDEX IF NOT EXISTS idx_crm_activities_customer ON crm_activities(customer_id, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_crm_activities_enquiry ON crm_activities(enquiry_id, created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS announcements (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      message TEXT NOT NULL,
+      category TEXT NOT NULL,
+      icon TEXT NOT NULL DEFAULT 'sparkles',
+      cta_text TEXT NOT NULL DEFAULT '',
+      cta_url TEXT NOT NULL DEFAULT '',
+      start_at TEXT,
+      expires_at TEXT,
+      priority INTEGER NOT NULL DEFAULT 50,
+      display_duration_sec INTEGER NOT NULL DEFAULT 7,
+      scrolling_enabled INTEGER NOT NULL DEFAULT 0,
+      scroll_speed TEXT NOT NULL DEFAULT 'normal',
+      is_active INTEGER NOT NULL DEFAULT 1,
+      dismissible INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_announcements_active_priority ON announcements(is_active, priority DESC, updated_at DESC);
+
+    CREATE TABLE IF NOT EXISTS announcement_events (
+      id TEXT PRIMARY KEY,
+      announcement_id TEXT NOT NULL,
+      event_type TEXT NOT NULL,
+      visitor_hash TEXT NOT NULL,
+      device_category TEXT NOT NULL DEFAULT 'Desktop',
+      dedupe_key TEXT UNIQUE NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_ann_events_ann_type ON announcement_events(announcement_id, event_type, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_ann_events_created ON announcement_events(created_at DESC);
   `);
+
+  const annCols = new Set(
+    (db.prepare("PRAGMA table_info(announcements)").all() as Array<{ name: string }>).map((c) => c.name)
+  );
+  if (!annCols.has("priority_level")) {
+    db.exec("ALTER TABLE announcements ADD COLUMN priority_level TEXT NOT NULL DEFAULT 'Normal';");
+  }
+  if (!annCols.has("countdown_enabled")) {
+    db.exec("ALTER TABLE announcements ADD COLUMN countdown_enabled INTEGER NOT NULL DEFAULT 0;");
+  }
+  if (!annCols.has("countdown_label")) {
+    db.exec("ALTER TABLE announcements ADD COLUMN countdown_label TEXT NOT NULL DEFAULT 'Ends in';");
+  }
 
   db.exec(`
     CREATE TABLE IF NOT EXISTS client_engagements (
@@ -1042,6 +1136,373 @@ export function upsertTestimonial(t: TestimonialItem) {
 
 export function deleteTestimonial(id: string) {
   getDb().prepare("DELETE FROM testimonials WHERE id = ?").run(id);
+}
+
+// --- Real-Time Announcements ---
+type AnnouncementRow = {
+  id: string;
+  title: string;
+  message: string;
+  category: string;
+  icon: string;
+  cta_text: string;
+  cta_url: string;
+  start_at: string | null;
+  expires_at: string | null;
+  priority: number;
+  priority_level?: string | null;
+  countdown_enabled?: number | null;
+  countdown_label?: string | null;
+  display_duration_sec: number;
+  scrolling_enabled: number;
+  scroll_speed: string;
+  is_active: number;
+  dismissible: number;
+  created_at: string;
+  updated_at: string;
+};
+
+function mapAnnouncementRow(r: AnnouncementRow): AnnouncementItem {
+  const priority = Number(r.priority ?? 50);
+  return {
+    id: r.id,
+    title: r.title,
+    message: r.message,
+    category: r.category as AnnouncementItem["category"],
+    icon: (r.icon || "sparkles") as AnnouncementItem["icon"],
+    ctaText: r.cta_text || "",
+    ctaUrl: r.cta_url || "",
+    startAt: r.start_at || null,
+    expiresAt: r.expires_at || null,
+    priority,
+    priorityLevel: derivePriorityLevel(priority, r.priority_level),
+    countdownEnabled: r.countdown_enabled === 1,
+    countdownLabel: r.countdown_label || "Ends in",
+    displayDurationSec: Number(r.display_duration_sec ?? 7),
+    scrollingEnabled: r.scrolling_enabled === 1,
+    scrollSpeed: (r.scroll_speed === "slow" || r.scroll_speed === "fast" ? r.scroll_speed : "normal"),
+    isActive: r.is_active === 1,
+    dismissible: r.dismissible !== 0,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  };
+}
+
+export function getAllAnnouncements(): AnnouncementItem[] {
+  const rows = getDb()
+    .prepare("SELECT * FROM announcements ORDER BY priority DESC, updated_at DESC")
+    .all() as AnnouncementRow[];
+  return sortAnnouncementsForDisplay(rows.map(mapAnnouncementRow));
+}
+
+export function getActiveAnnouncements(nowMs = Date.now()): AnnouncementItem[] {
+  const rows = getDb()
+    .prepare("SELECT * FROM announcements WHERE is_active = 1 ORDER BY priority DESC, updated_at DESC")
+    .all() as AnnouncementRow[];
+  const mapped = rows.map(mapAnnouncementRow).filter((item) => isAnnouncementActiveAt(item, nowMs));
+  return sortAnnouncementsForDisplay(mapped);
+}
+
+export function getAnnouncementById(id: string): AnnouncementItem | null {
+  const row = getDb()
+    .prepare("SELECT * FROM announcements WHERE id = ?")
+    .get(id) as AnnouncementRow | undefined;
+  return row ? mapAnnouncementRow(row) : null;
+}
+
+export function upsertAnnouncement(
+  input: Omit<AnnouncementItem, "id" | "createdAt" | "updatedAt" | "priorityLevel" | "countdownEnabled" | "countdownLabel"> & {
+    id?: string;
+    priorityLevel?: AnnouncementItem["priorityLevel"];
+    countdownEnabled?: boolean;
+    countdownLabel?: string;
+    createdAt?: string;
+    updatedAt?: string;
+  }
+): AnnouncementItem {
+  const db = getDb();
+  const now = new Date().toISOString();
+  const id = input.id && input.id.trim() ? input.id.trim() : `ann-${crypto.randomUUID().slice(0, 12)}`;
+  const existing = getAnnouncementById(id);
+  const createdAt = existing?.createdAt || input.createdAt || now;
+  const updatedAt = input.updatedAt || now;
+  const priorityLevel = derivePriorityLevel(input.priority, input.priorityLevel);
+  const countdownEnabled = Boolean(input.countdownEnabled);
+  const countdownLabel = (input.countdownLabel || "Ends in").trim() || "Ends in";
+
+  db.prepare(
+    `INSERT INTO announcements (
+      id, title, message, category, icon, cta_text, cta_url, start_at, expires_at,
+      priority, priority_level, countdown_enabled, countdown_label,
+      display_duration_sec, scrolling_enabled, scroll_speed, is_active, dismissible,
+      created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET
+      title = excluded.title,
+      message = excluded.message,
+      category = excluded.category,
+      icon = excluded.icon,
+      cta_text = excluded.cta_text,
+      cta_url = excluded.cta_url,
+      start_at = excluded.start_at,
+      expires_at = excluded.expires_at,
+      priority = excluded.priority,
+      priority_level = excluded.priority_level,
+      countdown_enabled = excluded.countdown_enabled,
+      countdown_label = excluded.countdown_label,
+      display_duration_sec = excluded.display_duration_sec,
+      scrolling_enabled = excluded.scrolling_enabled,
+      scroll_speed = excluded.scroll_speed,
+      is_active = excluded.is_active,
+      dismissible = excluded.dismissible,
+      updated_at = excluded.updated_at`
+  ).run(
+    id,
+    input.title,
+    input.message,
+    input.category,
+    input.icon,
+    input.ctaText || "",
+    input.ctaUrl || "",
+    input.startAt || null,
+    input.expiresAt || null,
+    input.priority,
+    priorityLevel,
+    countdownEnabled ? 1 : 0,
+    countdownLabel,
+    input.displayDurationSec,
+    input.scrollingEnabled ? 1 : 0,
+    input.scrollSpeed,
+    input.isActive ? 1 : 0,
+    input.dismissible ? 1 : 0,
+    createdAt,
+    updatedAt
+  );
+
+  return getAnnouncementById(id)!;
+}
+
+export function deleteAnnouncement(id: string): boolean {
+  const db = getDb();
+  const res = db.prepare("DELETE FROM announcements WHERE id = ?").run(id);
+  const removed = Number(res.changes ?? 0) > 0;
+  if (removed) {
+    db.prepare("DELETE FROM announcement_events WHERE announcement_id = ?").run(id);
+  }
+  return removed;
+}
+
+export function recordAnnouncementEvent(input: {
+  announcementId: string;
+  eventType: AnnouncementEventType;
+  visitorHash: string;
+  deviceCategory: AnnouncementDeviceCategory;
+  dedupeKey: string;
+}): { recorded: boolean; id: string } {
+  const db = getDb();
+  const id = `aev-${crypto.randomUUID().slice(0, 14)}`;
+  const now = new Date().toISOString();
+  const res = db
+    .prepare(
+      `INSERT OR IGNORE INTO announcement_events (
+        id, announcement_id, event_type, visitor_hash, device_category, dedupe_key, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      id,
+      input.announcementId,
+      input.eventType,
+      input.visitorHash,
+      input.deviceCategory,
+      input.dedupeKey,
+      now
+    );
+  return { recorded: Number(res.changes ?? 0) > 0, id };
+}
+
+export function getAnnouncementAnalytics(rangeDays: number | null = 30): AnnouncementAnalyticsSummary {
+  const db = getDb();
+  const nowMs = Date.now();
+  const cutoffIso =
+    rangeDays && rangeDays > 0
+      ? new Date(nowMs - rangeDays * 24 * 60 * 60 * 1000).toISOString()
+      : null;
+
+  const events = (
+    cutoffIso
+      ? db
+          .prepare(
+            "SELECT announcement_id, event_type, visitor_hash, device_category, created_at FROM announcement_events WHERE created_at >= ?"
+          )
+          .all(cutoffIso)
+      : db
+          .prepare(
+            "SELECT announcement_id, event_type, visitor_hash, device_category, created_at FROM announcement_events"
+          )
+          .all()
+  ) as Array<{
+    announcement_id: string;
+    event_type: AnnouncementEventType;
+    visitor_hash: string;
+    device_category: AnnouncementDeviceCategory;
+    created_at: string;
+  }>;
+
+  const allAnnouncements = getAllAnnouncements();
+  const uniqueOverallVisitors = new Set<string>();
+
+  let totalImpressions = 0;
+  let ctaClicks = 0;
+  let conversions = 0;
+  let dismissals = 0;
+
+  const deviceBuckets = new Map<
+    AnnouncementDeviceCategory,
+    { impressions: number; visitors: Set<string>; clicks: number; conversions: number; dismissals: number }
+  >([
+    ["Desktop", { impressions: 0, visitors: new Set(), clicks: 0, conversions: 0, dismissals: 0 }],
+    ["Mobile", { impressions: 0, visitors: new Set(), clicks: 0, conversions: 0, dismissals: 0 }],
+    ["Tablet", { impressions: 0, visitors: new Set(), clicks: 0, conversions: 0, dismissals: 0 }],
+  ]);
+
+  const campaignMap = new Map<
+    string,
+    {
+      impressions: number;
+      visitors: Set<string>;
+      clicks: number;
+      conversions: number;
+      dismissals: number;
+      desktopImpressions: number;
+      mobileImpressions: number;
+      desktopClicks: number;
+      mobileClicks: number;
+    }
+  >();
+
+  const trendDays = 14;
+  const trendMap = new Map<string, { impressions: number; clicks: number; conversions: number }>();
+  for (let i = trendDays - 1; i >= 0; i--) {
+    const dayKey = new Date(nowMs - i * 86400_000).toISOString().slice(0, 10);
+    trendMap.set(dayKey, { impressions: 0, clicks: 0, conversions: 0 });
+  }
+
+  for (const ev of events) {
+    const dev: AnnouncementDeviceCategory =
+      ev.device_category === "Mobile" || ev.device_category === "Tablet" ? ev.device_category : "Desktop";
+    const devEntry = deviceBuckets.get(dev)!;
+
+    let campEntry = campaignMap.get(ev.announcement_id);
+    if (!campEntry) {
+      campEntry = {
+        impressions: 0,
+        visitors: new Set(),
+        clicks: 0,
+        conversions: 0,
+        dismissals: 0,
+        desktopImpressions: 0,
+        mobileImpressions: 0,
+        desktopClicks: 0,
+        mobileClicks: 0,
+      };
+      campaignMap.set(ev.announcement_id, campEntry);
+    }
+
+    const dayKey = ev.created_at.slice(0, 10);
+    const dayBucket = trendMap.get(dayKey);
+
+    if (ev.event_type === "IMPRESSION") {
+      totalImpressions += 1;
+      uniqueOverallVisitors.add(ev.visitor_hash);
+      devEntry.impressions += 1;
+      devEntry.visitors.add(ev.visitor_hash);
+      campEntry.impressions += 1;
+      campEntry.visitors.add(ev.visitor_hash);
+      if (dev === "Desktop") campEntry.desktopImpressions += 1;
+      else campEntry.mobileImpressions += 1;
+      if (dayBucket) dayBucket.impressions += 1;
+    } else if (ev.event_type === "CTA_CLICK") {
+      ctaClicks += 1;
+      devEntry.clicks += 1;
+      campEntry.clicks += 1;
+      if (dev === "Desktop") campEntry.desktopClicks += 1;
+      else campEntry.mobileClicks += 1;
+      if (dayBucket) dayBucket.clicks += 1;
+    } else if (ev.event_type === "CONVERSION") {
+      conversions += 1;
+      devEntry.conversions += 1;
+      campEntry.conversions += 1;
+      if (dayBucket) dayBucket.conversions += 1;
+    } else if (ev.event_type === "DISMISS") {
+      dismissals += 1;
+      devEntry.dismissals += 1;
+      campEntry.dismissals += 1;
+    }
+  }
+
+  const uniqueImpressions = uniqueOverallVisitors.size;
+  const pct = (num: number, den: number) =>
+    den > 0 ? Math.min(100, Math.round((num / den) * 1000) / 10) : 0;
+
+  const byDevice: AnnouncementDeviceBreakdown[] = Array.from(deviceBuckets.entries()).map(
+    ([device, b]) => ({
+      device,
+      impressions: b.impressions,
+      uniqueImpressions: b.visitors.size,
+      clicks: b.clicks,
+      ctrPct: pct(b.clicks, b.impressions),
+      conversions: b.conversions,
+      dismissals: b.dismissals,
+    })
+  );
+
+  const byCampaign: AnnouncementCampaignMetrics[] = allAnnouncements.map((ann) => {
+    const c = campaignMap.get(ann.id);
+    const imp = c?.impressions ?? 0;
+    const uniq = c?.visitors.size ?? 0;
+    const clk = c?.clicks ?? 0;
+    const conv = c?.conversions ?? 0;
+    const dis = c?.dismissals ?? 0;
+    return {
+      announcementId: ann.id,
+      title: ann.title,
+      category: ann.category,
+      priorityLevel: ann.priorityLevel,
+      lifecycleStatus: getAnnouncementLifecycleStatus(ann, nowMs),
+      totalImpressions: imp,
+      uniqueImpressions: uniq,
+      ctaClicks: clk,
+      ctrPct: pct(clk, imp),
+      conversions: conv,
+      conversionRatePct: pct(conv, clk > 0 ? clk : imp),
+      dismissals: dis,
+      dismissalRatePct: pct(dis, uniq > 0 ? uniq : imp),
+      desktopImpressions: c?.desktopImpressions ?? 0,
+      mobileImpressions: c?.mobileImpressions ?? 0,
+      desktopClicks: c?.desktopClicks ?? 0,
+      mobileClicks: c?.mobileClicks ?? 0,
+    };
+  });
+
+  return {
+    rangeDays,
+    totalImpressions,
+    uniqueImpressions,
+    ctaClicks,
+    ctrPct: pct(ctaClicks, totalImpressions),
+    conversions,
+    conversionRatePct: pct(conversions, ctaClicks > 0 ? ctaClicks : totalImpressions),
+    dismissals,
+    dismissalRatePct: pct(dismissals, uniqueImpressions > 0 ? uniqueImpressions : totalImpressions),
+    byDevice,
+    byCampaign,
+    dailyTrend: Array.from(trendMap.entries()).map(([date, v]) => ({
+      date,
+      impressions: v.impressions,
+      clicks: v.clicks,
+      conversions: v.conversions,
+    })),
+  };
 }
 
 // --- Enquiries CRM ---

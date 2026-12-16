@@ -332,6 +332,186 @@ async function main() {
   });
   assert.equal(delRes.status, 200, "Expected cleanup DELETE of E2E enquiry to succeed");
 
+  // Real-Time Announcement System E2E: auth guard, XSS/URL validation, scheduling, expiration, SSE & cleanup
+  const annUnauthRes = await fetch(`${BASE}/api/admin/announcements/`);
+  assert.equal(annUnauthRes.status, 401, "Expected /api/admin/announcements/ to return 401 without session");
+
+  const xssAnnRes = await fetch(`${BASE}/api/admin/announcements/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({
+      title: "XSS Test",
+      message: "Should reject javascript URL",
+      category: "Special Offer",
+      ctaText: "Click",
+      ctaUrl: "javascript:alert(1)",
+    }),
+  });
+  assert.equal(xssAnnRes.status, 400, "Expected javascript: CTA URL to be rejected with 400");
+
+  const annAnalyticsUnauth = await fetch(`${BASE}/api/admin/announcements/analytics/`);
+  assert.equal(annAnalyticsUnauth.status, 401, "Expected /api/admin/announcements/analytics/ to return 401 without session");
+
+  const promoCriticalReject = await fetch(`${BASE}/api/admin/announcements/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({
+      title: "Invalid Critical Promo",
+      message: "Should reject Critical priority on promotional category.",
+      category: "Special Offer",
+      priorityLevel: "Critical",
+      isActive: true,
+    }),
+  });
+  assert.equal(promoCriticalReject.status, 400, "Expected Critical priority on Special Offer to be rejected with 400");
+
+  const countdownNoExpReject = await fetch(`${BASE}/api/admin/announcements/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({
+      title: "Invalid Countdown",
+      message: "Should reject countdown without expiresAt.",
+      category: "Special Offer",
+      countdownEnabled: true,
+      isActive: true,
+    }),
+  });
+  assert.equal(countdownNoExpReject.status, 400, "Expected countdownEnabled without expiresAt to be rejected with 400");
+
+  const nowTs = Date.now();
+  const createLiveAnnRes = await fetch(`${BASE}/api/admin/announcements/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({
+      title: "E2E Live Launch Promo",
+      message: "20% off security audits and cloud deployments this week.",
+      category: "Special Offer",
+      icon: "sparkles",
+      ctaText: "Explore Now",
+      ctaUrl: "/contact/",
+      priority: 90,
+      priorityLevel: "High",
+      countdownEnabled: true,
+      countdownLabel: "Offer ends in",
+      expiresAt: new Date(nowTs + 7200_000).toISOString(),
+      displayDurationSec: 6,
+      scrollingEnabled: true,
+      scrollSpeed: "normal",
+      isActive: true,
+      dismissible: true,
+    }),
+  });
+  assert.equal(createLiveAnnRes.status, 201, "Expected active announcement creation to return 201");
+  const liveAnnId = (await createLiveAnnRes.json())?.data?.id;
+  assert.ok(liveAnnId, "Expected created announcement id");
+
+  // Track deduplicated analytics: 2 same-session Desktop impressions -> 1 recorded, 1 Mobile impression -> 1 recorded, 1 CTA click, 1 conversion
+  const imp1 = await fetch(`${BASE}/api/announcements/track/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ announcementId: liveAnnId, eventType: "IMPRESSION", sessionKey: "e2e-sess-desk-1", deviceCategory: "Desktop" }),
+  });
+  assert.equal((await imp1.json())?.data?.recorded, true);
+  const imp1Dup = await fetch(`${BASE}/api/announcements/track/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ announcementId: liveAnnId, eventType: "IMPRESSION", sessionKey: "e2e-sess-desk-1", deviceCategory: "Desktop" }),
+  });
+  assert.equal((await imp1Dup.json())?.data?.recorded, false, "Expected duplicate same-session impression to be deduplicated");
+  await fetch(`${BASE}/api/announcements/track/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ announcementId: liveAnnId, eventType: "IMPRESSION", sessionKey: "e2e-sess-mob-1", deviceCategory: "Mobile" }),
+  });
+  await fetch(`${BASE}/api/announcements/track/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ announcementId: liveAnnId, eventType: "CTA_CLICK", sessionKey: "e2e-sess-mob-1", deviceCategory: "Mobile" }),
+  });
+  await fetch(`${BASE}/api/announcements/track/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ announcementId: liveAnnId, eventType: "CONVERSION", sessionKey: "e2e-sess-mob-1", deviceCategory: "Mobile", conversionRef: "KT-E2E-CONV-1" }),
+  });
+
+  const analyticsRes = await fetch(`${BASE}/api/admin/announcements/analytics/?days=30`, {
+    headers: { Cookie: cookieHeader },
+  });
+  assert.equal(analyticsRes.status, 200, "Expected authenticated analytics endpoint to return 200");
+  const analyticsJson = await analyticsRes.json();
+  const campMetric = (analyticsJson?.data?.byCampaign || []).find((c) => c.announcementId === liveAnnId);
+  assert.ok(campMetric, "Expected campaign metrics row for E2E announcement");
+  assert.equal(campMetric.totalImpressions, 2, "Expected 2 deduplicated impressions (1 Desktop, 1 Mobile)");
+  assert.equal(campMetric.ctaClicks, 1, "Expected 1 CTA click");
+  assert.equal(campMetric.conversions, 1, "Expected 1 conversion");
+  assert.equal(campMetric.desktopImpressions, 1);
+  assert.equal(campMetric.mobileImpressions, 1);
+
+  const createSchedAnnRes = await fetch(`${BASE}/api/admin/announcements/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({
+      title: "E2E Future Scheduled",
+      message: "Should remain hidden until startAt.",
+      category: "New Service",
+      startAt: new Date(nowTs + 3600_000).toISOString(),
+      isActive: true,
+    }),
+  });
+  assert.equal(createSchedAnnRes.status, 201);
+  const schedAnnId = (await createSchedAnnRes.json())?.data?.id;
+
+  const createExpAnnRes = await fetch(`${BASE}/api/admin/announcements/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({
+      title: "E2E Expired Notice",
+      message: "Should not appear publicly after expiration.",
+      category: "Maintenance",
+      expiresAt: new Date(nowTs - 60_000).toISOString(),
+      isActive: true,
+    }),
+  });
+  assert.equal(createExpAnnRes.status, 201);
+  const expAnnId = (await createExpAnnRes.json())?.data?.id;
+
+  const pubAnnRes = await fetch(`${BASE}/api/announcements/`, { cache: "no-store" });
+  assert.equal(pubAnnRes.status, 200);
+  const pubAnnJson = await pubAnnRes.json();
+  const pubIds = new Set((pubAnnJson?.data || []).map((a) => a.id));
+  assert.ok(pubIds.has(liveAnnId), "Expected active announcement in public /api/announcements/");
+  assert.ok(!pubIds.has(schedAnnId), "Expected future scheduled announcement to stay hidden publicly");
+  assert.ok(!pubIds.has(expAnnId), "Expected expired announcement to stay hidden publicly");
+
+  // Verify SSE stream emits initial announcements event
+  const sseCtrl = new AbortController();
+  const sseRes = await fetch(`${BASE}/api/announcements/stream/`, { signal: sseCtrl.signal });
+  assert.equal(sseRes.status, 200, "Expected SSE /api/announcements/stream/ to return 200");
+  const reader = sseRes.body.getReader();
+  const firstChunk = await reader.read();
+  const sseText = new TextDecoder().decode(firstChunk.value || new Uint8Array());
+  assert.ok(sseText.includes("event: announcements") && sseText.includes(liveAnnId), "Expected SSE stream to emit active announcement");
+  sseCtrl.abort();
+
+  // Disable active announcement and verify it hides immediately
+  const toggleAnnRes = await fetch(`${BASE}/api/admin/announcements/`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({ id: liveAnnId, action: "toggleActive", isActive: false }),
+  });
+  assert.equal(toggleAnnRes.status, 200);
+  const pubAfterToggle = await (await fetch(`${BASE}/api/announcements/`, { cache: "no-store" })).json();
+  assert.ok(!(pubAfterToggle?.data || []).some((a) => a.id === liveAnnId), "Expected disabled announcement to vanish immediately");
+
+  // Cleanup synthetic E2E announcements
+  for (const id of [liveAnnId, schedAnnId, expAnnId]) {
+    const delAnnRes = await fetch(`${BASE}/api/admin/announcements/?id=${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      headers: { Cookie: cookieHeader },
+    });
+    assert.equal(delAnnRes.status, 200, `Expected cleanup DELETE of announcement ${id} to succeed`);
+  }
+
   await fetch(`${BASE}/api/admin/auth/logout/`, {
     method: "POST",
     headers: { Cookie: cookieHeader },

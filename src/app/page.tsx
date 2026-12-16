@@ -1,6 +1,13 @@
 import { HomeClient } from "@/components/HomeClient";
 import { SERVICE_DIVISIONS } from "@/data/services";
-import { getAllBlogPosts, getAllProducts, getAllProjects, getSiteConfig, getVerifiedTestimonials } from "@/lib/db";
+import {
+  getActiveAnnouncements,
+  getAllBlogPosts,
+  getAllProducts,
+  getAllProjects,
+  getSiteConfig,
+  getVerifiedTestimonials,
+} from "@/lib/db";
 import { ensureMongoHydrated } from "@/lib/mongodb";
 import { buildMetadata, pageGraphJsonLd } from "@/lib/seo";
 
@@ -23,6 +30,7 @@ export default async function HomePage() {
   const posts = getAllBlogPosts();
   const config = getSiteConfig();
   const testimonials = getVerifiedTestimonials();
+  const announcements = getActiveAnnouncements();
 
   return (
     <>
@@ -44,6 +52,7 @@ export default async function HomePage() {
         projects={projects}
         posts={posts}
         testimonials={testimonials}
+        announcements={announcements}
         officialEmail={config.officialEmail}
       />
     </>

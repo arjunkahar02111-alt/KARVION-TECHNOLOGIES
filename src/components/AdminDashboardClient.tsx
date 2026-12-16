@@ -19,6 +19,7 @@ import {
   Lock,
   LogOut,
   Mail,
+  Megaphone,
   Paperclip,
   Play,
   Plus,
@@ -30,6 +31,7 @@ import {
   UserCheck,
   Users,
 } from "lucide-react";
+import { AdminAnnouncementsPanel } from "@/components/AdminAnnouncementsPanel";
 import { CrmAnalyticsSection } from "@/components/crm/CrmAnalyticsSection";
 import { CrmCustomersDirectory, CrmLeadPipeline, Customer360Drawer } from "@/components/crm/CrmCustomersPipeline";
 import { CrmEmailInbox } from "@/components/crm/CrmEmailInbox";
@@ -41,7 +43,9 @@ import {
   formatIstShort,
   getStatusBadgeClass,
 } from "@/components/crm/crm-utils";
+import { getAnnouncementLifecycleStatus } from "@/lib/announcements";
 import type {
+  AnnouncementItem,
   BlogPost,
   CrmAnalyticsSummary,
   EnquiryStatus,
@@ -80,7 +84,7 @@ function computeLeadScore(enq: Record<string, unknown>): { label: string; score:
   return { label: "Standard", score, cls: "bg-white/10 text-neutral-300 border-white/15" };
 }
 
-type TabKey = "overview" | "enquiries" | "tickets" | "services" | "products" | "content" | "seo" | "config";
+type TabKey = "overview" | "enquiries" | "tickets" | "announcements" | "services" | "products" | "content" | "seo" | "config";
 
 export function AdminDashboardClient() {
   const [user, setUser] = useState<{ email: string; fullName: string; role: string; totpEnabled?: boolean } | null>(null);
@@ -103,6 +107,7 @@ export function AdminDashboardClient() {
   const [overview, setOverview] = useState<(Record<string, unknown> & { crmAnalytics?: CrmAnalyticsSummary }) | null>(null);
   const [enquiries, setEnquiries] = useState<Array<Record<string, unknown>>>([]);
   const [tickets, setTickets] = useState<SupportTicketItem[]>([]);
+  const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [cms, setCms] = useState<{
     config: SiteConfig;
     services: ServiceItem[];
@@ -191,7 +196,7 @@ export function AdminDashboardClient() {
 
   const loadAll = useCallback(async (role?: string) => {
     const canManageUsers = role === "SUPER_ADMIN" || role === "ADMIN";
-    const [ovRes, enqRes, tktRes, cmsRes, usrRes, smtpRes, mailRes] = await Promise.all([
+    const [ovRes, enqRes, tktRes, cmsRes, usrRes, smtpRes, mailRes, annRes] = await Promise.all([
       fetch("/api/admin/overview/", { cache: "no-store" }),
       fetch("/api/admin/enquiries/?archived=all&pageSize=100", { cache: "no-store" }),
       fetch("/api/admin/tickets/?refresh=1", { cache: "no-store" }),
@@ -199,6 +204,7 @@ export function AdminDashboardClient() {
       canManageUsers ? fetch("/api/admin/users/", { cache: "no-store" }) : Promise.resolve(null),
       fetch("/api/admin/email-test/", { cache: "no-store" }),
       fetch("/api/admin/crm-mail/?sync=0", { cache: "no-store" }),
+      fetch("/api/admin/announcements/", { cache: "no-store" }),
     ]);
     if (ovRes.ok) setOverview((await ovRes.json()).data);
     if (enqRes.ok) setEnquiries((await enqRes.json()).data);
@@ -207,6 +213,7 @@ export function AdminDashboardClient() {
     if (usrRes && usrRes.ok) setTeamUsers((await usrRes.json()).data);
     if (smtpRes.ok) setSmtpStatus((await smtpRes.json()).data);
     if (mailRes.ok) setCrmMail((await mailRes.json()).data);
+    if (annRes.ok) setAnnouncements((await annRes.json()).data || []);
     setCrmRefreshToken((n) => n + 1);
 
     // Trigger non-blocking initial IMAP sync so live mail & overview unread counts update immediately
@@ -454,10 +461,15 @@ export function AdminDashboardClient() {
   exportQuery.set("sort", enqSort);
   if (enqSearch.trim()) exportQuery.set("q", enqSearch.trim());
 
+  const activeAnnouncementsCount = announcements.filter(
+    (a) => getAnnouncementLifecycleStatus(a) === "active"
+  ).length;
+
   const navTabs: Array<{ id: TabKey; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }> = [
     { id: "overview", label: "Overview", icon: Activity },
     { id: "enquiries", label: "Enquiry CRM", icon: Inbox, badge: unreadInboxCount > 0 ? unreadInboxCount : undefined },
     { id: "tickets", label: "Support Tickets", icon: LifeBuoy, badge: openTicketsCount > 0 ? openTicketsCount : undefined },
+    { id: "announcements", label: "Announcements", icon: Megaphone, badge: activeAnnouncementsCount > 0 ? activeAnnouncementsCount : undefined },
     { id: "services", label: "Services & SEO", icon: Shield },
     { id: "products", label: "Products & Projects", icon: Globe },
     { id: "content", label: "Blog, FAQs & Reviews", icon: FileText },
@@ -1953,6 +1965,18 @@ export function AdminDashboardClient() {
               </div>
             </div>
           </div>
+        )}
+
+        {/* TAB 3B: REAL-TIME ANNOUNCEMENTS */}
+        {tab === "announcements" && (
+          <AdminAnnouncementsPanel
+            announcements={announcements}
+            onChanged={setAnnouncements}
+            onNotify={(msg) => {
+              setStatusMsg(msg);
+              setTimeout(() => setStatusMsg(""), 3500);
+            }}
+          />
         )}
 
         {/* TAB 7: AUTOMATED SEO AUDIT & KEYWORDS */}
