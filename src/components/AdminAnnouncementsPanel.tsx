@@ -83,10 +83,10 @@ const DEFAULT_FORM: AnnouncementFormState = {
   countdownEnabled: false,
   countdownLabel: "Ends in",
   displayDurationSec: 7,
-  scrollingEnabled: false,
+  scrollingEnabled: true,
   scrollSpeed: "normal",
   isActive: true,
-  dismissible: true,
+  dismissible: false,
 };
 
 const CTA_LABEL_PRESETS = ["Explore Now", "Contact Us", "Get Started", "Explore Offer", "Learn More"];
@@ -824,11 +824,10 @@ export function AdminAnnouncementsPanel({
                 <select
                   id="ann-speed"
                   value={form.scrollSpeed}
-                  disabled={!form.scrollingEnabled}
                   onChange={(e) =>
                     setForm({ ...form, scrollSpeed: e.target.value as AnnouncementScrollSpeed })
                   }
-                  className="w-full bg-[#11161f] border border-white/15 rounded-xl px-3 py-2 text-xs text-white disabled:opacity-50"
+                  className="w-full bg-[#11161f] border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
                 >
                   {ANNOUNCEMENT_SCROLL_SPEEDS.map((sp) => (
                     <option key={sp} value={sp}>
@@ -851,29 +850,9 @@ export function AdminAnnouncementsPanel({
                 <span>Active (visible within schedule)</span>
               </label>
 
-              <label className="inline-flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={form.scrollingEnabled}
-                  onChange={(e) => setForm({ ...form, scrollingEnabled: e.target.checked })}
-                  className="accent-[#00C8FF]"
-                />
-                <span>Enable Horizontal Scrolling Ticker</span>
-              </label>
-
-              <label className="inline-flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={form.dismissible}
-                  onChange={(e) => setForm({ ...form, dismissible: e.target.checked })}
-                  className="accent-[#00C8FF]"
-                />
-                <span>
-                  {form.priorityLevel === "Critical"
-                    ? "Allow Controlled Session Dismissal"
-                    : "Allow Visitors to Dismiss"}
-                </span>
-              </label>
+              <span className="text-[11px] font-mono-tech text-[#00C8FF]">
+                Continuous moving ticker &amp; luminous border active · Visitor cross/dismiss disabled
+              </span>
             </div>
 
             {/* Submit Actions */}

@@ -18,7 +18,6 @@ import {
   Sparkles,
   Tag,
   Wrench,
-  X,
   Zap,
 } from "lucide-react";
 import {
@@ -39,9 +38,6 @@ import type {
   AnnouncementItem,
   AnnouncementScrollSpeed,
 } from "@/lib/types";
-
-const DISMISSED_STORAGE_KEY = "karvion_dismissed_announcements_v1";
-const DISMISSED_CRITICAL_SESSION_KEY = "karvion_dismissed_critical_v1";
 
 const ICON_COMPONENTS: Record<AnnouncementIcon, React.ComponentType<{ className?: string }> | null> = {
   sparkles: Sparkles,
@@ -67,7 +63,6 @@ interface CategoryVisualTheme {
   surfaceGradient: string;
   ctaStyle: string;
   progressBar: string;
-  isProminent: boolean;
 }
 
 const CATEGORY_THEMES: Record<AnnouncementCategory, CategoryVisualTheme> = {
@@ -83,7 +78,6 @@ const CATEGORY_THEMES: Record<AnnouncementCategory, CategoryVisualTheme> = {
     ctaStyle:
       "bg-gradient-to-r from-[#087CFF] to-[#00C8FF] text-[#080D16] hover:brightness-110 shadow-[0_0_18px_rgba(0,200,255,0.35)]",
     progressBar: "from-[#087CFF] to-[#00C8FF]",
-    isProminent: false,
   },
   "Limited-Time Deal": {
     badgeBg: "bg-gradient-to-r from-[#087CFF]/30 to-[#00C8FF]/25",
@@ -97,7 +91,6 @@ const CATEGORY_THEMES: Record<AnnouncementCategory, CategoryVisualTheme> = {
     ctaStyle:
       "bg-gradient-to-r from-[#087CFF] to-[#00C8FF] text-[#080D16] hover:brightness-110 shadow-[0_0_20px_rgba(0,200,255,0.4)]",
     progressBar: "from-[#00C8FF] to-[#087CFF]",
-    isProminent: true,
   },
   "New Service": {
     badgeBg: "bg-[#00C8FF]/15",
@@ -110,7 +103,6 @@ const CATEGORY_THEMES: Record<AnnouncementCategory, CategoryVisualTheme> = {
       "linear-gradient(120deg, rgba(8,13,22,0.92) 0%, rgba(11,20,36,0.94) 60%, rgba(0,200,255,0.11) 100%)",
     ctaStyle: "bg-[#00C8FF] text-[#080D16] hover:bg-white",
     progressBar: "from-[#00C8FF] to-[#087CFF]",
-    isProminent: false,
   },
   "Important Notice": {
     badgeBg: "bg-amber-400/15",
@@ -123,7 +115,6 @@ const CATEGORY_THEMES: Record<AnnouncementCategory, CategoryVisualTheme> = {
       "linear-gradient(120deg, rgba(8,13,22,0.95) 0%, rgba(11,20,36,0.95) 55%, rgba(245,158,11,0.12) 100%)",
     ctaStyle: "bg-amber-400 text-[#080D16] hover:bg-amber-300",
     progressBar: "from-amber-400 to-[#00C8FF]",
-    isProminent: true,
   },
   Maintenance: {
     badgeBg: "bg-amber-400/15",
@@ -136,7 +127,6 @@ const CATEGORY_THEMES: Record<AnnouncementCategory, CategoryVisualTheme> = {
       "linear-gradient(120deg, rgba(8,13,22,0.95) 0%, rgba(11,20,36,0.95) 55%, rgba(245,158,11,0.10) 100%)",
     ctaStyle: "bg-white text-[#080D16] hover:bg-[#C8D1DC]",
     progressBar: "from-amber-400 to-[#087CFF]",
-    isProminent: true,
   },
   "Company News": {
     badgeBg: "bg-[#087CFF]/20",
@@ -149,7 +139,6 @@ const CATEGORY_THEMES: Record<AnnouncementCategory, CategoryVisualTheme> = {
       "linear-gradient(120deg, rgba(8,13,22,0.92) 0%, rgba(11,20,36,0.94) 60%, rgba(8,124,255,0.12) 100%)",
     ctaStyle: "bg-[#087CFF] text-white hover:bg-[#00C8FF] hover:text-[#080D16]",
     progressBar: "from-[#087CFF] to-[#00C8FF]",
-    isProminent: false,
   },
   "General Update": {
     badgeBg: "bg-white/[0.06]",
@@ -162,7 +151,6 @@ const CATEGORY_THEMES: Record<AnnouncementCategory, CategoryVisualTheme> = {
       "linear-gradient(120deg, rgba(8,13,22,0.92) 0%, rgba(11,20,36,0.94) 65%, rgba(8,124,255,0.09) 100%)",
     ctaStyle: "bg-white/10 text-white border border-white/20 hover:bg-[#087CFF] hover:border-[#087CFF]",
     progressBar: "from-[#087CFF] to-[#C8D1DC]",
-    isProminent: false,
   },
   "Custom Announcement": {
     badgeBg: "bg-gradient-to-r from-[#087CFF]/20 to-[#00C8FF]/15",
@@ -175,37 +163,14 @@ const CATEGORY_THEMES: Record<AnnouncementCategory, CategoryVisualTheme> = {
       "linear-gradient(120deg, rgba(8,13,22,0.92) 0%, rgba(11,20,36,0.94) 55%, rgba(0,200,255,0.12) 100%)",
     ctaStyle: "bg-gradient-to-r from-[#087CFF] to-[#00C8FF] text-[#080D16] hover:brightness-110",
     progressBar: "from-[#087CFF] to-[#00C8FF]",
-    isProminent: false,
   },
 };
 
 const TICKER_SPEED_SECONDS: Record<AnnouncementScrollSpeed, string> = {
-  slow: "28s",
-  normal: "18s",
-  fast: "11s",
+  slow: "24s",
+  normal: "15s",
+  fast: "9s",
 };
-
-function loadStorageMap(storage: Storage | undefined, key: string): Record<string, string> {
-  if (!storage) return {};
-  try {
-    const raw = storage.getItem(key);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as unknown;
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
-    return parsed as Record<string, string>;
-  } catch {
-    return {};
-  }
-}
-
-function saveStorageMap(storage: Storage | undefined, key: string, map: Record<string, string>) {
-  if (!storage) return;
-  try {
-    storage.setItem(key, JSON.stringify(map));
-  } catch {
-    // ignore quota errors
-  }
-}
 
 function CtaButton({
   ctaText,
@@ -262,8 +227,6 @@ export function HeroAnnouncementBar({
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>(() =>
     sortAnnouncementsForDisplay(isPreview ? previewItems : initialAnnouncements)
   );
-  const [dismissedMap, setDismissedMap] = useState<Record<string, string>>({});
-  const [dismissedCriticalMap, setDismissedCriticalMap] = useState<Record<string, string>>({});
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [activeIdx, setActiveIdx] = useState(0);
@@ -277,12 +240,6 @@ export function HeroAnnouncementBar({
       setActiveIdx(0);
     }
   }, [isPreview, previewItems]);
-
-  useEffect(() => {
-    if (isPreview || typeof window === "undefined") return;
-    setDismissedMap(loadStorageMap(window.localStorage, DISMISSED_STORAGE_KEY));
-    setDismissedCriticalMap(loadStorageMap(window.sessionStorage, DISMISSED_CRITICAL_SESSION_KEY));
-  }, [isPreview]);
 
   const applyServerTime = useCallback((serverTimeIso?: string) => {
     if (!serverTimeIso) return;
@@ -418,36 +375,21 @@ export function HeroAnnouncementBar({
     };
   }, [applyServerTime, fetchLatest, isPreview]);
 
-  // Filter active + apply controlled dismissal + Critical override
+  // Filter active announcements + apply Critical priority override (no visitor cross/dismissal)
   const visibleAnnouncements = useMemo(() => {
     if (isPreview) return announcements;
-    const activeNonDismissed = announcements.filter((item) => {
-      if (!isAnnouncementActiveAt(item, nowMs)) return false;
-      const tier = derivePriorityLevel(item.priority, item.priorityLevel);
-      if (tier === "Critical") {
-        if (item.dismissible && dismissedCriticalMap[item.id] === item.updatedAt) {
-          return false;
-        }
-        return true;
-      }
-      if (item.dismissible && dismissedMap[item.id] === item.updatedAt) {
-        return false;
-      }
-      return true;
-    });
-
-    const criticalOnes = activeNonDismissed.filter(
+    const activeItems = announcements.filter((item) => isAnnouncementActiveAt(item, nowMs));
+    const criticalOnes = activeItems.filter(
       (item) => derivePriorityLevel(item.priority, item.priorityLevel) === "Critical"
     );
-    return criticalOnes.length > 0 ? criticalOnes : activeNonDismissed;
-  }, [announcements, dismissedCriticalMap, dismissedMap, isPreview, nowMs]);
+    return criticalOnes.length > 0 ? criticalOnes : activeItems;
+  }, [announcements, isPreview, nowMs]);
 
   const hasAnyCountdown = useMemo(
     () => visibleAnnouncements.some((item) => item.countdownEnabled && Boolean(item.expiresAt)),
     [visibleAnnouncements]
   );
 
-  // Authoritative server-synced ticker (1s for live countdown accuracy, 2s otherwise)
   useEffect(() => {
     const intervalMs = hasAnyCountdown ? 1000 : 2000;
     const id = window.setInterval(() => {
@@ -459,13 +401,11 @@ export function HeroAnnouncementBar({
   const safeIdx = visibleAnnouncements.length > 0 ? activeIdx % visibleAnnouncements.length : 0;
   const current = visibleAnnouncements[safeIdx] || null;
 
-  // Privacy-conscious impression tracking (deduplicated per session on both client & server)
   useEffect(() => {
     if (isPreview || !current) return;
     trackAnnouncementEvent(current.id, "IMPRESSION");
   }, [current, isPreview]);
 
-  // Auto-rotate between multiple active announcements
   useEffect(() => {
     if (visibleAnnouncements.length <= 1 || paused || expanded || !current) return;
     const durationMs = Math.max(3, Math.min(60, current.displayDurationSec || 7)) * 1000;
@@ -486,22 +426,6 @@ export function HeroAnnouncementBar({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [expanded]);
 
-  const handleDismiss = (item: AnnouncementItem) => {
-    if (isPreview || !item.dismissible) return;
-    const tier = derivePriorityLevel(item.priority, item.priorityLevel);
-    if (tier === "Critical") {
-      const nextCrit = { ...dismissedCriticalMap, [item.id]: item.updatedAt };
-      setDismissedCriticalMap(nextCrit);
-      saveStorageMap(window.sessionStorage, DISMISSED_CRITICAL_SESSION_KEY, nextCrit);
-    } else {
-      const next = { ...dismissedMap, [item.id]: item.updatedAt };
-      setDismissedMap(next);
-      saveStorageMap(window.localStorage, DISMISSED_STORAGE_KEY, next);
-    }
-    trackAnnouncementEvent(item.id, "DISMISS");
-    setExpanded(false);
-  };
-
   const handleCtaClick = (item: AnnouncementItem) => {
     if (isPreview) return;
     trackAnnouncementEvent(item.id, "CTA_CLICK");
@@ -518,7 +442,6 @@ export function HeroAnnouncementBar({
   const tickerDuration = TICKER_SPEED_SECONDS[current.scrollSpeed || "normal"];
   const tier = derivePriorityLevel(current.priority, current.priorityLevel);
   const isCritical = tier === "Critical";
-  const isHighPriority = tier === "High" || isCritical || theme.isProminent;
 
   const expiresMs = current.expiresAt ? new Date(current.expiresAt).getTime() : NaN;
   const remainingMs =
@@ -545,33 +468,46 @@ export function HeroAnnouncementBar({
       <AnimatePresence mode="wait">
         <motion.div
           key={current.id}
-          initial={{ opacity: 0, y: -12, scale: 0.985 }}
+          initial={{ opacity: 0, y: -14, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -8, scale: 0.985 }}
-          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-          className={`group relative rounded-2xl sm:rounded-full border backdrop-blur-xl overflow-hidden transition-colors duration-300 ${
+          exit={{ opacity: 0, y: -10, scale: 0.98 }}
+          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+          className={`group announcement-moving-border ${
+            isCritical ? "announcement-moving-border-critical" : ""
+          } relative rounded-2xl sm:rounded-full border backdrop-blur-xl overflow-hidden transition-colors duration-300 ${
             isCritical
               ? "border-amber-400/70 shadow-[0_10px_36px_-8px_rgba(245,158,11,0.38)]"
               : theme.borderGlow
           }`}
           style={{ background: theme.surfaceGradient }}
         >
-          {/* Subtle animated light-streak shimmer */}
+          {/* Ambient gliding cyan/electric-blue aura */}
           <span
             aria-hidden="true"
-            className="announcement-shimmer pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/[0.11] to-transparent"
+            className="announcement-glow-drift pointer-events-none absolute -inset-y-2 left-0 w-1/2 rounded-full blur-xl"
+            style={{
+              background: isCritical
+                ? "radial-gradient(circle, rgba(245,158,11,0.22) 0%, transparent 70%)"
+                : "radial-gradient(circle, rgba(0,200,255,0.22) 0%, rgba(8,124,255,0.12) 45%, transparent 75%)",
+            }}
+          />
+
+          {/* Continuous diagonal light-streak shimmer */}
+          <span
+            aria-hidden="true"
+            className="announcement-shimmer pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/[0.15] to-transparent"
           />
 
           {/* Top hairline highlight */}
           <span
             aria-hidden="true"
             className={`pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent ${
-              isCritical ? "via-amber-300/70" : "via-[#00C8FF]/55"
+              isCritical ? "via-amber-300/70" : "via-[#00C8FF]/65"
             } to-transparent`}
           />
 
           <div className="relative z-10 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 px-3 py-2 sm:px-3.5 sm:py-1.5">
-            {/* Left indicator + Category Pill */}
+            {/* Left indicator + Animated Category Pill */}
             <div className="flex items-center gap-2 shrink-0">
               <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                 <span
@@ -583,12 +519,17 @@ export function HeroAnnouncementBar({
               <span
                 className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10px] font-mono-tech uppercase tracking-[0.14em] whitespace-nowrap ${theme.badgeBg} ${theme.badgeText} ${theme.badgeBorder}`}
               >
-                {IconComp ? <IconComp className="w-3 h-3 shrink-0" aria-hidden="true" /> : null}
+                {IconComp ? (
+                  <IconComp
+                    className="w-3 h-3 shrink-0 announcement-icon-float"
+                    aria-hidden="true"
+                  />
+                ) : null}
                 <span>{isCritical ? `Critical · ${current.category}` : current.category}</span>
               </span>
             </div>
 
-            {/* Center Announcement Text */}
+            {/* Center Continuously Moving Announcement Ticker */}
             <button
               type="button"
               onClick={() => setExpanded((v) => !v)}
@@ -596,51 +537,38 @@ export function HeroAnnouncementBar({
               aria-label={`${current.title}. Click to ${expanded ? "collapse" : "expand"} details`}
               className="flex-1 min-w-0 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#00C8FF] rounded-lg px-1 py-0.5"
             >
-              {current.scrollingEnabled ? (
-                <div
-                  className="announcement-ticker-container overflow-hidden whitespace-nowrap w-full"
-                  style={
-                    {
-                      "--ticker-duration": tickerDuration,
-                      maskImage:
-                        "linear-gradient(to right, transparent, black 6%, black 94%, transparent)",
-                      WebkitMaskImage:
-                        "linear-gradient(to right, transparent, black 6%, black 94%, transparent)",
-                    } as React.CSSProperties
-                  }
-                >
-                  <div className="announcement-ticker-track items-center gap-8 text-xs">
-                    {[0, 1].map((dup) => (
-                      <span key={dup} className="inline-flex items-center gap-2.5 pr-8">
-                        <span className="font-semibold text-white">{current.title}</span>
-                        <span className="text-[#00C8FF]" aria-hidden="true">
-                          •
-                        </span>
-                        <span className="text-[#C8D1DC]">{current.message}</span>
+              <div
+                className="announcement-ticker-container overflow-hidden whitespace-nowrap w-full"
+                style={
+                  {
+                    "--ticker-duration": tickerDuration,
+                    maskImage:
+                      "linear-gradient(to right, transparent, black 6%, black 94%, transparent)",
+                    WebkitMaskImage:
+                      "linear-gradient(to right, transparent, black 6%, black 94%, transparent)",
+                  } as React.CSSProperties
+                }
+              >
+                <div className="announcement-ticker-track items-center gap-8 text-xs">
+                  {[0, 1].map((dup) => (
+                    <span key={dup} className="inline-flex items-center gap-2.5 pr-8">
+                      <span className="font-semibold text-white">{current.title}</span>
+                      <span className="text-[#00C8FF]" aria-hidden="true">
+                        •
                       </span>
-                    ))}
-                  </div>
+                      <span className="text-[#C8D1DC]">{current.message}</span>
+                    </span>
+                  ))}
                 </div>
-              ) : (
-                <div className="flex flex-wrap sm:flex-nowrap items-baseline gap-x-2 gap-y-0.5 text-xs leading-snug">
-                  <span
-                    className={`font-semibold truncate max-w-full ${
-                      isHighPriority ? "text-white" : "text-white/95"
-                    }`}
-                  >
-                    {current.title}
-                  </span>
-                  <span className="hidden md:inline text-[#C8D1DC] truncate">{current.message}</span>
-                </div>
-              )}
+              </div>
             </button>
 
-            {/* Live Countdown + Right Controls */}
+            {/* Live Countdown + CTA + Expand Controls (no cross/dismiss button) */}
             <div className="flex items-center gap-1.5 shrink-0 ml-auto flex-wrap justify-end">
               {countdownText ? (
                 <span
                   aria-label={`${current.countdownLabel} ${countdownText}`}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#080D16]/85 border border-[#00C8FF]/35 text-[10px] font-mono-tech text-[#00C8FF] tabular-nums whitespace-nowrap"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#080D16]/85 border border-[#00C8FF]/40 text-[10px] font-mono-tech text-[#00C8FF] tabular-nums whitespace-nowrap"
                 >
                   <Clock className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
                   <span className="hidden sm:inline text-[#C8D1DC]">{current.countdownLabel}</span>
@@ -699,18 +627,6 @@ export function HeroAnnouncementBar({
                   }`}
                 />
               </button>
-
-              {current.dismissible && !isPreview ? (
-                <button
-                  type="button"
-                  onClick={() => handleDismiss(current)}
-                  aria-label="Dismiss announcement"
-                  title={isCritical ? "Dismiss for this session" : "Dismiss"}
-                  className="p-1.5 rounded-full text-[#C8D1DC] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              ) : null}
             </div>
           </div>
 
@@ -807,21 +723,12 @@ export function HeroAnnouncementBar({
               </div>
 
               <div className="flex items-center gap-2 ml-auto">
-                {current.dismissible && !isPreview ? (
-                  <button
-                    type="button"
-                    onClick={() => handleDismiss(current)}
-                    className="px-3 py-1.5 rounded-full text-[11px] font-mono-tech text-[#C8D1DC] hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-colors cursor-pointer"
-                  >
-                    {isCritical ? "Dismiss for Session" : "Dismiss"}
-                  </button>
-                ) : null}
                 <button
                   type="button"
                   onClick={() => setExpanded(false)}
                   className="px-3 py-1.5 rounded-full text-[11px] font-mono-tech text-[#00C8FF] hover:text-white bg-[#087CFF]/15 hover:bg-[#087CFF]/25 border border-[#087CFF]/35 transition-colors cursor-pointer"
                 >
-                  Close
+                  Collapse
                 </button>
               </div>
             </div>

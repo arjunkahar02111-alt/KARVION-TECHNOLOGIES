@@ -51,6 +51,12 @@ body {
   inherits: false;
 }
 
+@property --ann-beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
 @layer components {
   .accent-gradient {
     background: linear-gradient(90deg, #89aacc, #4e85bf);
@@ -596,8 +602,85 @@ body {
   }
 }
 
+@keyframes ann-beam-spin {
+  to {
+    --ann-beam-angle: 360deg;
+  }
+}
+
+@keyframes announcement-glow-pan {
+  0% {
+    transform: translate3d(-28%, 0, 0);
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(58%, 0, 0);
+    opacity: 0.45;
+  }
+}
+
+@keyframes announcement-icon-bob {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-1.5px) scale(1.08);
+  }
+}
+
+.announcement-moving-border {
+  position: relative;
+}
+
+.announcement-moving-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.25px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  background: conic-gradient(
+    from var(--ann-beam-angle, 0deg),
+    transparent 0deg 235deg,
+    rgba(8, 124, 255, 0.72) 275deg,
+    rgba(0, 200, 255, 0.95) 315deg,
+    rgba(255, 255, 255, 0.65) 340deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: ann-beam-spin 4.6s linear infinite;
+}
+
+.announcement-moving-border-critical::before {
+  background: conic-gradient(
+    from var(--ann-beam-angle, 0deg),
+    transparent 0deg 230deg,
+    rgba(245, 158, 11, 0.75) 275deg,
+    rgba(0, 200, 255, 0.9) 320deg,
+    rgba(255, 255, 255, 0.7) 345deg,
+    transparent 360deg
+  );
+}
+
+.announcement-glow-drift {
+  animation: announcement-glow-pan 6.5s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.announcement-icon-float {
+  animation: announcement-icon-bob 2.8s ease-in-out infinite;
+  will-change: transform;
+}
+
 .announcement-shimmer {
-  animation: announcement-shimmer-glide 7.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: announcement-shimmer-glide 3.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   will-change: transform, opacity;
 }
 
@@ -654,6 +737,9 @@ body {
   .animate-orbit-slow,
   .animate-orbit-reverse,
   .backdrop-streak,
+  .announcement-moving-border::before,
+  .announcement-glow-drift,
+  .announcement-icon-float,
   .announcement-shimmer,
   .announcement-dot-ring,
   .announcement-ticker-track {
