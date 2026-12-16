@@ -157,8 +157,6 @@ export function HomeClient({
     <div className="relative z-10 max-w-[1200px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
       {/* Left Hero Column */}
       <div className="lg:col-span-7 flex flex-col items-start text-left">
-        <HeroAnnouncementBar initialAnnouncements={announcements} />
-
         <h1 className="text-4xl sm:text-6xl lg:text-[64px] font-display italic leading-[0.98] tracking-tight text-white mb-5 drop-shadow-2xl">
           <TypingHeadline
             prefix="Engineering Secure, Intelligent"
@@ -316,14 +314,17 @@ export function HomeClient({
   return (
     <>
       {/* 1. CYBER-CONSTELLATION HERO */}
-      <section className="relative w-full min-h-[94vh] bg-[#0a0a0a] text-white overflow-hidden flex items-center">
+      <section className="relative w-full min-h-[94vh] bg-[#0a0a0a] text-white overflow-hidden flex flex-col">
         <div
           className="absolute inset-0 transition-all duration-700 pointer-events-none"
           style={{ background: ATMOSPHERES[atmoIdx].gradient }}
           aria-hidden="true"
         />
-        <div className="relative z-[6] w-full min-h-[94vh] flex items-center pt-28 pb-16 px-6 md:px-12">
-          <CyberMeshCanvas theme={ATMOSPHERES[atmoIdx].id} />
+        <CyberMeshCanvas theme={ATMOSPHERES[atmoIdx].id} />
+        <div className="relative z-20 w-full pt-[74px] md:pt-[80px]">
+          <HeroAnnouncementBar initialAnnouncements={announcements} />
+        </div>
+        <div className="relative z-[6] w-full flex-1 flex items-center pt-8 md:pt-10 pb-16 px-6 md:px-12">
           <div className="relative z-10 w-full">{heroContent}</div>
         </div>
         <div

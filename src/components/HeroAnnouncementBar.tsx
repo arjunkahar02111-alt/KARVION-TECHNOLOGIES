@@ -4,12 +4,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowUpRight,
+  ArrowRight,
   Bell,
   Calendar,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   Clock,
   Gift,
   Megaphone,
@@ -53,165 +50,101 @@ const ICON_COMPONENTS: Record<AnnouncementIcon, React.ComponentType<{ className?
   none: null,
 };
 
-interface CategoryVisualTheme {
-  badgeBg: string;
-  badgeText: string;
-  badgeBorder: string;
+interface CategoryAccent {
+  tagColor: string;
   dotColor: string;
-  ringColor: string;
-  borderGlow: string;
-  surfaceGradient: string;
-  ctaStyle: string;
-  progressBar: string;
+  ctaColor: string;
 }
 
-const CATEGORY_THEMES: Record<AnnouncementCategory, CategoryVisualTheme> = {
+const CATEGORY_ACCENTS: Record<AnnouncementCategory, CategoryAccent> = {
   "Special Offer": {
-    badgeBg: "bg-gradient-to-r from-[#087CFF]/25 to-[#00C8FF]/20",
-    badgeText: "text-[#00C8FF]",
-    badgeBorder: "border-[#00C8FF]/40",
-    dotColor: "bg-[#00C8FF]",
-    ringColor: "bg-[#00C8FF]/55",
-    borderGlow: "border-[#087CFF]/45 shadow-[0_8px_30px_-8px_rgba(8,124,255,0.42)]",
-    surfaceGradient:
-      "linear-gradient(120deg, rgba(8,13,22,0.92) 0%, rgba(11,20,36,0.94) 55%, rgba(8,124,255,0.14) 100%)",
-    ctaStyle:
-      "bg-gradient-to-r from-[#087CFF] to-[#00C8FF] text-[#080D16] hover:brightness-110 shadow-[0_0_18px_rgba(0,200,255,0.35)]",
-    progressBar: "from-[#087CFF] to-[#00C8FF]",
+    tagColor: "text-[#a8c6e5]",
+    dotColor: "bg-emerald-400",
+    ctaColor: "text-[#89AACC] hover:text-white",
   },
   "Limited-Time Deal": {
-    badgeBg: "bg-gradient-to-r from-[#087CFF]/30 to-[#00C8FF]/25",
-    badgeText: "text-white",
-    badgeBorder: "border-[#00C8FF]/55",
-    dotColor: "bg-[#00C8FF]",
-    ringColor: "bg-[#087CFF]/65",
-    borderGlow: "border-[#00C8FF]/55 shadow-[0_8px_32px_-8px_rgba(0,200,255,0.45)]",
-    surfaceGradient:
-      "linear-gradient(120deg, rgba(8,13,22,0.94) 0%, rgba(11,20,36,0.95) 50%, rgba(0,200,255,0.16) 100%)",
-    ctaStyle:
-      "bg-gradient-to-r from-[#087CFF] to-[#00C8FF] text-[#080D16] hover:brightness-110 shadow-[0_0_20px_rgba(0,200,255,0.4)]",
-    progressBar: "from-[#00C8FF] to-[#087CFF]",
+    tagColor: "text-cyan-300",
+    dotColor: "bg-cyan-400",
+    ctaColor: "text-cyan-300 hover:text-white",
   },
   "New Service": {
-    badgeBg: "bg-[#00C8FF]/15",
-    badgeText: "text-[#00C8FF]",
-    badgeBorder: "border-[#00C8FF]/35",
-    dotColor: "bg-[#00C8FF]",
-    ringColor: "bg-[#00C8FF]/50",
-    borderGlow: "border-[#00C8FF]/40 shadow-[0_8px_28px_-10px_rgba(0,200,255,0.32)]",
-    surfaceGradient:
-      "linear-gradient(120deg, rgba(8,13,22,0.92) 0%, rgba(11,20,36,0.94) 60%, rgba(0,200,255,0.11) 100%)",
-    ctaStyle: "bg-[#00C8FF] text-[#080D16] hover:bg-white",
-    progressBar: "from-[#00C8FF] to-[#087CFF]",
+    tagColor: "text-[#89AACC]",
+    dotColor: "bg-emerald-400",
+    ctaColor: "text-[#a8c6e5] hover:text-white",
   },
   "Important Notice": {
-    badgeBg: "bg-amber-400/15",
-    badgeText: "text-amber-300",
-    badgeBorder: "border-amber-400/45",
+    tagColor: "text-amber-300",
     dotColor: "bg-amber-400",
-    ringColor: "bg-amber-400/55",
-    borderGlow: "border-amber-400/50 shadow-[0_8px_32px_-8px_rgba(245,158,11,0.32)]",
-    surfaceGradient:
-      "linear-gradient(120deg, rgba(8,13,22,0.95) 0%, rgba(11,20,36,0.95) 55%, rgba(245,158,11,0.12) 100%)",
-    ctaStyle: "bg-amber-400 text-[#080D16] hover:bg-amber-300",
-    progressBar: "from-amber-400 to-[#00C8FF]",
+    ctaColor: "text-amber-300 hover:text-white",
   },
   Maintenance: {
-    badgeBg: "bg-amber-400/15",
-    badgeText: "text-amber-200",
-    badgeBorder: "border-amber-400/40",
+    tagColor: "text-amber-200",
     dotColor: "bg-amber-400",
-    ringColor: "bg-amber-400/50",
-    borderGlow: "border-amber-400/45 shadow-[0_8px_28px_-8px_rgba(245,158,11,0.28)]",
-    surfaceGradient:
-      "linear-gradient(120deg, rgba(8,13,22,0.95) 0%, rgba(11,20,36,0.95) 55%, rgba(245,158,11,0.10) 100%)",
-    ctaStyle: "bg-white text-[#080D16] hover:bg-[#C8D1DC]",
-    progressBar: "from-amber-400 to-[#087CFF]",
+    ctaColor: "text-amber-200 hover:text-white",
   },
   "Company News": {
-    badgeBg: "bg-[#087CFF]/20",
-    badgeText: "text-[#C8D1DC]",
-    badgeBorder: "border-[#087CFF]/35",
-    dotColor: "bg-[#087CFF]",
-    ringColor: "bg-[#087CFF]/50",
-    borderGlow: "border-[#087CFF]/40 shadow-[0_8px_28px_-10px_rgba(8,124,255,0.34)]",
-    surfaceGradient:
-      "linear-gradient(120deg, rgba(8,13,22,0.92) 0%, rgba(11,20,36,0.94) 60%, rgba(8,124,255,0.12) 100%)",
-    ctaStyle: "bg-[#087CFF] text-white hover:bg-[#00C8FF] hover:text-[#080D16]",
-    progressBar: "from-[#087CFF] to-[#00C8FF]",
+    tagColor: "text-[#89AACC]",
+    dotColor: "bg-[#89AACC]",
+    ctaColor: "text-[#a8c6e5] hover:text-white",
   },
   "General Update": {
-    badgeBg: "bg-white/[0.06]",
-    badgeText: "text-[#C8D1DC]",
-    badgeBorder: "border-[#C8D1DC]/25",
-    dotColor: "bg-[#00C8FF]",
-    ringColor: "bg-[#00C8FF]/45",
-    borderGlow: "border-[#087CFF]/35 shadow-[0_8px_26px_-10px_rgba(8,124,255,0.28)]",
-    surfaceGradient:
-      "linear-gradient(120deg, rgba(8,13,22,0.92) 0%, rgba(11,20,36,0.94) 65%, rgba(8,124,255,0.09) 100%)",
-    ctaStyle: "bg-white/10 text-white border border-white/20 hover:bg-[#087CFF] hover:border-[#087CFF]",
-    progressBar: "from-[#087CFF] to-[#C8D1DC]",
+    tagColor: "text-neutral-300",
+    dotColor: "bg-emerald-400",
+    ctaColor: "text-[#89AACC] hover:text-white",
   },
   "Custom Announcement": {
-    badgeBg: "bg-gradient-to-r from-[#087CFF]/20 to-[#00C8FF]/15",
-    badgeText: "text-[#C8D1DC]",
-    badgeBorder: "border-[#087CFF]/40",
-    dotColor: "bg-[#00C8FF]",
-    ringColor: "bg-[#087CFF]/50",
-    borderGlow: "border-[#087CFF]/40 shadow-[0_8px_28px_-10px_rgba(8,124,255,0.34)]",
-    surfaceGradient:
-      "linear-gradient(120deg, rgba(8,13,22,0.92) 0%, rgba(11,20,36,0.94) 55%, rgba(0,200,255,0.12) 100%)",
-    ctaStyle: "bg-gradient-to-r from-[#087CFF] to-[#00C8FF] text-[#080D16] hover:brightness-110",
-    progressBar: "from-[#087CFF] to-[#00C8FF]",
+    tagColor: "text-[#a8c6e5]",
+    dotColor: "bg-[#89AACC]",
+    ctaColor: "text-[#89AACC] hover:text-white",
   },
 };
 
-const TICKER_SPEED_SECONDS: Record<AnnouncementScrollSpeed, string> = {
-  slow: "24s",
-  normal: "15s",
-  fast: "9s",
+const BASE_SECONDS_PER_LOOP: Record<AnnouncementScrollSpeed, number> = {
+  slow: 46,
+  normal: 32,
+  fast: 20,
 };
 
-function CtaButton({
+function InlineCta({
   ctaText,
   ctaUrl,
-  ctaStyle,
-  compact = false,
+  colorClass,
   onNavigate,
 }: {
   ctaText: string;
   ctaUrl: string;
-  ctaStyle: string;
-  compact?: boolean;
+  colorClass: string;
   onNavigate?: () => void;
 }) {
   const checked = sanitizeSafeCtaUrl(ctaUrl);
   if (!checked.ok || !checked.url) return null;
-  const label = ctaText.trim() || "Learn More";
+  const cleanLabel = (ctaText.trim() || "Explore").replace(/\s*[→↗]+$/g, "").trim();
   const external = isExternalCtaUrl(checked.url);
-  const className = `inline-flex items-center justify-center gap-1 rounded-full font-semibold transition-all duration-200 shrink-0 cursor-pointer ${
-    compact ? "px-3 py-1 text-[11px] min-h-[28px]" : "px-4 py-1.5 text-xs min-h-[34px]"
-  } ${ctaStyle}`;
+  const cls = `group/cta inline-flex items-center gap-1 text-xs font-medium tracking-wide transition-colors duration-200 py-0.5 px-1 rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#89AACC] ${colorClass}`;
+
+  const inner = (
+    <>
+      <span className="underline decoration-white/20 underline-offset-4 group-hover/cta:decoration-[#89AACC]/80 transition-colors">
+        {cleanLabel}
+      </span>
+      <ArrowRight
+        className="w-3 h-3 shrink-0 transition-transform duration-200 group-hover/cta:translate-x-0.5"
+        aria-hidden="true"
+      />
+    </>
+  );
 
   if (external) {
     return (
-      <a
-        href={checked.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={onNavigate}
-        className={className}
-      >
-        <span>{label}</span>
-        <ArrowUpRight className="w-3 h-3 shrink-0" />
+      <a href={checked.url} target="_blank" rel="noopener noreferrer" onClick={onNavigate} className={cls}>
+        {inner}
       </a>
     );
   }
 
   return (
-    <Link href={checked.url} onClick={onNavigate} className={className}>
-      <span>{label}</span>
-      <ArrowUpRight className="w-3 h-3 shrink-0" />
+    <Link href={checked.url} onClick={onNavigate} className={cls}>
+      {inner}
     </Link>
   );
 }
@@ -229,15 +162,11 @@ export function HeroAnnouncementBar({
   );
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [expanded, setExpanded] = useState(false);
-  const containerRef = useRef<HTMLDivElement | null>(null);
+  const trackedIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     if (isPreview && previewItems) {
       setAnnouncements(sortAnnouncementsForDisplay(previewItems));
-      setActiveIdx(0);
     }
   }, [isPreview, previewItems]);
 
@@ -269,7 +198,7 @@ export function HeroAnnouncementBar({
         applyServerTime(json.serverTime);
       }
     } catch {
-      // Fail silently on transient network outage
+      // Fail silently on transient network errors
     }
   }, [applyServerTime, isPreview]);
 
@@ -328,7 +257,7 @@ export function HeroAnnouncementBar({
               applyServerTime(parsed.serverTime);
             }
           } catch {
-            // ignore malformed chunk
+            // ignore malformed event data
           }
         });
         es.addEventListener("error", () => {
@@ -375,7 +304,7 @@ export function HeroAnnouncementBar({
     };
   }, [applyServerTime, fetchLatest, isPreview]);
 
-  // Filter active announcements + apply Critical priority override (no visitor cross/dismissal)
+  // Filter active announcements + enforce Critical override
   const visibleAnnouncements = useMemo(() => {
     if (isPreview) return announcements;
     const activeItems = announcements.filter((item) => isAnnouncementActiveAt(item, nowMs));
@@ -390,41 +319,26 @@ export function HeroAnnouncementBar({
     [visibleAnnouncements]
   );
 
+  // Authoritative server-synced ticker clock
   useEffect(() => {
-    const intervalMs = hasAnyCountdown ? 1000 : 2000;
+    if (visibleAnnouncements.length === 0) return;
+    const intervalMs = hasAnyCountdown ? 1000 : 2500;
     const id = window.setInterval(() => {
       setNowMs(Date.now() + clockOffsetMs);
     }, intervalMs);
     return () => window.clearInterval(id);
-  }, [clockOffsetMs, hasAnyCountdown]);
+  }, [clockOffsetMs, hasAnyCountdown, visibleAnnouncements.length]);
 
-  const safeIdx = visibleAnnouncements.length > 0 ? activeIdx % visibleAnnouncements.length : 0;
-  const current = visibleAnnouncements[safeIdx] || null;
-
+  // Deduplicated impression tracking for active displayed announcements
   useEffect(() => {
-    if (isPreview || !current) return;
-    trackAnnouncementEvent(current.id, "IMPRESSION");
-  }, [current, isPreview]);
-
-  useEffect(() => {
-    if (visibleAnnouncements.length <= 1 || paused || expanded || !current) return;
-    const durationMs = Math.max(3, Math.min(60, current.displayDurationSec || 7)) * 1000;
-    const timer = window.setTimeout(() => {
-      setActiveIdx((idx) => (idx + 1) % visibleAnnouncements.length);
-    }, durationMs);
-    return () => window.clearTimeout(timer);
-  }, [visibleAnnouncements.length, safeIdx, paused, expanded, current]);
-
-  useEffect(() => {
-    if (!expanded) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setExpanded(false);
+    if (isPreview || visibleAnnouncements.length === 0) return;
+    for (const item of visibleAnnouncements) {
+      if (!trackedIdsRef.current.has(item.id)) {
+        trackedIdsRef.current.add(item.id);
+        trackAnnouncementEvent(item.id, "IMPRESSION");
       }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [expanded]);
+    }
+  }, [isPreview, visibleAnnouncements]);
 
   const handleCtaClick = (item: AnnouncementItem) => {
     if (isPreview) return;
@@ -432,309 +346,252 @@ export function HeroAnnouncementBar({
     setAnnouncementAttribution(item.id);
   };
 
-  if (!current) {
+  if (visibleAnnouncements.length === 0) {
     return null;
   }
 
-  const theme = CATEGORY_THEMES[current.category] || CATEGORY_THEMES["General Update"];
-  const IconComp = ICON_COMPONENTS[current.icon];
-  const hasCta = Boolean(current.ctaUrl && sanitizeSafeCtaUrl(current.ctaUrl).url);
-  const tickerDuration = TICKER_SPEED_SECONDS[current.scrollSpeed || "normal"];
-  const tier = derivePriorityLevel(current.priority, current.priorityLevel);
-  const isCritical = tier === "Critical";
+  const primary = visibleAnnouncements[0];
+  const hasCritical = visibleAnnouncements.some(
+    (item) => derivePriorityLevel(item.priority, item.priorityLevel) === "Critical"
+  );
 
-  const expiresMs = current.expiresAt ? new Date(current.expiresAt).getTime() : NaN;
-  const remainingMs =
-    current.countdownEnabled && Number.isFinite(expiresMs) ? expiresMs - nowMs : 0;
-  const countdownText =
-    current.countdownEnabled && remainingMs > 0 ? formatCountdownRemaining(remainingMs) : "";
+  // Repeat item group inside each half so ultra-wide screens have zero empty gaps
+  const repeatsPerHalf = Math.max(2, Math.ceil(6 / visibleAnnouncements.length));
+  const speedBase = BASE_SECONDS_PER_LOOP[primary.scrollSpeed || "normal"];
+  const loopDurationSec = Math.max(
+    18,
+    Math.round(speedBase * (Math.max(2, visibleAnnouncements.length * repeatsPerHalf) / 6))
+  );
+
+  const renderItemGroup = (halfIndex: number) =>
+    Array.from({ length: repeatsPerHalf }).map((_, repIdx) =>
+      visibleAnnouncements.map((item) => {
+        const accent = CATEGORY_ACCENTS[item.category] || CATEGORY_ACCENTS["General Update"];
+        const IconComp = ICON_COMPONENTS[item.icon];
+        const tier = derivePriorityLevel(item.priority, item.priorityLevel);
+        const isCriticalItem = tier === "Critical";
+        const hasCta = Boolean(item.ctaUrl && sanitizeSafeCtaUrl(item.ctaUrl).url);
+        const expiresMs = item.expiresAt ? new Date(item.expiresAt).getTime() : NaN;
+        const remainingMs =
+          item.countdownEnabled && Number.isFinite(expiresMs) ? expiresMs - nowMs : 0;
+        const countdownText =
+          item.countdownEnabled && remainingMs > 0 ? formatCountdownRemaining(remainingMs) : "";
+
+        return (
+          <div
+            key={`${halfIndex}-${repIdx}-${item.id}`}
+            className="inline-flex items-center gap-3 shrink-0 px-4 sm:px-6"
+          >
+            {/* Status pulse dot */}
+            <span className="relative flex h-1.5 w-1.5 shrink-0" aria-hidden="true">
+              <span
+                className={`karvion-dot-pulse absolute inline-flex h-full w-full rounded-full ${accent.dotColor}`}
+              />
+              <span className={`relative inline-flex rounded-full h-1.5 w-1.5 ${accent.dotColor}`} />
+            </span>
+
+            {/* Optional Icon + Category Label */}
+            <span
+              className={`inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-mono-tech uppercase tracking-[0.18em] font-semibold whitespace-nowrap ${accent.tagColor}`}
+            >
+              {IconComp ? <IconComp className="w-3 h-3 shrink-0" aria-hidden="true" /> : null}
+              <span>{isCriticalItem ? `CRITICAL · ${item.category}` : item.category}</span>
+            </span>
+
+            <span className="text-white/30 text-xs" aria-hidden="true">
+              —
+            </span>
+
+            {/* Title & Message */}
+            <span className="text-xs sm:text-[13px] font-body whitespace-nowrap">
+              <strong className="font-medium text-white">{item.title}</strong>
+              {item.message ? (
+                <span className="text-neutral-300 font-light ml-2">{item.message}</span>
+              ) : null}
+            </span>
+
+            {/* Live Server-Synced Countdown */}
+            {countdownText ? (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/10 text-[10px] font-mono-tech text-[#a8c6e5] tabular-nums whitespace-nowrap">
+                <Clock className="w-2.5 h-2.5 text-[#89AACC] shrink-0" aria-hidden="true" />
+                <span className="text-neutral-400">{item.countdownLabel}</span>
+                <span className="text-white font-medium">{countdownText}</span>
+              </span>
+            ) : null}
+
+            {/* Small Optional Inline CTA */}
+            {hasCta ? (
+              <InlineCta
+                ctaText={item.ctaText}
+                ctaUrl={item.ctaUrl}
+                colorClass={accent.ctaColor}
+                onNavigate={() => handleCtaClick(item)}
+              />
+            ) : null}
+
+            {/* Crisp Karvion Separator */}
+            <span className="text-[10px] font-mono-tech text-[#89AACC]/60 pl-3" aria-hidden="true">
+              ✦
+            </span>
+          </div>
+        );
+      })
+    );
 
   return (
-    <div
-      ref={containerRef}
-      role="region"
-      aria-label="Live announcements and promotions"
-      aria-live="polite"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={(e) => {
-        if (!containerRef.current?.contains(e.relatedTarget as Node | null)) {
-          setPaused(false);
-        }
-      }}
-      className="w-full max-w-2xl mb-6 pointer-events-auto relative z-20"
-    >
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={current.id}
-          initial={{ opacity: 0, y: -14, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -10, scale: 0.98 }}
-          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-          className={`group announcement-moving-border ${
-            isCritical ? "announcement-moving-border-critical" : ""
-          } relative rounded-2xl sm:rounded-full border backdrop-blur-xl overflow-hidden transition-colors duration-300 ${
-            isCritical
-              ? "border-amber-400/70 shadow-[0_10px_36px_-8px_rgba(245,158,11,0.38)]"
-              : theme.borderGlow
-          }`}
-          style={{ background: theme.surfaceGradient }}
-        >
-          {/* Ambient gliding cyan/electric-blue aura */}
-          <span
-            aria-hidden="true"
-            className="announcement-glow-drift pointer-events-none absolute -inset-y-2 left-0 w-1/2 rounded-full blur-xl"
+    <AnimatePresence>
+      <motion.section
+        key={hasCritical ? "critical-ticker" : "standard-ticker"}
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -10 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        aria-label="Live announcements ticker"
+        aria-live="polite"
+        className="karvion-ticker-root relative w-full overflow-hidden bg-[#0a0a0a]/90 backdrop-blur-xl select-none"
+      >
+        <style>{`
+          @keyframes karvion-marquee {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-50%, 0, 0); }
+          }
+          @keyframes karvion-beam-ltr {
+            0% { transform: translateX(-100%); opacity: 0; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { transform: translateX(460%); opacity: 0; }
+          }
+          @keyframes karvion-beam-rtl {
+            0% { transform: translateX(460%); opacity: 0; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { transform: translateX(-100%); opacity: 0; }
+          }
+          @keyframes karvion-sheen-pan {
+            0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+            25% { opacity: 0.55; }
+            55% { transform: translateX(340%) skewX(-18deg); opacity: 0; }
+            100% { transform: translateX(340%) skewX(-18deg); opacity: 0; }
+          }
+          @keyframes karvion-dot-ring {
+            0% { transform: scale(1); opacity: 0.75; }
+            75% { transform: scale(2.4); opacity: 0; }
+            100% { transform: scale(2.4); opacity: 0; }
+          }
+          .karvion-ticker-track {
+            display: flex;
+            width: max-content;
+            animation: karvion-marquee var(--karvion-ticker-duration, 32s) linear infinite;
+            will-change: transform;
+          }
+          .karvion-ticker-root:hover .karvion-ticker-track,
+          .karvion-ticker-root:focus-within .karvion-ticker-track {
+            animation-play-state: paused;
+          }
+          .karvion-border-beam-top {
+            animation: karvion-beam-ltr 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+            will-change: transform, opacity;
+          }
+          .karvion-border-beam-bottom {
+            animation: karvion-beam-rtl 5.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+            will-change: transform, opacity;
+          }
+          .karvion-ticker-sheen {
+            animation: karvion-sheen-pan 6.5s ease-in-out infinite;
+            will-change: transform, opacity;
+          }
+          .karvion-dot-pulse {
+            animation: karvion-dot-ring 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+            will-change: transform, opacity;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .karvion-ticker-track,
+            .karvion-border-beam-top,
+            .karvion-border-beam-bottom,
+            .karvion-ticker-sheen,
+            .karvion-dot-pulse {
+              animation: none !important;
+            }
+            .karvion-ticker-track {
+              width: 100%;
+              flex-wrap: wrap;
+              justify-content: center;
+              row-gap: 0.35rem;
+            }
+            .karvion-ticker-dup {
+              display: none !important;
+            }
+          }
+        `}</style>
+
+        {/* Subtle Top & Bottom Obsidian Gradient Wash */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-75 transition-opacity duration-300 group-hover:opacity-100"
+          style={{
+            background: hasCritical
+              ? "linear-gradient(90deg, rgba(245,158,11,0.06) 0%, rgba(137,170,204,0.08) 50%, rgba(245,158,11,0.06) 100%)"
+              : "linear-gradient(90deg, rgba(78,133,191,0.06) 0%, rgba(137,170,204,0.09) 35%, rgba(52,211,153,0.06) 70%, rgba(78,133,191,0.06) 100%)",
+          }}
+        />
+
+        {/* Ambient Light Sheen Sweep */}
+        <span
+          aria-hidden="true"
+          className="karvion-ticker-sheen pointer-events-none absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent"
+        />
+
+        {/* Top Animated Hairline Border */}
+        <div className="relative w-full h-[1px] bg-white/10 overflow-hidden" aria-hidden="true">
+          <div
+            className="karvion-border-beam-top h-full w-[28%]"
             style={{
-              background: isCritical
-                ? "radial-gradient(circle, rgba(245,158,11,0.22) 0%, transparent 70%)"
-                : "radial-gradient(circle, rgba(0,200,255,0.22) 0%, rgba(8,124,255,0.12) 45%, transparent 75%)",
+              background: hasCritical
+                ? "linear-gradient(90deg, transparent, #fbbf24, #89aacc, #fbbf24, transparent)"
+                : "linear-gradient(90deg, transparent, #4e85bf, #89aacc, #34d399, transparent)",
+              boxShadow: hasCritical
+                ? "0 0 12px rgba(251, 191, 36, 0.65)"
+                : "0 0 12px rgba(137, 170, 204, 0.7)",
             }}
           />
+        </div>
 
-          {/* Continuous diagonal light-streak shimmer */}
-          <span
-            aria-hidden="true"
-            className="announcement-shimmer pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/[0.15] to-transparent"
-          />
-
-          {/* Top hairline highlight */}
-          <span
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent ${
-              isCritical ? "via-amber-300/70" : "via-[#00C8FF]/65"
-            } to-transparent`}
-          />
-
-          <div className="relative z-10 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 px-3 py-2 sm:px-3.5 sm:py-1.5">
-            {/* Left indicator + Animated Category Pill */}
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                <span
-                  className={`announcement-dot-ring absolute inline-flex h-full w-full rounded-full ${theme.ringColor}`}
-                />
-                <span className={`relative inline-flex rounded-full h-2 w-2 ${theme.dotColor}`} />
-              </span>
-
-              <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10px] font-mono-tech uppercase tracking-[0.14em] whitespace-nowrap ${theme.badgeBg} ${theme.badgeText} ${theme.badgeBorder}`}
-              >
-                {IconComp ? (
-                  <IconComp
-                    className="w-3 h-3 shrink-0 announcement-icon-float"
-                    aria-hidden="true"
-                  />
-                ) : null}
-                <span>{isCritical ? `Critical · ${current.category}` : current.category}</span>
-              </span>
-            </div>
-
-            {/* Center Continuously Moving Announcement Ticker */}
-            <button
-              type="button"
-              onClick={() => setExpanded((v) => !v)}
-              aria-expanded={expanded}
-              aria-label={`${current.title}. Click to ${expanded ? "collapse" : "expand"} details`}
-              className="flex-1 min-w-0 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#00C8FF] rounded-lg px-1 py-0.5"
-            >
-              <div
-                className="announcement-ticker-container overflow-hidden whitespace-nowrap w-full"
-                style={
-                  {
-                    "--ticker-duration": tickerDuration,
-                    maskImage:
-                      "linear-gradient(to right, transparent, black 6%, black 94%, transparent)",
-                    WebkitMaskImage:
-                      "linear-gradient(to right, transparent, black 6%, black 94%, transparent)",
-                  } as React.CSSProperties
-                }
-              >
-                <div className="announcement-ticker-track items-center gap-8 text-xs">
-                  {[0, 1].map((dup) => (
-                    <span key={dup} className="inline-flex items-center gap-2.5 pr-8">
-                      <span className="font-semibold text-white">{current.title}</span>
-                      <span className="text-[#00C8FF]" aria-hidden="true">
-                        •
-                      </span>
-                      <span className="text-[#C8D1DC]">{current.message}</span>
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </button>
-
-            {/* Live Countdown + CTA + Expand Controls (no cross/dismiss button) */}
-            <div className="flex items-center gap-1.5 shrink-0 ml-auto flex-wrap justify-end">
-              {countdownText ? (
-                <span
-                  aria-label={`${current.countdownLabel} ${countdownText}`}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#080D16]/85 border border-[#00C8FF]/40 text-[10px] font-mono-tech text-[#00C8FF] tabular-nums whitespace-nowrap"
-                >
-                  <Clock className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
-                  <span className="hidden sm:inline text-[#C8D1DC]">{current.countdownLabel}</span>
-                  <span className="font-semibold text-white">{countdownText}</span>
-                </span>
-              ) : null}
-
-              {hasCta ? (
-                <CtaButton
-                  ctaText={current.ctaText}
-                  ctaUrl={current.ctaUrl}
-                  ctaStyle={theme.ctaStyle}
-                  compact
-                  onNavigate={() => handleCtaClick(current)}
-                />
-              ) : null}
-
-              {visibleAnnouncements.length > 1 ? (
-                <div className="hidden sm:inline-flex items-center gap-0.5 rounded-full bg-white/[0.05] border border-white/10 px-1 py-0.5">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setActiveIdx(
-                        (idx) => (idx - 1 + visibleAnnouncements.length) % visibleAnnouncements.length
-                      )
-                    }
-                    aria-label="Previous announcement"
-                    className="p-0.5 text-[#C8D1DC] hover:text-white transition-colors cursor-pointer"
-                  >
-                    <ChevronLeft className="w-3 h-3" />
-                  </button>
-                  <span className="text-[10px] font-mono-tech text-[#C8D1DC] tabular-nums px-1">
-                    {safeIdx + 1}/{visibleAnnouncements.length}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setActiveIdx((idx) => (idx + 1) % visibleAnnouncements.length)}
-                    aria-label="Next announcement"
-                    className="p-0.5 text-[#C8D1DC] hover:text-white transition-colors cursor-pointer"
-                  >
-                    <ChevronRight className="w-3 h-3" />
-                  </button>
-                </div>
-              ) : null}
-
-              <button
-                type="button"
-                onClick={() => setExpanded((v) => !v)}
-                aria-expanded={expanded}
-                aria-label={expanded ? "Collapse announcement details" : "Expand announcement details"}
-                className="p-1.5 rounded-full text-[#C8D1DC] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-              >
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                    expanded ? "rotate-180 text-[#00C8FF]" : ""
-                  }`}
-                />
-              </button>
+        {/* Continuous Edge-to-Edge Horizontal Marquee */}
+        <div
+          className="relative z-10 w-full py-2 overflow-hidden"
+          style={
+            {
+              "--karvion-ticker-duration": `${loopDurationSec}s`,
+              maskImage:
+                "linear-gradient(to right, transparent, black 2.5%, black 97.5%, transparent)",
+              WebkitMaskImage:
+                "linear-gradient(to right, transparent, black 2.5%, black 97.5%, transparent)",
+            } as React.CSSProperties
+          }
+        >
+          <div className="karvion-ticker-track items-center">
+            <div className="flex items-center shrink-0">{renderItemGroup(0)}</div>
+            <div className="karvion-ticker-dup flex items-center shrink-0" aria-hidden="true">
+              {renderItemGroup(1)}
             </div>
           </div>
+        </div>
 
-          {/* Multi-announcement progress indicator along bottom edge */}
-          {visibleAnnouncements.length > 1 && !paused && !expanded ? (
-            <div className="h-[2px] w-full bg-white/[0.04] overflow-hidden" aria-hidden="true">
-              <motion.div
-                key={`${current.id}-${safeIdx}`}
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{
-                  duration: Math.max(3, Math.min(60, current.displayDurationSec || 7)),
-                  ease: "linear",
-                }}
-                className={`h-full w-full origin-left bg-gradient-to-r ${theme.progressBar}`}
-              />
-            </div>
-          ) : null}
-        </motion.div>
-      </AnimatePresence>
-
-      {/* Expandable Full Details Panel */}
-      <AnimatePresence>
-        {expanded && (
-          <motion.div
-            initial={{ opacity: 0, y: -6, scale: 0.99 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.99 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className={`mt-2 rounded-2xl border p-4 backdrop-blur-2xl shadow-2xl ${theme.borderGlow}`}
-            style={{ background: "rgba(8, 13, 22, 0.96)" }}
-          >
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="space-y-1.5 min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10px] font-mono-tech uppercase tracking-[0.14em] ${theme.badgeBg} ${theme.badgeText} ${theme.badgeBorder}`}
-                  >
-                    {IconComp ? <IconComp className="w-3 h-3" aria-hidden="true" /> : null}
-                    {current.category}
-                  </span>
-                  {tier !== "Normal" ? (
-                    <span
-                      className={`text-[10px] font-mono-tech uppercase tracking-wider ${
-                        isCritical ? "text-amber-300" : "text-[#00C8FF]"
-                      }`}
-                    >
-                      {tier} Priority
-                    </span>
-                  ) : null}
-                  {countdownText ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/5 border border-[#00C8FF]/30 text-[10px] font-mono-tech text-[#00C8FF] tabular-nums">
-                      <Clock className="w-2.5 h-2.5" aria-hidden="true" />
-                      {current.countdownLabel} {countdownText}
-                    </span>
-                  ) : null}
-                </div>
-                <h2 className="text-sm sm:text-base font-semibold text-white leading-snug">
-                  {current.title}
-                </h2>
-                <p className="text-xs sm:text-sm text-[#C8D1DC] leading-relaxed">
-                  {current.message}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                {hasCta ? (
-                  <CtaButton
-                    ctaText={current.ctaText}
-                    ctaUrl={current.ctaUrl}
-                    ctaStyle={theme.ctaStyle}
-                    onNavigate={() => handleCtaClick(current)}
-                  />
-                ) : null}
-                {visibleAnnouncements.length > 1 ? (
-                  <div className="inline-flex items-center gap-1">
-                    {visibleAnnouncements.map((item, idx) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setActiveIdx(idx)}
-                        aria-label={`View announcement ${idx + 1}: ${item.title}`}
-                        className={`h-2 rounded-full transition-all cursor-pointer ${
-                          idx === safeIdx
-                            ? "w-5 bg-[#00C8FF]"
-                            : "w-2 bg-white/25 hover:bg-white/45"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                ) : null}
-              </div>
-
-              <div className="flex items-center gap-2 ml-auto">
-                <button
-                  type="button"
-                  onClick={() => setExpanded(false)}
-                  className="px-3 py-1.5 rounded-full text-[11px] font-mono-tech text-[#00C8FF] hover:text-white bg-[#087CFF]/15 hover:bg-[#087CFF]/25 border border-[#087CFF]/35 transition-colors cursor-pointer"
-                >
-                  Collapse
-                </button>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+        {/* Bottom Animated Hairline Border */}
+        <div className="relative w-full h-[1px] bg-white/10 overflow-hidden" aria-hidden="true">
+          <div
+            className="karvion-border-beam-bottom h-full w-[28%]"
+            style={{
+              background: hasCritical
+                ? "linear-gradient(90deg, transparent, #89aacc, #fbbf24, #89aacc, transparent)"
+                : "linear-gradient(90deg, transparent, #34d399, #06b6d4, #89aacc, transparent)",
+              boxShadow: hasCritical
+                ? "0 0 12px rgba(251, 191, 36, 0.55)"
+                : "0 0 12px rgba(52, 211, 153, 0.55)",
+            }}
+          />
+        </div>
+      </motion.section>
+    </AnimatePresence>
   );
 }

@@ -74,7 +74,7 @@ const DEFAULT_FORM: AnnouncementFormState = {
   message: "",
   category: "Special Offer",
   icon: "sparkles",
-  ctaText: "Explore Now",
+  ctaText: "Explore",
   ctaUrl: "/contact/",
   startLocal: "",
   expiresLocal: "",
@@ -89,7 +89,7 @@ const DEFAULT_FORM: AnnouncementFormState = {
   dismissible: false,
 };
 
-const CTA_LABEL_PRESETS = ["Explore Now", "Contact Us", "Get Started", "Explore Offer", "Learn More"];
+const CTA_LABEL_PRESETS = ["Explore", "Discover More", "Get Started", "Contact Us", "Explore Offer"];
 
 const ICON_PREVIEW_MAP: Record<AnnouncementIcon, React.ComponentType<{ className?: string }> | null> = {
   sparkles: Sparkles,
@@ -497,9 +497,9 @@ export function AdminAnnouncementsPanel({
             </div>
 
             {showPreview ? (
-              <div className="rounded-2xl bg-[#080D16] border border-white/10 p-5 sm:p-6 overflow-hidden">
+              <div className="rounded-2xl bg-[#0a0a0a] border border-white/10 pt-3 overflow-hidden">
                 <HeroAnnouncementBar initialAnnouncements={[]} previewItems={[previewAnnouncement]} />
-                <div className="text-lg sm:text-xl font-display italic text-white/45 select-none">
+                <div className="px-5 py-4 text-lg sm:text-xl font-display italic text-white/45 select-none">
                   Engineering Secure, Intelligent Digital Solutions
                 </div>
               </div>
