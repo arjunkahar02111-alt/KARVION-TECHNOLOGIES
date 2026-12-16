@@ -52,11 +52,15 @@ export async function POST(req: Request) {
   const { announcementId, eventType, sessionKey, deviceCategory, conversionRef } = parsed.data;
 
   await ensureMongoHydrated();
-  const exists = getAnnouncementById(announcementId);
+  let exists = getAnnouncementById(announcementId);
+  if (!exists) {
+    await ensureMongoHydrated({ forceRefresh: true });
+    exists = getAnnouncementById(announcementId);
+  }
   if (!exists) {
     return NextResponse.json(
-      { ok: false, error: { message: "Announcement not found." } },
-      { status: 404 }
+      { ok: true, data: { recorded: false, stale: true } },
+      { status: 200, headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
     );
   }
 

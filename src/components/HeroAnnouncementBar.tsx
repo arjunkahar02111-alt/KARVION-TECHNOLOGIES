@@ -162,6 +162,7 @@ export function HeroAnnouncementBar({
   );
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [hasSyncedServer, setHasSyncedServer] = useState(isPreview);
   const trackedIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
@@ -196,6 +197,7 @@ export function HeroAnnouncementBar({
       if (json?.ok && Array.isArray(json.data)) {
         setAnnouncements(sortAnnouncementsForDisplay(json.data));
         applyServerTime(json.serverTime);
+        setHasSyncedServer(true);
       }
     } catch {
       // Fail silently on transient network errors
@@ -255,6 +257,7 @@ export function HeroAnnouncementBar({
             if (parsed?.ok && Array.isArray(parsed.data)) {
               setAnnouncements(sortAnnouncementsForDisplay(parsed.data));
               applyServerTime(parsed.serverTime);
+              setHasSyncedServer(true);
             }
           } catch {
             // ignore malformed event data
@@ -329,16 +332,16 @@ export function HeroAnnouncementBar({
     return () => window.clearInterval(id);
   }, [clockOffsetMs, hasAnyCountdown, visibleAnnouncements.length]);
 
-  // Deduplicated impression tracking for active displayed announcements
+  // Deduplicated impression tracking for active displayed announcements after server sync
   useEffect(() => {
-    if (isPreview || visibleAnnouncements.length === 0) return;
+    if (isPreview || !hasSyncedServer || visibleAnnouncements.length === 0) return;
     for (const item of visibleAnnouncements) {
       if (!trackedIdsRef.current.has(item.id)) {
         trackedIdsRef.current.add(item.id);
         trackAnnouncementEvent(item.id, "IMPRESSION");
       }
     }
-  }, [isPreview, visibleAnnouncements]);
+  }, [hasSyncedServer, isPreview, visibleAnnouncements]);
 
   const handleCtaClick = (item: AnnouncementItem) => {
     if (isPreview) return;
