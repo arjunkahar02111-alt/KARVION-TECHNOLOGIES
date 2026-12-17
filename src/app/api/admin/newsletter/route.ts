@@ -1,0 +1,151 @@
+import { NextResponse } from "next/server";
+import { getAdminSession, getClientIp, verifySameOrigin } from "@/lib/auth";
+import {
+  confirmNewsletterSubscriberByAdmin,
+  deleteNewsletterSubscriber,
+  getAllAnnouncements,
+  getAllBlogPosts,
+  getAnnouncementById,
+  getBlogPostBySlug,
+  listNewsletterDeliveries,
+  listNewsletterSubscribers,
+  logAudit,
+} from "@/lib/db";
+import { getSmtpStatus } from "@/lib/email";
+import {
+  deleteNewsletterSubscriberFromMongo,
+  ensureMongoHydrated,
+  syncNewsletterToMongo,
+} from "@/lib/mongodb";
+import {
+  notifySubscribersOfAnnouncement,
+  notifySubscribersOfBlogPost,
+  sendCustomSubscriberBroadcast,
+} from "@/lib/newsletter-broadcast";
+
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  const session = await getAdminSession();
+  if (!session) return NextResponse.json({ ok: false }, { status: 401 });
+
+  await ensureMongoHydrated({ forceRefresh: true });
+  const subscribers = listNewsletterSubscribers();
+  const deliveries = listNewsletterDeliveries(40);
+  const smtp = getSmtpStatus();
+
+  return NextResponse.json({
+    ok: true,
+    data: {
+      subscribers,
+      deliveries,
+      counts: {
+        total: subscribers.length,
+        confirmed: subscribers.filter((s) => s.status === "Confirmed").length,
+        pending: subscribers.filter((s) => s.status === "Pending").length,
+        unsubscribed: subscribers.filter((s) => s.status === "Unsubscribed").length,
+      },
+      smtpConfigured: smtp.configured,
+      blogPosts: getAllBlogPosts().map((p) => ({
+        slug: p.slug,
+        title: p.title,
+        category: p.category,
+        publishedAt: p.publishedAt,
+      })),
+      announcements: getAllAnnouncements()
+        .filter((a) => a.isActive)
+        .map((a) => ({
+          id: a.id,
+          title: a.title,
+          category: a.category,
+        })),
+    },
+  });
+}
+
+export async function POST(req: Request) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ ok: false, error: { message: "Forbidden cross-origin request." } }, { status: 403 });
+  }
+  const session = await getAdminSession();
+  if (!session) return NextResponse.json({ ok: false }, { status: 401 });
+
+  const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!body || typeof body.action !== "string") {
+    return NextResponse.json({ ok: false, error: { message: "Invalid request." } }, { status: 400 });
+  }
+
+  await ensureMongoHydrated({ forceRefresh: true });
+  const ip = getClientIp(req);
+
+  switch (body.action) {
+    case "broadcastBlog": {
+      const slug = typeof body.slug === "string" ? body.slug.trim() : "";
+      const post = slug ? getBlogPostBySlug(slug) : null;
+      if (!post) {
+        return NextResponse.json({ ok: false, error: { message: "Blog article not found." } }, { status: 404 });
+      }
+      const res = await notifySubscribersOfBlogPost(post, { force: Boolean(body.force) });
+      logAudit(session.userId, "NEWSLETTER_BLOG_BROADCAST", "Newsletter", post.slug, res, ip);
+      return NextResponse.json({ ok: true, data: res });
+    }
+    case "broadcastAnnouncement": {
+      const id = typeof body.id === "string" ? body.id.trim() : "";
+      const ann = id ? getAnnouncementById(id) : null;
+      if (!ann) {
+        return NextResponse.json({ ok: false, error: { message: "Announcement not found." } }, { status: 404 });
+      }
+      const res = await notifySubscribersOfAnnouncement(ann, { force: Boolean(body.force) });
+      logAudit(session.userId, "NEWSLETTER_UPDATE_BROADCAST", "Newsletter", ann.id, res, ip);
+      return NextResponse.json({ ok: true, data: res });
+    }
+    case "broadcastCustom": {
+      const title = typeof body.title === "string" ? body.title.trim() : "";
+      const summary = typeof body.summary === "string" ? body.summary.trim() : "";
+      if (!title || !summary) {
+        return NextResponse.json({ ok: false, error: { message: "Title and message summary are required." } }, { status: 400 });
+      }
+      const highlights = Array.isArray(body.highlights)
+        ? body.highlights.map((h) => String(h).trim()).filter(Boolean)
+        : typeof body.highlights === "string"
+          ? body.highlights
+              .split("\n")
+              .map((h) => h.trim())
+              .filter(Boolean)
+          : [];
+      const topicFilter =
+        body.topicFilter === "blog" || body.topicFilter === "updates" ? body.topicFilter : "all";
+      const res = await sendCustomSubscriberBroadcast({
+        title,
+        eyebrow: typeof body.eyebrow === "string" ? body.eyebrow.trim() : undefined,
+        summary,
+        highlights,
+        ctaLabel: typeof body.ctaLabel === "string" ? body.ctaLabel.trim() : undefined,
+        ctaUrl: typeof body.ctaUrl === "string" ? body.ctaUrl.trim() : undefined,
+        topicFilter,
+      });
+      logAudit(session.userId, "NEWSLETTER_CUSTOM_BROADCAST", "Newsletter", title, res, ip);
+      return NextResponse.json({ ok: true, data: res });
+    }
+    case "confirmSubscriber": {
+      const id = typeof body.id === "string" ? body.id.trim() : "";
+      if (!id || !confirmNewsletterSubscriberByAdmin(id)) {
+        return NextResponse.json({ ok: false, error: { message: "Subscriber not found." } }, { status: 404 });
+      }
+      await syncNewsletterToMongo();
+      logAudit(session.userId, "NEWSLETTER_SUBSCRIBER_CONFIRMED", "Newsletter", id, undefined, ip);
+      return NextResponse.json({ ok: true });
+    }
+    case "deleteSubscriber": {
+      const id = typeof body.id === "string" ? body.id.trim() : "";
+      if (!id || !deleteNewsletterSubscriber(id)) {
+        return NextResponse.json({ ok: false, error: { message: "Subscriber not found." } }, { status: 404 });
+      }
+      await deleteNewsletterSubscriberFromMongo(id);
+      logAudit(session.userId, "NEWSLETTER_SUBSCRIBER_DELETED", "Newsletter", id, undefined, ip);
+      return NextResponse.json({ ok: true });
+    }
+    default:
+      return NextResponse.json({ ok: false, error: { message: "Unknown action." } }, { status: 400 });
+  }
+}

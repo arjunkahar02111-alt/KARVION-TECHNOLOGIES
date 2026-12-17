@@ -14,6 +14,7 @@ import {
   upsertAnnouncement,
 } from "@/lib/db";
 import { deleteCmsDocFromMongo, ensureMongoHydrated, syncCmsToMongo } from "@/lib/mongodb";
+import { notifySubscribersOfAnnouncement } from "@/lib/newsletter-broadcast";
 
 export const dynamic = "force-dynamic";
 
@@ -65,16 +66,23 @@ export async function POST(req: Request) {
   emitAnnouncementChange("created");
   revalidatePath("/", "layout");
 
+  let notification: Record<string, unknown> | null = null;
+  if (saved.isActive && body?.notifySubscribers !== false) {
+    notification = await notifySubscribersOfAnnouncement(saved, {
+      force: Boolean(body?.forceNotify),
+    });
+  }
+
   logAudit(
     session.userId,
     "ANNOUNCEMENT_CREATED",
     "Announcement",
     saved.id,
-    { title: saved.title, category: saved.category, isActive: saved.isActive },
+    { title: saved.title, category: saved.category, isActive: saved.isActive, notification },
     getClientIp(req)
   );
 
-  return NextResponse.json({ ok: true, data: saved }, { status: 201 });
+  return NextResponse.json({ ok: true, data: saved, ...(notification ? { notification } : {}) }, { status: 201 });
 }
 
 export async function PATCH(req: Request) {
@@ -153,16 +161,23 @@ export async function PATCH(req: Request) {
   emitAnnouncementChange("updated");
   revalidatePath("/", "layout");
 
+  let notification: Record<string, unknown> | null = null;
+  if (saved.isActive && body.notifySubscribers === true) {
+    notification = await notifySubscribersOfAnnouncement(saved, {
+      force: Boolean(body.forceNotify),
+    });
+  }
+
   logAudit(
     session.userId,
     "ANNOUNCEMENT_UPDATED",
     "Announcement",
     saved.id,
-    { title: saved.title, isActive: saved.isActive, priority: saved.priority },
+    { title: saved.title, isActive: saved.isActive, priority: saved.priority, notification },
     getClientIp(req)
   );
 
-  return NextResponse.json({ ok: true, data: saved });
+  return NextResponse.json({ ok: true, data: saved, ...(notification ? { notification } : {}) });
 }
 
 export async function DELETE(req: Request) {

@@ -9,6 +9,7 @@ import {
   getAllProducts,
   getAllProjects,
   getAllServices,
+  getBlogPostBySlug,
   getDb,
   getKeywords,
   getSiteConfig,
@@ -26,6 +27,7 @@ import {
 } from "@/lib/db";
 import { submitIndexNow } from "@/lib/indexnow";
 import { ensureMongoHydrated, deleteCmsDocFromMongo, syncCmsToMongo } from "@/lib/mongodb";
+import { notifySubscribersOfBlogPost } from "@/lib/newsletter-broadcast";
 import { canonicalUrl, runAutomatedSeoAudit } from "@/lib/seo";
 
 export async function GET() {
@@ -66,6 +68,7 @@ export async function POST(req: Request) {
   await ensureMongoHydrated();
   const ip = getClientIp(req);
   const autoPingUrls: string[] = [];
+  let notificationResult: Record<string, unknown> | null = null;
 
   switch (body.entity) {
     case "siteConfig":
@@ -93,13 +96,22 @@ export async function POST(req: Request) {
       }
       logAudit(session.userId, "PROJECT_SAVED", "Project", body.payload?.slug, undefined, ip);
       break;
-    case "blog":
+    case "blog": {
       upsertBlogPost(body.payload);
       if (body.payload?.slug && body.payload?.status === "Published") {
         autoPingUrls.push(canonicalUrl(`/blog/${body.payload.slug}/`), canonicalUrl("/blog/"));
+        if (body.notifySubscribers !== false) {
+          const savedPost = getBlogPostBySlug(body.payload.slug);
+          if (savedPost) {
+            notificationResult = await notifySubscribersOfBlogPost(savedPost, {
+              force: Boolean(body.forceNotify),
+            });
+          }
+        }
       }
-      logAudit(session.userId, "BLOG_POST_SAVED", "BlogPost", body.payload?.slug, undefined, ip);
+      logAudit(session.userId, "BLOG_POST_SAVED", "BlogPost", body.payload?.slug, { notificationResult }, ip);
       break;
+    }
     case "faq":
       upsertFaq(body.payload);
       if (body.payload?.isPublished) autoPingUrls.push(canonicalUrl("/faq/"));
@@ -164,5 +176,5 @@ export async function POST(req: Request) {
   }
 
   revalidatePath("/", "layout");
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, ...(notificationResult ? { notification: notificationResult } : {}) });
 }

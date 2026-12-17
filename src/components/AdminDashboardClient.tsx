@@ -33,6 +33,7 @@ import {
   Users,
 } from "lucide-react";
 import { AdminAnnouncementsPanel } from "@/components/AdminAnnouncementsPanel";
+import { AdminNewsletterPanel } from "@/components/AdminNewsletterPanel";
 import { AdminPortalEcosystemPanel } from "@/components/crm/AdminPortalEcosystemPanel";
 import { CrmAnalyticsSection } from "@/components/crm/CrmAnalyticsSection";
 import { CrmCustomersDirectory, CrmLeadPipeline, Customer360Drawer } from "@/components/crm/CrmCustomersPipeline";
@@ -86,7 +87,7 @@ function computeLeadScore(enq: Record<string, unknown>): { label: string; score:
   return { label: "Standard", score, cls: "bg-white/10 text-neutral-300 border-white/15" };
 }
 
-type TabKey = "overview" | "enquiries" | "tickets" | "announcements" | "portal" | "services" | "products" | "content" | "seo" | "config";
+type TabKey = "overview" | "enquiries" | "tickets" | "announcements" | "portal" | "services" | "products" | "content" | "newsletter" | "seo" | "config";
 
 export function AdminDashboardClient() {
   const [user, setUser] = useState<{ email: string; fullName: string; role: string; totpEnabled?: boolean } | null>(null);
@@ -223,7 +224,7 @@ export function AdminDashboardClient() {
     completionDate: "",
     screenshots: "",
   });
-  const [newPost, setNewPost] = useState({ slug: "", title: "", subtitle: "", category: "Cybersecurity", excerpt: "", body: "" });
+  const [newPost, setNewPost] = useState({ slug: "", title: "", subtitle: "", category: "Cybersecurity", excerpt: "", body: "", notifySubscribers: true });
 
   const loadAll = useCallback(async (role?: string) => {
     const canManageUsers = role === "SUPER_ADMIN" || role === "ADMIN";
@@ -505,6 +506,7 @@ export function AdminDashboardClient() {
     { id: "services", label: "Services & SEO", icon: Shield },
     { id: "products", label: "Products & Projects", icon: Globe },
     { id: "content", label: "Blog, FAQs & Reviews", icon: FileText },
+    { id: "newsletter", label: "Subscribers & Alerts", icon: Send },
     { id: "seo", label: "SEO Audit & Keywords", icon: Search },
     { id: "config", label: "Business & Security", icon: Settings },
   ];
@@ -1875,8 +1877,8 @@ export function AdminDashboardClient() {
                   ],
                   seoTitle: `${newPost.title.trim()} | Karvion Technologies`,
                   seoDescription: newPost.excerpt.trim() || newPost.title.trim(),
-                });
-                setNewPost({ slug: "", title: "", subtitle: "", category: "Cybersecurity", excerpt: "", body: "" });
+                }, { notifySubscribers: newPost.notifySubscribers });
+                setNewPost({ slug: "", title: "", subtitle: "", category: "Cybersecurity", excerpt: "", body: "", notifySubscribers: true });
               }}
               className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3"
             >
@@ -1922,6 +1924,15 @@ export function AdminDashboardClient() {
                 placeholder="Article body paragraphs (separate paragraphs with blank line)..."
                 className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
               />
+              <label className="flex items-center gap-2 text-xs text-neutral-300 cursor-pointer pt-1">
+                <input
+                  type="checkbox"
+                  checked={newPost.notifySubscribers}
+                  onChange={(e) => setNewPost({ ...newPost, notifySubscribers: e.target.checked })}
+                  className="accent-[#89AACC]"
+                />
+                Notify confirmed subscribers immediately via email upon publishing
+              </label>
               <button type="submit" className="px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer">
                 + Publish Article
               </button>
@@ -1935,15 +1946,46 @@ export function AdminDashboardClient() {
                     <div className="text-xs font-mono-tech text-[#89AACC]">{post.category} · {post.publishedAt}</div>
                     <div className="font-semibold text-white">{post.title}</div>
                   </div>
-                  <select
-                    value={post.status}
-                    onChange={(e) => saveCms("blog", { ...post, status: e.target.value })}
-                    className="bg-[#141414] border border-white/20 rounded-full px-3 py-1.5 text-xs text-white"
-                  >
-                    <option value="Published">Published</option>
-                    <option value="Draft">Draft</option>
-                    <option value="Scheduled">Scheduled</option>
-                  </select>
+                  <div className="flex items-center gap-2">
+                    {post.status === "Published" ? (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const res = await fetch("/api/admin/newsletter/", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ action: "broadcastBlog", slug: post.slug }),
+                          });
+                          const json = await res.json().catch(() => null);
+                          if (res.ok && json?.ok) {
+                            const n = json.data || {};
+                            setStatusMsg(
+                              n.skippedReason
+                                ? `Article alert skipped (${n.skippedReason}). Open Subscribers & Alerts to force resend.`
+                                : `Dispatched blog email to ${n.sentCount ?? 0} subscribers.`
+                            );
+                          } else {
+                            setStatusMsg(json?.error?.message || "Failed to send blog notification.");
+                          }
+                          setTimeout(() => setStatusMsg(""), 4000);
+                        }}
+                        className="px-3 py-1.5 rounded-full bg-white/5 border border-white/15 hover:border-[#89AACC]/60 text-xs text-white inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Send className="w-3 h-3 text-[#89AACC]" />
+                        Email Subscribers
+                      </button>
+                    ) : null}
+                    <select
+                      aria-label={`Publication status for ${post.title}`}
+                      value={post.status}
+                      onChange={(e) => saveCms("blog", { ...post, status: e.target.value })}
+                      className="bg-[#141414] border border-white/20 rounded-full px-3 py-1.5 text-xs text-white"
+                    >
+                      <option value="Published">Published</option>
+                      <option value="Draft">Draft</option>
+                      <option value="Scheduled">Scheduled</option>
+                    </select>
+                  </div>
                 </div>
               ))}
             </div>
@@ -2224,6 +2266,16 @@ export function AdminDashboardClient() {
             onNotify={(msg) => {
               setStatusMsg(msg);
               setTimeout(() => setStatusMsg(""), 3500);
+            }}
+          />
+        )}
+
+        {/* TAB 3B-2: SUBSCRIBERS & INSTANT BROADCASTS */}
+        {tab === "newsletter" && (
+          <AdminNewsletterPanel
+            onStatusMessage={(msg) => {
+              setStatusMsg(msg);
+              setTimeout(() => setStatusMsg(""), 4000);
             }}
           />
         )}

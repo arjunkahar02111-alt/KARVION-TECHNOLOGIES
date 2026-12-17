@@ -300,10 +300,26 @@ function initSchema(db: DatabaseSync) {
       id TEXT PRIMARY KEY,
       email TEXT UNIQUE NOT NULL,
       status TEXT NOT NULL DEFAULT 'Pending',
+      topics TEXT NOT NULL DEFAULT 'all',
+      subscriber_name TEXT NOT NULL DEFAULT '',
       confirm_token_hash TEXT,
       unsubscribe_token_hash TEXT,
       consented_at TEXT NOT NULL,
-      confirmed_at TEXT
+      confirmed_at TEXT,
+      updated_at TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS newsletter_deliveries (
+      id TEXT PRIMARY KEY,
+      event_key TEXT UNIQUE NOT NULL,
+      event_type TEXT NOT NULL,
+      title TEXT NOT NULL,
+      target_url TEXT NOT NULL,
+      recipient_count INTEGER NOT NULL DEFAULT 0,
+      sent_count INTEGER NOT NULL DEFAULT 0,
+      failed_count INTEGER NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'SENT',
+      created_at TEXT NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS client_engagements (
@@ -601,10 +617,36 @@ function syncCatalogDefaults(db: DatabaseSync) {
     db.exec("ALTER TABLE testimonials ADD COLUMN is_featured INTEGER NOT NULL DEFAULT 0;");
   }
 
-  const subCols = db.prepare("PRAGMA table_info(newsletter_subscribers)").all() as Array<{ name: string }>;
-  if (!subCols.some((c) => c.name === "unsubscribe_token_hash")) {
+  const subCols = new Set(
+    (db.prepare("PRAGMA table_info(newsletter_subscribers)").all() as Array<{ name: string }>).map((c) => c.name)
+  );
+  if (!subCols.has("unsubscribe_token_hash")) {
     db.exec("ALTER TABLE newsletter_subscribers ADD COLUMN unsubscribe_token_hash TEXT;");
   }
+  if (!subCols.has("topics")) {
+    db.exec("ALTER TABLE newsletter_subscribers ADD COLUMN topics TEXT NOT NULL DEFAULT 'all';");
+  }
+  if (!subCols.has("subscriber_name")) {
+    db.exec("ALTER TABLE newsletter_subscribers ADD COLUMN subscriber_name TEXT NOT NULL DEFAULT '';");
+  }
+  if (!subCols.has("updated_at")) {
+    db.exec("ALTER TABLE newsletter_subscribers ADD COLUMN updated_at TEXT;");
+  }
+  db.exec(`
+    UPDATE newsletter_subscribers SET updated_at = COALESCE(confirmed_at, consented_at) WHERE updated_at IS NULL;
+    CREATE TABLE IF NOT EXISTS newsletter_deliveries (
+      id TEXT PRIMARY KEY,
+      event_key TEXT UNIQUE NOT NULL,
+      event_type TEXT NOT NULL,
+      title TEXT NOT NULL,
+      target_url TEXT NOT NULL,
+      recipient_count INTEGER NOT NULL DEFAULT 0,
+      sent_count INTEGER NOT NULL DEFAULT 0,
+      failed_count INTEGER NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'SENT',
+      created_at TEXT NOT NULL
+    );
+  `);
 
   const enqCols = new Set(
     (db.prepare("PRAGMA table_info(enquiries)").all() as Array<{ name: string }>).map((c) => c.name)
@@ -2193,38 +2235,109 @@ export function recordAnalyticsEvent(eventType: string, pathUrl: string, referre
     .run(crypto.randomUUID(), eventType, pathUrl, referrer || null, deviceCategory || "Desktop", new Date().toISOString());
 }
 
-export function subscribeNewsletter(email: string) {
+export type NewsletterTopicPreference = "all" | "blog" | "updates";
+
+export interface NewsletterSubscriberRow {
+  id: string;
+  email: string;
+  status: string;
+  topics: NewsletterTopicPreference;
+  subscriber_name: string;
+  consented_at: string;
+  confirmed_at: string | null;
+  updated_at: string | null;
+}
+
+export interface NewsletterDeliveryRow {
+  id: string;
+  event_key: string;
+  event_type: string;
+  title: string;
+  target_url: string;
+  recipient_count: number;
+  sent_count: number;
+  failed_count: number;
+  status: string;
+  created_at: string;
+}
+
+function normalizeTopics(raw?: string): NewsletterTopicPreference {
+  if (raw === "blog" || raw === "updates" || raw === "all") return raw;
+  return "all";
+}
+
+export function subscribeNewsletter(
+  email: string,
+  options?: { name?: string; topics?: string }
+): { confirmToken: string; unsubscribeToken: string; alreadyConfirmed: boolean; topics: NewsletterTopicPreference } {
   const db = getDb();
   const normalized = email.trim().toLowerCase();
+  const existing = db
+    .prepare("SELECT id, status, topics, subscriber_name FROM newsletter_subscribers WHERE email = ?")
+    .get(normalized) as { id: string; status: string; topics?: string; subscriber_name?: string } | undefined;
+
   const confirmToken = crypto.randomBytes(16).toString("hex");
   const unsubscribeToken = crypto.randomBytes(16).toString("hex");
   const confirmHash = crypto.createHash("sha256").update(confirmToken).digest("hex");
   const unsubHash = crypto.createHash("sha256").update(unsubscribeToken).digest("hex");
   const now = new Date().toISOString();
+  const topics = normalizeTopics(options?.topics || existing?.topics);
+  const cleanName = (options?.name ?? existing?.subscriber_name ?? "").trim().slice(0, 80);
+
+  if (existing && existing.status === "Confirmed") {
+    db.prepare(
+      `UPDATE newsletter_subscribers
+       SET topics = ?, subscriber_name = ?, unsubscribe_token_hash = COALESCE(unsubscribe_token_hash, ?), updated_at = ?
+       WHERE id = ?`
+    ).run(topics, cleanName, unsubHash, now, existing.id);
+    return { confirmToken, unsubscribeToken, alreadyConfirmed: true, topics };
+  }
+
   db.prepare(
-    `INSERT INTO newsletter_subscribers (id, email, status, confirm_token_hash, unsubscribe_token_hash, consented_at)
-     VALUES (?, ?, 'Pending', ?, ?, ?)
+    `INSERT INTO newsletter_subscribers (
+       id, email, status, topics, subscriber_name, confirm_token_hash, unsubscribe_token_hash, consented_at, updated_at
+     )
+     VALUES (?, ?, 'Pending', ?, ?, ?, ?, ?, ?)
      ON CONFLICT(email) DO UPDATE SET
        status = 'Pending',
+       topics = excluded.topics,
+       subscriber_name = excluded.subscriber_name,
        confirm_token_hash = excluded.confirm_token_hash,
        unsubscribe_token_hash = excluded.unsubscribe_token_hash,
-       consented_at = excluded.consented_at`
-  ).run(crypto.randomUUID(), normalized, confirmHash, unsubHash, now);
-  return { confirmToken, unsubscribeToken };
+       consented_at = excluded.consented_at,
+       updated_at = excluded.updated_at`
+  ).run(crypto.randomUUID(), normalized, topics, cleanName, confirmHash, unsubHash, now, now);
+  return { confirmToken, unsubscribeToken, alreadyConfirmed: false, topics };
 }
 
-export function confirmNewsletter(token: string): boolean {
+export function confirmNewsletterWithDetails(token: string): {
+  id: string;
+  email: string;
+  topics: NewsletterTopicPreference;
+  subscriberName: string;
+} | null {
   const db = getDb();
   const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
   const row = db
-    .prepare("SELECT id FROM newsletter_subscribers WHERE confirm_token_hash = ?")
-    .get(tokenHash) as { id: string } | undefined;
-  if (!row) return false;
-  db.prepare("UPDATE newsletter_subscribers SET status = 'Confirmed', confirmed_at = ? WHERE id = ?").run(
-    new Date().toISOString(),
+    .prepare("SELECT id, email, topics, subscriber_name FROM newsletter_subscribers WHERE confirm_token_hash = ?")
+    .get(tokenHash) as { id: string; email: string; topics?: string; subscriber_name?: string } | undefined;
+  if (!row) return null;
+  const now = new Date().toISOString();
+  db.prepare("UPDATE newsletter_subscribers SET status = 'Confirmed', confirmed_at = ?, updated_at = ? WHERE id = ?").run(
+    now,
+    now,
     row.id
   );
-  return true;
+  return {
+    id: row.id,
+    email: row.email,
+    topics: normalizeTopics(row.topics),
+    subscriberName: row.subscriber_name || "",
+  };
+}
+
+export function confirmNewsletter(token: string): boolean {
+  return Boolean(confirmNewsletterWithDetails(token));
 }
 
 export function unsubscribeNewsletterByToken(token: string): boolean {
@@ -2234,14 +2347,106 @@ export function unsubscribeNewsletterByToken(token: string): boolean {
     .prepare("SELECT id FROM newsletter_subscribers WHERE unsubscribe_token_hash = ? OR confirm_token_hash = ?")
     .get(tokenHash, tokenHash) as { id: string } | undefined;
   if (!row) return false;
-  db.prepare("UPDATE newsletter_subscribers SET status = 'Unsubscribed' WHERE id = ?").run(row.id);
+  db.prepare("UPDATE newsletter_subscribers SET status = 'Unsubscribed', updated_at = ? WHERE id = ?").run(
+    new Date().toISOString(),
+    row.id
+  );
   return true;
 }
 
 export function unsubscribeNewsletterByEmail(email: string) {
   getDb()
-    .prepare("UPDATE newsletter_subscribers SET status = 'Unsubscribed' WHERE email = ?")
-    .run(email.trim().toLowerCase());
+    .prepare("UPDATE newsletter_subscribers SET status = 'Unsubscribed', updated_at = ? WHERE email = ?")
+    .run(new Date().toISOString(), email.trim().toLowerCase());
+}
+
+export function updateNewsletterPreferences(email: string, topics: NewsletterTopicPreference): boolean {
+  const res = getDb()
+    .prepare("UPDATE newsletter_subscribers SET topics = ?, status = 'Confirmed', updated_at = ? WHERE email = ?")
+    .run(topics, new Date().toISOString(), email.trim().toLowerCase());
+  return Number(res.changes || 0) > 0;
+}
+
+export function confirmNewsletterSubscriberByAdmin(id: string): boolean {
+  const now = new Date().toISOString();
+  const res = getDb()
+    .prepare("UPDATE newsletter_subscribers SET status = 'Confirmed', confirmed_at = COALESCE(confirmed_at, ?), updated_at = ? WHERE id = ?")
+    .run(now, now, id);
+  return Number(res.changes || 0) > 0;
+}
+
+export function deleteNewsletterSubscriber(id: string): boolean {
+  const res = getDb().prepare("DELETE FROM newsletter_subscribers WHERE id = ?").run(id);
+  return Number(res.changes || 0) > 0;
+}
+
+export function listNewsletterSubscribers(): NewsletterSubscriberRow[] {
+  return getDb()
+    .prepare(
+      `SELECT id, email, status, COALESCE(topics, 'all') as topics, COALESCE(subscriber_name, '') as subscriber_name,
+              consented_at, confirmed_at, updated_at
+       FROM newsletter_subscribers
+       ORDER BY COALESCE(updated_at, consented_at) DESC`
+    )
+    .all() as unknown as NewsletterSubscriberRow[];
+}
+
+export function getConfirmedSubscribersForTopic(targetTopic: "blog" | "updates" | "all"): NewsletterSubscriberRow[] {
+  const rows = listNewsletterSubscribers().filter((s) => s.status === "Confirmed");
+  if (targetTopic === "all") return rows;
+  return rows.filter((s) => s.topics === "all" || s.topics === targetTopic);
+}
+
+export function getNewsletterDeliveryByKey(eventKey: string): NewsletterDeliveryRow | null {
+  const row = getDb()
+    .prepare("SELECT * FROM newsletter_deliveries WHERE event_key = ?")
+    .get(eventKey) as NewsletterDeliveryRow | undefined;
+  return row || null;
+}
+
+export function recordNewsletterDelivery(entry: {
+  eventKey: string;
+  eventType: string;
+  title: string;
+  targetUrl: string;
+  recipientCount: number;
+  sentCount: number;
+  failedCount: number;
+  status: string;
+}) {
+  const now = new Date().toISOString();
+  getDb()
+    .prepare(
+      `INSERT INTO newsletter_deliveries (
+         id, event_key, event_type, title, target_url, recipient_count, sent_count, failed_count, status, created_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(event_key) DO UPDATE SET
+         title = excluded.title,
+         target_url = excluded.target_url,
+         recipient_count = excluded.recipient_count,
+         sent_count = excluded.sent_count,
+         failed_count = excluded.failed_count,
+         status = excluded.status,
+         created_at = excluded.created_at`
+    )
+    .run(
+      crypto.randomUUID(),
+      entry.eventKey,
+      entry.eventType,
+      entry.title,
+      entry.targetUrl,
+      entry.recipientCount,
+      entry.sentCount,
+      entry.failedCount,
+      entry.status,
+      now
+    );
+}
+
+export function listNewsletterDeliveries(limit = 40): NewsletterDeliveryRow[] {
+  return getDb()
+    .prepare("SELECT * FROM newsletter_deliveries ORDER BY created_at DESC LIMIT ?")
+    .all(limit) as unknown as NewsletterDeliveryRow[];
 }
 
 // --- Team Users & Client Portal ---

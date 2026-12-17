@@ -205,6 +205,331 @@ function buildCoolHtmlEmail(opts: {
 </html>`;
 }
 
+export interface RichBroadcastEmailPayload {
+  eyebrow: string;
+  badge?: string;
+  title: string;
+  subtitle?: string;
+  summary: string;
+  highlights?: string[];
+  metaTags?: string[];
+  imageUrl?: string;
+  imageAlt?: string;
+  ctaLabel: string;
+  ctaUrl: string;
+  secondaryLinks?: Array<{ label: string; url: string }>;
+}
+
+export function buildRichBroadcastHtmlEmail(opts: {
+  payload: RichBroadcastEmailPayload;
+  companyName: string;
+  officialEmail: string;
+  domain: string;
+  recipientName?: string;
+  unsubscribeUrl: string;
+  preferencesUrl?: string;
+}): { html: string; text: string } {
+  const { payload, companyName, officialEmail, domain, recipientName, unsubscribeUrl, preferencesUrl } = opts;
+  const cleanDomain = domain.replace(/\/$/, "");
+  const greeting = recipientName ? `Hi ${escapeHtml(recipientName)},` : "Hello,";
+
+  const imageHtml = payload.imageUrl
+    ? `<div style="margin:0 0 22px 0;border-radius:16px;overflow:hidden;border:1px solid #222c3f;background:#080b11;">
+        <img src="${escapeHtml(payload.imageUrl)}" alt="${escapeHtml(payload.imageAlt || payload.title)}" width="556" style="display:block;width:100%;max-height:290px;object-fit:cover;border:0;" />
+      </div>`
+    : "";
+
+  const metaTagsHtml =
+    payload.metaTags && payload.metaTags.length > 0
+      ? `<div style="margin:0 0 14px 0;">
+          ${payload.metaTags
+            .map(
+              (tag) =>
+                `<span style="display:inline-block;margin:0 6px 6px 0;padding:4px 10px;border-radius:999px;background:#131b2b;border:1px solid #263856;font-size:10.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#9fc1e3;text-transform:uppercase;letter-spacing:0.06em;">${escapeHtml(tag)}</span>`
+            )
+            .join("")}
+        </div>`
+      : "";
+
+  const highlightsHtml =
+    payload.highlights && payload.highlights.length > 0
+      ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:20px 0;background:linear-gradient(135deg,#0d1421,#0a0e16);border:1px solid #213047;border-radius:16px;overflow:hidden;">
+          <tr>
+            <td style="padding:14px 18px 8px 18px;font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;letter-spacing:0.12em;color:#89aacc;">
+              Key Highlights
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:2px 18px 16px 18px;font-size:13.5px;line-height:1.68;color:#d6deec;">
+              ${payload.highlights
+                .map(
+                  (h) =>
+                    `<div style="margin-bottom:7px;"><span style="color:#34d399;font-weight:700;margin-right:6px;">&#10003;</span>${escapeHtml(h)}</div>`
+                )
+                .join("")}
+            </td>
+          </tr>
+        </table>`
+      : "";
+
+  const secondaryLinksHtml =
+    payload.secondaryLinks && payload.secondaryLinks.length > 0
+      ? `<div style="margin-top:18px;padding-top:14px;border-top:1px solid #1b2333;font-size:12px;color:#94a3b8;">
+          Explore more:
+          ${payload.secondaryLinks
+            .map(
+              (l) =>
+                `<a href="${escapeHtml(l.url)}" style="color:#89aacc;text-decoration:none;margin-left:10px;">${escapeHtml(l.label)} &rarr;</a>`
+            )
+            .join("")}
+        </div>`
+      : "";
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>${escapeHtml(payload.title)}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#06080c;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#f5f7fb;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#06080c;padding:32px 14px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#0f131c;border:1px solid #222a3a;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.75);">
+          <tr>
+            <td style="height:4px;background:linear-gradient(90deg,#89aacc,#38bdf8,#34d399);"></td>
+          </tr>
+          <tr>
+            <td style="padding:26px 32px 20px 32px;border-bottom:1px solid #1a2130;background:linear-gradient(180deg,#131926,#0f131c);">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td>
+                    <div style="font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:0.15em;text-transform:uppercase;color:#89aacc;margin-bottom:6px;">
+                      // ${escapeHtml(payload.eyebrow)}
+                    </div>
+                    <div style="font-size:21px;font-weight:700;letter-spacing:-0.02em;color:#ffffff;">
+                      ${escapeHtml(companyName)}
+                    </div>
+                  </td>
+                  ${
+                    payload.badge
+                      ? `<td align="right" valign="middle">
+                          <span style="display:inline-block;padding:6px 13px;border-radius:999px;background:#102520;border:1px solid #1e5b45;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:#6ee7b7;font-weight:600;text-transform:uppercase;">
+                            ${escapeHtml(payload.badge)}
+                          </span>
+                        </td>`
+                      : ""
+                  }
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px 32px;">
+              ${imageHtml}
+              ${metaTagsHtml}
+              <h1 style="margin:0 0 10px 0;font-size:23px;line-height:1.3;color:#ffffff;font-weight:700;letter-spacing:-0.015em;">
+                ${escapeHtml(payload.title)}
+              </h1>
+              ${
+                payload.subtitle
+                  ? `<p style="margin:0 0 16px 0;font-size:14.5px;line-height:1.55;color:#a8c6e5;font-weight:500;">${escapeHtml(payload.subtitle)}</p>`
+                  : ""
+              }
+              <p style="margin:0 0 14px 0;font-size:14.5px;line-height:1.7;color:#dce1ec;">${greeting}</p>
+              <p style="margin:0 0 16px 0;font-size:15px;line-height:1.72;color:#dce1ec;">${escapeHtml(payload.summary)}</p>
+              ${highlightsHtml}
+              <div style="padding-top:10px;">
+                <a href="${escapeHtml(payload.ctaUrl)}" style="display:inline-block;padding:13px 28px;border-radius:999px;background:linear-gradient(90deg,#89aacc,#38bdf8);color:#06080c;font-size:14px;font-weight:700;text-decoration:none;letter-spacing:0.01em;">
+                  ${escapeHtml(payload.ctaLabel)} &rarr;
+                </a>
+              </div>
+              ${secondaryLinksHtml}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:22px 32px;background:#090c12;border-top:1px solid #1a2130;font-size:12px;line-height:1.7;color:#8a95aa;">
+              <strong style="color:#e2e8f0;">${escapeHtml(companyName)}</strong> &middot; Instant Engineering &amp; Website Updates<br/>
+              <a href="${escapeHtml(cleanDomain)}/" style="color:#89aacc;text-decoration:none;">${escapeHtml(cleanDomain)}/</a> &middot;
+              <a href="mailto:${escapeHtml(officialEmail)}" style="color:#89aacc;text-decoration:none;">${escapeHtml(officialEmail)}</a>
+              <div style="margin-top:8px;font-size:11.5px;color:#64748b;">
+                You received this email because you subscribed to notifications at Karvion Technologies.
+                ${
+                  preferencesUrl
+                    ? `<a href="${escapeHtml(preferencesUrl)}" style="color:#89aacc;text-decoration:underline;margin-left:6px;">Manage Preferences</a> &middot;`
+                    : ""
+                }
+                <a href="${escapeHtml(unsubscribeUrl)}" style="color:#89aacc;text-decoration:underline;margin-left:6px;">Unsubscribe</a>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+  const text = [
+    `${companyName} — ${payload.eyebrow}`,
+    payload.title,
+    payload.subtitle || "",
+    "",
+    payload.summary,
+    ...(payload.highlights && payload.highlights.length > 0
+      ? ["", "Key Highlights:", ...payload.highlights.map((h) => `- ${h}`)]
+      : []),
+    "",
+    `${payload.ctaLabel}: ${payload.ctaUrl}`,
+    "",
+    preferencesUrl ? `Manage preferences: ${preferencesUrl}` : "",
+    `Unsubscribe: ${unsubscribeUrl}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  return { html, text };
+}
+
+export async function sendRichEmailBatch(
+  templateKey: string,
+  subject: string,
+  recipients: Array<{
+    email: string;
+    name?: string;
+    unsubscribeUrl: string;
+    preferencesUrl?: string;
+  }>,
+  payload: RichBroadcastEmailPayload
+): Promise<{
+  recipientCount: number;
+  sentCount: number;
+  failedCount: number;
+  loggedOnly: boolean;
+  errors: string[];
+}> {
+  const db = getDb();
+  const cfg = getSiteConfig();
+  const host = (process.env.SMTP_HOST || "").trim();
+  const user = (process.env.SMTP_USER || "").trim();
+  const pass = (process.env.SMTP_PASS || "").trim();
+  const port = Number(process.env.SMTP_PORT || 587);
+  const secure = process.env.SMTP_SECURE === "true" || port === 465;
+  const from = (process.env.EMAIL_FROM || "").trim() || `${cfg.companyName} <${user || cfg.officialEmail}>`;
+  const replyTo = cfg.officialEmail;
+
+  if (recipients.length === 0) {
+    return { recipientCount: 0, sentCount: 0, failedCount: 0, loggedOnly: false, errors: [] };
+  }
+
+  if (!host || !user || !pass) {
+    const insertLog = db.prepare(
+      "INSERT INTO email_logs (id, template_key, recipient_email, subject, status, detail, created_at) VALUES (?, ?, ?, ?, 'LOGGED_NO_SMTP', ?, ?)"
+    );
+    const now = new Date().toISOString();
+    for (const r of recipients) {
+      insertLog.run(
+        crypto.randomUUID(),
+        templateKey,
+        r.email,
+        subject,
+        "SMTP_HOST/USER/PASS not configured; broadcast notification logged.",
+        now
+      );
+    }
+    return {
+      recipientCount: recipients.length,
+      sentCount: 0,
+      failedCount: 0,
+      loggedOnly: true,
+      errors: [],
+    };
+  }
+
+  const transporter = nodemailer.createTransport({
+    pool: true,
+    maxConnections: 3,
+    maxMessages: 50,
+    host,
+    port,
+    secure,
+    auth: { user, pass },
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
+  });
+
+  let sentCount = 0;
+  let failedCount = 0;
+  const errors: string[] = [];
+  const insertLog = db.prepare(
+    "INSERT INTO email_logs (id, template_key, recipient_email, subject, status, detail, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+  );
+
+  try {
+    for (const r of recipients) {
+      const { html, text } = buildRichBroadcastHtmlEmail({
+        payload,
+        companyName: cfg.companyName,
+        officialEmail: cfg.officialEmail,
+        domain: cfg.domain,
+        recipientName: r.name,
+        unsubscribeUrl: r.unsubscribeUrl,
+        preferencesUrl: r.preferencesUrl,
+      });
+
+      try {
+        const info = await transporter.sendMail({
+          from,
+          to: r.email,
+          replyTo,
+          subject,
+          text,
+          html,
+          headers: {
+            "List-Unsubscribe": `<${r.unsubscribeUrl}>`,
+            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+          },
+        });
+        sentCount += 1;
+        insertLog.run(
+          crypto.randomUUID(),
+          templateKey,
+          r.email,
+          subject,
+          "SENT",
+          info.messageId,
+          new Date().toISOString()
+        );
+      } catch (err) {
+        failedCount += 1;
+        const msg = err instanceof Error ? err.message : "SMTP send failed";
+        if (errors.length < 5) errors.push(`${r.email}: ${msg}`);
+        insertLog.run(
+          crypto.randomUUID(),
+          templateKey,
+          r.email,
+          subject,
+          "FAILED",
+          msg,
+          new Date().toISOString()
+        );
+      }
+    }
+  } finally {
+    transporter.close();
+  }
+
+  return {
+    recipientCount: recipients.length,
+    sentCount,
+    failedCount,
+    loggedOnly: false,
+    errors,
+  };
+}
+
 export function getSmtpStatus() {
   const host = (process.env.SMTP_HOST || "").trim();
   const port = Number(process.env.SMTP_PORT || 587);

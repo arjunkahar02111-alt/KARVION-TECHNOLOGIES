@@ -77,6 +77,9 @@ export async function getMongoDb(): Promise<Db | null> {
       mongoDb.collection("client_invoices").createIndex({ id: 1 }, { unique: true }),
       mongoDb.collection("portal_notifications").createIndex({ id: 1 }, { unique: true }),
       mongoDb.collection("project_messages").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("newsletter_subscribers").createIndex({ email: 1 }, { unique: true }),
+      mongoDb.collection("newsletter_subscribers").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("newsletter_deliveries").createIndex({ event_key: 1 }, { unique: true }),
     ]).catch(() => {
       globalThis.__karvionMongoIndexesReady = false;
     });
@@ -159,6 +162,8 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
           clientInvoices,
           portalNotifications,
           projectMessages,
+          newsletterSubscribers,
+          newsletterDeliveries,
         ] = await Promise.all([
           mongoDb.collection("customers").find({}).toArray(),
           mongoDb.collection("customer_notes").find({}).toArray(),
@@ -186,6 +191,8 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
           mongoDb.collection("client_invoices").find({}).toArray(),
           mongoDb.collection("portal_notifications").find({}).sort({ created_at: -1 }).limit(1000).toArray(),
           mongoDb.collection("project_messages").find({}).toArray(),
+          mongoDb.collection("newsletter_subscribers").find({}).toArray(),
+          mongoDb.collection("newsletter_deliveries").find({}).sort({ created_at: -1 }).limit(250).toArray(),
         ]);
 
         const db = getDb();
@@ -750,6 +757,63 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             );
           }
 
+          const upSub = db.prepare(
+            `INSERT INTO newsletter_subscribers (
+              id, email, status, topics, subscriber_name, confirm_token_hash, unsubscribe_token_hash, consented_at, confirmed_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(email) DO UPDATE SET
+              status = excluded.status,
+              topics = excluded.topics,
+              subscriber_name = excluded.subscriber_name,
+              confirm_token_hash = excluded.confirm_token_hash,
+              unsubscribe_token_hash = excluded.unsubscribe_token_hash,
+              consented_at = excluded.consented_at,
+              confirmed_at = excluded.confirmed_at,
+              updated_at = excluded.updated_at
+            WHERE COALESCE(excluded.updated_at, '') >= COALESCE(newsletter_subscribers.updated_at, '')`
+          );
+          for (const sub of newsletterSubscribers) {
+            upSub.run(
+              String(sub.id),
+              String(sub.email).toLowerCase(),
+              String(sub.status || "Pending"),
+              String(sub.topics || "all"),
+              String(sub.subscriber_name || ""),
+              sub.confirm_token_hash ? String(sub.confirm_token_hash) : null,
+              sub.unsubscribe_token_hash ? String(sub.unsubscribe_token_hash) : null,
+              String(sub.consented_at || new Date().toISOString()),
+              sub.confirmed_at ? String(sub.confirmed_at) : null,
+              String(sub.updated_at || sub.confirmed_at || sub.consented_at || "")
+            );
+          }
+
+          const upDeliv = db.prepare(
+            `INSERT INTO newsletter_deliveries (
+              id, event_key, event_type, title, target_url, recipient_count, sent_count, failed_count, status, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(event_key) DO UPDATE SET
+              recipient_count = excluded.recipient_count,
+              sent_count = excluded.sent_count,
+              failed_count = excluded.failed_count,
+              status = excluded.status,
+              created_at = excluded.created_at
+            WHERE excluded.created_at >= newsletter_deliveries.created_at`
+          );
+          for (const d of newsletterDeliveries) {
+            upDeliv.run(
+              String(d.id),
+              String(d.event_key),
+              String(d.event_type),
+              String(d.title),
+              String(d.target_url),
+              Number(d.recipient_count || 0),
+              Number(d.sent_count || 0),
+              Number(d.failed_count || 0),
+              String(d.status || "SENT"),
+              String(d.created_at || new Date().toISOString())
+            );
+          }
+
           const upPortalUser = db.prepare(
             `INSERT INTO users (
               id, email, password_hash, full_name, role, is_active, email_verified,
@@ -1173,6 +1237,42 @@ export async function syncSupportTicketToMongo(ticketId: string): Promise<void> 
     globalThis.__karvionMongoLastSyncAt = Date.now();
   } catch (err) {
     console.error("MongoDB support ticket sync warning:", err instanceof Error ? err.message : "unknown error");
+  }
+}
+
+export async function syncNewsletterToMongo(): Promise<void> {
+  if (!isMongoConfigured()) return;
+  if (globalThis.__karvionMongoRetryAfter && Date.now() < globalThis.__karvionMongoRetryAfter) return;
+  try {
+    const mongoDb = await getMongoDb();
+    if (!mongoDb) return;
+    const db = getDb();
+    const subs = db.prepare("SELECT * FROM newsletter_subscribers").all() as Array<Record<string, unknown>>;
+    const deliveries = db.prepare("SELECT * FROM newsletter_deliveries ORDER BY created_at DESC LIMIT 250").all() as Array<
+      Record<string, unknown>
+    >;
+    const logs = db.prepare("SELECT * FROM email_logs ORDER BY created_at DESC LIMIT 200").all() as Array<
+      Record<string, unknown>
+    >;
+    await Promise.all([
+      syncCollectionRows(mongoDb, "newsletter_subscribers", subs, "email"),
+      syncCollectionRows(mongoDb, "newsletter_deliveries", deliveries, "event_key"),
+      syncCollectionRows(mongoDb, "email_logs", logs, "id"),
+    ]);
+    globalThis.__karvionMongoLastSyncAt = Date.now();
+  } catch (err) {
+    console.error("MongoDB newsletter sync warning:", err instanceof Error ? err.message : "unknown error");
+  }
+}
+
+export async function deleteNewsletterSubscriberFromMongo(id: string): Promise<void> {
+  if (!isMongoConfigured() || !id) return;
+  try {
+    const mongoDb = await getMongoDb();
+    if (!mongoDb) return;
+    await mongoDb.collection("newsletter_subscribers").deleteOne({ id });
+  } catch (err) {
+    console.error("MongoDB subscriber delete sync warning:", err instanceof Error ? err.message : "unknown error");
   }
 }
 

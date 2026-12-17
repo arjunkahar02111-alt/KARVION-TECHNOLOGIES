@@ -727,6 +727,87 @@ async function main() {
     });
   }
 
+  // Verify Newsletter Subscribe -> Confirm -> Resubscribe Preservation -> Broadcast -> Cleanup
+  const unauthNewsletterRes = await fetch(`${BASE}/api/admin/newsletter/`);
+  assert.equal(unauthNewsletterRes.status, 401, "Expected unauthenticated /api/admin/newsletter/ GET to return 401");
+
+  const invalidConfirmRes = await fetch(`${BASE}/api/newsletter/confirm/?token=invalid-e2e-token`, {
+    redirect: "manual",
+  });
+  assert.ok(
+    [302, 307, 308].includes(invalidConfirmRes.status),
+    "Expected invalid newsletter confirmation token to redirect cleanly"
+  );
+
+  const e2eSubEmail = `e2e.subscriber.${Date.now()}@example.com`;
+  const subCreateRes = await fetch(`${BASE}/api/newsletter/subscribe/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      email: e2eSubEmail,
+      name: "E2E Engineer",
+      topics: "all",
+    }),
+  });
+  assert.equal(subCreateRes.status, 200, "Expected newsletter subscription to succeed");
+
+  const adminNewsletterListRes = await fetch(`${BASE}/api/admin/newsletter/`, {
+    headers: { Cookie: cookieHeader },
+  });
+  assert.equal(adminNewsletterListRes.status, 200, "Expected authenticated /api/admin/newsletter/ GET to return 200");
+  const adminNewsletterData = await adminNewsletterListRes.json();
+  const createdSub = (adminNewsletterData?.data?.subscribers || []).find(
+    (item) => String(item.email).toLowerCase() === e2eSubEmail
+  );
+  assert.ok(createdSub && createdSub.id, "Expected synthetic subscriber in admin directory");
+
+  const confirmSubRes = await fetch(`${BASE}/api/admin/newsletter/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({ action: "confirmSubscriber", id: createdSub.id }),
+  });
+  assert.equal(confirmSubRes.status, 200, "Expected admin subscriber confirmation to succeed");
+
+  const resubRes = await fetch(`${BASE}/api/newsletter/subscribe/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      email: e2eSubEmail,
+      name: "E2E Engineer",
+      topics: "all",
+    }),
+  });
+  assert.equal(resubRes.status, 200, "Expected repeat subscription check to succeed");
+  const resubJson = await resubRes.json();
+  assert.equal(resubJson?.data?.alreadyConfirmed, true, "Expected confirmed subscriber status to be preserved");
+
+  const broadcastBlogRes = await fetch(`${BASE}/api/admin/newsletter/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({
+      action: "broadcastBlog",
+      slug: "zero-trust-webhook-verification-and-idempotent-payment-pipelines",
+      force: true,
+    }),
+  });
+  assert.equal(broadcastBlogRes.status, 200, "Expected admin blog broadcast trigger to return 200");
+  const broadcastBlogJson = await broadcastBlogRes.json();
+
+  const deleteSubRes = await fetch(`${BASE}/api/admin/newsletter/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({ action: "deleteSubscriber", id: createdSub.id }),
+  });
+  assert.equal(deleteSubRes.status, 200, "Expected cleanup deletion of synthetic subscriber to succeed");
+
+  assert.ok(
+    broadcastBlogJson?.data?.dispatched === true &&
+      (broadcastBlogJson?.data?.recipientCount ?? 0) >= 1 &&
+      ((broadcastBlogJson?.data?.sentCount ?? 0) + (broadcastBlogJson?.data?.failedCount ?? 0) >= 1 ||
+        broadcastBlogJson?.data?.loggedOnly === true),
+    `Expected blog broadcast to process confirmed subscriber, got: ${JSON.stringify(broadcastBlogJson)}`
+  );
+
   await fetch(`${BASE}/api/admin/auth/logout/`, {
     method: "POST",
     headers: { Cookie: cookieHeader },

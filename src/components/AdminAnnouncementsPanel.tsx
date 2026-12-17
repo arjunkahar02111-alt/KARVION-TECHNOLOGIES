@@ -12,6 +12,7 @@ import {
   Edit3,
   Eye,
   Gift,
+  Mail,
   Megaphone,
   Pause,
   Play,
@@ -66,6 +67,7 @@ interface AnnouncementFormState {
   scrollSpeed: AnnouncementScrollSpeed;
   isActive: boolean;
   dismissible: boolean;
+  notifySubscribers: boolean;
 }
 
 const DEFAULT_FORM: AnnouncementFormState = {
@@ -87,6 +89,7 @@ const DEFAULT_FORM: AnnouncementFormState = {
   scrollSpeed: "normal",
   isActive: true,
   dismissible: false,
+  notifySubscribers: true,
 };
 
 const CTA_LABEL_PRESETS = ["Explore", "Discover More", "Get Started", "Contact Us", "Explore Offer"];
@@ -235,6 +238,7 @@ export function AdminAnnouncementsPanel({
       scrollSpeed: item.scrollSpeed,
       isActive: item.isActive,
       dismissible: item.dismissible,
+      notifySubscribers: false,
     });
     setSubView("campaigns");
     setErrorMsg("");
@@ -261,6 +265,7 @@ export function AdminAnnouncementsPanel({
       scrollSpeed: item.scrollSpeed,
       isActive: false,
       dismissible: item.dismissible,
+      notifySubscribers: false,
     });
     setSubView("campaigns");
     setErrorMsg("");
@@ -345,6 +350,7 @@ export function AdminAnnouncementsPanel({
       scrollSpeed: form.scrollSpeed,
       isActive: typeof publishImmediately === "boolean" ? publishImmediately : form.isActive,
       dismissible: form.dismissible,
+      notifySubscribers: form.notifySubscribers,
     };
 
     setSaving(true);
@@ -850,6 +856,16 @@ export function AdminAnnouncementsPanel({
                 <span>Active (visible within schedule)</span>
               </label>
 
+              <label className="inline-flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.notifySubscribers}
+                  onChange={(e) => setForm({ ...form, notifySubscribers: e.target.checked })}
+                  className="accent-[#00C8FF]"
+                />
+                <span>Email confirmed subscribers on publish</span>
+              </label>
+
               <span className="text-[11px] font-mono-tech text-[#00C8FF]">
                 Continuous moving ticker &amp; luminous border active · Visitor cross/dismiss disabled
               </span>
@@ -1019,6 +1035,31 @@ export function AdminAnnouncementsPanel({
                               <Play className="w-3.5 h-3.5" /> Enable
                             </>
                           )}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const res = await fetch("/api/admin/newsletter/", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({
+                                action: "broadcastAnnouncement",
+                                id: item.id,
+                                force: true,
+                              }),
+                            });
+                            const json = await res.json().catch(() => null);
+                            if (res.ok && json?.ok) {
+                              onNotify(`Dispatched update email to ${json.data?.sentCount ?? 0} subscribers.`);
+                            } else {
+                              onNotify(json?.error?.message || "Failed to email announcement.");
+                            }
+                          }}
+                          title="Send this update to confirmed email subscribers"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#89AACC]/15 border border-[#89AACC]/35 text-xs text-white hover:bg-[#89AACC]/25 cursor-pointer"
+                        >
+                          <Mail className="w-3.5 h-3.5 text-[#89AACC]" /> Email Alert
                         </button>
 
                         <button
