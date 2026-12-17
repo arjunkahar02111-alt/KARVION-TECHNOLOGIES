@@ -808,6 +808,137 @@ async function main() {
     `Expected blog broadcast to process confirmed subscriber, got: ${JSON.stringify(broadcastBlogJson)}`
   );
 
+  // Verify Karvion Smart Popup Studio: Auth Gate, Safe Media Upload, Campaign CRUD, Targeting, Analytics & Cleanup
+  const unauthPopups = await fetch(`${BASE}/api/admin/popups/`);
+  assert.equal(unauthPopups.status, 401, "Expected unauthenticated /api/admin/popups/ GET to return 401");
+  const unauthPopupMedia = await fetch(`${BASE}/api/admin/popup-media/`);
+  assert.equal(unauthPopupMedia.status, 401, "Expected unauthenticated /api/admin/popup-media/ GET to return 401");
+
+  // Reject unsafe script payload masked as PNG
+  const badForm = new FormData();
+  badForm.append("file", new Blob(["<script>alert(1)</script>"], { type: "image/png" }), "xss.png");
+  const badMediaRes = await fetch(`${BASE}/api/admin/popup-media/`, {
+    method: "POST",
+    headers: { Cookie: cookieHeader },
+    body: badForm,
+  });
+  assert.equal(badMediaRes.status, 400, "Expected magic-byte validation to reject fake PNG upload");
+
+  // Upload valid 1x1 PNG image
+  const png1x1 = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+    "base64"
+  );
+  const goodForm = new FormData();
+  goodForm.append("file", new Blob([png1x1], { type: "image/png" }), "e2e-popup.png");
+  const upMediaRes = await fetch(`${BASE}/api/admin/popup-media/`, {
+    method: "POST",
+    headers: { Cookie: cookieHeader },
+    body: goodForm,
+  });
+  assert.equal(upMediaRes.status, 200, "Expected valid PNG upload to succeed");
+  const upMediaJson = await upMediaRes.json();
+  const uploadedAsset = upMediaJson?.data?.asset;
+  assert.ok(uploadedAsset?.id && uploadedAsset?.url?.startsWith("/api/media/"), "Expected persistent /api/media/ URL");
+
+  const mediaServeRes = await fetch(`${BASE}${uploadedAsset.url}`);
+  assert.equal(mediaServeRes.status, 200, "Expected /api/media/[id]/ to serve uploaded PNG");
+  assert.equal(mediaServeRes.headers.get("content-type"), "image/png");
+  assert.equal(mediaServeRes.headers.get("x-content-type-options"), "nosniff");
+
+  // Reject unsafe javascript: CTA URL
+  const unsafePopupRes = await fetch(`${BASE}/api/admin/popups/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({
+      name: "Unsafe Popup",
+      heading: "Test",
+      primaryCtaUrl: "javascript:alert(1)",
+    }),
+  });
+  assert.equal(unsafePopupRes.status, 400, "Expected unsafe CTA URI to be rejected");
+
+  // Create Published popup campaign
+  const createPopupRes = await fetch(`${BASE}/api/admin/popups/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({
+      name: "E2E Launch Spotlight",
+      status: "Published",
+      layout: "two_column",
+      priority: 95,
+      heading: "E2E Studio Showcase",
+      subtitle: "Verified custom media",
+      description: "Production verification popup.",
+      primaryCtaLabel: "Explore Products",
+      primaryCtaUrl: "/products/",
+      media: {
+        desktopImageUrl: uploadedAsset.url,
+        imageAlt: "E2E uploaded graphic",
+        aspectRatio: "16:9",
+        imagePosition: "right",
+        imageFit: "cover",
+        overlayOpacity: 20,
+      },
+    }),
+  });
+  assert.equal(createPopupRes.status, 200, "Expected popup campaign creation to succeed");
+  const createdPopup = (await createPopupRes.json()).data;
+
+  const publicPopupsRes = await fetch(`${BASE}/api/popups/`, { cache: "no-store" });
+  assert.equal(publicPopupsRes.status, 200, "Expected public /api/popups/ to return 200");
+  const publicPopupsJson = await publicPopupsRes.json();
+  assert.ok(
+    (publicPopupsJson?.data || []).some((p) => p.id === createdPopup.id),
+    "Expected published popup to appear on /api/popups/"
+  );
+
+  // Track deduplicated impression and CTA click
+  const e2eSessionId = `e2e-popup-${Date.now()}`;
+  const evImpRes = await fetch(`${BASE}/api/popups/events/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      popupId: createdPopup.id,
+      eventType: "impression",
+      deviceCategory: "Desktop",
+      pagePath: "/",
+      sessionId: e2eSessionId,
+    }),
+  });
+  assert.equal(evImpRes.status, 200);
+  const evClickRes = await fetch(`${BASE}/api/popups/events/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      popupId: createdPopup.id,
+      eventType: "cta_primary",
+      deviceCategory: "Desktop",
+      pagePath: "/",
+      sessionId: e2eSessionId,
+    }),
+  });
+  assert.equal(evClickRes.status, 200);
+
+  const adminPopupsAfter = await (
+    await fetch(`${BASE}/api/admin/popups/`, { headers: { Cookie: cookieHeader } })
+  ).json();
+  const metric = (adminPopupsAfter?.data?.analytics?.byCampaign || []).find((m) => m.popupId === createdPopup.id);
+  assert.ok(metric && metric.impressions >= 1 && metric.primaryClicks >= 1, "Expected popup analytics to record impression and click");
+
+  // Cleanup E2E popup campaign & media
+  const delPopupRes = await fetch(`${BASE}/api/admin/popups/?id=${encodeURIComponent(createdPopup.id)}`, {
+    method: "DELETE",
+    headers: { Cookie: cookieHeader },
+  });
+  assert.equal(delPopupRes.status, 200, "Expected popup cleanup delete to succeed");
+
+  const delMediaRes = await fetch(`${BASE}/api/admin/popup-media/?id=${encodeURIComponent(uploadedAsset.id)}`, {
+    method: "DELETE",
+    headers: { Cookie: cookieHeader },
+  });
+  assert.equal(delMediaRes.status, 200, "Expected popup media cleanup delete to succeed");
+
   await fetch(`${BASE}/api/admin/auth/logout/`, {
     method: "POST",
     headers: { Cookie: cookieHeader },

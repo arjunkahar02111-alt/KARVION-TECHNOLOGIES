@@ -555,3 +555,160 @@ export interface AnnouncementAnalyticsSummary {
     conversions: number;
   }>;
 }
+
+export type PopupLayoutTemplate =
+  | "welcome"
+  | "image_promo"
+  | "full_width"
+  | "product_launch"
+  | "special_offer"
+  | "custom_media"
+  | "newsletter"
+  | "maintenance"
+  | "limited_campaign"
+  | "minimal_toast"
+  | "two_column";
+
+export type PopupAnimationPreset =
+  | "smooth_fade"
+  | "scale_in"
+  | "slide_up"
+  | "slide_side"
+  | "soft_blur"
+  | "3d_entrance"
+  | "minimal_zoom"
+  | "none";
+
+export type PopupStatus = "Draft" | "Published" | "Paused" | "Scheduled" | "Archived";
+
+export type PopupVisitorTarget = "all" | "first_time" | "returning";
+
+export type PopupDeviceTarget = "desktop" | "mobile" | "tablet";
+
+export type PopupTriggerType = "delay" | "scroll" | "interaction" | "immediate";
+
+export type PopupFrequencyMode = "once_session" | "once_days" | "always";
+
+export type PopupEventType = "impression" | "cta_primary" | "cta_secondary" | "close" | "conversion";
+
+export type PopupAspectRatio = "16:9" | "4:3" | "1:1" | "3:2" | "auto";
+
+export interface PopupStyleConfig {
+  bgColor: string;
+  surfaceColor: string;
+  textColor: string;
+  accentColor: string;
+  buttonColor: string;
+  buttonTextColor: string;
+  headingSize: "md" | "lg" | "xl";
+  headingWeight: "600" | "700" | "800";
+  textAlign: "left" | "center";
+  textPosition: "top" | "bottom" | "left" | "right" | "overlay";
+  borderRadiusPx: number;
+  paddingPx: number;
+  sectionGapPx: number;
+}
+
+export interface PopupMediaConfig {
+  desktopImageUrl: string;
+  mobileImageUrl: string;
+  imageAlt: string;
+  aspectRatio: PopupAspectRatio;
+  imagePosition: "top" | "left" | "right" | "background" | "center";
+  imageFit: "cover" | "contain";
+  overlayOpacity: number;
+}
+
+export interface PopupTargetingConfig {
+  visitorType: PopupVisitorTarget;
+  devices: PopupDeviceTarget[];
+  pagePatterns: string[];
+  excludePatterns: string[];
+  sectionSelector: string;
+  triggerType: PopupTriggerType;
+  delaySeconds: number;
+  scrollPercent: number;
+  frequencyMode: PopupFrequencyMode;
+  frequencyDays: number;
+}
+
+export interface PopupCampaign {
+  id: string;
+  name: string;
+  status: PopupStatus;
+  layout: PopupLayoutTemplate;
+  priority: number;
+  startAt: string | null;
+  expiresAt: string | null;
+  badgeText: string;
+  heading: string;
+  subtitle: string;
+  description: string;
+  additionalText: string;
+  footerText: string;
+  primaryCtaLabel: string;
+  primaryCtaUrl: string;
+  secondaryCtaLabel: string;
+  secondaryCtaUrl: string;
+  trackingId: string;
+  enableNewsletterCapture: boolean;
+  animation: PopupAnimationPreset;
+  animationDurationMs: number;
+  animationIntensity: "subtle" | "balanced" | "bold";
+  style: PopupStyleConfig;
+  media: PopupMediaConfig;
+  targeting: PopupTargetingConfig;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PopupMediaAsset {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  width: number;
+  height: number;
+  url: string;
+  createdAt: string;
+}
+
+export interface PopupCampaignMetrics {
+  popupId: string;
+  name: string;
+  status: PopupStatus;
+  layout: PopupLayoutTemplate;
+  priority: number;
+  impressions: number;
+  uniqueVisitors: number;
+  primaryClicks: number;
+  secondaryClicks: number;
+  totalClicks: number;
+  closes: number;
+  conversions: number;
+  ctrPct: number;
+  conversionRatePct: number;
+  byDevice: {
+    desktop: number;
+    mobile: number;
+    tablet: number;
+  };
+}
+
+export interface PopupAnalyticsSummary {
+  totalCampaigns: number;
+  activeCampaigns: number;
+  totalImpressions: number;
+  uniqueVisitors: number;
+  totalClicks: number;
+  totalConversions: number;
+  overallCtrPct: number;
+  byCampaign: PopupCampaignMetrics[];
+  dailyTrend: Array<{
+    date: string;
+    impressions: number;
+    clicks: number;
+    conversions: number;
+  }>;
+}
+

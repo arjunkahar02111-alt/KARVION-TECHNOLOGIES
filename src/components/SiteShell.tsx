@@ -22,6 +22,7 @@ import {
 import { CursorAura } from "@/components/CursorAura";
 import { AmbientBackdrop } from "@/components/AmbientBackdrop";
 import { PillNav } from "@/components/PillNav";
+import { SmartPopupRuntime } from "@/components/SmartPopupRuntime";
 import { SystemHealthBadge } from "@/components/SystemHealthBadge";
 import type { SiteConfig } from "@/lib/types";
 
@@ -617,6 +618,9 @@ export function SiteShell({
             router.push(href);
           }}
         />
+
+        {/* Karvion Smart Popup Studio Runtime */}
+        {!isAdminOrPortal ? <SmartPopupRuntime /> : null}
       </div>
     </MotionConfig>
   );

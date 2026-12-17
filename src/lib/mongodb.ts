@@ -80,6 +80,9 @@ export async function getMongoDb(): Promise<Db | null> {
       mongoDb.collection("newsletter_subscribers").createIndex({ email: 1 }, { unique: true }),
       mongoDb.collection("newsletter_subscribers").createIndex({ id: 1 }, { unique: true }),
       mongoDb.collection("newsletter_deliveries").createIndex({ event_key: 1 }, { unique: true }),
+      mongoDb.collection("popup_campaigns").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("popup_media").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("popup_events").createIndex({ dedupe_key: 1 }, { unique: true }),
     ]).catch(() => {
       globalThis.__karvionMongoIndexesReady = false;
     });
@@ -164,6 +167,9 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
           projectMessages,
           newsletterSubscribers,
           newsletterDeliveries,
+          popupCampaigns,
+          popupMedia,
+          popupEvents,
         ] = await Promise.all([
           mongoDb.collection("customers").find({}).toArray(),
           mongoDb.collection("customer_notes").find({}).toArray(),
@@ -193,6 +199,9 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
           mongoDb.collection("project_messages").find({}).toArray(),
           mongoDb.collection("newsletter_subscribers").find({}).toArray(),
           mongoDb.collection("newsletter_deliveries").find({}).sort({ created_at: -1 }).limit(250).toArray(),
+          mongoDb.collection("popup_campaigns").find({}).toArray(),
+          mongoDb.collection("popup_media").find({}).sort({ created_at: -1 }).limit(80).toArray(),
+          mongoDb.collection("popup_events").find({}).sort({ created_at: -1 }).limit(5000).toArray(),
         ]);
 
         const db = getDb();
@@ -1025,6 +1034,87 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             );
           }
 
+          const upPopup = db.prepare(
+            `INSERT INTO popup_campaigns (id, name, status, priority, start_at, expires_at, data_json, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET
+               name = excluded.name,
+               status = excluded.status,
+               priority = excluded.priority,
+               start_at = excluded.start_at,
+               expires_at = excluded.expires_at,
+               data_json = excluded.data_json,
+               updated_at = excluded.updated_at
+             WHERE excluded.updated_at >= popup_campaigns.updated_at`
+          );
+          for (const pc of popupCampaigns) {
+            upPopup.run(
+              String(pc.id),
+              String(pc.name),
+              String(pc.status || "Draft"),
+              Number(pc.priority ?? 50),
+              pc.start_at ? String(pc.start_at) : null,
+              pc.expires_at ? String(pc.expires_at) : null,
+              String(pc.data_json),
+              String(pc.created_at || new Date().toISOString()),
+              String(pc.updated_at || new Date().toISOString())
+            );
+          }
+          if (!isInitial) {
+            const mongoPopupIds = new Set(popupCampaigns.map((pc) => String(pc.id)));
+            const localPopupRows = db.prepare("SELECT id FROM popup_campaigns").all() as Array<{ id: string }>;
+            for (const row of localPopupRows) {
+              if (!mongoPopupIds.has(row.id)) {
+                db.prepare("DELETE FROM popup_campaigns WHERE id = ?").run(row.id);
+                db.prepare("DELETE FROM popup_events WHERE popup_id = ?").run(row.id);
+              }
+            }
+          }
+
+          const upPMedia = db.prepare(
+            `INSERT OR IGNORE INTO popup_media (id, file_name, mime_type, size_bytes, width, height, sha256, data_base64, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          );
+          for (const pmAsset of popupMedia) {
+            upPMedia.run(
+              String(pmAsset.id),
+              String(pmAsset.file_name),
+              String(pmAsset.mime_type),
+              Number(pmAsset.size_bytes || 0),
+              Number(pmAsset.width || 0),
+              Number(pmAsset.height || 0),
+              String(pmAsset.sha256 || ""),
+              String(pmAsset.data_base64 || ""),
+              String(pmAsset.created_at || new Date().toISOString())
+            );
+          }
+          if (!isInitial) {
+            const mongoMediaIds = new Set(popupMedia.map((m) => String(m.id)));
+            const localMediaRows = db.prepare("SELECT id FROM popup_media").all() as Array<{ id: string }>;
+            for (const row of localMediaRows) {
+              if (!mongoMediaIds.has(row.id)) {
+                db.prepare("DELETE FROM popup_media WHERE id = ?").run(row.id);
+              }
+            }
+          }
+
+          const upPEvent = db.prepare(
+            `INSERT OR IGNORE INTO popup_events (id, popup_id, event_type, visitor_hash, device_category, page_path, dedupe_key, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+          );
+          for (const pev of popupEvents) {
+            upPEvent.run(
+              String(pev.id),
+              String(pev.popup_id),
+              String(pev.event_type),
+              String(pev.visitor_hash),
+              String(pev.device_category || "Desktop"),
+              String(pev.page_path || "/"),
+              String(pev.dedupe_key),
+              String(pev.created_at)
+            );
+          }
+
           db.exec("COMMIT;");
         } catch (err) {
           db.exec("ROLLBACK;");
@@ -1344,5 +1434,69 @@ export async function deleteEnquiriesFromMongo(enquiryIds: string[]): Promise<vo
     ]);
   } catch (err) {
     console.error("MongoDB delete sync warning:", err instanceof Error ? err.message : "unknown error");
+  }
+}
+
+export async function syncPopupsToMongo(includeEvents = true): Promise<void> {
+  if (!isMongoConfigured()) return;
+  if (globalThis.__karvionMongoRetryAfter && Date.now() < globalThis.__karvionMongoRetryAfter) return;
+  try {
+    const mongoDb = await getMongoDb();
+    if (!mongoDb) return;
+    const db = getDb();
+    const campaigns = db.prepare("SELECT * FROM popup_campaigns").all() as Array<Record<string, unknown>>;
+    const tasks: Promise<unknown>[] = [syncCollectionRows(mongoDb, "popup_campaigns", campaigns, "id")];
+    if (includeEvents) {
+      const events = db
+        .prepare("SELECT * FROM popup_events ORDER BY created_at DESC LIMIT 5000")
+        .all() as Array<Record<string, unknown>>;
+      tasks.push(syncCollectionRows(mongoDb, "popup_events", events, "dedupe_key"));
+    }
+    await Promise.all(tasks);
+    globalThis.__karvionMongoLastSyncAt = Date.now();
+  } catch (err) {
+    console.error("MongoDB popup sync warning:", err instanceof Error ? err.message : "unknown error");
+  }
+}
+
+export async function syncPopupMediaToMongo(): Promise<void> {
+  if (!isMongoConfigured()) return;
+  if (globalThis.__karvionMongoRetryAfter && Date.now() < globalThis.__karvionMongoRetryAfter) return;
+  try {
+    const mongoDb = await getMongoDb();
+    if (!mongoDb) return;
+    const db = getDb();
+    const media = db
+      .prepare("SELECT * FROM popup_media ORDER BY created_at DESC LIMIT 80")
+      .all() as Array<Record<string, unknown>>;
+    await syncCollectionRows(mongoDb, "popup_media", media, "id");
+    globalThis.__karvionMongoLastSyncAt = Date.now();
+  } catch (err) {
+    console.error("MongoDB popup media sync warning:", err instanceof Error ? err.message : "unknown error");
+  }
+}
+
+export async function deletePopupFromMongo(id: string): Promise<void> {
+  if (!isMongoConfigured() || !id) return;
+  try {
+    const mongoDb = await getMongoDb();
+    if (!mongoDb) return;
+    await Promise.all([
+      mongoDb.collection("popup_campaigns").deleteOne({ id }),
+      mongoDb.collection("popup_events").deleteMany({ popup_id: id }),
+    ]);
+  } catch (err) {
+    console.error("MongoDB popup delete warning:", err instanceof Error ? err.message : "unknown error");
+  }
+}
+
+export async function deletePopupMediaFromMongo(id: string): Promise<void> {
+  if (!isMongoConfigured() || !id) return;
+  try {
+    const mongoDb = await getMongoDb();
+    if (!mongoDb) return;
+    await mongoDb.collection("popup_media").deleteOne({ id });
+  } catch (err) {
+    console.error("MongoDB popup media delete warning:", err instanceof Error ? err.message : "unknown error");
   }
 }

@@ -33,6 +33,11 @@ import type {
   EnquiryStatus,
   FaqItem,
   KeywordEntry,
+  PopupAnalyticsSummary,
+  PopupCampaign,
+  PopupCampaignMetrics,
+  PopupEventType,
+  PopupMediaAsset,
   ProductItem,
   ProjectItem,
   ServiceItem,
@@ -579,6 +584,45 @@ function initSchema(db: DatabaseSync) {
     );
     CREATE INDEX IF NOT EXISTS idx_ann_events_ann_type ON announcement_events(announcement_id, event_type, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_ann_events_created ON announcement_events(created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS popup_campaigns (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'Draft',
+      priority INTEGER NOT NULL DEFAULT 50,
+      start_at TEXT,
+      expires_at TEXT,
+      data_json TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_popup_status_priority ON popup_campaigns(status, priority DESC, updated_at DESC);
+
+    CREATE TABLE IF NOT EXISTS popup_media (
+      id TEXT PRIMARY KEY,
+      file_name TEXT NOT NULL,
+      mime_type TEXT NOT NULL,
+      size_bytes INTEGER NOT NULL,
+      width INTEGER NOT NULL DEFAULT 0,
+      height INTEGER NOT NULL DEFAULT 0,
+      sha256 TEXT NOT NULL,
+      data_base64 TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_popup_media_created ON popup_media(created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS popup_events (
+      id TEXT PRIMARY KEY,
+      popup_id TEXT NOT NULL,
+      event_type TEXT NOT NULL,
+      visitor_hash TEXT NOT NULL,
+      device_category TEXT NOT NULL DEFAULT 'Desktop',
+      page_path TEXT NOT NULL DEFAULT '/',
+      dedupe_key TEXT UNIQUE NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_popup_events_popup_type ON popup_events(popup_id, event_type, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_popup_events_created ON popup_events(created_at DESC);
   `);
 }
 
@@ -792,6 +836,45 @@ function syncCatalogDefaults(db: DatabaseSync) {
     );
     CREATE INDEX IF NOT EXISTS idx_ann_events_ann_type ON announcement_events(announcement_id, event_type, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_ann_events_created ON announcement_events(created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS popup_campaigns (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'Draft',
+      priority INTEGER NOT NULL DEFAULT 50,
+      start_at TEXT,
+      expires_at TEXT,
+      data_json TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_popup_status_priority ON popup_campaigns(status, priority DESC, updated_at DESC);
+
+    CREATE TABLE IF NOT EXISTS popup_media (
+      id TEXT PRIMARY KEY,
+      file_name TEXT NOT NULL,
+      mime_type TEXT NOT NULL,
+      size_bytes INTEGER NOT NULL,
+      width INTEGER NOT NULL DEFAULT 0,
+      height INTEGER NOT NULL DEFAULT 0,
+      sha256 TEXT NOT NULL,
+      data_base64 TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_popup_media_created ON popup_media(created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS popup_events (
+      id TEXT PRIMARY KEY,
+      popup_id TEXT NOT NULL,
+      event_type TEXT NOT NULL,
+      visitor_hash TEXT NOT NULL,
+      device_category TEXT NOT NULL DEFAULT 'Desktop',
+      page_path TEXT NOT NULL DEFAULT '/',
+      dedupe_key TEXT UNIQUE NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_popup_events_popup_type ON popup_events(popup_id, event_type, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_popup_events_created ON popup_events(created_at DESC);
   `);
 
   const annCols = new Set(
@@ -2610,4 +2693,330 @@ export function globalSearch(query: string) {
   }
 
   return results.slice(0, 20);
+}
+
+// --- Karvion Smart Popup Studio ---
+export function getAllPopupCampaigns(): PopupCampaign[] {
+  const rows = getDb()
+    .prepare("SELECT data_json FROM popup_campaigns ORDER BY priority DESC, updated_at DESC")
+    .all() as Array<{ data_json: string }>;
+  const out: PopupCampaign[] = [];
+  for (const r of rows) {
+    try {
+      out.push(JSON.parse(r.data_json) as PopupCampaign);
+    } catch {
+      // ignore corrupted row
+    }
+  }
+  return out;
+}
+
+export function getActivePopupCampaigns(nowMs = Date.now()): PopupCampaign[] {
+  return getAllPopupCampaigns().filter((p) => {
+    if (p.status !== "Published" && p.status !== "Scheduled") return false;
+    if (p.startAt) {
+      const s = Date.parse(p.startAt);
+      if (!Number.isNaN(s) && nowMs < s) return false;
+    }
+    if (p.expiresAt) {
+      const e = Date.parse(p.expiresAt);
+      if (!Number.isNaN(e) && nowMs > e) return false;
+    }
+    return true;
+  });
+}
+
+export function getPopupCampaignById(id: string): PopupCampaign | null {
+  const row = getDb().prepare("SELECT data_json FROM popup_campaigns WHERE id = ?").get(id) as
+    | { data_json: string }
+    | undefined;
+  if (!row) return null;
+  try {
+    return JSON.parse(row.data_json) as PopupCampaign;
+  } catch {
+    return null;
+  }
+}
+
+export function savePopupCampaign(campaign: PopupCampaign): PopupCampaign {
+  const now = new Date().toISOString();
+  const id = campaign.id?.trim() || crypto.randomUUID();
+  const normalized: PopupCampaign = {
+    ...campaign,
+    id,
+    createdAt: campaign.createdAt || now,
+    updatedAt: now,
+  };
+  getDb()
+    .prepare(
+      `INSERT INTO popup_campaigns (id, name, status, priority, start_at, expires_at, data_json, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET
+         name = excluded.name,
+         status = excluded.status,
+         priority = excluded.priority,
+         start_at = excluded.start_at,
+         expires_at = excluded.expires_at,
+         data_json = excluded.data_json,
+         updated_at = excluded.updated_at`
+    )
+    .run(
+      normalized.id,
+      normalized.name,
+      normalized.status,
+      normalized.priority,
+      normalized.startAt,
+      normalized.expiresAt,
+      JSON.stringify(normalized),
+      normalized.createdAt,
+      normalized.updatedAt
+    );
+  return normalized;
+}
+
+export function deletePopupCampaign(id: string): boolean {
+  const db = getDb();
+  const res = db.prepare("DELETE FROM popup_campaigns WHERE id = ?").run(id);
+  db.prepare("DELETE FROM popup_events WHERE popup_id = ?").run(id);
+  return Number(res.changes || 0) > 0;
+}
+
+export function savePopupMedia(input: {
+  fileName: string;
+  mimeType: string;
+  width: number;
+  height: number;
+  dataBase64: string;
+  sizeBytes: number;
+  sha256: string;
+}): PopupMediaAsset {
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+  getDb()
+    .prepare(
+      `INSERT INTO popup_media (id, file_name, mime_type, size_bytes, width, height, sha256, data_base64, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(id, input.fileName, input.mimeType, input.sizeBytes, input.width, input.height, input.sha256, input.dataBase64, now);
+  return {
+    id,
+    fileName: input.fileName,
+    mimeType: input.mimeType,
+    sizeBytes: input.sizeBytes,
+    width: input.width,
+    height: input.height,
+    url: `/api/media/${id}/`,
+    createdAt: now,
+  };
+}
+
+export function listPopupMedia(limit = 60): PopupMediaAsset[] {
+  const rows = getDb()
+    .prepare("SELECT id, file_name, mime_type, size_bytes, width, height, created_at FROM popup_media ORDER BY created_at DESC LIMIT ?")
+    .all(limit) as Array<{
+    id: string;
+    file_name: string;
+    mime_type: string;
+    size_bytes: number;
+    width: number;
+    height: number;
+    created_at: string;
+  }>;
+  return rows.map((r) => ({
+    id: r.id,
+    fileName: r.file_name,
+    mimeType: r.mime_type,
+    sizeBytes: r.size_bytes,
+    width: r.width,
+    height: r.height,
+    url: `/api/media/${r.id}/`,
+    createdAt: r.created_at,
+  }));
+}
+
+export function getPopupMediaBinaryById(id: string): {
+  id: string;
+  mimeType: string;
+  fileName: string;
+  sha256: string;
+  buffer: Buffer;
+} | null {
+  const row = getDb()
+    .prepare("SELECT id, mime_type, file_name, sha256, data_base64 FROM popup_media WHERE id = ?")
+    .get(id) as
+    | { id: string; mime_type: string; file_name: string; sha256: string; data_base64: string }
+    | undefined;
+  if (!row) return null;
+  return {
+    id: row.id,
+    mimeType: row.mime_type,
+    fileName: row.file_name,
+    sha256: row.sha256,
+    buffer: Buffer.from(row.data_base64, "base64"),
+  };
+}
+
+export function deletePopupMediaById(id: string): boolean {
+  const res = getDb().prepare("DELETE FROM popup_media WHERE id = ?").run(id);
+  return Number(res.changes || 0) > 0;
+}
+
+export function recordPopupEvent(entry: {
+  popupId: string;
+  eventType: PopupEventType;
+  visitorHash: string;
+  deviceCategory: "Desktop" | "Mobile" | "Tablet";
+  pagePath: string;
+  dedupeKey: string;
+}) {
+  const res = getDb()
+    .prepare(
+      `INSERT OR IGNORE INTO popup_events (id, popup_id, event_type, visitor_hash, device_category, page_path, dedupe_key, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      crypto.randomUUID(),
+      entry.popupId,
+      entry.eventType,
+      entry.visitorHash,
+      entry.deviceCategory,
+      entry.pagePath.slice(0, 200),
+      entry.dedupeKey,
+      new Date().toISOString()
+    );
+  return Number(res.changes || 0) > 0;
+}
+
+export function getPopupAnalyticsSummary(rangeDays: number | null = 30): PopupAnalyticsSummary {
+  const db = getDb();
+  const campaigns = getAllPopupCampaigns();
+  const cutoffIso = rangeDays ? new Date(Date.now() - rangeDays * 24 * 60 * 60 * 1000).toISOString() : null;
+  const rows = (cutoffIso
+    ? db
+        .prepare("SELECT popup_id, event_type, visitor_hash, device_category, created_at FROM popup_events WHERE created_at >= ?")
+        .all(cutoffIso)
+    : db.prepare("SELECT popup_id, event_type, visitor_hash, device_category, created_at FROM popup_events").all()) as Array<{
+    popup_id: string;
+    event_type: PopupEventType;
+    visitor_hash: string;
+    device_category: string;
+    created_at: string;
+  }>;
+
+  const pct = (part: number, whole: number) => (whole > 0 ? Number(((part / whole) * 100).toFixed(2)) : 0);
+
+  const uniqueOverall = new Set<string>();
+  let totalImpressions = 0;
+  let totalClicks = 0;
+  let totalConversions = 0;
+  const dailyMap = new Map<string, { impressions: number; clicks: number; conversions: number }>();
+
+  const perPopup = new Map<
+    string,
+    {
+      impressions: number;
+      visitors: Set<string>;
+      primaryClicks: number;
+      secondaryClicks: number;
+      closes: number;
+      conversions: number;
+      desktop: number;
+      mobile: number;
+      tablet: number;
+    }
+  >();
+
+  for (const row of rows) {
+    let bucket = perPopup.get(row.popup_id);
+    if (!bucket) {
+      bucket = {
+        impressions: 0,
+        visitors: new Set(),
+        primaryClicks: 0,
+        secondaryClicks: 0,
+        closes: 0,
+        conversions: 0,
+        desktop: 0,
+        mobile: 0,
+        tablet: 0,
+      };
+      perPopup.set(row.popup_id, bucket);
+    }
+
+    const day = row.created_at.slice(0, 10);
+    let dRow = dailyMap.get(day);
+    if (!dRow) {
+      dRow = { impressions: 0, clicks: 0, conversions: 0 };
+      dailyMap.set(day, dRow);
+    }
+
+    if (row.event_type === "impression") {
+      totalImpressions += 1;
+      bucket.impressions += 1;
+      bucket.visitors.add(row.visitor_hash);
+      uniqueOverall.add(row.visitor_hash);
+      dRow.impressions += 1;
+      if (row.device_category === "Mobile") bucket.mobile += 1;
+      else if (row.device_category === "Tablet") bucket.tablet += 1;
+      else bucket.desktop += 1;
+    } else if (row.event_type === "cta_primary") {
+      totalClicks += 1;
+      bucket.primaryClicks += 1;
+      dRow.clicks += 1;
+    } else if (row.event_type === "cta_secondary") {
+      totalClicks += 1;
+      bucket.secondaryClicks += 1;
+      dRow.clicks += 1;
+    } else if (row.event_type === "close") {
+      bucket.closes += 1;
+    } else if (row.event_type === "conversion") {
+      totalConversions += 1;
+      bucket.conversions += 1;
+      dRow.conversions += 1;
+    }
+  }
+
+  const byCampaign: PopupCampaignMetrics[] = campaigns.map((c) => {
+    const b = perPopup.get(c.id);
+    const impressions = b?.impressions || 0;
+    const clicks = (b?.primaryClicks || 0) + (b?.secondaryClicks || 0);
+    const conversions = b?.conversions || 0;
+    return {
+      popupId: c.id,
+      name: c.name,
+      status: c.status,
+      layout: c.layout,
+      priority: c.priority,
+      impressions,
+      uniqueVisitors: b?.visitors.size || 0,
+      primaryClicks: b?.primaryClicks || 0,
+      secondaryClicks: b?.secondaryClicks || 0,
+      totalClicks: clicks,
+      closes: b?.closes || 0,
+      conversions,
+      ctrPct: pct(clicks, impressions),
+      conversionRatePct: pct(conversions, impressions),
+      byDevice: {
+        desktop: b?.desktop || 0,
+        mobile: b?.mobile || 0,
+        tablet: b?.tablet || 0,
+      },
+    };
+  });
+
+  const activeCampaigns = campaigns.filter((c) => c.status === "Published" || c.status === "Scheduled").length;
+
+  return {
+    totalCampaigns: campaigns.length,
+    activeCampaigns,
+    totalImpressions,
+    uniqueVisitors: uniqueOverall.size,
+    totalClicks,
+    totalConversions,
+    overallCtrPct: pct(totalClicks, totalImpressions),
+    byCampaign,
+    dailyTrend: Array.from(dailyMap.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([date, val]) => ({ date, ...val })),
+  };
 }
