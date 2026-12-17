@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     );
   }
 
-  await ensureMongoHydrated();
+  await ensureMongoHydrated({ forceRefresh: true });
   const { confirmToken, unsubscribeToken, alreadyConfirmed, topics } = subscribeNewsletter(parsed.data.email, {
     name: parsed.data.name,
     topics: parsed.data.topics,

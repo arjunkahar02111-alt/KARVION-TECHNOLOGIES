@@ -124,7 +124,7 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
   const ageMs = Date.now() - lastSyncAt;
   const shouldRefresh =
     isInitial ||
-    (Boolean(options?.forceRefresh) && ageMs > 2500) ||
+    Boolean(options?.forceRefresh) ||
     (Boolean(process.env.VERCEL) && ageMs > 4000);
 
   if (!shouldRefresh) return;
@@ -198,6 +198,7 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
         const db = getDb();
         db.exec("BEGIN;");
         try {
+          const delCustById = db.prepare("DELETE FROM customers WHERE id = ? AND email != ?");
           const upCust = db.prepare(
             `INSERT INTO customers (
               id, email, full_name, phone, company_name, country, client_type,
@@ -220,9 +221,12 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             WHERE excluded.updated_at >= customers.updated_at`
           );
           for (const c of customers) {
+            const custId = String(c.id);
+            const custEmail = String(c.email).toLowerCase();
+            delCustById.run(custId, custEmail);
             upCust.run(
-              String(c.id),
-              String(c.email).toLowerCase(),
+              custId,
+              custEmail,
               String(c.full_name || ""),
               c.phone ? String(c.phone) : null,
               c.company_name ? String(c.company_name) : null,
@@ -757,6 +761,7 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             );
           }
 
+          const delSubById = db.prepare("DELETE FROM newsletter_subscribers WHERE id = ? AND email != ?");
           const upSub = db.prepare(
             `INSERT INTO newsletter_subscribers (
               id, email, status, topics, subscriber_name, confirm_token_hash, unsubscribe_token_hash, consented_at, confirmed_at, updated_at
@@ -773,9 +778,12 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             WHERE COALESCE(excluded.updated_at, '') >= COALESCE(newsletter_subscribers.updated_at, '')`
           );
           for (const sub of newsletterSubscribers) {
+            const subId = String(sub.id);
+            const subEmail = String(sub.email).toLowerCase();
+            delSubById.run(subId, subEmail);
             upSub.run(
-              String(sub.id),
-              String(sub.email).toLowerCase(),
+              subId,
+              subEmail,
               String(sub.status || "Pending"),
               String(sub.topics || "all"),
               String(sub.subscriber_name || ""),
@@ -787,6 +795,7 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             );
           }
 
+          const delDelivById = db.prepare("DELETE FROM newsletter_deliveries WHERE id = ? AND event_key != ?");
           const upDeliv = db.prepare(
             `INSERT INTO newsletter_deliveries (
               id, event_key, event_type, title, target_url, recipient_count, sent_count, failed_count, status, created_at
@@ -800,9 +809,12 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             WHERE excluded.created_at >= newsletter_deliveries.created_at`
           );
           for (const d of newsletterDeliveries) {
+            const delivId = String(d.id);
+            const delivKey = String(d.event_key);
+            delDelivById.run(delivId, delivKey);
             upDeliv.run(
-              String(d.id),
-              String(d.event_key),
+              delivId,
+              delivKey,
               String(d.event_type),
               String(d.title),
               String(d.target_url),
@@ -814,6 +826,7 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             );
           }
 
+          const delUserById = db.prepare("DELETE FROM users WHERE id = ? AND email != ?");
           const upPortalUser = db.prepare(
             `INSERT INTO users (
               id, email, password_hash, full_name, role, is_active, email_verified,
@@ -830,9 +843,12 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             WHERE excluded.updated_at >= users.updated_at`
           );
           for (const pu of portalUsers) {
+            const puId = String(pu.id);
+            const puEmail = String(pu.email).toLowerCase();
+            delUserById.run(puId, puEmail);
             upPortalUser.run(
-              String(pu.id),
-              String(pu.email).toLowerCase(),
+              puId,
+              puEmail,
               String(pu.password_hash),
               String(pu.full_name),
               Number(pu.is_active ?? 1),
@@ -847,24 +863,29 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             );
           }
 
+          const delPTokenByHash = db.prepare("DELETE FROM portal_tokens WHERE token_hash = ? AND id != ?");
           const upPToken = db.prepare(
             `INSERT INTO portal_tokens (id, user_id, email, token_type, token_hash, expires_at, used_at, created_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)
              ON CONFLICT(id) DO UPDATE SET used_at = excluded.used_at`
           );
           for (const pt of portalTokens) {
+            const ptId = String(pt.id);
+            const ptHash = String(pt.token_hash);
+            delPTokenByHash.run(ptHash, ptId);
             upPToken.run(
-              String(pt.id),
+              ptId,
               String(pt.user_id),
               String(pt.email),
               String(pt.token_type),
-              String(pt.token_hash),
+              ptHash,
               String(pt.expires_at),
               pt.used_at ? String(pt.used_at) : null,
               String(pt.created_at)
             );
           }
 
+          const delEngByCode = db.prepare("DELETE FROM client_engagements WHERE project_code = ? AND id != ?");
           const upEng = db.prepare(
             `INSERT INTO client_engagements (
               id, client_email, project_code, title, division, status, progress_pct, deadline_at, enquiry_id, data_json, updated_at
@@ -883,10 +904,13 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             WHERE excluded.updated_at >= client_engagements.updated_at`
           );
           for (const ce of clientEngagements) {
+            const ceId = String(ce.id);
+            const ceCode = String(ce.project_code);
+            delEngByCode.run(ceCode, ceId);
             upEng.run(
-              String(ce.id),
+              ceId,
               String(ce.client_email).toLowerCase(),
-              String(ce.project_code),
+              ceCode,
               String(ce.title),
               String(ce.division),
               String(ce.status),
@@ -930,6 +954,7 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             );
           }
 
+          const delInvByNum = db.prepare("DELETE FROM client_invoices WHERE invoice_number = ? AND id != ?");
           const upCInv = db.prepare(
             `INSERT INTO client_invoices (
               id, client_email, project_code, invoice_number, title, description, amount_display, currency,
@@ -944,11 +969,14 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             WHERE excluded.updated_at >= client_invoices.updated_at`
           );
           for (const ci of clientInvoices) {
+            const ciId = String(ci.id);
+            const ciNum = String(ci.invoice_number);
+            delInvByNum.run(ciNum, ciId);
             upCInv.run(
-              String(ci.id),
+              ciId,
               String(ci.client_email).toLowerCase(),
               String(ci.project_code || ""),
-              String(ci.invoice_number),
+              ciNum,
               String(ci.title),
               String(ci.description || ""),
               String(ci.amount_display),
