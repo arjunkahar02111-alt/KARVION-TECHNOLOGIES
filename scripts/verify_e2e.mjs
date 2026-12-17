@@ -962,6 +962,53 @@ async function main() {
   });
   assert.equal(aiAnalyzeRes.status, 200, "Expected AI performance analysis to succeed");
 
+  // Verify Site-Wide Grounded AI APIs (Public Chat, Project Architect, Tool Advisor, Blog Companion & Admin AI Ops)
+  const unauthAiOps = await fetch(`${BASE}/api/admin/ai-ops/`);
+  assert.equal(unauthAiOps.status, 401, "Expected unauthenticated /api/admin/ai-ops/ GET to return 401");
+
+  const aiChatRes = await fetch(`${BASE}/api/ai/chat/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question: "Does Karvion provide authorized penetration testing?", pagePath: "/services/penetration-testing/" }),
+  });
+  assert.equal(aiChatRes.status, 200, "Expected /api/ai/chat/ to return 200");
+  const aiChatJson = await aiChatRes.json();
+  assert.ok(aiChatJson?.data?.answer && Array.isArray(aiChatJson?.data?.links), "Expected grounded answer + links");
+
+  const aiArchRes = await fetch(`${BASE}/api/ai/architect/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ idea: "Multi-tenant SaaS with Telegram bot webhooks and Ubuntu VPS deployment" }),
+  });
+  assert.equal(aiArchRes.status, 200, "Expected /api/ai/architect/ to return 200");
+  const aiArchJson = await aiArchRes.json();
+  assert.ok(aiArchJson?.data?.recommendedStack && Array.isArray(aiArchJson?.data?.securityChecklist), "Expected architecture plan");
+
+  const aiToolRes = await fetch(`${BASE}/api/ai/analyze/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ kind: "security_headers", target: "example.com", reportJson: '{"grade":"B","missing":["HSTS"]}' }),
+  });
+  assert.equal(aiToolRes.status, 200, "Expected /api/ai/analyze/ to return 200");
+
+  const aiArticleRes = await fetch(`${BASE}/api/ai/article/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ slug: "production-llm-gateways-prompt-injection-defense-and-token-budgeting" }),
+  });
+  assert.equal(aiArticleRes.status, 200, "Expected /api/ai/article/ to return 200");
+  const aiArticleJson = await aiArticleRes.json();
+  assert.ok(Array.isArray(aiArticleJson?.data?.tldr) && aiArticleJson.data.tldr.length >= 1, "Expected article TL;DR bullets");
+
+  const adminAiOpsGet = await fetch(`${BASE}/api/admin/ai-ops/`, { headers: { Cookie: cookieHeader } });
+  assert.equal(adminAiOpsGet.status, 200, "Expected authenticated /api/admin/ai-ops/ GET to return 200");
+  const adminAiReply = await fetch(`${BASE}/api/admin/ai-ops/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({ action: "draftEnquiryReply", senderName: "Test", subject: "SaaS MVP", details: "Need Next.js API" }),
+  });
+  assert.equal(adminAiReply.status, 200, "Expected admin AI enquiry reply draft to succeed");
+
   await fetch(`${BASE}/api/admin/auth/logout/`, {
     method: "POST",
     headers: { Cookie: cookieHeader },

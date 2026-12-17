@@ -84,6 +84,7 @@ export async function getMongoDb(): Promise<Db | null> {
       mongoDb.collection("popup_media").createIndex({ id: 1 }, { unique: true }),
       mongoDb.collection("popup_events").createIndex({ dedupe_key: 1 }, { unique: true }),
       mongoDb.collection("site_secrets").createIndex({ secret_key: 1 }, { unique: true }),
+      mongoDb.collection("ai_usage_logs").createIndex({ id: 1 }, { unique: true }),
     ]).catch(() => {
       globalThis.__karvionMongoIndexesReady = false;
     });
@@ -172,6 +173,7 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
           popupMedia,
           popupEvents,
           siteSecrets,
+          aiUsageLogs,
         ] = await Promise.all([
           mongoDb.collection("customers").find({}).toArray(),
           mongoDb.collection("customer_notes").find({}).toArray(),
@@ -205,6 +207,7 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
           mongoDb.collection("popup_media").find({}).sort({ created_at: -1 }).limit(80).toArray(),
           mongoDb.collection("popup_events").find({}).sort({ created_at: -1 }).limit(5000).toArray(),
           mongoDb.collection("site_secrets").find({}).toArray(),
+          mongoDb.collection("ai_usage_logs").find({}).sort({ created_at: -1 }).limit(1000).toArray(),
         ]);
 
         const db = getDb();
@@ -1134,6 +1137,21 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             );
           }
 
+          const upAiLog = db.prepare(
+            `INSERT OR IGNORE INTO ai_usage_logs (id, feature, provider, status, tokens_total, created_at)
+             VALUES (?, ?, ?, ?, ?, ?)`
+          );
+          for (const a of aiUsageLogs) {
+            upAiLog.run(
+              String(a.id),
+              String(a.feature),
+              String(a.provider),
+              String(a.status),
+              Number(a.tokens_total || 0),
+              String(a.created_at)
+            );
+          }
+
           db.exec("COMMIT;");
         } catch (err) {
           db.exec("ROLLBACK;");
@@ -1540,5 +1558,19 @@ export async function deleteSiteSecretFromMongo(secretKey: string): Promise<void
     await mongoDb.collection("site_secrets").deleteOne({ secret_key: secretKey });
   } catch (err) {
     console.error("MongoDB site_secret delete warning:", err instanceof Error ? err.message : "unknown error");
+  }
+}
+
+export async function syncAiUsageToMongo(): Promise<void> {
+  if (!isMongoConfigured()) return;
+  try {
+    const mongoDb = await getMongoDb();
+    if (!mongoDb) return;
+    const rows = getDb()
+      .prepare("SELECT * FROM ai_usage_logs ORDER BY created_at DESC LIMIT 500")
+      .all() as Array<Record<string, unknown>>;
+    await syncCollectionRows(mongoDb, "ai_usage_logs", rows, "id");
+  } catch (err) {
+    console.error("MongoDB ai_usage_logs sync warning:", err instanceof Error ? err.message : "unknown error");
   }
 }

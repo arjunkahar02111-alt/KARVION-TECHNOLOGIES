@@ -629,6 +629,16 @@ function initSchema(db: DatabaseSync) {
       encrypted_value TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS ai_usage_logs (
+      id TEXT PRIMARY KEY,
+      feature TEXT NOT NULL,
+      provider TEXT NOT NULL,
+      status TEXT NOT NULL,
+      tokens_total INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_ai_usage_created ON ai_usage_logs(created_at DESC);
   `);
 }
 
@@ -887,6 +897,16 @@ function syncCatalogDefaults(db: DatabaseSync) {
       encrypted_value TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS ai_usage_logs (
+      id TEXT PRIMARY KEY,
+      feature TEXT NOT NULL,
+      provider TEXT NOT NULL,
+      status TEXT NOT NULL,
+      tokens_total INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_ai_usage_created ON ai_usage_logs(created_at DESC);
   `);
 
   const annCols = new Set(
@@ -3055,4 +3075,39 @@ export function getEncryptedSiteSecretRow(secretKey: string): string | null {
 export function deleteSiteSecretRow(secretKey: string): boolean {
   const res = getDb().prepare("DELETE FROM site_secrets WHERE secret_key = ?").run(secretKey);
   return Number(res.changes || 0) > 0;
+}
+
+export function recordAiUsageLog(
+  feature: string,
+  provider: string,
+  status: string,
+  tokensTotal = 0
+) {
+  getDb()
+    .prepare(
+      `INSERT INTO ai_usage_logs (id, feature, provider, status, tokens_total, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    )
+    .run(crypto.randomUUID(), feature, provider, status, Math.max(0, Math.round(tokensTotal)), new Date().toISOString());
+}
+
+export function getAiUsageSummary() {
+  const db = getDb();
+  const cutoff24h = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const total24h = (
+    db.prepare("SELECT COUNT(*) as c FROM ai_usage_logs WHERE created_at >= ?").get(cutoff24h) as { c: number }
+  ).c;
+  const gemini24h = (
+    db.prepare("SELECT COUNT(*) as c FROM ai_usage_logs WHERE created_at >= ? AND provider = 'gemini' AND status = 'SUCCESS'").get(cutoff24h) as { c: number }
+  ).c;
+  const tokens24h = (
+    db.prepare("SELECT COALESCE(SUM(tokens_total), 0) as t FROM ai_usage_logs WHERE created_at >= ?").get(cutoff24h) as { t: number }
+  ).t;
+  const byFeature = db
+    .prepare(
+      "SELECT feature, COUNT(*) as calls, COALESCE(SUM(tokens_total), 0) as tokens FROM ai_usage_logs WHERE created_at >= ? GROUP BY feature ORDER BY calls DESC"
+    )
+    .all(cutoff24h) as Array<{ feature: string; calls: number; tokens: number }>;
+
+  return { total24h, gemini24h, tokens24h, byFeature };
 }

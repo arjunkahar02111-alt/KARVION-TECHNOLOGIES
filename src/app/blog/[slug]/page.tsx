@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Calendar, Clock, User } from "lucide-react";
+import { BlogArticleAiCompanion } from "@/components/BlogArticleAiCompanion";
 import { NewsletterBox } from "@/components/NewsletterBox";
 import { PageHeader } from "@/components/PageHeader";
 import { FOUNDER_PROFILE } from "@/data/company";
@@ -126,6 +127,8 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
               ) : null}
             </figure>
           ) : null}
+
+          <BlogArticleAiCompanion slug={post.slug} title={post.title} />
 
           <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-7">
             {post.sections.map((sec, idx) => (

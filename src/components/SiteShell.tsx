@@ -22,6 +22,7 @@ import {
 import { CursorAura } from "@/components/CursorAura";
 import { AmbientBackdrop } from "@/components/AmbientBackdrop";
 import { PillNav } from "@/components/PillNav";
+import { GlobalAiCopilot } from "@/components/GlobalAiCopilot";
 import { SmartPopupRuntime } from "@/components/SmartPopupRuntime";
 import { SystemHealthBadge } from "@/components/SystemHealthBadge";
 import type { SiteConfig } from "@/lib/types";
@@ -619,8 +620,13 @@ export function SiteShell({
           }}
         />
 
-        {/* Karvion Smart Popup Studio Runtime */}
-        {!isAdminOrPortal ? <SmartPopupRuntime /> : null}
+        {/* Karvion Smart Popup Studio Runtime & Global AI Concierge */}
+        {!isAdminOrPortal ? (
+          <>
+            <SmartPopupRuntime />
+            <GlobalAiCopilot />
+          </>
+        ) : null}
       </div>
     </MotionConfig>
   );
@@ -639,14 +645,35 @@ function CommandPaletteModal({
 }) {
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
+  const [aiAnswer, setAiAnswer] = useState<{ text: string; links: Array<{ label: string; href: string }> } | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!open) return;
     setQuery("");
     setHits([]);
+    setAiAnswer(null);
     setTimeout(() => inputRef.current?.focus(), 40);
   }, [open]);
+
+  const askInlineAi = async () => {
+    if (query.trim().length < 2 || aiBusy) return;
+    setAiBusy(true);
+    try {
+      const res = await fetch("/api/ai/chat/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: query.trim(), pagePath: "/" }),
+      });
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.ok && json.data?.answer) {
+        setAiAnswer({ text: json.data.answer, links: json.data.links || [] });
+      }
+    } finally {
+      setAiBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (!open || query.trim().length < 2) {
@@ -725,7 +752,47 @@ function CommandPaletteModal({
               </button>
             </div>
 
-            <div className="max-h-80 overflow-y-auto p-2 space-y-1">
+            <div className="max-h-96 overflow-y-auto p-2 space-y-1.5">
+              {query.trim().length >= 3 ? (
+                <div className="px-2 pt-1 pb-1.5">
+                  {aiAnswer ? (
+                    <div className="rounded-2xl bg-[#0B1424]/90 border border-[#00C8FF]/35 p-3.5 text-xs space-y-2">
+                      <div className="font-mono-tech text-[10px] uppercase text-[#00C8FF] flex items-center gap-1.5">
+                        <Sparkles className="w-3 h-3" /> Karvion AI Answer
+                      </div>
+                      <p className="text-neutral-200 leading-relaxed">{aiAnswer.text}</p>
+                      {aiAnswer.links.length > 0 ? (
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {aiAnswer.links.map((l) => (
+                            <button
+                              key={l.href + l.label}
+                              type="button"
+                              onClick={() => onNavigate(l.href)}
+                              className="px-2.5 py-1 rounded-full bg-[#087CFF]/20 border border-[#00C8FF]/35 text-[10px] text-[#00C8FF] hover:text-white cursor-pointer"
+                            >
+                              {l.label} &rarr;
+                            </button>
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={aiBusy}
+                      onClick={() => void askInlineAi()}
+                      className="w-full flex items-center justify-between px-4 py-2.5 rounded-2xl bg-[#087CFF]/15 border border-[#00C8FF]/30 hover:border-[#00C8FF] text-xs text-white cursor-pointer"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <Sparkles className="w-3.5 h-3.5 text-[#00C8FF]" />
+                        {aiBusy ? "Asking Karvion AI..." : `Ask Karvion AI: "${query.trim()}"`}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#00C8FF]" />
+                    </button>
+                  )}
+                </div>
+              ) : null}
+
               {items.length === 0 ? (
                 <div className="py-8 text-center text-xs font-mono-tech text-neutral-400">
                   No matching pages found. Try &ldquo;cybersecurity&rdquo;, &ldquo;vps&rdquo;, or &ldquo;ai&rdquo;.

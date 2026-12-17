@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { AlertTriangle, CheckCircle2, Globe, Lock, ShieldCheck, XCircle } from "lucide-react";
+import { ToolAiAdvisorBox } from "@/components/ToolAiAdvisorBox";
 
 interface HeaderCheckResult {
   header: string;
@@ -247,6 +248,20 @@ export function SecurityHeaderChecker({ compact = false }: { compact?: boolean }
               </div>
             ))}
           </div>
+
+          <ToolAiAdvisorBox
+            kind="security_headers"
+            target={report.hostname}
+            reportData={{
+              grade: report.grade,
+              score: report.score,
+              tlsProtocol: report.tls.protocol,
+              warnings: report.warnings,
+              missingOrWeakHeaders: report.headers
+                .filter((h) => h.status !== "pass")
+                .map((h) => ({ header: h.header, status: h.status, recommendation: h.recommendation })),
+            }}
+          />
         </div>
       ) : null}
     </div>

@@ -29,6 +29,7 @@ import {
   Send,
   Settings,
   Shield,
+  Sparkles,
   Trash2,
   UserCheck,
   Users,
@@ -227,10 +228,15 @@ export function AdminDashboardClient() {
     screenshots: "",
   });
   const [newPost, setNewPost] = useState({ slug: "", title: "", subtitle: "", category: "Cybersecurity", excerpt: "", body: "", notifySubscribers: true });
+  const [aiDrafting, setAiDrafting] = useState(false);
+  const [aiOpsStats, setAiOpsStats] = useState<{
+    gemini: { configured: boolean; source: string; model: string };
+    usage: { total24h: number; gemini24h: number; tokens24h: number; byFeature: Array<{ feature: string; calls: number; tokens: number }> };
+  } | null>(null);
 
   const loadAll = useCallback(async (role?: string) => {
     const canManageUsers = role === "SUPER_ADMIN" || role === "ADMIN";
-    const [ovRes, enqRes, tktRes, cmsRes, usrRes, smtpRes, mailRes, annRes] = await Promise.all([
+    const [ovRes, enqRes, tktRes, cmsRes, usrRes, smtpRes, mailRes, annRes, aiRes] = await Promise.all([
       fetch("/api/admin/overview/", { cache: "no-store" }),
       fetch("/api/admin/enquiries/?archived=all&pageSize=100", { cache: "no-store" }),
       fetch("/api/admin/tickets/?refresh=1", { cache: "no-store" }),
@@ -239,6 +245,7 @@ export function AdminDashboardClient() {
       fetch("/api/admin/email-test/", { cache: "no-store" }),
       fetch("/api/admin/crm-mail/?sync=0", { cache: "no-store" }),
       fetch("/api/admin/announcements/", { cache: "no-store" }),
+      fetch("/api/admin/ai-ops/", { cache: "no-store" }),
     ]);
     if (ovRes.ok) setOverview((await ovRes.json()).data);
     if (enqRes.ok) setEnquiries((await enqRes.json()).data);
@@ -248,6 +255,7 @@ export function AdminDashboardClient() {
     if (smtpRes.ok) setSmtpStatus((await smtpRes.json()).data);
     if (mailRes.ok) setCrmMail((await mailRes.json()).data);
     if (annRes.ok) setAnnouncements((await annRes.json()).data || []);
+    if (aiRes.ok) setAiOpsStats((await aiRes.json()).data);
     setCrmRefreshToken((n) => n + 1);
 
     // Trigger non-blocking initial IMAP sync so live mail & overview unread counts update immediately
@@ -649,6 +657,39 @@ export function AdminDashboardClient() {
                 </div>
               </div>
             </div>
+
+            {aiOpsStats ? (
+              <div className="liquid-glass rounded-3xl p-6 border border-[#00C8FF]/20 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <div className="text-xs font-mono-tech uppercase tracking-wider text-[#00C8FF] flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    Site-Wide Gemini AI Gateway (24h Telemetry)
+                  </div>
+                  <div className="text-xs text-neutral-300 mt-1">
+                    Engine Status:{" "}
+                    <strong className={aiOpsStats.gemini.configured ? "text-emerald-300" : "text-[#89AACC]"}>
+                      {aiOpsStats.gemini.configured
+                        ? `${aiOpsStats.gemini.model} Live (${aiOpsStats.gemini.source})`
+                        : "Karvion Fallback Active (Add key in Smart Popup Studio)"}
+                    </strong>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-4 text-xs font-mono-tech">
+                  <div>
+                    <span className="text-neutral-400">24h Requests: </span>
+                    <strong className="text-white">{aiOpsStats.usage.total24h}</strong>
+                  </div>
+                  <div>
+                    <span className="text-neutral-400">Gemini Calls: </span>
+                    <strong className="text-[#00C8FF]">{aiOpsStats.usage.gemini24h}</strong>
+                  </div>
+                  <div>
+                    <span className="text-neutral-400">Tokens: </span>
+                    <strong className="text-emerald-300">{aiOpsStats.usage.tokens24h}</strong>
+                  </div>
+                </div>
+              </div>
+            ) : null}
 
             {/* Lead Conversion Funnel & Connected Ecosystem Summary */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -1297,8 +1338,45 @@ export function AdminDashboardClient() {
                           {/* Inline Reply to Client via Email */}
                           {replyComposer?.key === compKey ? (
                             <div className="p-4 rounded-2xl bg-black/45 border border-[#89AACC]/30 space-y-2.5">
-                              <div className="text-xs font-mono-tech text-[#89AACC]">
-                                Sending HTML Email to {replyComposer.toEmail} (Reply-To: admin@karviontechnologies.in)
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="text-xs font-mono-tech text-[#89AACC]">
+                                  Sending HTML Email to {replyComposer.toEmail} (Reply-To: admin@karviontechnologies.in)
+                                </div>
+                                <button
+                                  type="button"
+                                  disabled={aiDrafting}
+                                  onClick={async () => {
+                                    setAiDrafting(true);
+                                    try {
+                                      const res = await fetch("/api/admin/ai-ops/", {
+                                        method: "POST",
+                                        headers: { "Content-Type": "application/json" },
+                                        body: JSON.stringify({
+                                          action: "draftEnquiryReply",
+                                          senderName: String(enq.full_name || ""),
+                                          subject: String(enq.project_title || enq.required_service || replyComposer.subject),
+                                          details: String(enq.project_description || ""),
+                                        }),
+                                      });
+                                      const d = await res.json().catch(() => null);
+                                      if (res.ok && d?.ok && d.data?.message) {
+                                        setReplyComposer({
+                                          ...replyComposer,
+                                          subject: d.data.subject || replyComposer.subject,
+                                          message: d.data.message,
+                                        });
+                                        setStatusMsg("AI drafted engineering reply—review and send when ready.");
+                                        setTimeout(() => setStatusMsg(""), 3500);
+                                      }
+                                    } finally {
+                                      setAiDrafting(false);
+                                    }
+                                  }}
+                                  className="px-3 py-1 rounded-full bg-[#087CFF]/20 border border-[#00C8FF]/40 text-[11px] text-[#00C8FF] hover:text-white inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                                >
+                                  <Sparkles className="w-3 h-3" />
+                                  {aiDrafting ? "Drafting..." : "Draft Reply With AI"}
+                                </button>
                               </div>
                               <input
                                 type="text"
@@ -1885,9 +1963,47 @@ export function AdminDashboardClient() {
               }}
               className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3"
             >
-              <h2 className="text-base font-semibold flex items-center gap-2">
-                <Plus className="w-4 h-4 text-[#89AACC]" /> Publish New Blog Article
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-base font-semibold flex items-center gap-2">
+                  <Plus className="w-4 h-4 text-[#89AACC]" /> Publish New Blog Article
+                </h2>
+                <button
+                  type="button"
+                  disabled={aiDrafting}
+                  onClick={async () => {
+                    setAiDrafting(true);
+                    try {
+                      const res = await fetch("/api/admin/ai-ops/", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          action: "draftBlogMeta",
+                          subject: newPost.title.trim() || newPost.excerpt.trim() || `${newPost.category} Engineering Guide`,
+                          category: newPost.category,
+                        }),
+                      });
+                      const d = await res.json().catch(() => null);
+                      if (res.ok && d?.ok && d.data) {
+                        setNewPost((prev) => ({
+                          ...prev,
+                          title: d.data.title || prev.title,
+                          slug: d.data.slug || prev.slug,
+                          excerpt: d.data.excerpt || prev.excerpt,
+                          body: d.data.body || prev.body,
+                        }));
+                        setStatusMsg("AI drafted SEO title, slug, summary & outline.");
+                        setTimeout(() => setStatusMsg(""), 3500);
+                      }
+                    } finally {
+                      setAiDrafting(false);
+                    }
+                  }}
+                  className="px-3 py-1.5 rounded-full bg-[#087CFF]/20 border border-[#00C8FF]/40 text-xs text-[#00C8FF] hover:text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  {aiDrafting ? "Drafting..." : "AI Draft Title, SEO & Outline"}
+                </button>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <input
                   type="text"

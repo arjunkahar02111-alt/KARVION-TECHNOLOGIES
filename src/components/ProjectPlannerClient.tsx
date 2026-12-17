@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, Download, Send } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Check, Download, Loader2, Send, Sparkles } from "lucide-react";
 
 const FEATURE_OPTIONS = [
   "Role-Based Admin Dashboard",
@@ -31,6 +32,53 @@ export function ProjectPlannerClient() {
   const [features, setFeatures] = useState<string[]>(["Role-Based Admin Dashboard", "REST / JSON API & Webhooks"]);
   const [submittedRef, setSubmittedRef] = useState("");
   const [err, setErr] = useState("");
+  const [aiIdea, setAiIdea] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiArchNote, setAiArchNote] = useState<{
+    summary: string;
+    checklist: string[];
+    services: Array<{ label: string; href: string }>;
+  } | null>(null);
+
+  const generateWithAi = async () => {
+    if (aiIdea.trim().length < 10 || aiLoading) return;
+    setAiLoading(true);
+    setErr("");
+    try {
+      const res = await fetch("/api/ai/architect/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idea: aiIdea.trim() }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.ok) {
+        setErr(json?.error?.message || "AI architect unavailable.");
+        return;
+      }
+      const d = json.data;
+      setForm((prev) => ({
+        ...prev,
+        techPreferences: d.recommendedStack || prev.techPreferences,
+        budget: d.suggestedBudget || prev.budget,
+        deadline: d.suggestedTimeline || prev.deadline,
+        integrations: d.integrations || prev.integrations,
+        notes: `${aiIdea.trim()}\n\n[AI Architecture Plan]\n${d.summary || ""}`,
+      }));
+      if (Array.isArray(d.features) && d.features.length > 0) {
+        const matched = FEATURE_OPTIONS.filter((opt) =>
+          d.features.some((f: string) => opt.toLowerCase().includes(f.toLowerCase().split(" ")[0]))
+        );
+        if (matched.length > 0) setFeatures(matched);
+      }
+      setAiArchNote({
+        summary: d.summary || "",
+        checklist: Array.isArray(d.securityChecklist) ? d.securityChecklist : [],
+        services: Array.isArray(d.recommendedServices) ? d.recommendedServices : [],
+      });
+    } finally {
+      setAiLoading(false);
+    }
+  };
 
   const toggleFeature = (f: string) =>
     setFeatures((prev) => (prev.includes(f) ? prev.filter((x) => x !== f) : [...prev, f]));
@@ -96,7 +144,72 @@ ${form.notes || "None specified."}
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <div className="space-y-8">
+      {/* AI Solution Architect Auto-Builder */}
+      <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-[#00C8FF]/25 bg-gradient-to-br from-[#0B1424]/85 to-[#080D16] space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#00C8FF] flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5" />
+              AI Solution Architect
+            </div>
+            <h2 className="text-lg sm:text-xl font-display italic text-white mt-0.5">
+              Describe what you want to build—AI drafts the architecture &amp; pre-fills your project brief
+            </h2>
+          </div>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <textarea
+            rows={2}
+            value={aiIdea}
+            onChange={(e) => setAiIdea(e.target.value)}
+            placeholder="Example: Multi-tenant SaaS portal with Telegram bot alerts, Stripe billing webhooks, and hardened Ubuntu VPS deployment..."
+            className="flex-1 bg-black/40 border border-white/15 focus:border-[#00C8FF] rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-white placeholder-neutral-500"
+          />
+          <button
+            type="button"
+            disabled={aiLoading || aiIdea.trim().length < 10}
+            onClick={() => void generateWithAi()}
+            className="px-5 py-3 rounded-2xl bg-gradient-to-r from-[#087CFF] to-[#00C8FF] text-[#080D16] font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45 shrink-0"
+          >
+            {aiLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+            Generate AI Brief
+          </button>
+        </div>
+
+        {aiArchNote ? (
+          <div className="rounded-2xl bg-black/45 border border-white/10 p-4 space-y-3 text-xs">
+            <p className="text-neutral-200 leading-relaxed">{aiArchNote.summary}</p>
+            {aiArchNote.checklist.length > 0 ? (
+              <div>
+                <div className="font-mono-tech text-[#00C8FF] text-[10px] uppercase mb-1">
+                  Recommended Security &amp; Architecture Controls
+                </div>
+                <ul className="list-disc pl-4 space-y-1 text-neutral-300">
+                  {aiArchNote.checklist.map((item, idx) => (
+                    <li key={idx}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {aiArchNote.services.length > 0 ? (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {aiArchNote.services.map((s) => (
+                  <Link
+                    key={s.href + s.label}
+                    href={s.href}
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#087CFF]/20 border border-[#00C8FF]/35 text-[11px] text-[#00C8FF] hover:text-white"
+                  >
+                    {s.label} <ArrowRight className="w-3 h-3" />
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
       <div className="lg:col-span-7 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -189,6 +302,7 @@ ${form.notes || "None specified."}
           )}
         </form>
       </div>
+    </div>
     </div>
   );
 }

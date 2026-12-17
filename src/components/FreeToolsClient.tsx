@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertTriangle, Key, Shield, Wrench } from "lucide-react";
 
 import { SecurityHeaderChecker } from "@/components/SecurityHeaderChecker";
+import { ToolAiAdvisorBox } from "@/components/ToolAiAdvisorBox";
 
 type ToolId =
   | "security-headers"
@@ -502,7 +503,14 @@ export function FreeToolsClient() {
               </button>
             </div>
             {dnsErr ? <p className="text-xs text-red-400">{dnsErr}</p> : null}
-            {dnsData ? <pre className="p-4 rounded-xl bg-black/50 border border-white/10 text-xs font-mono-tech text-[#89AACC] overflow-x-auto">{JSON.stringify(dnsData, null, 2)}</pre> : null}
+            {dnsData ? (
+              <>
+                <pre className="p-4 rounded-xl bg-black/50 border border-white/10 text-xs font-mono-tech text-[#89AACC] overflow-x-auto">
+                  {JSON.stringify(dnsData, null, 2)}
+                </pre>
+                <ToolAiAdvisorBox kind="dns" target={dnsDomain} reportData={dnsData} />
+              </>
+            ) : null}
           </div>
         )}
       </div>

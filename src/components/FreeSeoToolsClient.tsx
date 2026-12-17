@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, Info } from "lucide-react";
+import { ToolAiAdvisorBox } from "@/components/ToolAiAdvisorBox";
 
 type SeoTab = "meta" | "robots" | "sitemap" | "schema" | "html-audit";
 
@@ -197,6 +198,16 @@ export function FreeSeoToolsClient() {
                 </div>
               ))}
             </div>
+            <ToolAiAdvisorBox
+              kind="seo_html"
+              target="HTML Structural SEO Audit"
+              reportData={{
+                passedCount,
+                totalChecks: checks.length,
+                failingChecks: checks.filter((c) => !c.ok).map((c) => c.label),
+                htmlPreview: htmlIn.slice(0, 1200),
+              }}
+            />
           </div>
         )}
       </div>
