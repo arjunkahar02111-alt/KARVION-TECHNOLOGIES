@@ -58,9 +58,25 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
     mainEntityOfPage: canonicalUrl(`/blog/${post.slug}/`),
   };
 
+  const faqSchema =
+    post.faqs && post.faqs.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: post.faqs.map((f) => ({
+            "@type": "Question",
+            name: f.q,
+            acceptedAnswer: { "@type": "Answer", text: f.a },
+          })),
+        }
+      : null;
+
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
+      {faqSchema ? (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      ) : null}
       <PageHeader
         eyebrow={`// ${post.category.toUpperCase()} · ${post.contentType.toUpperCase()}`}
         title={post.title}
@@ -158,12 +174,20 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
           <div className="liquid-glass-strong rounded-3xl p-6 border border-white/20 space-y-3">
             <h3 className="text-lg font-display italic text-white">Need engineering help?</h3>
             <p className="text-xs text-neutral-300">Speak with our team about your architecture or security goals.</p>
-            <Link
-              href="/contact/"
-              className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-5 rounded-full accent-gradient text-black font-semibold text-xs"
-            >
-              Start a Project <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
+            <div className="flex flex-col gap-2">
+              <Link
+                href="/contact/"
+                className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-5 rounded-full accent-gradient text-black font-semibold text-xs"
+              >
+                Start a Project <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link
+                href="/guides/"
+                className="w-full inline-flex items-center justify-center py-2 px-4 rounded-full bg-white/5 border border-white/10 text-xs text-[#89AACC] hover:text-white"
+              >
+                Browse Technical Guides →
+              </Link>
+            </div>
           </div>
         </aside>
       </div>

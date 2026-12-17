@@ -960,19 +960,52 @@ function syncCatalogDefaults(db: DatabaseSync) {
     );
   }
 
+  const CATALOG_REVISION_TS = "2026-12-17T06:00:00.000Z";
+
   const insSvc = db.prepare(
-    `INSERT OR IGNORE INTO services (slug, division_slug, title, is_published, is_featured, data_json, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO services (slug, division_slug, title, is_published, is_featured, data_json, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(slug) DO UPDATE SET
+       division_slug = excluded.division_slug,
+       title = excluded.title,
+       is_published = excluded.is_published,
+       is_featured = excluded.is_featured,
+       data_json = excluded.data_json,
+       updated_at = excluded.updated_at
+     WHERE services.updated_at < excluded.updated_at`
   );
   for (const s of INITIAL_SERVICES) {
-    insSvc.run(s.slug, s.divisionSlug, s.title, s.isPublished !== false ? 1 : 0, s.isFeatured ? 1 : 0, JSON.stringify(s), now);
+    insSvc.run(
+      s.slug,
+      s.divisionSlug,
+      s.title,
+      s.isPublished !== false ? 1 : 0,
+      s.isFeatured ? 1 : 0,
+      JSON.stringify(s),
+      CATALOG_REVISION_TS
+    );
+  }
+
+  const insProd = db.prepare(
+    `INSERT INTO products (slug, name, status, is_published, data_json, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(slug) DO UPDATE SET
+       name = excluded.name,
+       status = excluded.status,
+       is_published = excluded.is_published,
+       data_json = excluded.data_json,
+       updated_at = excluded.updated_at
+     WHERE products.updated_at < excluded.updated_at`
+  );
+  for (const p of INITIAL_PRODUCTS) {
+    insProd.run(p.slug, p.name, p.status, p.isPublished ? 1 : 0, JSON.stringify(p), CATALOG_REVISION_TS);
   }
 
   const insProj = db.prepare(
     `INSERT OR IGNORE INTO projects (slug, title, category, is_featured, is_published, data_json, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)`
   );
   for (const p of INITIAL_PROJECTS) {
-    insProj.run(p.slug, p.title, p.category, p.isFeatured ? 1 : 0, p.isPublished ? 1 : 0, JSON.stringify(p), now);
+    insProj.run(p.slug, p.title, p.category, p.isFeatured ? 1 : 0, p.isPublished ? 1 : 0, JSON.stringify(p), CATALOG_REVISION_TS);
   }
 
   const insKw = db.prepare(
@@ -980,15 +1013,33 @@ function syncCatalogDefaults(db: DatabaseSync) {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
   );
   for (const k of INITIAL_KEYWORDS) {
-    insKw.run(k.id, k.keyword, k.intent, k.serviceCategory, k.targetUrl, k.market, k.priority, JSON.stringify(k), now);
+    insKw.run(k.id, k.keyword, k.intent, k.serviceCategory, k.targetUrl, k.market, k.priority, JSON.stringify(k), CATALOG_REVISION_TS);
   }
 
   const insBlog = db.prepare(
-    `INSERT OR IGNORE INTO blog_posts (slug, title, category, status, is_featured, published_at, data_json, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO blog_posts (slug, title, category, status, is_featured, published_at, data_json, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(slug) DO UPDATE SET
+       title = excluded.title,
+       category = excluded.category,
+       status = excluded.status,
+       is_featured = excluded.is_featured,
+       published_at = excluded.published_at,
+       data_json = excluded.data_json,
+       updated_at = excluded.updated_at
+     WHERE blog_posts.updated_at < excluded.updated_at`
   );
   for (const b of INITIAL_BLOG_POSTS) {
-    insBlog.run(b.slug, b.title, b.category, b.status, b.isFeatured ? 1 : 0, b.publishedAt, JSON.stringify(b), now);
+    insBlog.run(
+      b.slug,
+      b.title,
+      b.category,
+      b.status,
+      b.isFeatured ? 1 : 0,
+      b.publishedAt,
+      JSON.stringify(b),
+      CATALOG_REVISION_TS
+    );
   }
 
   const insFaq = db.prepare(

@@ -441,12 +441,15 @@ export function SiteShell({
                 <ul className="space-y-2.5 text-xs text-neutral-400">
                   <li><Link href="/services/" className="hover:text-white transition-colors">All 14 Divisions</Link></li>
                   <li><Link href="/services/cybersecurity/" className="hover:text-white transition-colors">Cybersecurity</Link></li>
+                  <li><Link href="/services/penetration-testing/" className="hover:text-white transition-colors">Penetration Testing</Link></li>
                   <li><Link href="/services/software-development/" className="hover:text-white transition-colors">Software Development</Link></li>
                   <li><Link href="/services/web-development/" className="hover:text-white transition-colors">Web Development</Link></li>
                   <li><Link href="/services/mobile-app-development/" className="hover:text-white transition-colors">Mobile Apps</Link></li>
                   <li><Link href="/services/ai-development/" className="hover:text-white transition-colors">AI Engineering</Link></li>
                   <li><Link href="/services/api-development/" className="hover:text-white transition-colors">API Development</Link></li>
+                  <li><Link href="/services/database-development/" className="hover:text-white transition-colors">Database Engineering</Link></li>
                   <li><Link href="/services/game-development/" className="hover:text-white transition-colors">Game Development</Link></li>
+                  <li><Link href="/services/game-backend-development/" className="hover:text-white transition-colors">Game Backends &amp; APIs</Link></li>
                   <li><Link href="/services/reverse-engineering/" className="hover:text-white transition-colors">Reverse Engineering</Link></li>
                   <li><Link href="/services/vps-management/" className="hover:text-white transition-colors">VPS Management</Link></li>
                   <li><Link href="/vps-cloud/" className="hover:text-white transition-colors">VPS &amp; Cloud Hub</Link></li>

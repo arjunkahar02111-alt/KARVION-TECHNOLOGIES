@@ -1,12 +1,48 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CheckCircle2, Layers } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
-import { getProductBySlug } from "@/lib/db";
+import { getAllProducts, getProductBySlug } from "@/lib/db";
 import { ensureMongoHydrated } from "@/lib/mongodb";
 import { buildMetadata, canonicalUrl, ORGANIZATION_ID } from "@/lib/seo";
 
 export const revalidate = 3600;
+
+const PRODUCT_CROSS_LINKS: Record<
+  string,
+  Array<{ label: string; href: string; kind: string }>
+> = {
+  "karvion-ai-studio": [
+    { label: "AI & Machine Learning Services", href: "/services/ai-development/", kind: "Service" },
+    { label: "AI Agent Development", href: "/services/ai-agent-development/", kind: "Service" },
+    { label: "RAG Architecture Technical Guide", href: "/blog/retrieval-augmented-generation-rag-for-business-apps/", kind: "Guide" },
+    { label: "Interactive Company Assistant", href: "/assistant/", kind: "Demo" },
+  ],
+  "karvion-developer-tools": [
+    { label: "Free Developer & Security Tools", href: "/free-tools/", kind: "Live Tool" },
+    { label: "Free Technical SEO Tools", href: "/free-seo-tools/", kind: "Live Tool" },
+    { label: "Security Knowledge Centre", href: "/security-center/", kind: "Guide" },
+    { label: "API Development & Management", href: "/services/api-development/", kind: "Service" },
+  ],
+  "karvion-api-manager": [
+    { label: "API Development & Gateways", href: "/services/api-development/", kind: "Service" },
+    { label: "API Security Testing", href: "/services/api-security/", kind: "Service" },
+    { label: "API Gateway Case Study", href: "/projects/api-management-platform/", kind: "Case Study" },
+    { label: "Designing Secure REST APIs Guide", href: "/blog/designing-secure-rest-apis-rate-limiting-auth/", kind: "Guide" },
+  ],
+  "karvion-security-intelligence": [
+    { label: "Penetration Testing Services", href: "/services/penetration-testing/", kind: "Service" },
+    { label: "Penetration Testing Guide", href: "/blog/what-is-penetration-testing-authorized-security-guide/", kind: "Guide" },
+    { label: "Security Knowledge Centre", href: "/security-center/", kind: "Resource" },
+    { label: "Vulnerability Assessment", href: "/services/vulnerability-assessment/", kind: "Service" },
+  ],
+  "karvion-network-intelligence": [
+    { label: "VPS & Cloud Operations Hub", href: "/vps-cloud/", kind: "Hub" },
+    { label: "Managed VPS Operations", href: "/services/vps-management/", kind: "Service" },
+    { label: "Ubuntu VPS Docker Guide", href: "/blog/deploying-secure-nextjs-apps-ubuntu-vps-docker-nginx/", kind: "Guide" },
+    { label: "Network Engineering", href: "/services/network-engineering/", kind: "Service" },
+  ],
+};
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -24,6 +60,13 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const prod = getProductBySlug(slug);
   if (!prod || !prod.isPublished) notFound();
 
+  const siblingProducts = getAllProducts().filter((p) => p.slug !== prod.slug).slice(0, 3);
+  const crossLinks = PRODUCT_CROSS_LINKS[prod.slug] || [
+    { label: "Services Directory", href: "/services/", kind: "Directory" },
+    { label: "Technical Guides", href: "/guides/", kind: "Guides" },
+    { label: "Documentation Portal", href: "/docs/", kind: "Docs" },
+  ];
+
   const softwareSchema = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -31,6 +74,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web / Cloud",
     description: prod.overview,
+    featureList: prod.features,
     url: canonicalUrl(`/products/${prod.slug}/`),
     publisher: { "@id": ORGANIZATION_ID },
   };
@@ -48,9 +92,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           { name: prod.name, path: `/products/${prod.slug}/` },
         ]}
       />
-      <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-8">
+      <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-5">
+          <div className="lg:col-span-7 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-6">
             <div>
               <span className="inline-block px-3 py-1 rounded-full text-[11px] font-mono-tech uppercase bg-white/5 border border-white/15 text-[#89AACC] mb-3">
                 Current Status: {prod.status}
@@ -64,7 +108,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             </div>
             <div>
               <h2 className="text-xl font-semibold text-white mb-3">Core Capabilities</h2>
-              <ul className="space-y-2">
+              <ul className="space-y-2.5">
                 {prod.capabilities.map((c) => (
                   <li key={c} className="flex items-start gap-2 text-xs sm:text-sm text-neutral-300">
                     <CheckCircle2 className="w-4 h-4 text-[#89AACC] shrink-0 mt-0.5" />
@@ -130,6 +174,56 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             </div>
           </div>
         </div>
+
+        {/* Related Engineering Services, Guides & Ecosystem */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+            <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2">
+              <Layers className="w-3.5 h-3.5" /> Related Services, Tools &amp; Guides
+            </div>
+            <h2 className="text-xl sm:text-2xl font-display italic text-white">
+              Connected Engineering Pathways
+            </h2>
+            <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
+              {prod.name} integrates directly with Karvion Technologies&apos; engineering services, architecture guides, and hardened infrastructure tooling.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              {crossLinks.map((cl) => (
+                <Link
+                  key={cl.href}
+                  href={cl.href}
+                  className="p-3.5 rounded-2xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 flex items-center justify-between gap-2 text-xs text-neutral-200"
+                >
+                  <div>
+                    <div className="text-[10px] font-mono-tech uppercase text-[#89AACC]">{cl.kind}</div>
+                    <div className="font-medium text-white mt-0.5">{cl.label}</div>
+                  </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#89AACC] shrink-0" />
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+            <h2 className="text-lg font-semibold text-white">More Karvion Platforms</h2>
+            <div className="space-y-3">
+              {siblingProducts.map((sp) => (
+                <Link
+                  key={sp.slug}
+                  href={`/products/${sp.slug}/`}
+                  className="block p-3.5 rounded-2xl bg-white/[0.025] hover:bg-white/[0.06] border border-white/10 transition-colors"
+                >
+                  <div className="flex items-center justify-between text-[10px] font-mono-tech text-[#89AACC]">
+                    <span>{sp.status}</span>
+                    <span>→</span>
+                  </div>
+                  <div className="text-sm font-medium text-white mt-0.5">{sp.name}</div>
+                  <p className="text-xs text-neutral-400 line-clamp-1 mt-0.5">{sp.tagline}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );

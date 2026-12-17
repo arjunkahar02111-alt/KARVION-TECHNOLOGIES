@@ -14,11 +14,11 @@ const FAQ_DESCRIPTION =
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; s?: string; search?: string }>;
 }): Promise<Metadata> {
   const sp = await searchParams;
   await ensureMongoHydrated();
-  const hasSearchQuery = typeof sp.q === "string";
+  const hasSearchQuery = typeof sp.q === "string" || typeof sp.s === "string" || typeof sp.search === "string";
   return buildMetadata({
     title: FAQ_TITLE,
     description: FAQ_DESCRIPTION,
@@ -30,13 +30,13 @@ export async function generateMetadata({
 export default async function FaqPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; s?: string; search?: string }>;
 }) {
   const sp = await searchParams;
   await ensureMongoHydrated();
-  const hasSearchQuery = typeof sp.q === "string";
-  const rawQuery = hasSearchQuery ? sp.q!.trim() : "";
-  const safeInitialQuery = rawQuery === "{search_term_string}" ? "" : rawQuery;
+  const hasSearchQuery = typeof sp.q === "string" || typeof sp.s === "string" || typeof sp.search === "string";
+  const rawQuery = (sp.q ?? sp.s ?? sp.search ?? "").trim();
+  const safeInitialQuery = /\{?search_term_string\}?/i.test(rawQuery) ? "" : rawQuery;
   const faqs = getAllFaqs();
 
   const faqSchema = {
@@ -63,6 +63,7 @@ export default async function FaqPage({
           { name: "Home", path: "/" },
           { name: "FAQ", path: "/faq/" },
         ]}
+        omitStructuredData={hasSearchQuery}
       />
       <div className="max-w-[1000px] mx-auto px-6 md:px-12 pt-12">
         <FaqExplorer faqs={faqs} initialQuery={safeInitialQuery} />

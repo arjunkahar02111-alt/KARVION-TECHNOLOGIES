@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CheckCircle2, Server, ShieldCheck } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { VpsOperationsShowcase } from "@/components/VpsOperationsShowcase";
 import { getAllProjects } from "@/lib/db";
+import { ensureMongoHydrated } from "@/lib/mongodb";
 import { buildMetadata, serviceJsonLd } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -14,7 +15,41 @@ export const metadata = buildMetadata({
   path: "/vps-cloud/",
 });
 
-export default function VpsCloudPage() {
+const VPS_ARCHITECTURE_PILLARS = [
+  {
+    title: "Baseline Linux Hardening & Firewalling",
+    points: [
+      "Non-root sudo administration with Ed25519 SSH keys only (root password SSH disabled)",
+      "UFW / nftables default-deny ingress rules permitting only HTTP/HTTPS and authorized admin ports",
+      "Fail2ban brute-force jails, sysctl kernel hardening, and automated log rotation caps",
+    ],
+    href: "/services/linux-server-administration/",
+    label: "Linux Server Administration",
+  },
+  {
+    title: "Container Isolation & Zero-Downtime Reverse Proxy",
+    points: [
+      "PostgreSQL, MongoDB, and Redis bound exclusively to private Docker bridge networks",
+      "Nginx / Caddy reverse proxy with TLS 1.3, HSTS, CSP, and per-route rate limiting",
+      "Health-checked rolling container deployments keeping previous digests ready for rollback",
+    ],
+    href: "/services/vps-management/",
+    label: "Managed VPS Operations",
+  },
+  {
+    title: "Custom NVMe Provisioning & Encrypted Backups",
+    points: [
+      "Right-sized KVM NVMe VPS instances across global regions for bots, APIs, and SaaS apps",
+      "Unattended OS CVE patching with scheduled kernel maintenance windows",
+      "Encrypted daily Restic / pg_dump off-site snapshots with periodic restore verification drills",
+    ],
+    href: "/services/vps-selling-hosting/",
+    label: "Order Custom NVMe VPS",
+  },
+];
+
+export default async function VpsCloudPage() {
+  await ensureMongoHydrated();
   const cloudProjects = getAllProjects().filter((p) => p.category === "Cloud & Infrastructure");
 
   return (
@@ -46,54 +81,116 @@ export default function VpsCloudPage() {
 
       <VpsOperationsShowcase showLiveChecker />
 
-      <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-8 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-2xl sm:text-3xl font-display italic text-white">Verified Cloud &amp; VPS Projects</h2>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/services/vps-selling-hosting/" className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white text-black font-semibold text-xs">
-              Order Custom VPS <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
-            <Link href="/contact/?service=VPS%20Management%2C%20Updates%20%26%20Security%20Checking" className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full accent-gradient text-black font-semibold text-xs">
-              Request VPS Management <ArrowUpRight className="w-3.5 h-3.5" />
+      <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-8 space-y-12">
+        <section className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2 mb-1">
+                <Server className="w-3.5 h-3.5" /> Infrastructure Architecture Standard
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-display italic text-white">
+                Production VPS Security, Patching &amp; Backup Lifecycle
+              </h2>
+            </div>
+            <Link
+              href="/blog/deploying-secure-nextjs-apps-ubuntu-vps-docker-nginx/"
+              className="text-xs font-mono-tech text-[#89AACC] hover:underline shrink-0"
+            >
+              Read Ubuntu VPS Docker Guide →
             </Link>
           </div>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {cloudProjects.map((proj) => (
-            <Link
-              key={proj.slug}
-              href={`/projects/${proj.slug}/`}
-              className="liquid-glass rounded-3xl overflow-hidden border border-white/10 hover:border-[#89AACC]/50 transition-all flex flex-col"
-            >
-              <div className="h-44 bg-[#0b0d12]">
-                <img
-                  src={proj.imageUrl}
-                  alt={`${proj.title} architecture diagram`}
-                  width={800}
-                  height={450}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="p-5 space-y-2 flex-1 flex flex-col justify-between">
-                <div>
-                  <div className="text-[10px] font-mono-tech uppercase text-[#89AACC]">{proj.status}</div>
-                  <h3 className="text-base font-semibold text-white mt-1">{proj.title}</h3>
-                  <p className="text-xs text-neutral-400 mt-1">{proj.subtitle}</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {VPS_ARCHITECTURE_PILLARS.map((pillar) => (
+              <div key={pillar.title} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
+                <div className="space-y-3">
+                  <h3 className="text-lg font-display italic text-white">{pillar.title}</h3>
+                  <ul className="space-y-2 text-xs text-neutral-300 leading-relaxed">
+                    {pillar.points.map((pt) => (
+                      <li key={pt} className="flex items-start gap-2">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <div className="flex flex-wrap gap-1.5 pt-3">
-                  {proj.technologies.slice(0, 4).map((t) => (
-                    <span key={t} className="px-2 py-0.5 rounded-full bg-white/5 text-[10px] text-neutral-300">
-                      {t}
-                    </span>
-                  ))}
-                </div>
+                <Link href={pillar.href} className="inline-flex items-center gap-1 text-xs font-mono-tech text-[#89AACC] hover:underline">
+                  {pillar.label} <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
-            </Link>
-          ))}
-        </div>
+            ))}
+          </div>
+
+          <div className="liquid-glass rounded-2xl p-5 border border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs">
+            <div className="flex items-center gap-2 text-neutral-300">
+              <ShieldCheck className="w-4 h-4 text-[#89AACC] shrink-0" />
+              <span>
+                Pair managed VPS infrastructure with database tuning, security audits, and endpoint telemetry.
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/services/database-development/" className="text-[#89AACC] hover:underline">
+                Database Engineering →
+              </Link>
+              <Link href="/services/penetration-testing/" className="text-[#89AACC] hover:underline">
+                Penetration Testing →
+              </Link>
+              <Link href="/products/karvion-network-intelligence/" className="text-[#89AACC] hover:underline">
+                Karvion Network Intelligence →
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h2 className="text-2xl sm:text-3xl font-display italic text-white">Verified Cloud &amp; VPS Projects</h2>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/services/vps-selling-hosting/" className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white text-black font-semibold text-xs">
+                Order Custom VPS <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link href="/contact/?service=VPS%20Management%2C%20Updates%20%26%20Security%20Checking" className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full accent-gradient text-black font-semibold text-xs">
+                Request VPS Management <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {cloudProjects.map((proj) => (
+              <Link
+                key={proj.slug}
+                href={`/projects/${proj.slug}/`}
+                className="liquid-glass rounded-3xl overflow-hidden border border-white/10 hover:border-[#89AACC]/50 transition-all flex flex-col"
+              >
+                <div className="h-44 bg-[#0b0d12]">
+                  <img
+                    src={proj.imageUrl}
+                    alt={`${proj.title} architecture diagram`}
+                    width={800}
+                    height={450}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="p-5 space-y-2 flex-1 flex flex-col justify-between">
+                  <div>
+                    <div className="text-[10px] font-mono-tech uppercase text-[#89AACC]">{proj.status}</div>
+                    <h3 className="text-base font-semibold text-white mt-1">{proj.title}</h3>
+                    <p className="text-xs text-neutral-400 mt-1">{proj.subtitle}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 pt-3">
+                    {proj.technologies.slice(0, 4).map((t) => (
+                      <span key={t} className="px-2 py-0.5 rounded-full bg-white/5 text-[10px] text-neutral-300">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   );

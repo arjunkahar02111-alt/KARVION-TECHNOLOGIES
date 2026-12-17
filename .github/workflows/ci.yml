@@ -36,3 +36,4 @@ jobs:
             sleep 1
           done
           pnpm run test:e2e
+          pnpm run seo:validate

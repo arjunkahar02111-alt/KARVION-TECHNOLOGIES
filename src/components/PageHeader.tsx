@@ -10,12 +10,14 @@ export function PageHeader({
   accentTitle,
   description,
   breadcrumbs,
+  omitStructuredData = false,
 }: {
   eyebrow: string;
   title: string;
   accentTitle?: string;
   description: string;
   breadcrumbs: Array<{ name: string; path: string }>;
+  omitStructuredData?: boolean;
 }) {
   const pageTitle = accentTitle ? `${title} ${accentTitle}` : title;
   const currentPath = breadcrumbs[breadcrumbs.length - 1]?.path || "/";
@@ -23,19 +25,21 @@ export function PageHeader({
   return (
     <section className="relative w-full bg-[#0a0a0a] text-white pt-32 pb-14 px-6 md:px-12 border-b border-white/10 overflow-hidden">
       <AmbientBackdrop variant="subtle" />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
-            pageGraphJsonLd({
-              name: pageTitle,
-              description,
-              path: currentPath,
-              breadcrumbs,
-            })
-          ),
-        }}
-      />
+      {!omitStructuredData ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(
+              pageGraphJsonLd({
+                name: pageTitle,
+                description,
+                path: currentPath,
+                breadcrumbs,
+              })
+            ),
+          }}
+        />
+      ) : null}
       <div className="relative z-10 max-w-[1200px] mx-auto">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-neutral-400 mb-6">
           {breadcrumbs.map((b, i) => (

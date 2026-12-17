@@ -43,11 +43,12 @@ export function buildMetadata(opts: {
     : `${SITE_URL}/images/karvion-og.png`;
   const ogType = opts.type || "website";
   const shouldFollow = opts.follow ?? !opts.noindex;
+  const shouldOmitCanonical = opts.omitCanonical ?? Boolean(opts.noindex);
 
   return {
     title: opts.title,
     description: opts.description,
-    ...(opts.omitCanonical
+    ...(shouldOmitCanonical
       ? {}
       : {
           alternates: {
@@ -235,11 +236,16 @@ export function pageGraphJsonLd(opts: {
   path: string;
   breadcrumbs?: Array<{ name: string; path: string }>;
 }) {
-  const graph: Array<Record<string, unknown>> = [
-    organizationNode(),
-    websiteNode(),
-    webPageNode({ name: opts.name, description: opts.description, path: opts.path }),
-  ];
+  const isHome = opts.path === "/";
+  const graph: Array<Record<string, unknown>> = isHome
+    ? [
+        organizationNode(),
+        websiteNode(),
+        webPageNode({ name: opts.name, description: opts.description, path: opts.path }),
+      ]
+    : [
+        webPageNode({ name: opts.name, description: opts.description, path: opts.path }),
+      ];
   if (opts.breadcrumbs && opts.breadcrumbs.length > 0) {
     graph.push(breadcrumbNode(opts.breadcrumbs));
   }

@@ -242,6 +242,12 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
             ← Explore All 14 Service Divisions
           </Link>
           <div className="flex flex-wrap gap-4">
+            <Link href="/guides/" className="text-neutral-300 hover:text-white">
+              Technical Guides →
+            </Link>
+            <Link href="/vps-cloud/" className="text-neutral-300 hover:text-white">
+              VPS &amp; Cloud Hub →
+            </Link>
             <Link href="/projects/" className="text-neutral-300 hover:text-white">
               Engineering Case Studies →
             </Link>

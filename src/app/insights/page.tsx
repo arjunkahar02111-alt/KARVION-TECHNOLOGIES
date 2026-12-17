@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { ArrowRight, Compass } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { getAllBlogPosts } from "@/lib/db";
+import { ensureMongoHydrated } from "@/lib/mongodb";
 import { buildMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -11,7 +13,29 @@ export const metadata = buildMetadata({
   path: "/insights/",
 });
 
-export default function InsightsPage() {
+const RESEARCH_THEMES = [
+  {
+    area: "API & Authorization Security",
+    note: "Object-level authorization enforcement, sliding-window Redis throttling, and cryptographic webhook verification across multi-tenant backends.",
+    href: "/services/api-security/",
+    label: "API Security Testing",
+  },
+  {
+    area: "Database & Game Server Scalability",
+    note: "PostgreSQL query profiling, zero-downtime migrations, and authoritative server state design for multiplayer and tournament systems.",
+    href: "/services/game-backend-development/",
+    label: "Game Backend Engineering",
+  },
+  {
+    area: "Linux VPS & Container Operations",
+    note: "Defense-in-depth Ubuntu/Debian server baselines combining key-only SSH, UFW, Docker bridge isolation, Nginx TLS 1.3, and Restic backups.",
+    href: "/vps-cloud/",
+    label: "VPS & Cloud Hub",
+  },
+];
+
+export default async function InsightsPage() {
+  await ensureMongoHydrated();
   const allPosts = getAllBlogPosts();
   const researchPosts = allPosts.filter((p) => p.contentType !== "Tutorial");
   const posts = researchPosts.length > 0 ? researchPosts : allPosts;
@@ -28,7 +52,7 @@ export default function InsightsPage() {
           { name: "Insights", path: "/insights/" },
         ]}
       />
-      <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-8">
+      <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-10">
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex flex-wrap gap-2">
             <Link href="/security-center/" className="px-3.5 py-1.5 rounded-full liquid-glass text-neutral-300 hover:text-white">
@@ -46,15 +70,37 @@ export default function InsightsPage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {posts.map((p) => (
-            <Link key={p.slug} href={`/blog/${p.slug}/`} className="liquid-glass rounded-3xl p-6 border border-white/10 hover:border-white/25">
-              <div className="text-[11px] font-mono-tech text-[#89AACC] mb-2">{p.category} · {p.contentType}</div>
-              <h2 className="text-xl font-display italic text-white mb-2">{p.title}</h2>
-              <p className="text-xs text-neutral-300">{p.excerpt}</p>
-            </Link>
-          ))}
-        </div>
+        <section className="space-y-4">
+          <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2">
+            <Compass className="w-3.5 h-3.5" /> Core Research Focus Areas
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {RESEARCH_THEMES.map((item) => (
+              <div key={item.area} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
+                <div>
+                  <h2 className="text-lg font-display italic text-white mb-2">{item.area}</h2>
+                  <p className="text-xs text-neutral-300 font-light leading-relaxed">{item.note}</p>
+                </div>
+                <Link href={item.href} className="inline-flex items-center gap-1 text-xs font-mono-tech text-[#89AACC] hover:underline">
+                  {item.label} <ArrowRight className="w-3 h-3" />
+                </Link>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="text-2xl font-display italic text-white">Engineering Notes &amp; Security Briefings</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {posts.map((p) => (
+              <Link key={p.slug} href={`/blog/${p.slug}/`} className="liquid-glass rounded-3xl p-6 border border-white/10 hover:border-white/25 transition-all">
+                <div className="text-[11px] font-mono-tech text-[#89AACC] mb-2">{p.category} · {p.contentType}</div>
+                <h3 className="text-xl font-display italic text-white mb-2">{p.title}</h3>
+                <p className="text-xs text-neutral-300 leading-relaxed">{p.excerpt}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   );

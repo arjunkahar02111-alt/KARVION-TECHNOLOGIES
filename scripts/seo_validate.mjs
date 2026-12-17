@@ -1,0 +1,260 @@
+const BASE = (process.env.SEO_BASE_URL || "http://127.0.0.1:3000").replace(/\/$/, "");
+const PREFERRED_ORIGIN = "https://www.karviontechnologies.in";
+
+const results = [];
+function record(name, status, detail) {
+  results.push({ name, status, detail });
+  const icon = status === "PASS" ? "[PASS]" : status === "WARNING" ? "[WARN]" : "[FAIL]";
+  console.log(`${icon} ${name}: ${detail}`);
+}
+
+function extractAttr(html, regex) {
+  const m = html.match(regex);
+  return m ? m[1] : "";
+}
+
+async function fetchRaw(url) {
+  return fetch(url, { redirect: "manual" });
+}
+
+async function main() {
+  console.log(`Running Automated Technical SEO Validation against ${BASE}...\n`);
+
+  // 14. Robots.txt accessibility
+  const robotsRes = await fetchRaw(`${BASE}/robots.txt`);
+  const robotsTxt = await robotsRes.text();
+  const robotsOk =
+    robotsRes.status === 200 &&
+    robotsTxt.includes("Allow: /") &&
+    robotsTxt.includes(`Sitemap: ${PREFERRED_ORIGIN}/sitemap.xml`) &&
+    !robotsTxt.includes("Disallow: /_next") &&
+    !robotsTxt.includes("Disallow: /services") &&
+    !robotsTxt.includes("Disallow: /blog") &&
+    !robotsTxt.includes("Disallow: /faq");
+  record(
+    "Robots.txt Accessibility & Directives",
+    robotsOk ? "PASS" : "FAIL",
+    `HTTP ${robotsRes.status}, Sitemap=${robotsTxt.includes(`${PREFERRED_ORIGIN}/sitemap.xml`)}`
+  );
+
+  // 12 & 13. Sitemap URL validity & inclusion
+  const smRes = await fetchRaw(`${BASE}/sitemap.xml`);
+  const smXml = await smRes.text();
+  const smValidXml =
+    smRes.status === 200 &&
+    smXml.startsWith("<?xml") &&
+    smXml.includes("<urlset") &&
+    smXml.includes("</urlset>");
+
+  const locs = [...smXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+  const lastmods = [...smXml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1].trim());
+  const uniqueLocs = new Set(locs);
+  const badLocs = locs.filter(
+    (u) =>
+      !u.startsWith(`${PREFERRED_ORIGIN}/`) ||
+      u.includes("?") ||
+      u.includes("/admin/") ||
+      u.includes("/portal/") ||
+      u.includes("/api/") ||
+      u.includes("search_term_string")
+  );
+  const invalidDates = lastmods.filter((d) => Number.isNaN(Date.parse(d)) || Date.parse(d) > Date.now() + 86400_000);
+
+  const requiredAffectedPaths = [
+    "/assistant/",
+    "/blog/what-is-penetration-testing-authorized-security-guide/",
+    "/guides/",
+    "/industries/",
+    "/mission-vision/",
+    "/products/karvion-ai-studio/",
+    "/products/karvion-developer-tools/",
+    "/services/database-development/",
+    "/services/penetration-testing/",
+    "/vps-cloud/",
+    "/services/game-backend-development/",
+  ];
+  const missingRequired = requiredAffectedPaths.filter((p) => !uniqueLocs.has(`${PREFERRED_ORIGIN}${p}`));
+
+  record(
+    "Sitemap XML Syntax & Validity",
+    smValidXml && locs.length === uniqueLocs.size && badLocs.length === 0 && invalidDates.length === 0 ? "PASS" : "FAIL",
+    `${locs.length} URLs, ${uniqueLocs.size} unique, ${badLocs.length} invalid locs, ${invalidDates.length} invalid lastmods`
+  );
+  record(
+    "Sitemap Required Route Inclusion",
+    missingRequired.length === 0 ? "PASS" : "FAIL",
+    missingRequired.length === 0
+      ? "All 11 affected indexable routes included"
+      : `Missing: ${missingRequired.join(", ")}`
+  );
+
+  // Audit every public route in sitemap
+  const titles = new Map();
+  const descs = new Map();
+  const dupTitles = [];
+  const dupDescs = [];
+  const badStatus = [];
+  const missingCanonical = [];
+  const wrongCanonical = [];
+  const robotsIssues = [];
+  const titleIssues = [];
+  const descIssues = [];
+  const h1Issues = [];
+  const jsonLdErrors = [];
+  const noindexCanonicalConflicts = [];
+  const placeholderLinks = [];
+  const internalLinkTargets = new Set();
+
+  for (const fullUrl of uniqueLocs) {
+    const path = fullUrl.replace(PREFERRED_ORIGIN, "");
+    const res = await fetchRaw(`${BASE}${path}`);
+    const html = await res.text();
+    const xRobots = (res.headers.get("x-robots-tag") || "").toLowerCase();
+
+    if (res.status !== 200) badStatus.push(`${path} (${res.status})`);
+
+    const canonical = extractAttr(html, /<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']*)["']/i);
+    const robotsMeta = extractAttr(html, /<meta[^>]*name=["']robots["'][^>]*content=["']([^"']*)["']/i).toLowerCase();
+    const title = extractAttr(html, /<title>([^<]*)<\/title>/i).trim();
+    const desc = extractAttr(html, /<meta[^>]*name=["']description["'][^>]*content=["']([^"']*)["']/i).trim();
+    const h1Count = (html.match(/<h1[\s>]/gi) || []).length;
+
+    if (!canonical) missingCanonical.push(path);
+    else if (canonical !== fullUrl) wrongCanonical.push(`${path} -> ${canonical}`);
+
+    if (!robotsMeta.includes("index") || xRobots.includes("noindex")) {
+      robotsIssues.push(`${path} (meta=${robotsMeta}, x-robots=${xRobots || "none"})`);
+    }
+    if ((robotsMeta.includes("noindex") || xRobots.includes("noindex")) && canonical) {
+      noindexCanonicalConflicts.push(path);
+    }
+
+    if (!title || title.length > 70) titleIssues.push(`${path} (len=${title.length})`);
+    if (!desc || desc.length < 50 || desc.length > 170) descIssues.push(`${path} (len=${desc.length})`);
+    if (h1Count !== 1) h1Issues.push(`${path} (h1=${h1Count})`);
+
+    if (titles.has(title)) dupTitles.push(`${path} == ${titles.get(title)}`);
+    else titles.set(title, path);
+
+    if (descs.has(desc)) dupDescs.push(`${path} == ${descs.get(desc)}`);
+    else descs.set(desc, path);
+
+    // JSON-LD check
+    const schemas = [...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+    if (schemas.length === 0) jsonLdErrors.push(`${path} (no JSON-LD)`);
+    for (const s of schemas) {
+      try {
+        const parsed = JSON.parse(s[1]);
+        if (!parsed["@context"] || (!parsed["@type"] && !parsed["@graph"])) {
+          jsonLdErrors.push(`${path} (missing @context/@type/@graph)`);
+        }
+      } catch {
+        jsonLdErrors.push(`${path} (invalid JSON)`);
+      }
+    }
+
+    // Internal links & search_term_string placeholder check
+    const hrefMatches = [...html.matchAll(/<a[^>]+href=["']([^"'#]+)["']/gi)].map((m) => m[1]);
+    for (const href of hrefMatches) {
+      if (href.includes("search_term_string") || href.includes("%7Bsearch_term_string%7D")) {
+        placeholderLinks.push(`${path} -> ${href}`);
+      }
+      if (href.startsWith("/") && !href.startsWith("//") && !href.startsWith("/api/") && !href.startsWith("/admin") && !href.startsWith("/portal")) {
+        internalLinkTargets.add(href.split("#")[0]);
+      }
+    }
+  }
+
+  record("HTTP 200 Status Across All Sitemap Routes", badStatus.length === 0 ? "PASS" : "FAIL", badStatus.length === 0 ? `${uniqueLocs.size}/${uniqueLocs.size} returned 200` : badStatus.join(", "));
+  record("Canonical Tag Existence", missingCanonical.length === 0 ? "PASS" : "FAIL", missingCanonical.length === 0 ? "All routes have canonical tag" : missingCanonical.join(", "));
+  record("Canonical URL Correctness", wrongCanonical.length === 0 ? "PASS" : "FAIL", wrongCanonical.length === 0 ? "All canonicals match absolute HTTPS www URL" : wrongCanonical.join(", "));
+  record("Meta Robots Indexability", robotsIssues.length === 0 ? "PASS" : "FAIL", robotsIssues.length === 0 ? "All sitemap routes allow indexing" : robotsIssues.join(", "));
+  record("Title Tags Present & Optimal", titleIssues.length === 0 ? "PASS" : "WARNING", titleIssues.length === 0 ? "All titles valid (<=70 chars)" : titleIssues.join(", "));
+  record("Meta Descriptions Present & Optimal", descIssues.length === 0 ? "PASS" : "WARNING", descIssues.length === 0 ? "All descriptions 50-170 chars" : descIssues.join(", "));
+  record("Single H1 Per Page", h1Issues.length === 0 ? "PASS" : "FAIL", h1Issues.length === 0 ? "Exactly 1 H1 on every page" : h1Issues.join(", "));
+  record("Duplicate Titles Check", dupTitles.length === 0 ? "PASS" : "FAIL", dupTitles.length === 0 ? "0 duplicate titles" : dupTitles.join(", "));
+  record("Duplicate Descriptions Check", dupDescs.length === 0 ? "PASS" : "FAIL", dupDescs.length === 0 ? "0 duplicate descriptions" : dupDescs.join(", "));
+  record("Structured Data (JSON-LD) Validity", jsonLdErrors.length === 0 ? "PASS" : "FAIL", jsonLdErrors.length === 0 ? "All JSON-LD blocks valid" : jsonLdErrors.join(", "));
+  record("Accidental Search Placeholder Links", placeholderLinks.length === 0 ? "PASS" : "FAIL", placeholderLinks.length === 0 ? "0 clickable placeholder links" : placeholderLinks.join(", "));
+
+  // 10. Broken internal links check
+  const brokenLinks = [];
+  for (const target of internalLinkTargets) {
+    const res = await fetch(`${BASE}${target}`, { redirect: "follow" });
+    if (res.status >= 400) {
+      brokenLinks.push(`${target} (${res.status})`);
+    }
+  }
+  record("Broken Internal Links Check", brokenLinks.length === 0 ? "PASS" : "FAIL", brokenLinks.length === 0 ? `${internalLinkTargets.size} unique internal targets verified` : brokenLinks.join(", "));
+
+  // 11. Redirect chains check (1-hop permanent)
+  const redirectTests = [
+    { from: "/software-development/", expectedTarget: "/services/software-development/" },
+    { from: "/penetration-testing/", expectedTarget: "/services/penetration-testing/" },
+    { from: "/Services/", expectedTarget: "/services/" },
+  ];
+  const redirectErrors = [];
+  for (const rt of redirectTests) {
+    const r = await fetchRaw(`${BASE}${rt.from}`);
+    const loc = r.headers.get("location") || "";
+    if (![301, 308].includes(r.status) || !loc.endsWith(rt.expectedTarget)) {
+      redirectErrors.push(`${rt.from} -> ${r.status} ${loc}`);
+    }
+  }
+  record("Redirect Chains & Normalization", redirectErrors.length === 0 ? "PASS" : "FAIL", redirectErrors.length === 0 ? "All tested redirects resolve in 1 hop (308)" : redirectErrors.join(", "));
+
+  // 17 & 18. Query-parameter canonicalization & noindex conflict checks
+  const blogCatRes = await fetchRaw(`${BASE}/blog/?category=Ethical%20Hacking`);
+  const blogCatHtml = await blogCatRes.text();
+  const blogCatCanon = extractAttr(blogCatHtml, /<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']*)["']/i);
+  const blogCatRobots = extractAttr(blogCatHtml, /<meta[^>]*name=["']robots["'][^>]*content=["']([^"']*)["']/i).toLowerCase();
+  const blogCatXRobots = (blogCatRes.headers.get("x-robots-tag") || "").toLowerCase();
+  const blogCatOk =
+    blogCatRes.status === 200 &&
+    blogCatCanon === `${PREFERRED_ORIGIN}/blog/` &&
+    !blogCatRobots.includes("noindex") &&
+    !blogCatXRobots.includes("noindex");
+  record(
+    "Blog Category Canonicalization (/blog/?category=Ethical%20Hacking)",
+    blogCatOk ? "PASS" : "FAIL",
+    `status=${blogCatRes.status}, canonical=${blogCatCanon || "NONE"}, robots=${blogCatRobots}, x-robots=${blogCatXRobots || "none"}`
+  );
+
+  const faqSearchRes = await fetchRaw(`${BASE}/faq/?q=%7Bsearch_term_string%7D`);
+  const faqSearchHtml = await faqSearchRes.text();
+  const faqSearchCanon = extractAttr(faqSearchHtml, /<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']*)["']/i);
+  const faqSearchRobots = extractAttr(faqSearchHtml, /<meta[^>]*name=["']robots["'][^>]*content=["']([^"']*)["']/i).toLowerCase();
+  const faqSearchXRobots = (faqSearchRes.headers.get("x-robots-tag") || "").toLowerCase();
+  const faqSearchOk =
+    faqSearchRes.status === 200 &&
+    faqSearchRobots.includes("noindex") &&
+    faqSearchXRobots.includes("noindex") &&
+    !faqSearchCanon;
+  record(
+    "FAQ Search Non-Indexable Policy (/faq/?q={search_term_string})",
+    faqSearchOk ? "PASS" : "FAIL",
+    `status=${faqSearchRes.status}, canonical=${faqSearchCanon || "NONE"}, robots=${faqSearchRobots}, x-robots=${faqSearchXRobots}`
+  );
+
+  const adminRes = await fetchRaw(`${BASE}/admin/`);
+  const adminHtml = await adminRes.text();
+  const adminCanon = extractAttr(adminHtml, /<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']*)["']/i);
+  const adminRobots = extractAttr(adminHtml, /<meta[^>]*name=["']robots["'][^>]*content=["']([^"']*)["']/i).toLowerCase();
+  if (adminRobots.includes("noindex") && adminCanon) noindexCanonicalConflicts.push("/admin/");
+
+  record(
+    "Noindex / Canonical Conflict Check",
+    noindexCanonicalConflicts.length === 0 ? "PASS" : "FAIL",
+    noindexCanonicalConflicts.length === 0 ? "0 conflicts across public & utility routes" : noindexCanonicalConflicts.join(", ")
+  );
+
+  const failCount = results.filter((r) => r.status === "FAIL").length;
+  const warnCount = results.filter((r) => r.status === "WARNING").length;
+  console.log(`\nValidation Summary: ${results.length - failCount - warnCount} PASS, ${warnCount} WARNING, ${failCount} FAIL`);
+  if (failCount > 0) process.exit(1);
+}
+
+main().catch((err) => {
+  console.error("SEO validation script crashed:", err);
+  process.exit(1);
+});

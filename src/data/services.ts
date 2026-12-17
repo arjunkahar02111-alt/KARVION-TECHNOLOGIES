@@ -436,6 +436,7 @@ interface SeedSpec {
   authorizationNotice?: string;
   scopeClarityNotice?: string;
   isFeatured?: boolean;
+  commonQuestions?: Array<{ q: string; a: string }>;
 }
 
 const RAW_SERVICE_PAGES: SeedSpec[] = [
@@ -517,27 +518,53 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     seoDescription:
       "Manual web, API, and network penetration testing with written authorization, reproducible PoCs, and remediation re-testing.",
     whatItIs:
-      "Structured manual exploitation testing against scoped applications, APIs, or networks to determine real exploitability and impact.",
+      "Structured manual exploitation testing against scoped web applications, REST/GraphQL APIs, mobile backends, or cloud networks to determine real-world exploitability, privilege-escalation paths, and business impact before attackers do.",
     problemsSolved: [
-      "Broken Object Level Authorization (BOLA/IDOR) across API endpoints",
-      "Injection vectors, SSRF, XSS, CSRF, and insecure file uploads",
-      "Weak firewall rules and exposed internal administrative ports",
+      "Broken Object Level Authorization (BOLA/IDOR) and tenant isolation bypasses across API endpoints",
+      "Authentication weaknesses, session fixation, JWT misconfigurations, and privilege escalation",
+      "Injection vectors, SSRF, XSS, CSRF, and insecure file-upload parsing or path traversal",
+      "Weak firewall rules, exposed internal administrative ports, and misconfigured cloud ingress",
     ],
-    whoNeedsIt: ["SaaS companies", "Enterprise IT teams", "Pre-launch digital products"],
+    whoNeedsIt: ["SaaS platforms", "FinTech & B2B APIs", "Enterprise IT teams", "Pre-launch digital products"],
     whatWeProvide:
-      "Deep manual testing paired with developer-ready fix recommendations and post-remediation validation.",
+      "Deep manual testing following OWASP WSTG and OWASP API Security Top 10 methodologies—paired with developer-ready fix diffs, severity scoring, and post-remediation verification re-testing.",
     capabilities: [
-      "Web application penetration testing",
-      "REST/GraphQL API penetration testing",
-      "Network & external perimeter penetration testing",
-      "Authentication, session, and role-boundary testing",
+      "Manual web application penetration testing (black-box & gray-box)",
+      "REST, GraphQL & webhook API penetration testing",
+      "External network, TLS & VPS perimeter penetration testing",
+      "Authentication, MFA, RBAC & session-boundary testing",
+      "Business-logic flaw & race-condition verification",
+      "Reproducible Proof-of-Concept (PoC) walkthroughs & developer triage",
     ],
-    technologies: ["OWASP WSTG", "OWASP API Top 10", "Burp Suite", "Packet & TLS Analysis"],
-    deliverables: ["Executive risk summary", "Technical PoC findings", "Remediation verification letter"],
+    technologies: ["OWASP WSTG", "OWASP API Top 10", "Burp Suite", "Nmap / TLS Audits", "Static & Dynamic Tracing"],
+    deliverables: [
+      "Executive risk summary for leadership & stakeholders",
+      "Technical findings report with CVSS context & reproducible PoCs",
+      "Concrete code/configuration remediation guidance",
+      "Post-patch verification re-test & closure confirmation",
+    ],
     ctaLabel: "Schedule Penetration Test",
-    relatedSlugs: ["web-application-security", "api-security", "vulnerability-assessment", "cybersecurity"],
+    relatedSlugs: ["web-application-security", "api-security", "vulnerability-assessment", "ethical-hacking", "cybersecurity"],
     requiresAuthorizationNotice: true,
     authorizationNotice: AUTH_NOTICE,
+    commonQuestions: [
+      {
+        q: "What authorization is required before penetration testing starts?",
+        a: "We require a signed Written Authorization & Rules of Engagement (RoE) document from the asset owner specifying exact in-scope domains, IPs, testing windows, and excluded actions prior to any active testing.",
+      },
+      {
+        q: "How does manual penetration testing differ from automated vulnerability scanning?",
+        a: "Automated scanners only flag surface signatures and CVEs. Manual penetration testing verifies business logic, multi-step exploit chains, broken object authorization (IDOR/BOLA), and authentication bypasses that automated tools miss.",
+      },
+      {
+        q: "Do you re-test vulnerabilities after our engineering team deploys fixes?",
+        a: "Yes. Every penetration testing engagement includes targeted verification re-testing for reported findings so your team can confirm each vulnerability is properly remediated.",
+      },
+      {
+        q: "Can we scope staging environments instead of live production?",
+        a: "Yes. Testing a dedicated staging environment that mirrors production architecture and authentication rules is often recommended to eliminate operational risk.",
+      },
+    ],
   },
   {
     slug: "vulnerability-assessment",
@@ -991,22 +1018,59 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     slug: "game-backend-development",
     title: "Game Backend, APIs & Tournament Platforms",
     divisionSlug: "game-development",
-    tagline: "Low-latency matchmaking, player profiles, leaderboards, game APIs, and tournament brackets.",
+    tagline: "Low-latency matchmaking, authoritative player inventories, leaderboards, game APIs, and tournament brackets.",
     primaryKeyword: "game backend development",
     secondaryKeywords: ["game api development", "game server development", "tournament management systems"],
     seoTitle: "Game Backend & API Development | Karvion Technologies",
     seoDescription:
-      "Build scalable game backends, matchmaking servers, player stats APIs, and tournament management platforms.",
+      "Build scalable game backends, matchmaking servers, player stats APIs, and tournament management platforms with Karvion Technologies.",
     whatItIs:
-      "Dedicated server-side infrastructure powering player accounts, progression, matchmaking, analytics, and community tournaments.",
-    problemsSolved: ["Leaderboard tampering", "Matchmaking bottlenecks", "Manual tournament bracket coordination"],
-    whoNeedsIt: ["Game studios", "Esports organizers", "Gaming communities"],
-    whatWeProvide: "Authoritative server validation, real-time WebSocket rooms, Redis leaderboards, and tournament web portals.",
-    capabilities: ["Matchmaking & lobbies", "Player stats & inventory APIs", "Tournament brackets", "Anti-tamper server checks"],
-    technologies: ["Node.js", "Go / C++", "Redis", "PostgreSQL", "WebSockets", "Docker"],
-    deliverables: ["Containerized game backend", "Client SDK/API docs", "Admin tournament console"],
+      "Dedicated, authoritative server-side infrastructure powering multiplayer game state, player authentication, cross-device progression, virtual economies, live leaderboards, telemetry, and community esports tournaments.",
+    problemsSolved: [
+      "Client-side score and currency tampering caused by unvalidated trust in game clients",
+      "Matchmaking latency spikes, unbalanced lobbies, and room synchronization dropouts",
+      "Manual spreadsheet tournament bracket coordination and delayed match result verification",
+      "Database contention on high-frequency player inventory, wallet, and leaderboard writes",
+    ],
+    whoNeedsIt: ["Indie & mid-size game studios", "Esports & tournament organizers", "Multiplayer mobile & PC games", "Gaming communities"],
+    whatWeProvide:
+      "Authoritative server-side game validation, real-time WebSocket/UDP lobby orchestration, Redis-backed sorted leaderboards, transactional PostgreSQL inventory ledgers, and custom web/Discord tournament control panels.",
+    capabilities: [
+      "Skill-based matchmaking queues, party lobbies & WebSocket rooms",
+      "Player profile, progression, achievements & inventory REST/JSON APIs",
+      "Redis sorted-set seasonal leaderboards with server-side anti-tamper checks",
+      "Automated single/double-elimination & Swiss tournament bracket engines",
+      "Transactional in-game currency, store & receipt-verification webhooks",
+      "Discord/Telegram bot integration for match check-ins & live bracket alerts",
+      "Dockerized multi-region server deployment & Prometheus/health telemetry",
+    ],
+    technologies: ["Node.js / TypeScript", "Go / C++", "Redis", "PostgreSQL", "WebSockets", "Docker", "Nginx"],
+    deliverables: [
+      "Containerized authoritative game backend & REST/WebSocket APIs",
+      "OpenAPI 3.1 documentation & Unity/Unreal/Godot client integration SDK notes",
+      "Admin moderation, economy audit & tournament operations console",
+      "Load-testing baseline & hardened Linux VPS deployment scripts",
+    ],
     ctaLabel: "Build Game Backend",
-    relatedSlugs: ["game-development", "api-development", "cloud-computing"],
+    relatedSlugs: ["game-development", "api-development", "database-development", "discord-bot-development", "vps-management"],
+    commonQuestions: [
+      {
+        q: "Can our Unity, Unreal, Godot, or mobile game connect to one unified backend?",
+        a: "Yes. We expose clean REST/JSON endpoints over HTTPS alongside persistent WebSocket channels so PC, Android, iOS, and web clients share unified authentication, inventories, and matchmaking state.",
+      },
+      {
+        q: "How do you prevent leaderboard manipulation and client-side tampering?",
+        a: "All currency transactions, match outcomes, cooldowns, and inventory mutations are validated server-side with signed session tokens, rate limits, and idempotent database transactions rather than trusting raw client payloads.",
+      },
+      {
+        q: "Do you integrate tournament platforms with Discord bots or web portals?",
+        a: "Yes. We frequently pair game backend APIs with custom Discord slash-command bots and web dashboards for automated player registration, lobby check-ins, score reporting, and bracket progression.",
+      },
+      {
+        q: "How is the game backend hosted and scaled?",
+        a: "Backends are packaged in isolated Docker containers with Redis caching and PostgreSQL persistence, ready to run on hardened NVMe Linux VPS clusters or multi-region cloud hosts.",
+      },
+    ],
   },
   {
     slug: "reverse-engineering",
@@ -1343,22 +1407,54 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     slug: "database-development",
     title: "Database Engineering & Data Solutions",
     divisionSlug: "database-development",
-    tagline: "PostgreSQL & MongoDB architecture, query optimization, migrations, and backup security.",
+    tagline: "PostgreSQL & MongoDB architecture, query optimization, zero-downtime migrations, and encrypted backup security.",
     primaryKeyword: "database development",
     secondaryKeywords: ["postgresql integration", "database architecture", "database optimization"],
     seoTitle: "Database Engineering & Optimization | Karvion Technologies",
     seoDescription:
       "Database schema design, PostgreSQL/MongoDB optimization, safe migrations, analytics, and backup security by Karvion Technologies.",
     whatItIs:
-      "Relational and document database engineering built for data integrity, low-latency queries, and disaster resilience.",
-    problemsSolved: ["Slow N+1 queries timing out APIs", "Schema drift and risky manual migrations", "Unencrypted backups"],
-    whoNeedsIt: ["Data-heavy SaaS", "Growing web platforms", "Legacy migrations"],
-    whatWeProvide: "Normalized schema modeling, index tuning, zero-downtime migration plans, and encrypted backup automation.",
-    capabilities: SERVICE_DIVISIONS[12].subServices,
-    technologies: ["PostgreSQL", "MongoDB", "Redis", "Prisma / Drizzle", "SQL Profiling"],
-    deliverables: ["ER schema & migration scripts", "Query performance report", "Backup verification plan"],
+      "Production relational and document database engineering built for strict data integrity, multi-tenant isolation, predictable sub-millisecond query performance, and verified disaster recovery.",
+    problemsSolved: [
+      "Slow N+1 ORM queries, missing composite indexes, and sequential scans timing out APIs",
+      "Schema drift, locked production tables, and risky manual SQL migrations",
+      "Unencrypted database snapshots or untested backups that fail during an outage",
+      "Publicly exposed database ports lacking TLS, role-based access, or network isolation",
+    ],
+    whoNeedsIt: ["Data-heavy SaaS platforms", "High-throughput APIs & bots", "Enterprises modernizing legacy data", "Teams scaling PostgreSQL or MongoDB"],
+    whatWeProvide:
+      "Normalized relational schema modeling, MongoDB document indexing, EXPLAIN ANALYZE query tuning, Redis caching layers, zero-downtime migration pipelines, and encrypted off-site backup automation.",
+    capabilities: [
+      "Relational schema design & multi-tenant row-level data isolation",
+      "PostgreSQL & MongoDB query profiling and composite index tuning",
+      "Zero-downtime schema migrations & legacy SQL/NoSQL data transfers",
+      "Redis read-through caching, connection pooling & lock-free queuing",
+      "Private Docker bridge / VPC database binding & TLS encryption",
+      "Automated Restic / pg_dump encrypted off-site backups & restore drills",
+    ],
+    technologies: ["PostgreSQL", "MongoDB", "Redis", "Prisma / Drizzle", "SQL EXPLAIN Profiling", "Restic / pg_dump"],
+    deliverables: [
+      "Documented ER schema & versioned migration scripts",
+      "Before/after query latency & index optimization report",
+      "Hardened database network & least-privilege role config",
+      "Automated encrypted backup & verified restore runbook",
+    ],
     ctaLabel: "Optimize Your Database",
-    relatedSlugs: ["software-development", "api-development", "cloud-computing"],
+    relatedSlugs: ["software-development", "api-development", "saas-development", "game-backend-development", "vps-management"],
+    commonQuestions: [
+      {
+        q: "Can you optimize slow PostgreSQL or MongoDB queries without rewriting our whole app?",
+        a: "Yes. We start by profiling live query plans (EXPLAIN ANALYZE / database profiler) to fix missing composite indexes, N+1 loops, and connection-pool exhaustion with minimal application disruption.",
+      },
+      {
+        q: "How do you perform database migrations without extended downtime?",
+        a: "We use expand-and-contract migration phases—introducing backward-compatible columns, backfilling data in throttled batches, and switching reads/writes atomically before cleaning up legacy structures.",
+      },
+      {
+        q: "How are production databases secured against unauthorized access?",
+        a: "Databases are bound strictly to private Docker bridge or localhost interfaces (never exposed to 0.0.0.0), enforced with least-privilege application roles, TLS transport, and encrypted off-site backups.",
+      },
+    ],
   },
   {
     slug: "ui-ux-engineering",
@@ -1409,16 +1505,19 @@ export const INITIAL_SERVICES: ServiceItem[] = RAW_SERVICE_PAGES.map((s) => {
   return {
     ...s,
     divisionTitle: div?.title || s.divisionSlug,
-    commonQuestions: [
-      {
-        q: `How do we start a ${s.title} engagement?`,
-        a: "Submit your goals and timeline via our Contact / Quote form (/contact/). We review technical scope first and send a structured proposal before any commitment.",
-      },
-      {
-        q: "Do you support international clients and NDAs?",
-        a: "Yes. Karvion Technologies works with clients globally and supports confidentiality / NDA agreements as part of formal project onboarding.",
-      },
-    ],
+    commonQuestions:
+      s.commonQuestions && s.commonQuestions.length > 0
+        ? s.commonQuestions
+        : [
+            {
+              q: `How do we start a ${s.title} engagement?`,
+              a: "Submit your goals and timeline via our Contact / Quote form (/contact/). We review technical scope first and send a structured proposal before any commitment.",
+            },
+            {
+              q: "Do you support international clients and NDAs?",
+              a: "Yes. Karvion Technologies works with clients globally and supports confidentiality / NDA agreements as part of formal project onboarding.",
+            },
+          ],
     isPublished: true,
   };
 });

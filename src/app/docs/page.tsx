@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 import { getAllProducts } from "@/lib/db";
+import { ensureMongoHydrated } from "@/lib/mongodb";
 import { buildMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -11,7 +12,8 @@ export const metadata = buildMetadata({
   path: "/docs/",
 });
 
-export default function DocsPage() {
+export default async function DocsPage() {
+  await ensureMongoHydrated();
   const products = getAllProducts();
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">

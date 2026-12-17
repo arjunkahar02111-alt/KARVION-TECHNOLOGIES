@@ -476,29 +476,33 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
   {
     slug: "karvion-ai-studio",
     name: "Karvion AI Studio",
-    tagline: "Business workflow automation, RAG knowledge bases, and multi-LLM integration workspace.",
+    tagline: "Business workflow automation, citation-grounded RAG knowledge bases, and multi-LLM integration workspace.",
     status: "In Development",
     overview:
-      "Karvion AI Studio is our internal platform initiative for connecting enterprise documents, support workflows, and business APIs with modern LLM providers through auditable, guardrailed pipelines.",
+      "Karvion AI Studio is our engineering platform initiative for connecting enterprise documents, internal knowledge bases, support workflows, and business APIs with modern LLM providers (OpenAI, Gemini, Claude) through auditable, guardrailed Retrieval-Augmented Generation (RAG) pipelines.",
     problemSolved:
-      "Businesses adopting AI often struggle with prompt sprawl, hallucinated answers without grounded citations, and lack of fallback to human teams.",
+      "Businesses adopting generative AI frequently struggle with prompt sprawl, ungrounded hallucinations that invent facts, missing tenant access controls, and lack of seamless fallback to human engineering or support teams when confidence drops.",
     capabilities: [
-      "Multi-provider LLM routing (OpenAI, Gemini, Claude)",
-      "Document ingestion and RAG knowledge indexing",
-      "Human-handoff escalation workflows",
-      "Prompt evaluation and cost visibility",
+      "Multi-provider LLM routing with fallback policies (OpenAI, Gemini, Claude)",
+      "Semantic document chunking, metadata filtering, and pgvector RAG knowledge indexing",
+      "Strict tool-calling schema validation and citation-backed answer generation",
+      "Confidence-threshold human-handoff escalation into ticketing and CRM pipelines",
+      "Prompt version tracking, token budgeting, and per-workflow cost visibility",
     ],
     features: [
-      "Citation-backed document retrieval",
-      "Webhook triggers into CRMs & ticketing",
-      "Configurable system guardrails",
+      "Source-cited document retrieval with tenant/role permission boundaries",
+      "Signed webhook triggers into CRMs, Telegram/Discord bots, and support desks",
+      "Configurable safety guardrails, PII redaction hooks, and output schema checks",
+      "Evaluation harness for comparing prompt and model accuracy before rollout",
     ],
     intendedUsers: [
-      "Customer support operations",
-      "Knowledge-intensive businesses",
-      "Internal operations teams",
+      "Customer support & service operations",
+      "Knowledge-intensive SaaS teams",
+      "Internal engineering & operations teams",
+      "Businesses automating document triage",
     ],
-    techStack: ["Python", "FastAPI", "TypeScript", "PostgreSQL", "pgvector", "Redis"],
+    techStack: ["Python", "FastAPI", "TypeScript", "PostgreSQL", "pgvector", "Redis", "Docker"],
+    docsPath: "/docs/",
     seoTitle: "Karvion AI Studio | Business AI & RAG Automation Platform",
     seoDescription:
       "Karvion AI Studio (In Development) — multi-model LLM integration, RAG knowledge bases, and workflow automation by Karvion Technologies.",
@@ -538,28 +542,31 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
   {
     slug: "karvion-developer-tools",
     name: "Karvion Developer Tools",
-    tagline: "Practical browser-native and CLI utilities for API testing, security headers, and DevOps.",
+    tagline: "Practical browser-native and diagnostic utilities for API testing, security headers, SEO verification, and DevOps.",
     status: "Beta",
     overview:
-      "Karvion Developer Tools is a growing collection of lightweight technical utilities—such as security header checklists, SEO metadata inspectors, and API diagnostic helpers—built to support developers and engineering teams.",
+      "Karvion Developer Tools is a growing suite of lightweight, zero-cost engineering utilities—including live HTTP security header auditing, DNS diagnostics, JWT & JSON inspectors, SHA-256/CIDR calculators, and technical SEO metadata validators—designed to run cleanly without ad clutter or unnecessary data collection.",
     problemSolved:
-      "Developers frequently need quick, clean, ad-free diagnostic tools when validating HTTP headers, structured data, or API payloads.",
+      "Developers, DevOps engineers, and security teams regularly need fast, trustworthy diagnostic helpers when validating TLS/CSP response headers, inspecting API payloads, auditing canonical/robots rules, or hardening Ubuntu and Docker deployments.",
     capabilities: [
-      "HTTP security header & SEO metadata verification patterns",
-      "API payload and webhook debugging helpers",
-      "Developer checklists for Linux & Docker hardening",
+      "Live HTTP security header & redirect-chain inspection (HSTS, CSP, X-Frame-Options, Referrer-Policy)",
+      "Browser-local JWT decoding, JSON formatting, Base64 conversion, and SHA-256 hashing",
+      "Technical SEO SERP preview, XML sitemap validation, and JSON-LD schema generation",
+      "CIDR subnet calculation, DNS lookup diagnostics, and Linux/Docker hardening checklists",
     ],
     features: [
-      "Fast, browser-friendly interface",
-      "Zero tracking clutter",
-      "Aligned with production engineering checklists",
+      "Instant browser-native execution with SSRF-protected server probes where needed",
+      "Zero tracking clutter and transparent open engineering checklists",
+      "Directly accessible via our live Free Dev Tools and Free SEO Tools hubs",
+      "Aligned with OWASP HTTP header and Google technical SEO standards",
     ],
     intendedUsers: [
-      "Full-stack developers",
-      "Security engineers",
-      "DevOps practitioners",
+      "Full-stack & backend developers",
+      "Application security engineers",
+      "Technical SEO & web performance teams",
+      "Linux & DevOps practitioners",
     ],
-    techStack: ["TypeScript", "Next.js", "Tailwind CSS"],
+    techStack: ["TypeScript", "Next.js", "Tailwind CSS", "Web Crypto API", "Node.js"],
     docsPath: "/docs/",
     seoTitle: "Karvion Developer Tools | Engineering & Security Utilities",
     seoDescription:
@@ -824,20 +831,20 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     slug: "what-is-penetration-testing-authorized-security-guide",
     title: "What Is Penetration Testing? Scope, Authorization & Remediation Explained",
     subtitle:
-      "A practical guide to how businesses prepare for, authorize, and act upon web, API, and infrastructure penetration tests.",
+      "A practical engineering guide to how organizations scope, authorize, execute, and remediate web, API, and infrastructure penetration tests.",
     excerpt:
       "Understand the difference between automated vulnerability scans and manual penetration testing, why written authorization is mandatory, and how teams remediate findings effectively.",
     category: "Cybersecurity",
     contentType: "Technical Guide",
-    tags: ["Penetration Testing", "OWASP", "Authorization", "AppSec"],
+    tags: ["Penetration Testing", "OWASP", "Authorization", "AppSec", "API Security"],
     authorName: "Karvion Security Engineering Team",
     authorRole: "Cybersecurity & AppSec Practice",
-    readingTime: "6 min read",
+    readingTime: "8 min read",
     publishedAt: "2026-11-15",
-    updatedAt: "2026-12-01",
+    updatedAt: "2026-12-17",
     status: "Published",
     isFeatured: true,
-    relatedServiceSlugs: ["penetration-testing", "web-application-security", "api-security"],
+    relatedServiceSlugs: ["penetration-testing", "web-application-security", "api-security", "vulnerability-assessment", "ethical-hacking"],
     seoTitle: "What Is Penetration Testing? Business Guide | Karvion",
     seoDescription:
       "Learn how authorized penetration testing works, how scope and rules of engagement are defined, and how teams prioritize remediation.",
@@ -845,20 +852,36 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
       {
         heading: "Penetration Testing vs. Automated Vulnerability Scanning",
         paragraphs: [
-          "Automated scanners are useful for flagging known software versions, missing HTTP headers, or obvious misconfigurations. However, scanners rarely understand business logic—such as whether an authenticated user in Tenant A can modify a resource belonging to Tenant B.",
-          "Manual penetration testing combines structured reconnaissance, protocol inspection, and business-logic verification to identify exploitable authorization flaws, chaining weaknesses, and subtle API exposure.",
+          "Automated scanners are useful for flagging known software versions, missing HTTP headers, TLS cipher warnings, or obvious misconfigurations. However, automated scanners rarely understand application business logic—such as whether an authenticated user in Tenant A can modify or export a record belonging to Tenant B, or whether a multi-step checkout or webhook workflow can be abused out of order.",
+          "Manual penetration testing combines structured reconnaissance, protocol and token inspection, and targeted business-logic verification to identify exploitable authorization flaws (such as BOLA/IDOR), privilege-escalation paths, chaining weaknesses, and subtle API exposure.",
         ],
       },
       {
         heading: "Why Written Authorization and Scope Come First",
         paragraphs: [
-          "Legitimate security testing never starts without explicit written authorization from the asset owner. A formal Rules of Engagement document defines exact in-scope domains, IP ranges, testing windows, excluded destructive actions (such as volumetric denial-of-service), and emergency escalation contacts.",
+          "Legitimate security testing never starts without explicit written authorization from the asset owner. Before a single active probe is sent, both parties sign a formal Rules of Engagement (RoE) document defining exact in-scope domains, API base URLs, IP ranges, approved testing windows, excluded destructive actions (such as volumetric denial-of-service or third-party SaaS endpoints), and emergency escalation contacts.",
+          "Whenever possible, teams also decide upfront whether testing targets a production-equivalent staging environment with synthetic test accounts or a carefully bounded production window with dedicated test tenants so real customer data remains protected.",
+        ],
+      },
+      {
+        heading: "Black-Box, Gray-Box, and White-Box Testing Approaches",
+        paragraphs: [
+          "In black-box testing, assessors examine externally exposed interfaces with minimal internal knowledge to simulate an unauthenticated external attacker. Gray-box testing—typically the highest-ROI option for SaaS and API products—provides standard user and admin test credentials, OpenAPI specifications, and architecture notes so engineers spend time auditing deep authorization boundaries instead of guessing URLs.",
+          "White-box (or source-assisted) assessments combine live dynamic testing with targeted code and configuration review to uncover hard-to-spot cryptographic, deserialization, SSRF, or database-query flaws.",
+        ],
+      },
+      {
+        heading: "Core Web, API, and Infrastructure Assessment Phases",
+        paragraphs: [
+          "Following frameworks such as the OWASP Web Security Testing Guide (WSTG) and OWASP API Security Top 10, an engagement evaluates authentication and MFA resilience, session cookie and JWT handling, role-based access control (RBAC), input validation and injection vectors, file-upload magic-byte verification, rate limiting, and exposed VPS/cloud ports.",
+          "Each verified issue is documented with exact HTTP request/response reproduction steps, affected endpoints, and realistic business-impact context—eliminating the noisy false positives common in raw scanner exports.",
         ],
       },
       {
         heading: "From Findings to Verified Remediation",
         paragraphs: [
-          "A security assessment only creates value when developers can reproduce and fix the root cause. Every finding should include reproduction steps, affected endpoints, business impact, and concrete code or configuration remediation—followed by targeted re-testing once patched.",
+          "A security assessment only creates lasting value when developers can reproduce and eliminate the root cause cleanly. Every finding should include concrete code or configuration remediation guidance—such as parameterized queries, strict server-side ownership checks, CSP/HSTS tightening, or private Docker database binding.",
+          "Once engineering patches are deployed, targeted verification re-testing confirms each reported vulnerability is closed without introducing regressions, culminating in an updated remediation status summary.",
         ],
       },
     ],
@@ -866,6 +889,14 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
       {
         q: "Do we need written permission before testing a staging or production app?",
         a: "Yes. Karvion Technologies requires signed authorization specifying target URLs, infrastructure ownership, and testing constraints before any active security testing begins.",
+      },
+      {
+        q: "How should engineering teams prepare before a penetration test?",
+        a: "Confirm asset ownership, list all in-scope domains and API endpoints, provision isolated test accounts across each user role (e.g., standard user, manager, admin), and share recent architecture or OpenAPI documentation.",
+      },
+      {
+        q: "Is remediation re-testing included after fixes are deployed?",
+        a: "Yes. After your team patches the identified findings, we perform targeted verification re-testing on those endpoints and update the final assessment report.",
       },
     ],
   },
@@ -886,7 +917,7 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     updatedAt: "2026-12-02",
     status: "Published",
     isFeatured: true,
-    relatedServiceSlugs: ["api-development", "api-security", "api-integration"],
+    relatedServiceSlugs: ["api-development", "api-security", "api-integration", "database-development"],
     seoTitle: "Designing Secure REST APIs: Auth & Limits | Karvion",
     seoDescription:
       "Learn practical REST API security architecture: strict input schemas, object-level authorization, hashed API keys, and Redis rate limiting.",
@@ -967,10 +998,10 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     authorRole: "Cloud Infrastructure & Linux",
     readingTime: "8 min read",
     publishedAt: "2026-12-02",
-    updatedAt: "2026-12-05",
+    updatedAt: "2026-12-17",
     status: "Published",
     isFeatured: false,
-    relatedServiceSlugs: ["cloud-computing", "devops", "linux-server-administration"],
+    relatedServiceSlugs: ["cloud-computing", "devops", "linux-server-administration", "vps-management", "vps-selling-hosting"],
     seoTitle: "Deploy Web Apps on Ubuntu VPS with Docker | Karvion",
     seoDescription:
       "Step-by-step architecture for hosting Next.js and Node.js applications on Ubuntu VPS using Docker, Nginx reverse proxy, and Cloudflare.",
@@ -978,19 +1009,26 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
       {
         heading: "Keep Databases Off the Public Internet",
         paragraphs: [
-          "Bind PostgreSQL and Redis exclusively to internal Docker networks or localhost. Publicly binding port 5432 or 6379 invites continuous automated credential stuffing.",
+          "Bind PostgreSQL, MongoDB, and Redis exclusively to internal Docker bridge networks or localhost. Publicly binding port 5432, 27017, or 6379 invites continuous automated credential stuffing and scanning.",
+          "Configure UFW or nftables with a default-deny incoming policy, allowing only SSH (key-only on a hardened port or private VPN) plus HTTP/HTTPS traffic from your edge proxy.",
         ],
       },
       {
         heading: "Harden Nginx and Enforce Security Headers",
         paragraphs: [
-          "Configure Nginx to terminate TLS strictly from Cloudflare Origin certificates, set `client_max_body_size` explicitly, disable `server_tokens`, and enforce HSTS, `X-Content-Type-Options`, and CSP.",
+          "Configure Nginx to terminate TLS strictly using Cloudflare Origin certificates or Let's Encrypt TLS 1.3, set explicit `client_max_body_size` bounds, disable `server_tokens`, and enforce HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and Content-Security-Policy headers.",
         ],
       },
       {
-        heading: "Automate and Test Backups",
+        heading: "Zero-Downtime Container Rollouts & Health Checks",
         paragraphs: [
-          "An untested backup is not a backup. Schedule encrypted daily `pg_dump` snapshots to off-site object storage and verify restoration periodically on staging containers.",
+          "Define lightweight `/api/health/` readiness endpoints in every Next.js or Node.js container so Docker and Nginx upstream checks verify healthy database connectivity before switching live traffic—preserving the previous image tag for immediate rollback.",
+        ],
+      },
+      {
+        heading: "Automate and Test Encrypted Backups",
+        paragraphs: [
+          "An untested backup is not a backup. Schedule encrypted daily `pg_dump` or `mongodump` snapshots to off-site object storage via Restic, rotate retention tiers automatically, and verify restoration periodically inside ephemeral staging containers.",
         ],
       },
     ],
@@ -1017,6 +1055,7 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
       "discord-bot-development",
       "api-development",
       "digital-commerce-reselling",
+      "game-backend-development",
     ],
     seoTitle: "Custom Telegram & Discord Bots & APIs | Karvion",
     seoDescription:
