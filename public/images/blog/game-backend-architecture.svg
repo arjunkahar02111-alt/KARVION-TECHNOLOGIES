@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0a0c10"/>
+  <path d="M0 105H1200M0 210H1200M0 315H1200M0 420H1200M0 525H1200M200 0V630M400 0V630M600 0V630M800 0V630M1000 0V630" stroke="#89AACC" stroke-opacity="0.06"/>
+  <circle cx="600" cy="315" r="300" fill="url(#gbGlow)" fill-opacity="0.22"/>
+  <text x="64" y="76" fill="#89AACC" font-family="monospace" font-size="14" letter-spacing="3">// AUTHORITATIVE MULTIPLAYER &amp; TOURNAMENT BACKEND</text>
+  <text x="64" y="114" fill="#F5F5F5" font-family="Georgia, serif" font-style="italic" font-size="32">Anti-Tamper Game Server Topology</text>
+
+  <rect x="64" y="185" width="230" height="270" rx="20" fill="#12161e" stroke="#89AACC" stroke-opacity="0.4"/>
+  <text x="88" y="224" fill="#89AACC" font-family="monospace" font-size="12">GAME CLIENTS</text>
+  <text x="88" y="256" fill="#FFFFFF" font-family="sans-serif" font-weight="600" font-size="18">Unity / Unreal / Mobile</text>
+  <rect x="88" y="284" width="182" height="36" rx="8" fill="#1a212e" stroke="#89AACC" stroke-opacity="0.25"/>
+  <text x="102" y="307" fill="#D4D4D8" font-family="monospace" font-size="12">HTTPS REST + JWT</text>
+  <rect x="88" y="334" width="182" height="36" rx="8" fill="#1a212e" stroke="#89AACC" stroke-opacity="0.25"/>
+  <text x="102" y="357" fill="#D4D4D8" font-family="monospace" font-size="12">WSS Lobby Stream</text>
+  <text x="88" y="424" fill="#9CA3AF" font-family="sans-serif" font-size="12">Inputs &amp; display only</text>
+
+  <rect x="358" y="155" width="290" height="330" rx="20" fill="#12161e" stroke="#34D399" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="384" y="194" fill="#34D399" font-family="monospace" font-size="12">AUTHORITATIVE CORE</text>
+  <text x="384" y="226" fill="#FFFFFF" font-family="sans-serif" font-weight="600" font-size="20">Validation &amp; Matchmaking</text>
+  <rect x="384" y="254" width="238" height="38" rx="8" fill="#1a212e" stroke="#34D399" stroke-opacity="0.35"/>
+  <text x="398" y="278" fill="#34D399" font-family="monospace" font-size="12">SIGNED SESSION + IDEMPOTENCY</text>
+  <rect x="384" y="304" width="238" height="38" rx="8" fill="#1a212e" stroke="#89AACC" stroke-opacity="0.3"/>
+  <text x="398" y="328" fill="#E5E7EB" font-family="monospace" font-size="12">MMR QUEUES &amp; BRACKETS</text>
+  <rect x="384" y="354" width="238" height="38" rx="8" fill="#1a212e" stroke="#89AACC" stroke-opacity="0.3"/>
+  <text x="398" y="378" fill="#E5E7EB" font-family="monospace" font-size="12">ECONOMY &amp; COOLDOWN CHECKS</text>
+  <text x="384" y="446" fill="#9CA3AF" font-family="sans-serif" font-size="12">Server-computed rewards &amp; ranks</text>
+
+  <rect x="712" y="155" width="424" height="150" rx="20" fill="#12161e" stroke="#89AACC" stroke-opacity="0.45"/>
+  <text x="738" y="194" fill="#89AACC" font-family="monospace" font-size="12">LOW-LATENCY STATE (REDIS)</text>
+  <text x="738" y="226" fill="#FFFFFF" font-family="sans-serif" font-weight="600" font-size="18">O(log N) Sorted Leaderboards</text>
+  <text x="738" y="256" fill="#D4D4D8" font-family="monospace" font-size="12">ZADD / ZREVRANK · Lobby Locks · Rate Limits</text>
+
+  <rect x="712" y="335" width="424" height="150" rx="20" fill="#12161e" stroke="#4E85BF" stroke-opacity="0.5"/>
+  <text x="738" y="374" fill="#89AACC" font-family="monospace" font-size="12">ACID LEDGER (POSTGRESQL)</text>
+  <text x="738" y="406" fill="#FFFFFF" font-family="sans-serif" font-weight="600" font-size="18">Player Inventories &amp; Tournaments</text>
+  <text x="738" y="436" fill="#D4D4D8" font-family="monospace" font-size="12">Transactional Wallets · Match Audit Logs · Discord Sync</text>
+
+  <path d="M294 320H358M648 265L712 230M648 370L712 410" stroke="#89AACC" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="64" y="566" fill="#6B7280" font-family="monospace" font-size="12">KARVION TECHNOLOGIES · GAME BACKEND &amp; ESPORTS SYSTEMS</text>
+  <defs>
+    <radialGradient id="gbGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(600 315) rotate(90) scale(300)">
+      <stop stop-color="#34D399"/><stop offset="1" stop-color="#0a0c10" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+</svg>

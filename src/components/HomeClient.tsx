@@ -972,18 +972,33 @@ export function HomeClient({
               <Link
                 key={post.slug}
                 href={`/blog/${post.slug}/`}
-                className="liquid-glass rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/45 transition-all flex flex-col justify-between group"
+                className="liquid-glass rounded-2xl overflow-hidden border border-white/10 hover:border-[#89AACC]/45 transition-all flex flex-col justify-between group"
               >
                 <div>
-                  <div className="text-[10px] font-mono-tech uppercase text-[#89AACC] mb-2">
-                    {post.category} · {post.readingTime}
+                  {post.imageUrl ? (
+                    <div className="h-40 bg-[#0b0d12] overflow-hidden border-b border-white/10">
+                      <img
+                        src={post.imageUrl}
+                        alt={post.imageAlt || `${post.title} visual`}
+                        width={800}
+                        height={450}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
+                  ) : null}
+                  <div className="p-5 pb-3">
+                    <div className="text-[10px] font-mono-tech uppercase text-[#89AACC] mb-2">
+                      {post.category} · {post.readingTime}
+                    </div>
+                    <h3 className="text-base font-medium text-white group-hover:text-[#a8c6e5] mb-2 transition-colors">
+                      {post.title}
+                    </h3>
+                    <p className="text-xs text-neutral-400 line-clamp-3">{post.excerpt}</p>
                   </div>
-                  <h3 className="text-base font-medium text-white group-hover:text-[#a8c6e5] mb-2 transition-colors">
-                    {post.title}
-                  </h3>
-                  <p className="text-xs text-neutral-400 line-clamp-3">{post.excerpt}</p>
                 </div>
-                <div className="pt-4 mt-4 border-t border-white/10 text-[11px] font-mono-tech text-neutral-300 flex items-center justify-between">
+                <div className="px-5 py-3.5 mx-5 mb-2 border-t border-white/10 text-[11px] font-mono-tech text-neutral-300 flex items-center justify-between">
                   <span>{post.contentType}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-[#89AACC] group-hover:translate-x-1 transition-transform" />
                 </div>

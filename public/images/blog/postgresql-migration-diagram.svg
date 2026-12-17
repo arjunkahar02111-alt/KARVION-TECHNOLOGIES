@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0a0c10"/>
+  <path d="M0 105H1200M0 210H1200M0 315H1200M0 420H1200M0 525H1200M200 0V630M400 0V630M600 0V630M800 0V630M1000 0V630" stroke="#89AACC" stroke-opacity="0.06"/>
+  <circle cx="600" cy="315" r="320" fill="url(#pgGlow)" fill-opacity="0.22"/>
+  <text x="64" y="76" fill="#89AACC" font-family="monospace" font-size="14" letter-spacing="3">// ZERO-DOWNTIME POSTGRESQL MIGRATION ARCHITECTURE</text>
+  <text x="64" y="114" fill="#F5F5F5" font-family="Georgia, serif" font-style="italic" font-size="32">Expand-and-Contract Pipeline</text>
+
+  <!-- Phase 1 -->
+  <rect x="64" y="168" width="242" height="310" rx="20" fill="#12161e" stroke="#89AACC" stroke-opacity="0.4"/>
+  <text x="88" y="206" fill="#89AACC" font-family="monospace" font-size="12">01 · EXPAND</text>
+  <text x="88" y="236" fill="#FFFFFF" font-family="sans-serif" font-weight="600" font-size="18">Add New Schema</text>
+  <rect x="88" y="260" width="194" height="36" rx="8" fill="#1a212e" stroke="#34D399" stroke-opacity="0.35"/>
+  <text x="102" y="283" fill="#34D399" font-family="monospace" font-size="12">ADD COLUMN NULLABLE</text>
+  <rect x="88" y="310" width="194" height="36" rx="8" fill="#1a212e" stroke="#89AACC" stroke-opacity="0.25"/>
+  <text x="102" y="333" fill="#D4D4D8" font-family="monospace" font-size="12">CREATE INDEX CONCURRENTLY</text>
+  <rect x="88" y="360" width="194" height="36" rx="8" fill="#1a212e" stroke="#89AACC" stroke-opacity="0.25"/>
+  <text x="102" y="383" fill="#D4D4D8" font-family="monospace" font-size="12">lock_timeout = 2s</text>
+  <text x="88" y="446" fill="#9CA3AF" font-family="sans-serif" font-size="12">Zero table-level blocking</text>
+
+  <!-- Phase 2 -->
+  <rect x="342" y="168" width="242" height="310" rx="20" fill="#12161e" stroke="#4E85BF" stroke-opacity="0.6"/>
+  <text x="366" y="206" fill="#89AACC" font-family="monospace" font-size="12">02 · DUAL-WRITE</text>
+  <text x="366" y="236" fill="#FFFFFF" font-family="sans-serif" font-weight="600" font-size="18">App Reads Old + New</text>
+  <rect x="366" y="260" width="194" height="36" rx="8" fill="#1a212e" stroke="#89AACC" stroke-opacity="0.35"/>
+  <text x="380" y="283" fill="#E5E7EB" font-family="monospace" font-size="12">WRITE old_col + new_col</text>
+  <rect x="366" y="310" width="194" height="36" rx="8" fill="#1a212e" stroke="#89AACC" stroke-opacity="0.25"/>
+  <text x="380" y="333" fill="#D4D4D8" font-family="monospace" font-size="12">COALESCE(new, old)</text>
+  <rect x="366" y="360" width="194" height="36" rx="8" fill="#1a212e" stroke="#34D399" stroke-opacity="0.35"/>
+  <text x="380" y="383" fill="#34D399" font-family="monospace" font-size="12">CANARY DEPLOY SAFE</text>
+  <text x="366" y="446" fill="#9CA3AF" font-family="sans-serif" font-size="12">Instant rollback preserved</text>
+
+  <!-- Phase 3 -->
+  <rect x="620" y="168" width="242" height="310" rx="20" fill="#12161e" stroke="#34D399" stroke-opacity="0.5"/>
+  <text x="644" y="206" fill="#34D399" font-family="monospace" font-size="12">03 · BACKFILL</text>
+  <text x="644" y="236" fill="#FFFFFF" font-family="sans-serif" font-weight="600" font-size="18">Throttled Batches</text>
+  <rect x="644" y="260" width="194" height="36" rx="8" fill="#1a212e" stroke="#34D399" stroke-opacity="0.35"/>
+  <text x="658" y="283" fill="#34D399" font-family="monospace" font-size="12">BATCH SIZE = 5,000</text>
+  <rect x="644" y="310" width="194" height="36" rx="8" fill="#1a212e" stroke="#89AACC" stroke-opacity="0.25"/>
+  <text x="658" y="333" fill="#D4D4D8" font-family="monospace" font-size="12">EXPLAIN ANALYZE CHECK</text>
+  <rect x="644" y="360" width="194" height="36" rx="8" fill="#1a212e" stroke="#89AACC" stroke-opacity="0.25"/>
+  <text x="658" y="383" fill="#D4D4D8" font-family="monospace" font-size="12">NOT VALID -> VALIDATE</text>
+  <text x="644" y="446" fill="#9CA3AF" font-family="sans-serif" font-size="12">Steady IOPS &amp; replication</text>
+
+  <!-- Phase 4 -->
+  <rect x="898" y="168" width="238" height="310" rx="20" fill="#12161e" stroke="#89AACC" stroke-opacity="0.45"/>
+  <text x="922" y="206" fill="#89AACC" font-family="monospace" font-size="12">04 · CONTRACT</text>
+  <text x="922" y="236" fill="#FFFFFF" font-family="sans-serif" font-weight="600" font-size="18">Clean Cutover</text>
+  <rect x="922" y="260" width="190" height="36" rx="8" fill="#1a212e" stroke="#89AACC" stroke-opacity="0.35"/>
+  <text x="936" y="283" fill="#E5E7EB" font-family="monospace" font-size="12">DROP LEGACY READS</text>
+  <rect x="922" y="310" width="190" height="36" rx="8" fill="#1a212e" stroke="#89AACC" stroke-opacity="0.25"/>
+  <text x="936" y="333" fill="#D4D4D8" font-family="monospace" font-size="12">DROP COLUMN old_col</text>
+  <rect x="922" y="360" width="190" height="36" rx="8" fill="#1a212e" stroke="#34D399" stroke-opacity="0.35"/>
+  <text x="936" y="383" fill="#34D399" font-family="monospace" font-size="12">PGBOUNCER + TLS</text>
+  <text x="922" y="446" fill="#9CA3AF" font-family="sans-serif" font-size="12">Clean production schema</text>
+
+  <!-- Connectors -->
+  <path d="M306 322H342M584 322H620M862 322H898" stroke="#89AACC" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="64" y="566" fill="#6B7280" font-family="monospace" font-size="12">KARVION TECHNOLOGIES · DATABASE ENGINEERING ARCHITECTURE</text>
+  <defs>
+    <radialGradient id="pgGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(600 315) rotate(90) scale(320)">
+      <stop stop-color="#89AACC"/><stop offset="1" stop-color="#0a0c10" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+</svg>

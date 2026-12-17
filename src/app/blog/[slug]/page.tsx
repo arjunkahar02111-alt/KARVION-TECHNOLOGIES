@@ -25,6 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     publishedTime: post.publishedAt,
     modifiedTime: post.updatedAt,
     authors: [post.authorName],
+    ...(post.imageUrl ? { image: post.imageUrl } : {}),
   });
 }
 
@@ -38,12 +39,18 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
   const relatedPosts = getAllBlogPosts().filter((p) => p.slug !== post.slug).slice(0, 3);
 
   const isOrgAuthor = /karvion|team/i.test(post.authorName);
+  const resolvedImageUrl = post.imageUrl
+    ? post.imageUrl.startsWith("http")
+      ? post.imageUrl
+      : `${SITE_URL}${post.imageUrl.startsWith("/") ? "" : "/"}${post.imageUrl}`
+    : `${SITE_URL}/images/karvion-og.png`;
+
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
     description: post.seoDescription,
-    image: `${SITE_URL}/images/karvion-og.png`,
+    image: resolvedImageUrl,
     datePublished: post.publishedAt,
     dateModified: post.updatedAt || post.publishedAt,
     articleSection: post.category,
@@ -102,15 +109,56 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
             </span>
           </div>
 
+          {post.imageUrl ? (
+            <figure className="liquid-glass rounded-3xl overflow-hidden border border-white/15 bg-[#0b0d12]">
+              <img
+                src={post.imageUrl}
+                alt={post.imageAlt || `${post.title} — Karvion Technologies editorial visual`}
+                width={1200}
+                height={675}
+                decoding="async"
+                className="w-full max-h-[420px] object-cover"
+              />
+              {post.imageAlt ? (
+                <figcaption className="px-5 py-3 text-[11px] font-mono-tech text-neutral-400 border-t border-white/10">
+                  {post.imageAlt}
+                </figcaption>
+              ) : null}
+            </figure>
+          ) : null}
+
           <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-7">
             {post.sections.map((sec, idx) => (
-              <section key={sec.heading} id={`sec-${idx}`} className="space-y-3">
+              <section key={sec.heading} id={`sec-${idx}`} className="space-y-4">
                 <h2 className="text-2xl font-display italic text-white">{sec.heading}</h2>
                 {sec.paragraphs.map((para, pIdx) => (
                   <p key={pIdx} className="text-sm sm:text-base text-neutral-200 font-light leading-relaxed">
                     {para}
                   </p>
                 ))}
+                {sec.diagramUrl ? (
+                  <figure className="rounded-2xl overflow-hidden border border-white/10 bg-[#0a0c10] mt-2">
+                    <img
+                      src={sec.diagramUrl}
+                      alt={sec.diagramAlt || `${sec.heading} architecture diagram`}
+                      width={1200}
+                      height={630}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-auto object-contain"
+                    />
+                  </figure>
+                ) : null}
+                {sec.codeBlock ? (
+                  <div className="rounded-2xl overflow-hidden border border-white/15 bg-[#07090d]">
+                    <div className="px-4 py-2 border-b border-white/10 bg-white/[0.03] text-[10px] font-mono-tech uppercase tracking-wider text-[#89AACC]">
+                      {sec.codeBlock.label}
+                    </div>
+                    <pre className="p-4 overflow-x-auto text-xs font-mono-tech text-emerald-200/95 leading-relaxed">
+                      <code>{sec.codeBlock.code}</code>
+                    </pre>
+                  </div>
+                ) : null}
               </section>
             ))}
 

@@ -220,6 +220,14 @@ export interface ProjectItem {
   isPublished: boolean;
 }
 
+export interface BlogPostSection {
+  heading: string;
+  paragraphs: string[];
+  codeBlock?: { label: string; code: string };
+  diagramUrl?: string;
+  diagramAlt?: string;
+}
+
 export interface BlogPost {
   slug: string;
   title: string;
@@ -235,8 +243,10 @@ export interface BlogPost {
   updatedAt: string;
   status: BlogStatus;
   isFeatured: boolean;
+  imageUrl?: string;
+  imageAlt?: string;
   relatedServiceSlugs: string[];
-  sections: { heading: string; paragraphs: string[] }[];
+  sections: BlogPostSection[];
   faqs?: { q: string; a: string }[];
   seoTitle: string;
   seoDescription: string;

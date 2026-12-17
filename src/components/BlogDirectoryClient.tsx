@@ -146,23 +146,41 @@ export function BlogDirectoryClient({
             <Link
               key={post.slug}
               href={`/blog/${post.slug}/`}
-              className="liquid-glass rounded-3xl p-6 sm:p-7 border border-white/10 hover:border-white/25 transition-all flex flex-col justify-between group"
+              className="liquid-glass rounded-3xl overflow-hidden border border-white/10 hover:border-white/25 transition-all flex flex-col justify-between group"
             >
               <div>
-                <div className="flex items-center justify-between gap-2 text-[10px] font-mono-tech uppercase text-neutral-400 mb-3">
-                  <span className="text-[#89AACC]">
-                    {post.category} · {post.contentType}
-                  </span>
-                  <span>{post.readingTime}</span>
+                {post.imageUrl ? (
+                  <div className="h-48 sm:h-52 bg-[#0b0d12] overflow-hidden border-b border-white/10 relative">
+                    <img
+                      src={post.imageUrl}
+                      alt={post.imageAlt || `${post.title} visual`}
+                      width={800}
+                      height={450}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                    />
+                    <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 text-[10px] font-mono-tech uppercase text-[#89AACC]">
+                      {post.category}
+                    </span>
+                  </div>
+                ) : null}
+                <div className="p-6 sm:p-7 pb-4">
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-mono-tech uppercase text-neutral-400 mb-3">
+                    <span className="text-[#89AACC]">
+                      {post.category} · {post.contentType}
+                    </span>
+                    <span>{post.readingTime}</span>
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-display italic text-white group-hover:text-[#89AACC] transition-colors mb-2">
+                    {post.title}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
+                    {post.excerpt}
+                  </p>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-display italic text-white group-hover:text-[#89AACC] transition-colors mb-2">
-                  {post.title}
-                </h2>
-                <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed mb-5">
-                  {post.excerpt}
-                </p>
               </div>
-              <div className="flex items-center justify-between pt-4 border-t border-white/10 text-xs text-neutral-400">
+              <div className="flex items-center justify-between mx-6 sm:mx-7 py-4 border-t border-white/10 text-xs text-neutral-400">
                 <span>{post.publishedAt}</span>
                 <span className="inline-flex items-center gap-1 text-white">
                   Read Article <ArrowUpRight className="w-3.5 h-3.5 text-[#89AACC]" />

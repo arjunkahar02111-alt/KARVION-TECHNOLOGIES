@@ -93,10 +93,25 @@ export default async function InsightsPage() {
           <h2 className="text-2xl font-display italic text-white">Engineering Notes &amp; Security Briefings</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {posts.map((p) => (
-              <Link key={p.slug} href={`/blog/${p.slug}/`} className="liquid-glass rounded-3xl p-6 border border-white/10 hover:border-white/25 transition-all">
-                <div className="text-[11px] font-mono-tech text-[#89AACC] mb-2">{p.category} · {p.contentType}</div>
-                <h3 className="text-xl font-display italic text-white mb-2">{p.title}</h3>
-                <p className="text-xs text-neutral-300 leading-relaxed">{p.excerpt}</p>
+              <Link key={p.slug} href={`/blog/${p.slug}/`} className="liquid-glass rounded-3xl overflow-hidden border border-white/10 hover:border-white/25 transition-all group flex flex-col">
+                {p.imageUrl ? (
+                  <div className="h-44 bg-[#0b0d12] overflow-hidden border-b border-white/10">
+                    <img
+                      src={p.imageUrl}
+                      alt={p.imageAlt || `${p.title} visual`}
+                      width={800}
+                      height={450}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                    />
+                  </div>
+                ) : null}
+                <div className="p-6">
+                  <div className="text-[11px] font-mono-tech text-[#89AACC] mb-2">{p.category} · {p.contentType}</div>
+                  <h3 className="text-xl font-display italic text-white mb-2 group-hover:text-[#89AACC] transition-colors">{p.title}</h3>
+                  <p className="text-xs text-neutral-300 leading-relaxed">{p.excerpt}</p>
+                </div>
               </Link>
             ))}
           </div>

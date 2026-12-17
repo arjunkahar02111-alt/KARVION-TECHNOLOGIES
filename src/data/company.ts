@@ -830,6 +830,103 @@ export const BLOG_CATEGORIES = [
 
 export const INITIAL_BLOG_POSTS: BlogPost[] = [
   {
+    slug: "zero-trust-webhook-verification-and-idempotent-payment-pipelines",
+    title: "Zero-Trust Webhook Verification & Idempotent Payment Pipelines",
+    subtitle:
+      "How production APIs defend against spoofed callbacks, replay attacks, and duplicate fulfillment under concurrent retries.",
+    excerpt:
+      "A practical engineering walkthrough covering constant-time HMAC-SHA256 verification, timestamp tolerance windows, Redis/PostgreSQL idempotency keys, and atomic order state transitions.",
+    category: "API Development",
+    contentType: "Technical Guide",
+    tags: ["Webhooks", "HMAC-SHA256", "Idempotency", "API Security", "PostgreSQL"],
+    authorName: "Karvion Systems Engineering Team",
+    authorRole: "API & Distributed Systems Practice",
+    readingTime: "8 min read",
+    publishedAt: "2026-12-17",
+    updatedAt: "2026-12-17",
+    status: "Published",
+    isFeatured: true,
+    imageUrl: "/images/blog/api-automation-cover.jpg",
+    imageAlt: "Modular glass API gateway and optical webhook routing streams on dark obsidian",
+    relatedServiceSlugs: [
+      "api-development",
+      "api-security",
+      "database-development",
+      "digital-commerce-reselling",
+    ],
+    seoTitle: "Zero-Trust Webhooks & Idempotent APIs | Karvion",
+    seoDescription:
+      "Implement constant-time HMAC-SHA256 webhook verification, replay protection, and PostgreSQL idempotency keys for reliable payment and fulfillment APIs.",
+    sections: [
+      {
+        heading: "Why Webhook Endpoints Need Zero-Trust Verification",
+        paragraphs: [
+          "Payment processors, shipping providers, and third-party SaaS platforms notify your backend over public HTTPS endpoints. Because those URLs are reachable from the open internet, trusting raw JSON payloads—or relying solely on IP allowlists that shift across CDNs—exposes your system to forged order completions, unauthorized wallet credits, and automated credential dispatch.",
+          "Every webhook handler must verify the raw unparsed request body against an HMAC signature header using constant-time comparison before touching application logic or database state.",
+        ],
+        diagramUrl: "/images/projects/api-gateway.svg",
+        diagramAlt: "Zero-trust API gateway verifying signatures and rate limits before upstream fulfillment",
+      },
+      {
+        heading: "Constant-Time HMAC-SHA256 & Replay Window Guards",
+        paragraphs: [
+          "Never compare cryptographic signatures with standard string equality (`===`), which leaks timing information. Compute the HMAC-SHA256 digest over `${timestamp}.${rawBody}`, enforce a tight replay window (such as 300 seconds), and compare equal-length buffers using `crypto.timingSafeEqual`.",
+        ],
+        codeBlock: {
+          label: "TypeScript · Raw-Body HMAC-SHA256 Verification",
+          code: `import crypto from "node:crypto";
+
+export function verifySignedWebhook(rawBody: string, headerSig: string, tsHeader: string, secret: string): boolean {
+  const ts = Number(tsHeader);
+  if (!Number.isFinite(ts) || Math.abs(Math.floor(Date.now() / 1000) - ts) > 300) {
+    return false; // Reject stale or future-dated replay attempts
+  }
+  const expected = crypto.createHmac("sha256", secret).update(\`\${ts}.\${rawBody}\`).digest();
+  const received = Buffer.from(headerSig.trim(), "hex");
+  return received.length === expected.length && crypto.timingSafeEqual(received, expected);
+}`,
+        },
+      },
+      {
+        heading: "Idempotent Processing & Atomic Database Transitions",
+        paragraphs: [
+          "Webhook providers retry automatically whenever network timeouts or 5xx responses occur—and can deliver identical `event_id` payloads concurrently across two workers. If your handler checks `if (!order.paid)` in application memory and then updates the balance, two concurrent retries can double-credit a customer.",
+          "Store each provider `event_id` in a `webhook_events` table with a `UNIQUE` constraint and transition order status conditionally (`WHERE id = $1 AND status = 'PENDING'`) inside the same PostgreSQL transaction.",
+        ],
+        codeBlock: {
+          label: "PostgreSQL · Idempotent Event Lock & Order Transition",
+          code: `BEGIN;
+INSERT INTO webhook_events (event_id, provider, received_at)
+VALUES ($1, 'gateway', NOW())
+ON CONFLICT (event_id) DO NOTHING;
+
+-- Only proceed with fulfillment if the row was inserted above
+UPDATE orders
+SET status = 'PAID', paid_at = NOW()
+WHERE id = $2 AND status = 'PENDING'
+RETURNING id;
+COMMIT;`,
+        },
+      },
+      {
+        heading: "Acknowledge Fast & Offload Downstream Fulfillment",
+        paragraphs: [
+          "Return `200 OK` quickly once the signature is verified and the event is durably persisted. Run downstream tasks—such as provisioning a VPS, generating license keys, or sending Telegram/Discord alerts—from an asynchronous worker queue with exponential backoff and dead-letter visibility.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Why should we hash raw request bytes instead of JSON.stringify(req.body)?",
+        a: "Parsing and re-serializing JSON can alter whitespace or key ordering, breaking the sender's HMAC signature. Always read the raw UTF-8 request buffer before JSON parsing.",
+      },
+      {
+        q: "Do we need both Redis and PostgreSQL for webhook idempotency?",
+        a: "A UNIQUE constraint in PostgreSQL guarantees durable exactly-once state transitions even after restarts, while Redis adds fast in-memory throttling against bursts.",
+      },
+    ],
+  },
+  {
     slug: "what-is-penetration-testing-authorized-security-guide",
     title: "What Is Penetration Testing? Scope, Authorization & Remediation Explained",
     subtitle:
@@ -846,6 +943,8 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     updatedAt: "2026-12-17",
     status: "Published",
     isFeatured: true,
+    imageUrl: "/images/blog/security-architecture-cover.jpg",
+    imageAlt: "Layered smoked-glass cryptographic security shield and network planes on dark obsidian",
     relatedServiceSlugs: ["penetration-testing", "web-application-security", "api-security", "vulnerability-assessment", "ethical-hacking"],
     seoTitle: "What Is Penetration Testing? Business Guide | Karvion",
     seoDescription:
@@ -857,6 +956,8 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
           "Automated scanners are useful for flagging known software versions, missing HTTP headers, TLS cipher warnings, or obvious misconfigurations. However, automated scanners rarely understand application business logic—such as whether an authenticated user in Tenant A can modify or export a record belonging to Tenant B, or whether a multi-step checkout or webhook workflow can be abused out of order.",
           "Manual penetration testing combines structured reconnaissance, protocol and token inspection, and targeted business-logic verification to identify exploitable authorization flaws (such as BOLA/IDOR), privilege-escalation paths, chaining weaknesses, and subtle API exposure.",
         ],
+        diagramUrl: "/images/blog/pentest-lifecycle-diagram.svg",
+        diagramAlt: "Four-phase authorized penetration testing lifecycle from written RoE to verified re-testing",
       },
       {
         heading: "Why Written Authorization and Scope Come First",
@@ -916,9 +1017,11 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     authorRole: "API & Backend Architecture",
     readingTime: "7 min read",
     publishedAt: "2026-11-20",
-    updatedAt: "2026-12-02",
+    updatedAt: "2026-12-17",
     status: "Published",
     isFeatured: true,
+    imageUrl: "/images/projects/api-gateway.svg",
+    imageAlt: "REST API gateway flow showing key hashing, Redis rate limiting, and upstream routing",
     relatedServiceSlugs: ["api-development", "api-security", "api-integration", "database-development"],
     seoTitle: "Designing Secure REST APIs: Auth & Limits | Karvion",
     seoDescription:
@@ -958,9 +1061,11 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     authorRole: "Applied AI & Automation",
     readingTime: "6 min read",
     publishedAt: "2026-11-26",
-    updatedAt: "2026-12-04",
+    updatedAt: "2026-12-17",
     status: "Published",
     isFeatured: true,
+    imageUrl: "/images/blog/ai-rag-pipeline-cover.jpg",
+    imageAlt: "Layered smoked-glass vector embedding nodes and optical RAG retrieval streams",
     relatedServiceSlugs: ["ai-development", "ai-chatbot-development", "ai-agent-development"],
     seoTitle: "RAG Architecture for Business AI | Karvion Technologies",
     seoDescription:
@@ -1003,6 +1108,8 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     updatedAt: "2026-12-17",
     status: "Published",
     isFeatured: false,
+    imageUrl: "/images/blog/cloud-vps-cluster-cover.jpg",
+    imageAlt: "Isometric smoked-glass server rack modules and isolated Docker containers on dark obsidian",
     relatedServiceSlugs: ["cloud-computing", "devops", "linux-server-administration", "vps-management", "vps-selling-hosting"],
     seoTitle: "Deploy Web Apps on Ubuntu VPS with Docker | Karvion",
     seoDescription:
@@ -1049,9 +1156,11 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     authorRole: "Bots, APIs & Commerce Systems",
     readingTime: "7 min read",
     publishedAt: "2026-12-08",
-    updatedAt: "2026-12-10",
+    updatedAt: "2026-12-17",
     status: "Published",
     isFeatured: true,
+    imageUrl: "/images/projects/telegram-automation.svg",
+    imageAlt: "Telegram and Discord bot automation pipeline connected to unified REST API and PostgreSQL ledger",
     relatedServiceSlugs: [
       "telegram-bot-development",
       "discord-bot-development",
@@ -1111,6 +1220,8 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     updatedAt: "2026-12-17",
     status: "Published",
     isFeatured: false,
+    imageUrl: "/images/blog/postgresql-migration-diagram.svg",
+    imageAlt: "Expand-and-contract zero-downtime PostgreSQL migration architecture diagram",
     relatedServiceSlugs: ["database-development", "software-development", "api-development", "saas-development"],
     seoTitle: "PostgreSQL Indexing & Zero-Downtime Migrations | Karvion",
     seoDescription:
@@ -1122,6 +1233,15 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
           "Blindly adding single-column indexes often increases write amplification without fixing real read bottlenecks. Inspect slow queries using EXPLAIN (ANALYZE, BUFFERS) to compare estimated vs. actual row counts, identify sequential scans on large tables, and measure shared buffer hits versus disk reads.",
           "Pay close attention to N+1 query loops introduced by ORMs inside API list endpoints. Replacing 50 per-row lookups with a single parameterized JOIN or batch IN/ANY query often reduces API p95 latency far more than hardware upgrades.",
         ],
+        codeBlock: {
+          label: "SQL · Composite Partial Index & Safe Migration Guard",
+          code: `SET lock_timeout = '2s';
+SET statement_timeout = '15s';
+
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_enquiries_tenant_active
+  ON enquiries (tenant_id, status, created_at DESC)
+  WHERE is_archived = 0;`,
+        },
       },
       {
         heading: "Composite Indexes, Column Order, and Partial Indexes",
@@ -1172,6 +1292,8 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     updatedAt: "2026-12-17",
     status: "Published",
     isFeatured: false,
+    imageUrl: "/images/blog/game-backend-architecture.svg",
+    imageAlt: "Authoritative multiplayer game backend with Redis sorted-set leaderboards and PostgreSQL ledger",
     relatedServiceSlugs: ["game-backend-development", "game-development", "api-development", "database-development"],
     seoTitle: "Authoritative Game Backends & Leaderboards | Karvion",
     seoDescription:
@@ -1231,6 +1353,8 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     updatedAt: "2026-12-17",
     status: "Published",
     isFeatured: false,
+    imageUrl: "/images/projects/vps-patching-security.svg",
+    imageAlt: "Ubuntu VPS security hardening pipeline with UFW, Fail2ban, TLS, and Restic backups",
     relatedServiceSlugs: ["vps-management", "vps-selling-hosting", "linux-server-administration", "cloud-computing"],
     seoTitle: "Linux VPS Hardening & Backup Checklist | Karvion",
     seoDescription:
@@ -1290,6 +1414,8 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     updatedAt: "2026-12-17",
     status: "Published",
     isFeatured: false,
+    imageUrl: "/images/blog/security-architecture-cover.jpg",
+    imageAlt: "Layered smoked-glass cybersecurity shield protecting API and tenant boundaries",
     relatedServiceSlugs: ["api-security", "penetration-testing", "web-application-security", "api-development"],
     seoTitle: "OWASP API Security: BOLA, SSRF & Auth Fixes | Karvion",
     seoDescription:
@@ -1345,6 +1471,8 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     updatedAt: "2026-12-17",
     status: "Published",
     isFeatured: false,
+    imageUrl: "/images/projects/web-platform.svg",
+    imageAlt: "Next.js server-side rendering, canonical routing, and HTTP security header architecture",
     relatedServiceSlugs: ["web-development", "software-development", "cybersecurity", "api-development"],
     seoTitle: "Technical SEO & Security Headers for Next.js | Karvion",
     seoDescription:
