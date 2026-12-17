@@ -1,28 +1,61 @@
+import crypto from "node:crypto";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { checkRateLimit, getClientIp } from "@/lib/auth";
-import { answerVisitorQuestion } from "@/lib/karvion-ai-gateway";
-import { ensureMongoHydrated, syncAiUsageToMongo } from "@/lib/mongodb";
+import { runAiConciergeTurn } from "@/lib/ai-concierge";
+import { deleteAiConversation, getAiConciergeConfig, getAiConversationMessages } from "@/lib/db";
+import { deleteAiConversationFromMongo, ensureMongoHydrated, syncAiConciergeToMongo, syncAiUsageToMongo } from "@/lib/mongodb";
+
+const AI_SESSION_COOKIE = "karvion_ai_sid";
 
 const ChatSchema = z.object({
-  question: z.string().trim().min(2, "Enter a question.").max(700),
-  pagePath: z.string().trim().max(160).optional(),
+  question: z.string().trim().min(1, "Enter a question.").max(800),
+  pagePath: z.string().trim().max(180).optional(),
+  conversationId: z.string().trim().max(80).optional(),
   history: z
     .array(
       z.object({
         role: z.enum(["user", "assistant"]),
-        text: z.string().max(600),
+        text: z.string().max(1000),
       })
     )
-    .max(8)
+    .max(10)
     .optional(),
 });
 
+async function getOrCreateVisitorSessionKey(): Promise<{ key: string; isNew: boolean }> {
+  const store = await cookies();
+  const existing = store.get(AI_SESSION_COOKIE)?.value;
+  if (existing && /^[a-zA-Z0-9_-]{12,64}$/.test(existing)) {
+    return { key: existing, isNew: false };
+  }
+  return { key: crypto.randomBytes(16).toString("base64url"), isNew: true };
+}
+
+export async function GET(req: Request) {
+  const { searchParams } = new URL(req.url);
+  const conversationId = (searchParams.get("conversationId") || "").trim();
+  const store = await cookies();
+  const sessionKey = store.get(AI_SESSION_COOKIE)?.value || "";
+
+  if (!conversationId || !sessionKey) {
+    return NextResponse.json({ ok: true, data: { messages: [] } });
+  }
+
+  await ensureMongoHydrated();
+  const messages = getAiConversationMessages(conversationId, sessionKey);
+  return NextResponse.json({ ok: true, data: { messages } });
+}
+
 export async function POST(req: Request) {
   const ip = getClientIp(req);
-  if (!checkRateLimit(`ai-chat:${ip}`, 35, 60 * 60 * 1000)) {
+  await ensureMongoHydrated();
+  const cfg = getAiConciergeConfig();
+
+  if (!checkRateLimit(`ai-chat:${ip}`, Math.max(5, cfg.rateLimitPerHour), 60 * 60 * 1000)) {
     return NextResponse.json(
-      { ok: false, error: { message: "AI rate limit reached. Please wait before asking more questions." } },
+      { ok: false, error: { message: "AI request rate limit reached. Please wait before sending more messages." } },
       { status: 429 }
     );
   }
@@ -36,13 +69,44 @@ export async function POST(req: Request) {
     );
   }
 
-  await ensureMongoHydrated();
-  const data = await answerVisitorQuestion({
+  const { key: sessionKey, isNew } = await getOrCreateVisitorSessionKey();
+  const data = await runAiConciergeTurn({
     question: parsed.data.question,
     pagePath: parsed.data.pagePath || "/",
+    conversationId: parsed.data.conversationId || undefined,
+    sessionKey,
     history: parsed.data.history,
   });
-  await syncAiUsageToMongo();
 
-  return NextResponse.json({ ok: true, data });
+  await Promise.all([syncAiUsageToMongo(), syncAiConciergeToMongo()]);
+
+  const res = NextResponse.json({ ok: true, data });
+  if (isNew) {
+    res.cookies.set(AI_SESSION_COOKIE, sessionKey, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: Math.max(1, cfg.retentionDays) * 24 * 60 * 60,
+    });
+  }
+  return res;
+}
+
+export async function DELETE(req: Request) {
+  const { searchParams } = new URL(req.url);
+  const conversationId = (searchParams.get("conversationId") || "").trim();
+  const store = await cookies();
+  const sessionKey = store.get(AI_SESSION_COOKIE)?.value || "";
+
+  if (!conversationId || !sessionKey) {
+    return NextResponse.json({ ok: true, data: { deleted: false } });
+  }
+
+  await ensureMongoHydrated();
+  const deleted = deleteAiConversation(conversationId, sessionKey);
+  if (deleted) {
+    await deleteAiConversationFromMongo(conversationId);
+  }
+  return NextResponse.json({ ok: true, data: { deleted } });
 }

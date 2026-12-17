@@ -23,6 +23,14 @@ import {
   sortAnnouncementsForDisplay,
 } from "@/lib/announcements";
 import type {
+  AiConciergeConfig,
+  AiControlCenterOverview,
+  AiConversationMessage,
+  AiConversationRecord,
+  AiKnowledgeCategory,
+  AiKnowledgeDocument,
+  AiKnowledgeEntry,
+  AiSourceCitation,
   AnnouncementAnalyticsSummary,
   AnnouncementCampaignMetrics,
   AnnouncementDeviceBreakdown,
@@ -636,9 +644,74 @@ function initSchema(db: DatabaseSync) {
       provider TEXT NOT NULL,
       status TEXT NOT NULL,
       tokens_total INTEGER NOT NULL DEFAULT 0,
+      latency_ms INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_ai_usage_created ON ai_usage_logs(created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS ai_concierge_config (
+      id TEXT PRIMARY KEY,
+      data_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS ai_knowledge_entries (
+      id TEXT PRIMARY KEY,
+      category TEXT NOT NULL,
+      title TEXT NOT NULL,
+      content TEXT NOT NULL,
+      source TEXT NOT NULL DEFAULT 'Admin Entry',
+      source_url TEXT NOT NULL DEFAULT '/',
+      doc_id TEXT,
+      status TEXT NOT NULL DEFAULT 'Active',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_ai_kb_status_cat ON ai_knowledge_entries(status, category);
+
+    CREATE TABLE IF NOT EXISTS ai_knowledge_documents (
+      id TEXT PRIMARY KEY,
+      file_name TEXT NOT NULL,
+      mime_type TEXT NOT NULL,
+      size_bytes INTEGER NOT NULL,
+      extracted_text TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'PendingReview',
+      entry_id TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS ai_conversations (
+      id TEXT PRIMARY KEY,
+      session_key TEXT NOT NULL,
+      page_path TEXT NOT NULL DEFAULT '/',
+      intent TEXT NOT NULL DEFAULT 'general',
+      lead_status TEXT NOT NULL DEFAULT 'None',
+      lead_ref TEXT NOT NULL DEFAULT '',
+      message_count INTEGER NOT NULL DEFAULT 0,
+      summary TEXT NOT NULL DEFAULT '',
+      expires_at TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_ai_conv_session ON ai_conversations(session_key, updated_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_ai_conv_expires ON ai_conversations(expires_at);
+
+    CREATE TABLE IF NOT EXISTS ai_messages (
+      id TEXT PRIMARY KEY,
+      conversation_id TEXT NOT NULL,
+      role TEXT NOT NULL,
+      content TEXT NOT NULL,
+      intent TEXT NOT NULL DEFAULT '',
+      sources_json TEXT NOT NULL DEFAULT '[]',
+      links_json TEXT NOT NULL DEFAULT '[]',
+      latency_ms INTEGER NOT NULL DEFAULT 0,
+      provider_used TEXT NOT NULL DEFAULT '',
+      is_unanswered INTEGER NOT NULL DEFAULT 0,
+      feedback INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_ai_msg_conv ON ai_messages(conversation_id, created_at ASC);
   `);
 }
 
@@ -904,10 +977,140 @@ function syncCatalogDefaults(db: DatabaseSync) {
       provider TEXT NOT NULL,
       status TEXT NOT NULL,
       tokens_total INTEGER NOT NULL DEFAULT 0,
+      latency_ms INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_ai_usage_created ON ai_usage_logs(created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS ai_concierge_config (
+      id TEXT PRIMARY KEY,
+      data_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS ai_knowledge_entries (
+      id TEXT PRIMARY KEY,
+      category TEXT NOT NULL,
+      title TEXT NOT NULL,
+      content TEXT NOT NULL,
+      source TEXT NOT NULL DEFAULT 'Admin Entry',
+      source_url TEXT NOT NULL DEFAULT '/',
+      doc_id TEXT,
+      status TEXT NOT NULL DEFAULT 'Active',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_ai_kb_status_cat ON ai_knowledge_entries(status, category);
+
+    CREATE TABLE IF NOT EXISTS ai_knowledge_documents (
+      id TEXT PRIMARY KEY,
+      file_name TEXT NOT NULL,
+      mime_type TEXT NOT NULL,
+      size_bytes INTEGER NOT NULL,
+      extracted_text TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'PendingReview',
+      entry_id TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS ai_conversations (
+      id TEXT PRIMARY KEY,
+      session_key TEXT NOT NULL,
+      page_path TEXT NOT NULL DEFAULT '/',
+      intent TEXT NOT NULL DEFAULT 'general',
+      lead_status TEXT NOT NULL DEFAULT 'None',
+      lead_ref TEXT NOT NULL DEFAULT '',
+      message_count INTEGER NOT NULL DEFAULT 0,
+      summary TEXT NOT NULL DEFAULT '',
+      expires_at TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_ai_conv_session ON ai_conversations(session_key, updated_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_ai_conv_expires ON ai_conversations(expires_at);
+
+    CREATE TABLE IF NOT EXISTS ai_messages (
+      id TEXT PRIMARY KEY,
+      conversation_id TEXT NOT NULL,
+      role TEXT NOT NULL,
+      content TEXT NOT NULL,
+      intent TEXT NOT NULL DEFAULT '',
+      sources_json TEXT NOT NULL DEFAULT '[]',
+      links_json TEXT NOT NULL DEFAULT '[]',
+      latency_ms INTEGER NOT NULL DEFAULT 0,
+      provider_used TEXT NOT NULL DEFAULT '',
+      is_unanswered INTEGER NOT NULL DEFAULT 0,
+      feedback INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_ai_msg_conv ON ai_messages(conversation_id, created_at ASC);
   `);
+
+  const aiLogCols = new Set(
+    (db.prepare("PRAGMA table_info(ai_usage_logs)").all() as Array<{ name: string }>).map((c) => c.name)
+  );
+  if (!aiLogCols.has("latency_ms")) {
+    db.exec("ALTER TABLE ai_usage_logs ADD COLUMN latency_ms INTEGER NOT NULL DEFAULT 0;");
+  }
+
+  const kbCount = (db.prepare("SELECT COUNT(*) as c FROM ai_knowledge_entries").get() as { c: number }).c;
+  if (kbCount === 0) {
+    const seedKb = db.prepare(
+      `INSERT OR IGNORE INTO ai_knowledge_entries (id, category, title, content, source, source_url, doc_id, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, NULL, 'Active', ?, ?)`
+    );
+    const initialKb: Array<{ id: string; category: AiKnowledgeCategory; title: string; content: string; source: string; sourceUrl: string }> = [
+      {
+        id: "kb-company-identity",
+        category: "Company Info",
+        title: "About KARVION TECHNOLOGIES PVT LTD",
+        content:
+          "KARVION TECHNOLOGIES PVT LTD builds custom web platforms, REST/JSON APIs, AI/LLM workflows, mobile apps, Telegram/Discord automation bots, authorized cybersecurity testing, and managed Ubuntu Linux VPS infrastructure. Official website: https://www.karviontechnologies.in/. Contact channels: admin@karviontechnologies.in and the structured enquiry forms at /contact/.",
+        source: "Verified Corporate Profile",
+        sourceUrl: "/about/",
+      },
+      {
+        id: "kb-mission-vision",
+        category: "Company Info",
+        title: "Company Mission, Vision & Engineering Standards",
+        content:
+          "Karvion focuses on production-grade reliability, zero-trust security architecture, transparent scope documentation, clean code maintainability, and long-term partnership across software, AI, and cloud operations. Explore full mission & vision principles on /mission-vision/ and how we execute our 7-step delivery lifecycle on /how-we-work/.",
+        source: "Corporate Philosophy",
+        sourceUrl: "/mission-vision/",
+      },
+      {
+        id: "kb-inquiry-quotation",
+        category: "Business & Process",
+        title: "Project Inquiry, Estimation & Quotation Process",
+        content:
+          "Karvion issues tailored commercial quotations only after reviewing project scope and requirements (Fixed-Price, Hourly, Dedicated, or Monthly Retainer models). Visitors can prepare a draft specification using /project-planner/ or view rough indicative ranges on /project-estimator/. Submitting an interactive brief or estimate is not a binding contract or final commercial quotation.",
+        source: "Business Operations Policy",
+        sourceUrl: "/pricing/",
+      },
+      {
+        id: "kb-cybersecurity-scope",
+        category: "Guidelines",
+        title: "Authorized Cybersecurity Testing & Written Consent Policy",
+        content:
+          "All active penetration testing, vulnerability scanning, Web/API security engagements, and infrastructure hardening audits require explicit written client authorization and clearly defined target scope before testing begins. Reverse engineering services apply strictly to authorized security analysis, legacy interoperability, and malware/binary inspection.",
+        source: "Security Policy",
+        sourceUrl: "/security-center/",
+      },
+      {
+        id: "kb-support-policies",
+        category: "Business & Process",
+        title: "Support Process, Privacy & Policies",
+        content:
+          "Existing clients and ticket holders can raise or track requests at /support/ or log into /portal/. Official policies cover Privacy (/privacy-policy/), Terms (/terms/), Cookie Policy (/cookie-policy/), Refund Policy (/refund-policy/), and Service Agreement (/service-agreement/).",
+        source: "Legal & Support Policy",
+        sourceUrl: "/support/",
+      },
+    ];
+    for (const k of initialKb) {
+      seedKb.run(k.id, k.category, k.title, k.content, k.source, k.sourceUrl, now, now);
+    }
+  }
 
   const annCols = new Set(
     (db.prepare("PRAGMA table_info(announcements)").all() as Array<{ name: string }>).map((c) => c.name)
@@ -3081,14 +3284,23 @@ export function recordAiUsageLog(
   feature: string,
   provider: string,
   status: string,
-  tokensTotal = 0
+  tokensTotal = 0,
+  latencyMs = 0
 ) {
   getDb()
     .prepare(
-      `INSERT INTO ai_usage_logs (id, feature, provider, status, tokens_total, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`
+      `INSERT INTO ai_usage_logs (id, feature, provider, status, tokens_total, latency_ms, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
     )
-    .run(crypto.randomUUID(), feature, provider, status, Math.max(0, Math.round(tokensTotal)), new Date().toISOString());
+    .run(
+      crypto.randomUUID(),
+      feature,
+      provider,
+      status,
+      Math.max(0, Math.round(tokensTotal)),
+      Math.max(0, Math.round(latencyMs)),
+      new Date().toISOString()
+    );
 }
 
 export function getAiUsageSummary() {
@@ -3110,4 +3322,607 @@ export function getAiUsageSummary() {
     .all(cutoff24h) as Array<{ feature: string; calls: number; tokens: number }>;
 
   return { total24h, gemini24h, tokens24h, byFeature };
+}
+
+// --- KARVION AI CONCIERGE, KNOWLEDGE CENTER & CONTROL CENTER ---
+export function getDefaultAiConciergeConfig(): AiConciergeConfig {
+  return {
+    enabled: true,
+    maintenanceMode: false,
+    maintenanceMessage:
+      "KARVION AI Concierge is temporarily undergoing maintenance. Please use our Contact page or Project Planner directly.",
+    assistantName: "KARVION AI",
+    welcomeMessage:
+      "Hello! Welcome to KARVION TECHNOLOGIES.\n\nI'm KARVION AI, your virtual assistant. I can help you explore our technology services, discover our products, understand our solutions, or discuss your next project.\n\nHow can I help you today?",
+    introText: "Verified AI Representative · Grounded in Karvion Knowledge",
+    suggestedPrompts: [
+      "Explore Our Services",
+      "Discover Our Products",
+      "Discuss a Project",
+      "Cybersecurity Solutions",
+      "AI & Software Development",
+      "Contact Our Team",
+    ],
+    personality: "executive",
+    language: "en",
+    provider: "gemini",
+    model: "gemini-2.5-flash",
+    fallbackModel: "gemini-2.0-flash",
+    temperature: 0.35,
+    maxOutputTokens: 900,
+    timeoutMs: 15000,
+    rateLimitPerHour: 40,
+    dailyRequestLimit: 2500,
+    launcherPosition: "bottom-right",
+    launcherSize: "standard",
+    windowWidthPx: 420,
+    windowHeightPx: 580,
+    showUnreadDot: true,
+    storeConversations: true,
+    retentionDays: 14,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export function getAiConciergeConfig(): AiConciergeConfig {
+  const row = getDb()
+    .prepare("SELECT data_json FROM ai_concierge_config WHERE id = 'default'")
+    .get() as { data_json: string } | undefined;
+  const def = getDefaultAiConciergeConfig();
+  if (!row) return def;
+  try {
+    return { ...def, ...(JSON.parse(row.data_json) as Partial<AiConciergeConfig>) };
+  } catch {
+    return def;
+  }
+}
+
+export function saveAiConciergeConfig(patch: Partial<AiConciergeConfig>): AiConciergeConfig {
+  const current = getAiConciergeConfig();
+  const next: AiConciergeConfig = {
+    ...current,
+    ...patch,
+    updatedAt: new Date().toISOString(),
+  };
+  getDb()
+    .prepare(
+      `INSERT INTO ai_concierge_config (id, data_json, updated_at)
+       VALUES ('default', ?, ?)
+       ON CONFLICT(id) DO UPDATE SET data_json = excluded.data_json, updated_at = excluded.updated_at`
+    )
+    .run(JSON.stringify(next), next.updatedAt);
+  return next;
+}
+
+export function listAiKnowledgeEntries(onlyActive = false): AiKnowledgeEntry[] {
+  const sql = onlyActive
+    ? "SELECT * FROM ai_knowledge_entries WHERE status = 'Active' ORDER BY updated_at DESC"
+    : "SELECT * FROM ai_knowledge_entries ORDER BY updated_at DESC";
+  const rows = getDb().prepare(sql).all() as Array<{
+    id: string;
+    category: AiKnowledgeCategory;
+    title: string;
+    content: string;
+    source: string;
+    source_url: string;
+    doc_id: string | null;
+    status: "Active" | "Inactive";
+    created_at: string;
+    updated_at: string;
+  }>;
+  return rows.map((r) => ({
+    id: r.id,
+    category: r.category,
+    title: r.title,
+    content: r.content,
+    source: r.source,
+    sourceUrl: r.source_url,
+    docId: r.doc_id,
+    status: r.status,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  }));
+}
+
+export function saveAiKnowledgeEntry(input: {
+  id?: string;
+  category: AiKnowledgeCategory;
+  title: string;
+  content: string;
+  source?: string;
+  sourceUrl?: string;
+  docId?: string | null;
+  status?: "Active" | "Inactive";
+}): AiKnowledgeEntry {
+  const now = new Date().toISOString();
+  const id = input.id?.trim() || crypto.randomUUID();
+  const existing = getDb()
+    .prepare("SELECT created_at FROM ai_knowledge_entries WHERE id = ?")
+    .get(id) as { created_at: string } | undefined;
+  const createdAt = existing?.created_at || now;
+  const status = input.status === "Inactive" ? "Inactive" : "Active";
+  const source = (input.source || "Admin Entry").trim();
+  const sourceUrl = (input.sourceUrl || "/").trim();
+
+  getDb()
+    .prepare(
+      `INSERT INTO ai_knowledge_entries (id, category, title, content, source, source_url, doc_id, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET
+         category = excluded.category,
+         title = excluded.title,
+         content = excluded.content,
+         source = excluded.source,
+         source_url = excluded.source_url,
+         doc_id = excluded.doc_id,
+         status = excluded.status,
+         updated_at = excluded.updated_at`
+    )
+    .run(id, input.category, input.title, input.content, source, sourceUrl, input.docId || null, status, createdAt, now);
+
+  return {
+    id,
+    category: input.category,
+    title: input.title,
+    content: input.content,
+    source,
+    sourceUrl,
+    docId: input.docId || null,
+    status,
+    createdAt,
+    updatedAt: now,
+  };
+}
+
+export function deleteAiKnowledgeEntry(id: string): boolean {
+  const res = getDb().prepare("DELETE FROM ai_knowledge_entries WHERE id = ?").run(id);
+  return Number(res.changes || 0) > 0;
+}
+
+export function saveAiKnowledgeDocument(input: {
+  id?: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  extractedText: string;
+  status?: "PendingReview" | "Approved" | "Archived";
+  entryId?: string | null;
+}): AiKnowledgeDocument {
+  const now = new Date().toISOString();
+  const id = input.id?.trim() || crypto.randomUUID();
+  const existing = getDb().prepare("SELECT created_at FROM ai_knowledge_documents WHERE id = ?").get(id) as
+    | { created_at: string }
+    | undefined;
+  const createdAt = existing?.created_at || now;
+  const status = input.status || "PendingReview";
+  getDb()
+    .prepare(
+      `INSERT INTO ai_knowledge_documents (id, file_name, mime_type, size_bytes, extracted_text, status, entry_id, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET
+         extracted_text = excluded.extracted_text,
+         status = excluded.status,
+         entry_id = excluded.entry_id,
+         updated_at = excluded.updated_at`
+    )
+    .run(id, input.fileName, input.mimeType, input.sizeBytes, input.extractedText, status, input.entryId || null, createdAt, now);
+
+  return {
+    id,
+    fileName: input.fileName,
+    mimeType: input.mimeType,
+    sizeBytes: input.sizeBytes,
+    extractedText: input.extractedText,
+    status,
+    entryId: input.entryId || null,
+    createdAt,
+    updatedAt: now,
+  };
+}
+
+export function listAiKnowledgeDocuments(): AiKnowledgeDocument[] {
+  const rows = getDb()
+    .prepare("SELECT * FROM ai_knowledge_documents ORDER BY updated_at DESC")
+    .all() as Array<{
+    id: string;
+    file_name: string;
+    mime_type: string;
+    size_bytes: number;
+    extracted_text: string;
+    status: "PendingReview" | "Approved" | "Archived";
+    entry_id: string | null;
+    created_at: string;
+    updated_at: string;
+  }>;
+  return rows.map((r) => ({
+    id: r.id,
+    fileName: r.file_name,
+    mimeType: r.mime_type,
+    sizeBytes: r.size_bytes,
+    extractedText: r.extracted_text,
+    status: r.status,
+    entryId: r.entry_id,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  }));
+}
+
+export function deleteAiKnowledgeDocument(id: string): boolean {
+  const res = getDb().prepare("DELETE FROM ai_knowledge_documents WHERE id = ?").run(id);
+  return Number(res.changes || 0) > 0;
+}
+
+export function purgeExpiredAiConversations() {
+  const db = getDb();
+  const now = new Date().toISOString();
+  const expired = db
+    .prepare("SELECT id FROM ai_conversations WHERE expires_at < ?")
+    .all(now) as Array<{ id: string }>;
+  for (const row of expired) {
+    db.prepare("DELETE FROM ai_messages WHERE conversation_id = ?").run(row.id);
+    db.prepare("DELETE FROM ai_conversations WHERE id = ?").run(row.id);
+  }
+}
+
+export function getOrCreateAiConversation(input: {
+  conversationId?: string;
+  sessionKey: string;
+  pagePath: string;
+  retentionDays: number;
+}): AiConversationRecord {
+  purgeExpiredAiConversations();
+  const db = getDb();
+  const nowMs = Date.now();
+  const now = new Date(nowMs).toISOString();
+  const expiresAt = new Date(nowMs + Math.max(1, input.retentionDays) * 24 * 60 * 60 * 1000).toISOString();
+
+  if (input.conversationId) {
+    const existing = db
+      .prepare("SELECT * FROM ai_conversations WHERE id = ? AND session_key = ?")
+      .get(input.conversationId, input.sessionKey) as
+      | {
+          id: string;
+          session_key: string;
+          page_path: string;
+          intent: string;
+          lead_status: "None" | "Qualified" | "Submitted" | "Handoff";
+          lead_ref: string;
+          message_count: number;
+          summary: string;
+          expires_at: string;
+          created_at: string;
+          updated_at: string;
+        }
+      | undefined;
+    if (existing) {
+      return {
+        id: existing.id,
+        sessionKey: existing.session_key,
+        pagePath: existing.page_path,
+        intent: existing.intent,
+        leadStatus: existing.lead_status,
+        leadRef: existing.lead_ref,
+        messageCount: existing.message_count,
+        summary: existing.summary,
+        expiresAt: existing.expires_at,
+        createdAt: existing.created_at,
+        updatedAt: existing.updated_at,
+      };
+    }
+  }
+
+  const id = crypto.randomUUID();
+  db.prepare(
+    `INSERT INTO ai_conversations (id, session_key, page_path, intent, lead_status, lead_ref, message_count, summary, expires_at, created_at, updated_at)
+     VALUES (?, ?, ?, 'general', 'None', '', 0, '', ?, ?, ?)`
+  ).run(id, input.sessionKey, input.pagePath.slice(0, 180), expiresAt, now, now);
+
+  return {
+    id,
+    sessionKey: input.sessionKey,
+    pagePath: input.pagePath.slice(0, 180),
+    intent: "general",
+    leadStatus: "None",
+    leadRef: "",
+    messageCount: 0,
+    summary: "",
+    expiresAt,
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+export function appendAiMessage(input: {
+  conversationId: string;
+  role: "user" | "assistant";
+  content: string;
+  intent?: string;
+  sources?: AiSourceCitation[];
+  links?: Array<{ label: string; href: string }>;
+  latencyMs?: number;
+  providerUsed?: string;
+  isUnanswered?: boolean;
+  summaryUpdate?: string;
+}): AiConversationMessage {
+  const db = getDb();
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+  db.prepare(
+    `INSERT INTO ai_messages (id, conversation_id, role, content, intent, sources_json, links_json, latency_ms, provider_used, is_unanswered, feedback, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`
+  ).run(
+    id,
+    input.conversationId,
+    input.role,
+    input.content,
+    input.intent || "",
+    JSON.stringify(input.sources || []),
+    JSON.stringify(input.links || []),
+    Math.max(0, Math.round(input.latencyMs || 0)),
+    input.providerUsed || "",
+    input.isUnanswered ? 1 : 0,
+    now
+  );
+
+  db.prepare(
+    `UPDATE ai_conversations
+     SET message_count = message_count + 1,
+         intent = CASE WHEN ? != '' THEN ? ELSE intent END,
+         summary = CASE WHEN ? != '' THEN ? ELSE summary END,
+         updated_at = ?
+     WHERE id = ?`
+  ).run(
+    input.intent || "",
+    input.intent || "",
+    input.summaryUpdate || "",
+    input.summaryUpdate || "",
+    now,
+    input.conversationId
+  );
+
+  return {
+    id,
+    conversationId: input.conversationId,
+    role: input.role,
+    content: input.content,
+    intent: input.intent || "",
+    sources: input.sources || [],
+    links: input.links || [],
+    latencyMs: input.latencyMs || 0,
+    providerUsed: input.providerUsed || "",
+    isUnanswered: Boolean(input.isUnanswered),
+    feedback: 0,
+    createdAt: now,
+  };
+}
+
+export function getAiConversationMessages(conversationId: string, sessionKey?: string): AiConversationMessage[] {
+  const db = getDb();
+  if (sessionKey) {
+    const owner = db
+      .prepare("SELECT id FROM ai_conversations WHERE id = ? AND session_key = ?")
+      .get(conversationId, sessionKey);
+    if (!owner) return [];
+  }
+  const rows = db
+    .prepare("SELECT * FROM ai_messages WHERE conversation_id = ? ORDER BY created_at ASC")
+    .all(conversationId) as Array<{
+    id: string;
+    conversation_id: string;
+    role: "user" | "assistant";
+    content: string;
+    intent: string;
+    sources_json: string;
+    links_json: string;
+    latency_ms: number;
+    provider_used: string;
+    is_unanswered: number;
+    feedback: number;
+    created_at: string;
+  }>;
+
+  return rows.map((r) => {
+    let sources: AiSourceCitation[] = [];
+    let links: Array<{ label: string; href: string }> = [];
+    try {
+      sources = JSON.parse(r.sources_json) as AiSourceCitation[];
+    } catch {
+      sources = [];
+    }
+    try {
+      links = JSON.parse(r.links_json) as Array<{ label: string; href: string }>;
+    } catch {
+      links = [];
+    }
+    return {
+      id: r.id,
+      conversationId: r.conversation_id,
+      role: r.role,
+      content: r.content,
+      intent: r.intent,
+      sources,
+      links,
+      latencyMs: r.latency_ms,
+      providerUsed: r.provider_used,
+      isUnanswered: r.is_unanswered === 1,
+      feedback: r.feedback,
+      createdAt: r.created_at,
+    };
+  });
+}
+
+export function deleteAiConversation(conversationId: string, sessionKey?: string): boolean {
+  const db = getDb();
+  if (sessionKey) {
+    const res = db
+      .prepare("DELETE FROM ai_conversations WHERE id = ? AND session_key = ?")
+      .run(conversationId, sessionKey);
+    if (!res.changes) return false;
+    db.prepare("DELETE FROM ai_messages WHERE conversation_id = ?").run(conversationId);
+    return true;
+  }
+  const res = db.prepare("DELETE FROM ai_conversations WHERE id = ?").run(conversationId);
+  db.prepare("DELETE FROM ai_messages WHERE conversation_id = ?").run(conversationId);
+  return Number(res.changes || 0) > 0;
+}
+
+export function updateAiConversationLead(
+  conversationId: string,
+  leadStatus: "Qualified" | "Submitted" | "Handoff",
+  leadRef: string
+) {
+  getDb()
+    .prepare("UPDATE ai_conversations SET lead_status = ?, lead_ref = ?, updated_at = ? WHERE id = ?")
+    .run(leadStatus, leadRef, new Date().toISOString(), conversationId);
+}
+
+export function setAiMessageFeedback(messageId: string, sessionKey: string, feedback: 1 | -1): boolean {
+  const db = getDb();
+  const row = db
+    .prepare(
+      `SELECT m.id FROM ai_messages m
+       JOIN ai_conversations c ON c.id = m.conversation_id
+       WHERE m.id = ? AND c.session_key = ?`
+    )
+    .get(messageId, sessionKey) as { id: string } | undefined;
+  if (!row) return false;
+  db.prepare("UPDATE ai_messages SET feedback = ? WHERE id = ?").run(feedback, messageId);
+  return true;
+}
+
+export function listAiConversations(limit = 50): AiConversationRecord[] {
+  purgeExpiredAiConversations();
+  const rows = getDb()
+    .prepare("SELECT * FROM ai_conversations ORDER BY updated_at DESC LIMIT ?")
+    .all(limit) as Array<{
+    id: string;
+    session_key: string;
+    page_path: string;
+    intent: string;
+    lead_status: "None" | "Qualified" | "Submitted" | "Handoff";
+    lead_ref: string;
+    message_count: number;
+    summary: string;
+    expires_at: string;
+    created_at: string;
+    updated_at: string;
+  }>;
+  return rows.map((r) => ({
+    id: r.id,
+    sessionKey: r.session_key,
+    pagePath: r.page_path,
+    intent: r.intent,
+    leadStatus: r.lead_status,
+    leadRef: r.lead_ref,
+    messageCount: r.message_count,
+    summary: r.summary,
+    expiresAt: r.expires_at,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  }));
+}
+
+export function listUnansweredAiQuestions(limit = 40) {
+  const db = getDb();
+  const unansweredMsgs = db
+    .prepare(
+      `SELECT id, conversation_id, content, created_at FROM ai_messages
+       WHERE role = 'assistant' AND is_unanswered = 1
+       ORDER BY created_at DESC LIMIT ?`
+    )
+    .all(limit) as Array<{ id: string; conversation_id: string; content: string; created_at: string }>;
+
+  const findPrevUser = db.prepare(
+    `SELECT content FROM ai_messages
+     WHERE conversation_id = ? AND role = 'user' AND created_at <= ?
+     ORDER BY created_at DESC LIMIT 1`
+  );
+
+  return unansweredMsgs.map((m) => {
+    const userMsg = findPrevUser.get(m.conversation_id, m.created_at) as { content: string } | undefined;
+    return {
+      messageId: m.id,
+      conversationId: m.conversation_id,
+      question: userMsg?.content || "Unrecorded question",
+      assistantReply: m.content,
+      askedAt: m.created_at,
+    };
+  });
+}
+
+export function getAiControlCenterOverview(): AiControlCenterOverview {
+  purgeExpiredAiConversations();
+  const db = getDb();
+  const cutoff24h = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const activeWindow = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+
+  const totalConversations = (db.prepare("SELECT COUNT(*) as c FROM ai_conversations").get() as { c: number }).c;
+  const activeConversations = (
+    db.prepare("SELECT COUNT(*) as c FROM ai_conversations WHERE updated_at >= ?").get(activeWindow) as { c: number }
+  ).c;
+  const leadsGenerated = (
+    db.prepare("SELECT COUNT(*) as c FROM ai_conversations WHERE lead_status IN ('Submitted', 'Handoff')").get() as {
+      c: number;
+    }
+  ).c;
+  const unansweredCount = (
+    db.prepare("SELECT COUNT(*) as c FROM ai_messages WHERE role = 'assistant' AND is_unanswered = 1").get() as {
+      c: number;
+    }
+  ).c;
+
+  const avgLatRow = db
+    .prepare("SELECT AVG(latency_ms) as avg_lat FROM ai_messages WHERE role = 'assistant' AND latency_ms > 0")
+    .get() as { avg_lat: number | null };
+
+  const requests24h = (
+    db.prepare("SELECT COUNT(*) as c FROM ai_usage_logs WHERE created_at >= ?").get(cutoff24h) as { c: number }
+  ).c;
+  const geminiCalls24h = (
+    db
+      .prepare("SELECT COUNT(*) as c FROM ai_usage_logs WHERE created_at >= ? AND provider = 'gemini' AND status = 'SUCCESS'")
+      .get(cutoff24h) as { c: number }
+  ).c;
+  const failedRequests24h = (
+    db.prepare("SELECT COUNT(*) as c FROM ai_usage_logs WHERE created_at >= ? AND status LIKE 'ERR%'").get(cutoff24h) as { c: number }
+  ).c;
+  const tokens24h = (
+    db.prepare("SELECT COALESCE(SUM(tokens_total), 0) as t FROM ai_usage_logs WHERE created_at >= ?").get(cutoff24h) as {
+      t: number;
+    }
+  ).t;
+
+  const estimatedCostUsd = Number(((tokens24h / 1_000_000) * 0.2).toFixed(4));
+
+  const topIntents = db
+    .prepare(
+      "SELECT intent, COUNT(*) as count FROM ai_conversations WHERE intent != '' GROUP BY intent ORDER BY count DESC LIMIT 8"
+    )
+    .all() as Array<{ intent: string; count: number }>;
+
+  const popularQuestions = db
+    .prepare(
+      `SELECT content as question, COUNT(*) as count, MAX(created_at) as lastAskedAt
+       FROM ai_messages
+       WHERE role = 'user'
+       GROUP BY lower(trim(content))
+       ORDER BY count DESC, lastAskedAt DESC
+       LIMIT 8`
+    )
+    .all() as Array<{ question: string; count: number; lastAskedAt: string }>;
+
+  return {
+    totalConversations,
+    activeConversations,
+    avgLatencyMs: Math.round(avgLatRow?.avg_lat || 0),
+    requests24h,
+    geminiCalls24h,
+    failedRequests24h,
+    tokens24h,
+    estimatedCostUsd,
+    unansweredCount,
+    leadsGenerated,
+    topIntents,
+    popularQuestions,
+  };
 }

@@ -85,6 +85,11 @@ export async function getMongoDb(): Promise<Db | null> {
       mongoDb.collection("popup_events").createIndex({ dedupe_key: 1 }, { unique: true }),
       mongoDb.collection("site_secrets").createIndex({ secret_key: 1 }, { unique: true }),
       mongoDb.collection("ai_usage_logs").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("ai_concierge_config").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("ai_knowledge_entries").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("ai_knowledge_documents").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("ai_conversations").createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection("ai_messages").createIndex({ id: 1 }, { unique: true }),
     ]).catch(() => {
       globalThis.__karvionMongoIndexesReady = false;
     });
@@ -174,6 +179,11 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
           popupEvents,
           siteSecrets,
           aiUsageLogs,
+          aiConciergeConfigs,
+          aiKnowledgeEntries,
+          aiKnowledgeDocs,
+          aiConversations,
+          aiMessages,
         ] = await Promise.all([
           mongoDb.collection("customers").find({}).toArray(),
           mongoDb.collection("customer_notes").find({}).toArray(),
@@ -208,6 +218,11 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
           mongoDb.collection("popup_events").find({}).sort({ created_at: -1 }).limit(5000).toArray(),
           mongoDb.collection("site_secrets").find({}).toArray(),
           mongoDb.collection("ai_usage_logs").find({}).sort({ created_at: -1 }).limit(1000).toArray(),
+          mongoDb.collection("ai_concierge_config").find({}).toArray(),
+          mongoDb.collection("ai_knowledge_entries").find({}).toArray(),
+          mongoDb.collection("ai_knowledge_documents").find({}).toArray(),
+          mongoDb.collection("ai_conversations").find({}).sort({ updated_at: -1 }).limit(500).toArray(),
+          mongoDb.collection("ai_messages").find({}).sort({ created_at: -1 }).limit(2500).toArray(),
         ]);
 
         const db = getDb();
@@ -1138,8 +1153,8 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
           }
 
           const upAiLog = db.prepare(
-            `INSERT OR IGNORE INTO ai_usage_logs (id, feature, provider, status, tokens_total, created_at)
-             VALUES (?, ?, ?, ?, ?, ?)`
+            `INSERT OR IGNORE INTO ai_usage_logs (id, feature, provider, status, tokens_total, latency_ms, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?)`
           );
           for (const a of aiUsageLogs) {
             upAiLog.run(
@@ -1148,7 +1163,130 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
               String(a.provider),
               String(a.status),
               Number(a.tokens_total || 0),
+              Number(a.latency_ms || 0),
               String(a.created_at)
+            );
+          }
+
+          const upAiCfg = db.prepare(
+            `INSERT INTO ai_concierge_config (id, data_json, updated_at)
+             VALUES (?, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET data_json = excluded.data_json, updated_at = excluded.updated_at
+             WHERE excluded.updated_at >= ai_concierge_config.updated_at`
+          );
+          for (const ac of aiConciergeConfigs) {
+            upAiCfg.run(String(ac.id), String(ac.data_json), String(ac.updated_at || new Date().toISOString()));
+          }
+
+          const upAiKb = db.prepare(
+            `INSERT INTO ai_knowledge_entries (id, category, title, content, source, source_url, doc_id, status, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET
+               category = excluded.category,
+               title = excluded.title,
+               content = excluded.content,
+               source = excluded.source,
+               source_url = excluded.source_url,
+               doc_id = excluded.doc_id,
+               status = excluded.status,
+               updated_at = excluded.updated_at
+             WHERE excluded.updated_at >= ai_knowledge_entries.updated_at`
+          );
+          for (const kb of aiKnowledgeEntries) {
+            upAiKb.run(
+              String(kb.id),
+              String(kb.category),
+              String(kb.title),
+              String(kb.content),
+              String(kb.source || "Admin Entry"),
+              String(kb.source_url || "/"),
+              kb.doc_id ? String(kb.doc_id) : null,
+              String(kb.status || "Active"),
+              String(kb.created_at || new Date().toISOString()),
+              String(kb.updated_at || new Date().toISOString())
+            );
+          }
+          if (!isInitial) {
+            const mongoKbIds = new Set(aiKnowledgeEntries.map((k) => String(k.id)));
+            const localKbRows = db.prepare("SELECT id FROM ai_knowledge_entries").all() as Array<{ id: string }>;
+            for (const row of localKbRows) {
+              if (!mongoKbIds.has(row.id)) {
+                db.prepare("DELETE FROM ai_knowledge_entries WHERE id = ?").run(row.id);
+              }
+            }
+          }
+
+          const upAiDoc = db.prepare(
+            `INSERT INTO ai_knowledge_documents (id, file_name, mime_type, size_bytes, extracted_text, status, entry_id, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET
+               extracted_text = excluded.extracted_text,
+               status = excluded.status,
+               entry_id = excluded.entry_id,
+               updated_at = excluded.updated_at
+             WHERE excluded.updated_at >= ai_knowledge_documents.updated_at`
+          );
+          for (const doc of aiKnowledgeDocs) {
+            upAiDoc.run(
+              String(doc.id),
+              String(doc.file_name),
+              String(doc.mime_type),
+              Number(doc.size_bytes || 0),
+              String(doc.extracted_text || ""),
+              String(doc.status || "PendingReview"),
+              doc.entry_id ? String(doc.entry_id) : null,
+              String(doc.created_at || new Date().toISOString()),
+              String(doc.updated_at || new Date().toISOString())
+            );
+          }
+
+          const upAiConv = db.prepare(
+            `INSERT INTO ai_conversations (id, session_key, page_path, intent, lead_status, lead_ref, message_count, summary, expires_at, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET
+               intent = excluded.intent,
+               lead_status = excluded.lead_status,
+               lead_ref = excluded.lead_ref,
+               message_count = excluded.message_count,
+               summary = excluded.summary,
+               updated_at = excluded.updated_at
+             WHERE excluded.updated_at >= ai_conversations.updated_at`
+          );
+          for (const cv of aiConversations) {
+            upAiConv.run(
+              String(cv.id),
+              String(cv.session_key),
+              String(cv.page_path || "/"),
+              String(cv.intent || "general"),
+              String(cv.lead_status || "None"),
+              String(cv.lead_ref || ""),
+              Number(cv.message_count || 0),
+              String(cv.summary || ""),
+              String(cv.expires_at),
+              String(cv.created_at),
+              String(cv.updated_at)
+            );
+          }
+
+          const upAiMsg = db.prepare(
+            `INSERT INTO ai_messages (id, conversation_id, role, content, intent, sources_json, links_json, latency_ms, provider_used, is_unanswered, feedback, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET feedback = excluded.feedback`
+          );
+          for (const msg of aiMessages) {
+            upAiMsg.run(
+              String(msg.id),
+              String(msg.conversation_id),
+              String(msg.role),
+              String(msg.content),
+              String(msg.intent || ""),
+              String(msg.sources_json || "[]"),
+              String(msg.links_json || "[]"),
+              Number(msg.latency_ms || 0),
+              String(msg.provider_used || ""),
+              Number(msg.is_unanswered || 0),
+              Number(msg.feedback || 0),
+              String(msg.created_at)
             );
           }
 
@@ -1572,5 +1710,53 @@ export async function syncAiUsageToMongo(): Promise<void> {
     await syncCollectionRows(mongoDb, "ai_usage_logs", rows, "id");
   } catch (err) {
     console.error("MongoDB ai_usage_logs sync warning:", err instanceof Error ? err.message : "unknown error");
+  }
+}
+
+export async function syncAiConciergeToMongo(): Promise<void> {
+  if (!isMongoConfigured()) return;
+  try {
+    const mongoDb = await getMongoDb();
+    if (!mongoDb) return;
+    const db = getDb();
+    const cfgs = db.prepare("SELECT * FROM ai_concierge_config").all() as Array<Record<string, unknown>>;
+    const kb = db.prepare("SELECT * FROM ai_knowledge_entries").all() as Array<Record<string, unknown>>;
+    const docs = db.prepare("SELECT * FROM ai_knowledge_documents").all() as Array<Record<string, unknown>>;
+    const convs = db.prepare("SELECT * FROM ai_conversations ORDER BY updated_at DESC LIMIT 400").all() as Array<Record<string, unknown>>;
+    const msgs = db.prepare("SELECT * FROM ai_messages ORDER BY created_at DESC LIMIT 1500").all() as Array<Record<string, unknown>>;
+    await Promise.all([
+      syncCollectionRows(mongoDb, "ai_concierge_config", cfgs, "id"),
+      syncCollectionRows(mongoDb, "ai_knowledge_entries", kb, "id"),
+      syncCollectionRows(mongoDb, "ai_knowledge_documents", docs, "id"),
+      syncCollectionRows(mongoDb, "ai_conversations", convs, "id"),
+      syncCollectionRows(mongoDb, "ai_messages", msgs, "id"),
+    ]);
+  } catch (err) {
+    console.error("MongoDB ai_concierge sync warning:", err instanceof Error ? err.message : "unknown error");
+  }
+}
+
+export async function deleteAiKnowledgeFromMongo(id: string): Promise<void> {
+  if (!isMongoConfigured() || !id) return;
+  try {
+    const mongoDb = await getMongoDb();
+    if (!mongoDb) return;
+    await mongoDb.collection("ai_knowledge_entries").deleteOne({ id });
+  } catch (err) {
+    console.error("MongoDB ai_knowledge delete warning:", err instanceof Error ? err.message : "unknown error");
+  }
+}
+
+export async function deleteAiConversationFromMongo(id: string): Promise<void> {
+  if (!isMongoConfigured() || !id) return;
+  try {
+    const mongoDb = await getMongoDb();
+    if (!mongoDb) return;
+    await Promise.all([
+      mongoDb.collection("ai_conversations").deleteOne({ id }),
+      mongoDb.collection("ai_messages").deleteMany({ conversation_id: id }),
+    ]);
+  } catch (err) {
+    console.error("MongoDB ai_conversation delete warning:", err instanceof Error ? err.message : "unknown error");
   }
 }

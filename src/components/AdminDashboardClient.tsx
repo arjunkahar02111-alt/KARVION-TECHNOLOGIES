@@ -7,6 +7,7 @@ import {
   AlertTriangle,
   Archive,
   ArrowUpDown,
+  Bot,
   Briefcase,
   Clock,
   Download,
@@ -35,6 +36,7 @@ import {
   Users,
 } from "lucide-react";
 import { AdminAnnouncementsPanel } from "@/components/AdminAnnouncementsPanel";
+import { AdminAiControlPanel } from "@/components/AdminAiControlPanel";
 import { AdminNewsletterPanel } from "@/components/AdminNewsletterPanel";
 import { AdminPopupStudioPanel } from "@/components/AdminPopupStudioPanel";
 import { AdminPortalEcosystemPanel } from "@/components/crm/AdminPortalEcosystemPanel";
@@ -90,7 +92,7 @@ function computeLeadScore(enq: Record<string, unknown>): { label: string; score:
   return { label: "Standard", score, cls: "bg-white/10 text-neutral-300 border-white/15" };
 }
 
-type TabKey = "overview" | "enquiries" | "tickets" | "announcements" | "popups" | "portal" | "services" | "products" | "content" | "newsletter" | "seo" | "config";
+type TabKey = "overview" | "enquiries" | "tickets" | "announcements" | "popups" | "ai_control" | "portal" | "services" | "products" | "content" | "newsletter" | "seo" | "config";
 
 export function AdminDashboardClient() {
   const [user, setUser] = useState<{ email: string; fullName: string; role: string; totpEnabled?: boolean } | null>(null);
@@ -513,6 +515,7 @@ export function AdminDashboardClient() {
     { id: "tickets", label: "Support Tickets", icon: LifeBuoy, badge: openTicketsCount > 0 ? openTicketsCount : undefined },
     { id: "announcements", label: "Announcements", icon: Megaphone, badge: activeAnnouncementsCount > 0 ? activeAnnouncementsCount : undefined },
     { id: "popups", label: "Smart Popup Studio", icon: Layers },
+    { id: "ai_control", label: "AI Control Center", icon: Bot },
     { id: "portal", label: "Portal & Delivery", icon: Briefcase },
     { id: "services", label: "Services & SEO", icon: Shield },
     { id: "products", label: "Products & Projects", icon: Globe },
@@ -2402,6 +2405,16 @@ export function AdminDashboardClient() {
         {/* TAB 3B-3: KARVION SMART POPUP STUDIO */}
         {tab === "popups" && (
           <AdminPopupStudioPanel
+            onStatusMessage={(msg) => {
+              setStatusMsg(msg);
+              setTimeout(() => setStatusMsg(""), 4000);
+            }}
+          />
+        )}
+
+        {/* TAB 3B-4: KARVION AI CONTROL CENTER & KNOWLEDGE BASE */}
+        {tab === "ai_control" && (
+          <AdminAiControlPanel
             onStatusMessage={(msg) => {
               setStatusMsg(msg);
               setTimeout(() => setStatusMsg(""), 4000);

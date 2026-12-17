@@ -556,6 +556,133 @@ export interface AnnouncementAnalyticsSummary {
   }>;
 }
 
+export type AiKnowledgeCategory =
+  | "Company Info"
+  | "Services"
+  | "Products"
+  | "Technical"
+  | "Business & Process"
+  | "Guidelines"
+  | "FAQs";
+
+export type AiIntentType =
+  | "service_inquiry"
+  | "product_inquiry"
+  | "project_planning"
+  | "technical_question"
+  | "pricing_inquiry"
+  | "support_request"
+  | "company_info"
+  | "contact_request"
+  | "documentation_request"
+  | "human_handoff";
+
+export interface AiConciergeConfig {
+  enabled: boolean;
+  maintenanceMode: boolean;
+  maintenanceMessage: string;
+  assistantName: string;
+  welcomeMessage: string;
+  introText: string;
+  suggestedPrompts: string[];
+  personality: "executive" | "friendly" | "technical";
+  language: string;
+  provider: "gemini" | "fallback";
+  model: "gemini-2.5-flash" | "gemini-2.5-pro" | "gemini-2.0-flash";
+  fallbackModel: string;
+  temperature: number;
+  maxOutputTokens: number;
+  timeoutMs: number;
+  rateLimitPerHour: number;
+  dailyRequestLimit: number;
+  launcherPosition: "bottom-right" | "bottom-left";
+  launcherSize: "compact" | "standard" | "large";
+  windowWidthPx: number;
+  windowHeightPx: number;
+  showUnreadDot: boolean;
+  storeConversations: boolean;
+  retentionDays: number;
+  updatedAt: string;
+}
+
+export interface AiKnowledgeEntry {
+  id: string;
+  category: AiKnowledgeCategory;
+  title: string;
+  content: string;
+  source: string;
+  sourceUrl: string;
+  docId: string | null;
+  status: "Active" | "Inactive";
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AiKnowledgeDocument {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  extractedText: string;
+  status: "PendingReview" | "Approved" | "Archived";
+  entryId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AiSourceCitation {
+  id: string;
+  type: string;
+  title: string;
+  url: string;
+  excerpt: string;
+}
+
+export interface AiConversationRecord {
+  id: string;
+  sessionKey: string;
+  pagePath: string;
+  intent: string;
+  leadStatus: "None" | "Qualified" | "Submitted" | "Handoff";
+  leadRef: string;
+  messageCount: number;
+  summary: string;
+  expiresAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AiConversationMessage {
+  id: string;
+  conversationId: string;
+  role: "user" | "assistant";
+  content: string;
+  intent: string;
+  sources: AiSourceCitation[];
+  links: Array<{ label: string; href: string }>;
+  latencyMs: number;
+  providerUsed: string;
+  isUnanswered: boolean;
+  feedback: number;
+  createdAt: string;
+}
+
+export interface AiControlCenterOverview {
+  totalConversations: number;
+  activeConversations: number;
+  avgLatencyMs: number;
+  requests24h: number;
+  geminiCalls24h: number;
+  failedRequests24h: number;
+  tokens24h: number;
+  estimatedCostUsd: number;
+  unansweredCount: number;
+  leadsGenerated: number;
+  topIntents: Array<{ intent: string; count: number }>;
+  popularQuestions: Array<{ question: string; count: number; lastAskedAt: string }>;
+}
+
+
 export type PopupLayoutTemplate =
   | "welcome"
   | "image_promo"
@@ -711,4 +838,6 @@ export interface PopupAnalyticsSummary {
     conversions: number;
   }>;
 }
+
+
 
