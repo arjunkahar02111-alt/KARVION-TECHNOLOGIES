@@ -292,7 +292,29 @@ export function resolvePublicPageContext(rawPath?: string): {
 
 interface RetrievedChunk extends AiSourceCitation {
   fullContent: string;
+  highlights?: string[];
+  stackTags?: string[];
   score: number;
+}
+
+function joinSentencesClean(parts: string[]): string {
+  return parts
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((p) => (/[.!?]$/.test(p) ? p : `${p}.`))
+    .join(" ");
+}
+
+function trimAtSentenceBoundary(text: string, maxChars = 340): string {
+  const clean = text.replace(/\.{2,}/g, ".").replace(/\s+/g, " ").trim();
+  if (clean.length <= maxChars) return clean;
+  const slice = clean.slice(0, maxChars);
+  const lastStop = Math.max(slice.lastIndexOf(". "), slice.lastIndexOf("! "), slice.lastIndexOf("? "));
+  if (lastStop >= Math.floor(maxChars * 0.45)) {
+    return slice.slice(0, lastStop + 1).trim();
+  }
+  const lastSpace = slice.lastIndexOf(" ");
+  return `${(lastSpace > 40 ? slice.slice(0, lastSpace) : slice).trim()}.`;
 }
 
 const SEARCH_STOPWORDS = new Set([
@@ -461,43 +483,50 @@ export function retrieveUnifiedKnowledge(
 
   for (const s of getAllServices()) {
     const url = `/services/${s.slug}/`;
-    const body = `${s.tagline}. ${s.whatItIs} ${s.whatWeProvide} Capabilities: ${s.capabilities.join(", ")}. Tech: ${s.technologies.join(", ")}.`;
+    const narrative = joinSentencesClean([s.tagline, s.whatItIs, s.whatWeProvide]);
+    const searchable = `${narrative} Capabilities: ${s.capabilities.join(", ")}. Tech: ${s.technologies.join(", ")}.`;
     pool.push({
       id: `svc:${s.slug}`,
       type: "Service",
       title: s.title,
       url,
       excerpt: s.tagline,
-      fullContent: body.slice(0, 900),
-      score: scoreText(s.title, url, body),
+      fullContent: trimAtSentenceBoundary(narrative, 420),
+      highlights: s.capabilities.slice(0, 4),
+      stackTags: s.technologies.slice(0, 5),
+      score: scoreText(s.title, url, searchable),
     });
   }
 
   for (const p of getAllProducts()) {
     const url = `/products/${p.slug}/`;
-    const body = `${p.tagline} (${p.status}). ${p.overview} Features: ${p.features.join(", ")}.`;
+    const narrative = joinSentencesClean([p.tagline, p.overview]);
+    const searchable = `${narrative} (${p.status}) Features: ${p.features.join(", ")}.`;
     pool.push({
       id: `prod:${p.slug}`,
       type: "Product",
       title: p.name,
       url,
       excerpt: p.tagline,
-      fullContent: body.slice(0, 900),
-      score: scoreText(p.name, url, body),
+      fullContent: trimAtSentenceBoundary(narrative, 420),
+      highlights: p.features.slice(0, 4),
+      score: scoreText(p.name, url, searchable),
     });
   }
 
   for (const pr of getAllProjects()) {
     const url = `/projects/${pr.slug}/`;
-    const body = `${pr.subtitle}. ${pr.description} Tech: ${pr.technologies.join(", ")}.`;
+    const narrative = joinSentencesClean([pr.subtitle, pr.description]);
+    const searchable = `${narrative} Tech: ${pr.technologies.join(", ")}.`;
     pool.push({
       id: `proj:${pr.slug}`,
       type: "Project",
       title: pr.title,
       url,
       excerpt: pr.subtitle,
-      fullContent: body.slice(0, 750),
-      score: scoreText(pr.title, url, body),
+      fullContent: trimAtSentenceBoundary(narrative, 380),
+      stackTags: pr.technologies.slice(0, 5),
+      score: scoreText(pr.title, url, searchable),
     });
   }
 
@@ -622,7 +651,7 @@ function buildDeterministicConciergeResponse(input: {
   // 1. Conversational greetings / gratitude
   if (/^(hi|hello|hey|good morning|good afternoon|good evening|namaste|greetings|yo|sup)[!.\s]*$/i.test(low)) {
     return {
-      answer: `Hello! I'm ${input.assistantName}, the AI Concierge for KARVION TECHNOLOGIES PVT LTD. I can walk you through our software, AI, API, cybersecurity, and managed VPS services, explain our products, help prepare a structured Project Brief, or connect you with our human team. What are you exploring today?`,
+      answer: `Hey there! Welcome to **Karvion Technologies** — glad you stopped by.\n\nI'm **${input.assistantName}**, your virtual solutions specialist. Tell me what you're looking to build, fix, or secure, and I'll point you right to the best engineering path:\n\n• **Custom Software & SaaS** — Next.js apps, REST APIs, and scalable databases\n• **AI & Automation** — Grounded RAG assistants, LLM gateways, and Discord/Telegram bots\n• **Cybersecurity & VPS** — Authorized OWASP pentesting and managed Linux servers\n\nWhat's on your mind today?`,
       isUnanswered: false,
       suggestedAction: "none",
       links: [
@@ -630,21 +659,22 @@ function buildDeterministicConciergeResponse(input: {
         { label: "Discover Products", href: "/products/" },
         { label: "Project Planner", href: "/project-planner/" },
       ],
-      followUps: ["Who founded Karvion Technologies?", "Explore cybersecurity services", "Build a project brief"],
+      followUps: ["Who founded Karvion Technologies?", "Explore cybersecurity services", "Discuss a project"],
       includeSources: [],
     };
   }
 
   if (/^(thanks|thank you|thx|ok|okay|cool|great|awesome)[!.\s]*$/i.test(low)) {
     return {
-      answer: "Glad to help! Let me know if you'd like to explore a specific service, prepare a downloadable Project Brief, or request human engineering follow-up.",
+      answer:
+        "You're very welcome! Whenever you're ready, we can dive into architecture specifics, put together a **Project Brief** you can download, or connect you directly with an engineer.",
       isUnanswered: false,
       suggestedAction: "none",
       links: [
         { label: "Explore Services", href: "/services/" },
         { label: "Contact Our Team", href: "/contact/" },
       ],
-      followUps: ["Start a Project Brief", "Talk to Human Team"],
+      followUps: ["Prepare a project brief", "Talk to human team"],
       includeSources: [],
     };
   }
@@ -653,15 +683,15 @@ function buildDeterministicConciergeResponse(input: {
   if (/\b(ceo|founder|founded|owner|director|leadership|chief executive|who runs|arjun kahar)\b/i.test(low)) {
     const founderSource = input.retrieved.find((c) => c.id === "corp:founder-leadership");
     return {
-      answer: `KARVION TECHNOLOGIES PVT LTD was founded by ${FOUNDER_PROFILE.name}, who serves as ${FOUNDER_PROFILE.role} (${FOUNDER_PROFILE.location}). Note: We do not list a separate "CEO" executive title publicly—leadership and engineering architecture are led directly by ${FOUNDER_PROFILE.name}.\n\nSpecializations: ${FOUNDER_PROFILE.specializations.slice(0, 5).join(", ")}.\nFor corporate or executive inquiries, reach us at ${FOUNDER_PROFILE.email} or via /contact/.`,
+      answer: `**Karvion Technologies** was founded by **${FOUNDER_PROFILE.name}**, who serves as **${FOUNDER_PROFILE.role}**.\n\nInstead of splitting executive strategy from hands-on delivery with a separate CEO layer, Arjun directly leads system architecture and security engineering across every engagement:\n\n• **Core Focus:** ${FOUNDER_PROFILE.specializations.slice(0, 4).join(" · ")}\n• **Base & Timezone:** ${FOUNDER_PROFILE.location}\n• **Direct Contact:** ${FOUNDER_PROFILE.email}\n\nWould you like to view the full founder & company profile, or connect directly with our engineering team?`,
       isUnanswered: false,
       suggestedAction: "none",
       links: [
-        { label: "About Karvion & Founder", href: "/about/" },
+        { label: "About Arjun & Karvion", href: "/about/" },
         { label: "Company Profile", href: "/company-profile/" },
-        { label: "Contact Leadership", href: "/contact/" },
+        { label: "Reach Leadership", href: "/contact/" },
       ],
-      followUps: ["What services does Karvion offer?", "Tell me about Karvion mission & vision", "Contact the team"],
+      followUps: ["What services does Karvion offer?", "Tell me about your mission & vision", "Discuss a project"],
       includeSources: founderSource ? [founderSource] : [],
     };
   }
@@ -669,7 +699,7 @@ function buildDeterministicConciergeResponse(input: {
   // 3. Help / What can this personal AI do
   if (/^(help|what can you do|how can you help|menu|options|commands)[?!.\s]*$/i.test(low) || /\bhow can you help\b/i.test(low)) {
     return {
-      answer: `As KARVION TECHNOLOGIES' personal AI Concierge, here is how I can assist you right now:\n• Services & Technical Guidance: Full-stack web/SaaS platforms, REST APIs, AI chatbots & RAG pipelines, authorized pentesting, Discord/Telegram automation, and NVMe Linux VPS operations.\n• Product Discovery: KARVION AI Studio, KARVION Developer Tools, API Manager, Network Intelligence, and Security Intelligence.\n• Guided Project Brief Builder: Click "+ Project Brief" below to generate and download a structured specification brief or submit it to our engineering team.\n• Human Escalation: Click "Talk to Human" anytime to pass your conversation summary to our engineers.`,
+      answer: `I'm your personal **Karvion Solutions Specialist** — think of me as a quick direct line into our engineering team.\n\nHere's what we can do together right here:\n\n• **Explore Architecture & Services** — Ask about web/SaaS builds, APIs, Discord/Telegram bots, AI agents, pentesting, or Linux VPS hosting.\n• **Inspect Karvion Products** — Learn about Karvion AI Studio, Developer Tools, API Manager, and Security Intelligence.\n• **Scope a Project Brief** — Click **+ Project Brief** below to generate a clean Markdown specification and send it straight to our engineers.\n• **Talk to a Human Engineer** — Click **Talk to Human** anytime to pass your chat context directly to the team.`,
       isUnanswered: false,
       suggestedAction: "open_project_brief",
       links: [
@@ -677,7 +707,7 @@ function buildDeterministicConciergeResponse(input: {
         { label: "Products Catalog", href: "/products/" },
         { label: "Free Security Tools", href: "/free-tools/" },
       ],
-      followUps: ["Prepare a Project Brief", "Explore Cybersecurity Services", "View Managed VPS Plans"],
+      followUps: ["Prepare a project brief", "Explore cybersecurity services", "View managed VPS plans"],
       includeSources: [],
     };
   }
@@ -685,15 +715,15 @@ function buildDeterministicConciergeResponse(input: {
   // 4. Direct Contact / Support Hours
   if (/\b(contact|email|reach|phone|hours|timings|office|whatsapp)\b/i.test(low) && !/\b(service|product|vps|bot)\b/i.test(low)) {
     return {
-      answer: `You can reach KARVION TECHNOLOGIES PVT LTD directly at ${DEFAULT_SITE_CONFIG.officialEmail} or through our structured inquiry form at /contact/. Business hours: ${DEFAULT_SITE_CONFIG.businessHours}. Existing clients can also manage tickets via /support/.`,
+      answer: `You can reach **Karvion Technologies** directly anytime — our engineering desk replies quickly:\n\n• **Official Email:** ${DEFAULT_SITE_CONFIG.officialEmail}\n• **Operating Hours:** ${DEFAULT_SITE_CONFIG.businessHours}\n• **Support Desk:** Existing clients can also manage active tickets in the Support portal.\n\nWant me to hand off a quick summary of what you need so our team reaches back to you first?`,
       isUnanswered: false,
       suggestedAction: "offer_human_handoff",
       links: [
-        { label: "Contact Page", href: "/contact/" },
+        { label: "Contact Form", href: "/contact/" },
         { label: "Client Support", href: "/support/" },
         { label: "Company Profile", href: "/company-profile/" },
       ],
-      followUps: ["Talk to Human Team", "Start a Project Brief"],
+      followUps: ["Talk to human team", "Prepare a project brief"],
       includeSources: [],
     };
   }
@@ -704,7 +734,7 @@ function buildDeterministicConciergeResponse(input: {
 
   if (!best) {
     return {
-      answer: UNCERTAIN_REPLY,
+      answer: `${UNCERTAIN_REPLY}\n\nI avoid guessing on technical specs, custom quotes, or private details — you can tap **Talk to Human** below and I'll pass your question straight to our engineers.`,
       isUnanswered: true,
       suggestedAction: "offer_human_handoff",
       links: [
@@ -712,22 +742,44 @@ function buildDeterministicConciergeResponse(input: {
         { label: "Explore Services", href: "/services/" },
         { label: "Company Profile", href: "/company-profile/" },
       ],
-      followUps: ["Talk to Human Team", "Explore Our Services", "Start a Project Brief"],
+      followUps: ["Talk to human team", "Explore our services", "Prepare a project brief"],
       includeSources: [],
     };
   }
 
-  let answer = `${best.title}: ${best.fullContent.slice(0, 440)}${best.fullContent.length > 440 ? "..." : ""}`;
-  if (input.intent === "project_planning") {
-    answer +=
-      "\n\nYou can click \"+ Project Brief\" below to capture your target platform, features, and timeline into a structured specification brief.";
-  } else if (input.intent === "pricing_inquiry") {
-    answer +=
-      "\n\nNote: Final quotations are issued only after engineering scope review. Use our Project Estimator for rough planning ranges.";
+  const cleanNarrative = trimAtSentenceBoundary(best.fullContent, 300);
+  const bullets: string[] = [];
+  if (best.highlights && best.highlights.length > 0) {
+    for (const h of best.highlights.slice(0, 3)) {
+      bullets.push(`• **${h}**`);
+    }
+  }
+  if (best.stackTags && best.stackTags.length > 0) {
+    bullets.push(`• **Core Stack:** ${best.stackTags.slice(0, 4).join(", ")}`);
   }
 
+  let introPrefix = `Here's what you should know about **${best.title}**:`;
+  if (best.type === "Service") {
+    introPrefix = `Great area to explore — here's how our team delivers **${best.title}**:`;
+  } else if (best.type === "Product") {
+    introPrefix = `**${best.title}** is built right inside our engineering ecosystem:`;
+  } else if (best.type === "FAQ") {
+    introPrefix = `Here is our direct answer regarding **${best.title}**:`;
+  }
+
+  let closingLine = "Would you like me to open a quick Project Brief for this, or point you to the full technical page below?";
+  if (input.intent === "project_planning") {
+    closingLine = "I've enabled the **Project Brief Builder** below — we can capture your target platform, stack, and timeline in under a minute.";
+  } else if (input.intent === "pricing_inquiry") {
+    closingLine = "Notice we never guess fixed numbers blindly — final quotes follow technical scope review, or you can test rough planning ranges in our Project Estimator.";
+  }
+
+  const answerParts = [introPrefix, cleanNarrative];
+  if (bullets.length > 0) answerParts.push(bullets.join("\n"));
+  answerParts.push(closingLine);
+
   return {
-    answer,
+    answer: answerParts.join("\n\n"),
     isUnanswered: false,
     suggestedAction:
       input.intent === "project_planning"
@@ -738,8 +790,8 @@ function buildDeterministicConciergeResponse(input: {
     links: relevant.slice(0, 3).map((r) => ({ label: r.title, href: r.url })),
     followUps:
       input.intent === "project_planning"
-        ? ["Prepare a project brief", "What tech stack do you use?", "Talk to Human Team"]
-        : ["Prepare a project brief", "Explore Our Services", "Contact Our Team"],
+        ? ["Prepare a project brief", "What tech stack do you use?", "Talk to human team"]
+        : ["Prepare a project brief", "Talk to human team", "Explore related services"],
     includeSources: relevant.slice(0, 4),
   };
 }

@@ -3342,8 +3342,8 @@ export function getDefaultAiConciergeConfig(): AiConciergeConfig {
       "KARVION AI Concierge is temporarily undergoing maintenance. Please use our Contact page or Project Planner directly.",
     assistantName: "KARVION AI",
     welcomeMessage:
-      "Hello! Welcome to KARVION TECHNOLOGIES.\n\nI'm KARVION AI, your virtual assistant. I can help you explore our technology services, discover our products, understand our solutions, or discuss your next project.\n\nHow can I help you today?",
-    introText: "Verified AI Representative · Grounded in Karvion Knowledge",
+      "Hey there! Welcome to **Karvion Technologies**.\n\nI'm your virtual solutions specialist — ask me anything about our software engineering, cybersecurity audits, AI products, or founder & architecture team, or let's scope your project together.",
+    introText: "Online · Virtual Engineering Specialist",
     suggestedPrompts: [
       "Explore Our Services",
       "Discover Our Products",
