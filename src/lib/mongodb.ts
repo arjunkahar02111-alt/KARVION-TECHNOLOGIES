@@ -83,6 +83,7 @@ export async function getMongoDb(): Promise<Db | null> {
       mongoDb.collection("popup_campaigns").createIndex({ id: 1 }, { unique: true }),
       mongoDb.collection("popup_media").createIndex({ id: 1 }, { unique: true }),
       mongoDb.collection("popup_events").createIndex({ dedupe_key: 1 }, { unique: true }),
+      mongoDb.collection("site_secrets").createIndex({ secret_key: 1 }, { unique: true }),
     ]).catch(() => {
       globalThis.__karvionMongoIndexesReady = false;
     });
@@ -170,6 +171,7 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
           popupCampaigns,
           popupMedia,
           popupEvents,
+          siteSecrets,
         ] = await Promise.all([
           mongoDb.collection("customers").find({}).toArray(),
           mongoDb.collection("customer_notes").find({}).toArray(),
@@ -202,6 +204,7 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
           mongoDb.collection("popup_campaigns").find({}).toArray(),
           mongoDb.collection("popup_media").find({}).sort({ created_at: -1 }).limit(80).toArray(),
           mongoDb.collection("popup_events").find({}).sort({ created_at: -1 }).limit(5000).toArray(),
+          mongoDb.collection("site_secrets").find({}).toArray(),
         ]);
 
         const db = getDb();
@@ -1115,6 +1118,22 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
             );
           }
 
+          const upSecret = db.prepare(
+            `INSERT INTO site_secrets (secret_key, encrypted_value, updated_at)
+             VALUES (?, ?, ?)
+             ON CONFLICT(secret_key) DO UPDATE SET
+               encrypted_value = excluded.encrypted_value,
+               updated_at = excluded.updated_at
+             WHERE excluded.updated_at >= site_secrets.updated_at`
+          );
+          for (const sec of siteSecrets) {
+            upSecret.run(
+              String(sec.secret_key),
+              String(sec.encrypted_value),
+              String(sec.updated_at || new Date().toISOString())
+            );
+          }
+
           db.exec("COMMIT;");
         } catch (err) {
           db.exec("ROLLBACK;");
@@ -1498,5 +1517,28 @@ export async function deletePopupMediaFromMongo(id: string): Promise<void> {
     await mongoDb.collection("popup_media").deleteOne({ id });
   } catch (err) {
     console.error("MongoDB popup media delete warning:", err instanceof Error ? err.message : "unknown error");
+  }
+}
+
+export async function syncSiteSecretsToMongo(): Promise<void> {
+  if (!isMongoConfigured()) return;
+  try {
+    const mongoDb = await getMongoDb();
+    if (!mongoDb) return;
+    const rows = getDb().prepare("SELECT * FROM site_secrets").all() as Array<Record<string, unknown>>;
+    await syncCollectionRows(mongoDb, "site_secrets", rows, "secret_key");
+  } catch (err) {
+    console.error("MongoDB site_secrets sync warning:", err instanceof Error ? err.message : "unknown error");
+  }
+}
+
+export async function deleteSiteSecretFromMongo(secretKey: string): Promise<void> {
+  if (!isMongoConfigured() || !secretKey) return;
+  try {
+    const mongoDb = await getMongoDb();
+    if (!mongoDb) return;
+    await mongoDb.collection("site_secrets").deleteOne({ secret_key: secretKey });
+  } catch (err) {
+    console.error("MongoDB site_secret delete warning:", err instanceof Error ? err.message : "unknown error");
   }
 }

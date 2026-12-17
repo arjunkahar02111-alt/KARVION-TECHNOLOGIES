@@ -623,6 +623,12 @@ function initSchema(db: DatabaseSync) {
     );
     CREATE INDEX IF NOT EXISTS idx_popup_events_popup_type ON popup_events(popup_id, event_type, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_popup_events_created ON popup_events(created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS site_secrets (
+      secret_key TEXT PRIMARY KEY,
+      encrypted_value TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
   `);
 }
 
@@ -875,6 +881,12 @@ function syncCatalogDefaults(db: DatabaseSync) {
     );
     CREATE INDEX IF NOT EXISTS idx_popup_events_popup_type ON popup_events(popup_id, event_type, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_popup_events_created ON popup_events(created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS site_secrets (
+      secret_key TEXT PRIMARY KEY,
+      encrypted_value TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
   `);
 
   const annCols = new Set(
@@ -3019,4 +3031,28 @@ export function getPopupAnalyticsSummary(rangeDays: number | null = 30): PopupAn
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([date, val]) => ({ date, ...val })),
   };
+}
+
+export function setEncryptedSiteSecretRow(secretKey: string, encryptedValue: string) {
+  getDb()
+    .prepare(
+      `INSERT INTO site_secrets (secret_key, encrypted_value, updated_at)
+       VALUES (?, ?, ?)
+       ON CONFLICT(secret_key) DO UPDATE SET
+         encrypted_value = excluded.encrypted_value,
+         updated_at = excluded.updated_at`
+    )
+    .run(secretKey, encryptedValue, new Date().toISOString());
+}
+
+export function getEncryptedSiteSecretRow(secretKey: string): string | null {
+  const row = getDb()
+    .prepare("SELECT encrypted_value FROM site_secrets WHERE secret_key = ?")
+    .get(secretKey) as { encrypted_value: string } | undefined;
+  return row?.encrypted_value || null;
+}
+
+export function deleteSiteSecretRow(secretKey: string): boolean {
+  const res = getDb().prepare("DELETE FROM site_secrets WHERE secret_key = ?").run(secretKey);
+  return Number(res.changes || 0) > 0;
 }

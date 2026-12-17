@@ -939,6 +939,29 @@ async function main() {
   });
   assert.equal(delMediaRes.status, 200, "Expected popup media cleanup delete to succeed");
 
+  // Verify KARVION AI Campaign & Design Assistant Auth Gate & Generation
+  const unauthAiRes = await fetch(`${BASE}/api/admin/popup-ai/`);
+  assert.equal(unauthAiRes.status, 401, "Expected unauthenticated /api/admin/popup-ai/ to return 401");
+
+  const aiDesignRes = await fetch(`${BASE}/api/admin/popup-ai/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({
+      action: "generateDesign",
+      prompt: "Create a futuristic blue promotional popup announcing our new AI development services.",
+    }),
+  });
+  assert.equal(aiDesignRes.status, 200, "Expected AI design blueprint endpoint to succeed");
+  const aiDesignJson = await aiDesignRes.json();
+  assert.ok(aiDesignJson?.data?.campaignPatch?.heading, "Expected AI design blueprint to include heading");
+
+  const aiAnalyzeRes = await fetch(`${BASE}/api/admin/popup-ai/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({ action: "analyzePerformance" }),
+  });
+  assert.equal(aiAnalyzeRes.status, 200, "Expected AI performance analysis to succeed");
+
   await fetch(`${BASE}/api/admin/auth/logout/`, {
     method: "POST",
     headers: { Cookie: cookieHeader },

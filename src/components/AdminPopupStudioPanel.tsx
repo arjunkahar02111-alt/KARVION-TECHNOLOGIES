@@ -29,6 +29,7 @@ import {
   UploadCloud,
   X,
 } from "lucide-react";
+import { AdminPopupAiAssistant } from "@/components/AdminPopupAiAssistant";
 import { PopupImageCropModal } from "@/components/PopupImageCropModal";
 import { PopupRenderer } from "@/components/PopupRenderer";
 import {
@@ -508,6 +509,22 @@ export function AdminPopupStudioPanel({
           </div>
         ))}
       </div>
+
+      {/* KARVION AI Campaign & Design Assistant */}
+      <AdminPopupAiAssistant
+        draft={draft}
+        onStatusMessage={onStatusMessage}
+        onApplyPatch={(patch, openBuilder) => {
+          setDraft((prev) => ({
+            ...prev,
+            ...patch,
+            style: patch.style ? { ...prev.style, ...patch.style } : prev.style,
+            media: patch.media ? { ...prev.media, ...patch.media } : prev.media,
+            targeting: patch.targeting ? { ...prev.targeting, ...patch.targeting } : prev.targeting,
+          }));
+          if (openBuilder) setEditorOpen(true);
+        }}
+      />
 
       {analytics && analytics.dailyTrend.length > 0 ? (
         <div className="liquid-glass rounded-3xl p-5 border border-white/10 space-y-3">
