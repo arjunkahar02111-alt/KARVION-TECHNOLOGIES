@@ -308,13 +308,21 @@ function joinSentencesClean(parts: string[]): string {
 function trimAtSentenceBoundary(text: string, maxChars = 340): string {
   const clean = text.replace(/\.{2,}/g, ".").replace(/\s+/g, " ").trim();
   if (clean.length <= maxChars) return clean;
+  // Prefer finishing the current sentence if its period sits just past maxChars
+  const nextPeriod = clean.indexOf(". ", maxChars - 20);
+  if (nextPeriod !== -1 && nextPeriod <= maxChars + 90) {
+    return clean.slice(0, nextPeriod + 1).trim();
+  }
   const slice = clean.slice(0, maxChars);
   const lastStop = Math.max(slice.lastIndexOf(". "), slice.lastIndexOf("! "), slice.lastIndexOf("? "));
-  if (lastStop >= Math.floor(maxChars * 0.45)) {
+  if (lastStop >= Math.floor(maxChars * 0.4)) {
     return slice.slice(0, lastStop + 1).trim();
   }
   const lastSpace = slice.lastIndexOf(" ");
-  return `${(lastSpace > 40 ? slice.slice(0, lastSpace) : slice).trim()}.`;
+  const cut = (lastSpace > 40 ? slice.slice(0, lastSpace) : slice)
+    .replace(/\b(?:and|or|to|for|with|of|in|on|at|the|a|an|by|as|into|across)$/i, "")
+    .trim();
+  return /[.!?]$/.test(cut) ? cut : `${cut}.`;
 }
 
 const SEARCH_STOPWORDS = new Set([
