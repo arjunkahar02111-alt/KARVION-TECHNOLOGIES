@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Layers } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { getAllProducts } from "@/lib/db";
 import { ensureMongoHydrated } from "@/lib/mongodb";
@@ -29,32 +29,57 @@ export default async function ProductsPage() {
           { name: "Products", path: "/products/" },
         ]}
       />
-      <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {products.map((p) => (
-          <Link
-            key={p.slug}
-            href={`/products/${p.slug}/`}
-            className="liquid-glass rounded-3xl p-6 border border-white/10 hover:border-white/25 transition-all flex flex-col justify-between group"
-          >
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-4">
-                <span className="px-3 py-1 rounded-full text-[10px] font-mono-tech uppercase bg-black/70 border border-white/15 text-[#89AACC]">
-                  {p.status}
-                </span>
-                <ArrowUpRight className="w-4 h-4 text-neutral-400 group-hover:text-white" />
+      <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {products.map((p) => (
+            <Link
+              key={p.slug}
+              href={`/products/${p.slug}/`}
+              className="liquid-glass rounded-3xl p-6 border border-white/10 hover:border-white/25 transition-all flex flex-col justify-between group"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <span className="px-3 py-1 rounded-full text-[10px] font-mono-tech uppercase bg-black/70 border border-white/15 text-[#89AACC]">
+                    {p.status}
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 text-neutral-400 group-hover:text-white" />
+                </div>
+                <h2 className="text-2xl font-display italic text-white mb-2">{p.name}</h2>
+                <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed mb-4">{p.tagline}</p>
               </div>
-              <h2 className="text-2xl font-display italic text-white mb-2">{p.name}</h2>
-              <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed mb-4">{p.tagline}</p>
-            </div>
-            <div className="flex flex-wrap gap-1.5 pt-4 border-t border-white/10">
-              {p.techStack.map((t) => (
-                <span key={t} className="px-2.5 py-0.5 rounded-full bg-white/5 text-[10px] text-neutral-300">
-                  {t}
-                </span>
-              ))}
-            </div>
-          </Link>
-        ))}
+              <div className="flex flex-wrap gap-1.5 pt-4 border-t border-white/10">
+                {p.techStack.map((t) => (
+                  <span key={t} className="px-2.5 py-0.5 rounded-full bg-white/5 text-[10px] text-neutral-300">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </Link>
+          ))}
+        </div>
+
+        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+          <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2">
+            <Layers className="w-3.5 h-3.5" /> Live Utilities &amp; Custom Platform Engineering
+          </div>
+          <h2 className="text-2xl font-display italic text-white">
+            Try Our Live Developer Tools or Commission a Custom Build
+          </h2>
+          <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed max-w-3xl">
+            While several Karvion platforms are in active Beta or R&amp;D stages, engineering teams can immediately use our free browser-native security and SEO utilities or engage Karvion Technologies to deploy tailored API gateways, RAG AI workflows, and infrastructure monitoring stacks for their own organization.
+          </p>
+          <div className="flex flex-wrap gap-3 pt-1 text-xs">
+            <Link href="/free-tools/" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full accent-gradient text-black font-semibold">
+              Open Free Dev Tools <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+            <Link href="/free-seo-tools/" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/5 border border-white/15 text-white hover:border-[#89AACC]">
+              Open Free SEO Tools <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+            <Link href="/docs/" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/5 border border-white/15 text-[#89AACC] hover:text-white">
+              Documentation Portal <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </section>
       </div>
     </div>
   );

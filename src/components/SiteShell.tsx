@@ -566,9 +566,13 @@ export function SiteShell({
               className="fixed bottom-4 right-4 left-4 sm:left-auto sm:max-w-md z-[65] liquid-glass-strong rounded-2xl p-4 border border-white/15 shadow-2xl"
             >
               <p className="text-xs text-neutral-300 leading-relaxed mb-3">
-                We use essential cookies for security and optional first-party analytics to improve service pages. See our{" "}
+                We use essential cookies for security, optional first-party analytics, and Google AdSense advertising cookies on public pages. See our{" "}
                 <Link href="/cookie-policy/" className="text-[#89AACC] underline">
                   Cookie Policy
+                </Link>{" "}
+                and{" "}
+                <Link href="/privacy-policy/" className="text-[#89AACC] underline">
+                  Privacy Policy
                 </Link>
                 .
               </p>

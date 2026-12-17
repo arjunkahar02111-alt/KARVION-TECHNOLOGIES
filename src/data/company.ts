@@ -412,30 +412,30 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
   {
     slug: "karvion-api-manager",
     name: "Karvion API Manager",
-    tagline: "Unified API gateway, key management, quotas, analytics, and developer portal architecture.",
+    tagline: "Unified API gateway, scoped key management, Redis quotas, usage telemetry, and developer portal architecture.",
     status: "In Development",
     overview:
-      "Karvion API Manager is an API infrastructure platform being engineered to simplify API key issuance, per-client rate limiting, usage telemetry, and self-service developer onboarding.",
+      "Karvion API Manager is an API gateway and developer-portal platform engineered to centralize API key issuance, cryptographic key hashing, Redis sliding-window rate limiting, per-plan quota enforcement, and live usage analytics for SaaS and B2B integration teams.",
     problemSolved:
-      "Engineering teams launching monetized or partner-facing APIs often rebuild authentication, quota enforcement, usage logs, and documentation portals from scratch.",
+      "Engineering teams launching partner-facing or monetized REST APIs repeatedly rebuild bearer authentication, key rotation, quota enforcement, webhook signature logs, and interactive documentation portals from scratch across each backend service.",
     capabilities: [
-      "Scoped API key provisioning and rotation",
-      "Sliding-window and token-bucket rate limiting",
-      "Per-plan quota tracking and usage telemetry",
-      "Developer portal & interactive endpoint docs",
+      "Scoped API key provisioning, hashed storage, and zero-downtime key rotation",
+      "Redis-backed sliding-window and token-bucket rate limiting per key and IP",
+      "Per-plan monthly quota tracking, overage alerts, and usage telemetry",
+      "OpenAPI 3.1 developer portal with interactive request examples and webhook logs",
     ],
     features: [
-      "Multi-tenant project isolation",
-      "Request latency and status-code analytics",
-      "Webhook event delivery logs",
-      "Role-based admin controls",
+      "Multi-tenant workspace and environment isolation (sandbox vs. production)",
+      "Real-time p95 latency, error-rate, and status-code distribution analytics",
+      "Signed HMAC webhook delivery logs with automatic retry queues",
+      "Role-based administrator audit trails and instant key revocation",
     ],
     intendedUsers: [
-      "SaaS engineering teams",
-      "API-first startups",
-      "B2B data & integration providers",
+      "SaaS platform engineering teams",
+      "API-first startups & B2B data providers",
+      "Reseller & multi-channel commerce operators",
     ],
-    techStack: ["TypeScript", "Next.js", "Node.js", "PostgreSQL", "Redis", "Docker"],
+    techStack: ["TypeScript", "Next.js", "Node.js", "PostgreSQL", "Redis", "Docker", "Nginx"],
     docsPath: "/docs/",
     seoTitle: "Karvion API Manager | API Gateway & Key Management Platform",
     seoDescription:
@@ -445,29 +445,30 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
   {
     slug: "karvion-security-intelligence",
     name: "Karvion Security Intelligence",
-    tagline: "Structured vulnerability tracking, posture reporting, and remediation workflow concept.",
+    tagline: "Structured vulnerability lifecycle tracking, OWASP posture reporting, and remediation verification workspace.",
     status: "Coming Soon",
     overview:
-      "Karvion Security Intelligence is a planned defensive security workspace designed to organize authorized security assessment findings, configuration checks, and remediation tracking for engineering teams.",
+      "Karvion Security Intelligence is a defensive security posture and remediation-tracking platform built to replace static PDF audit reports with structured vulnerability lifecycles, reproducible PoC notes, OWASP mapping, and verified re-test closures.",
     problemSolved:
-      "Static PDF security audit reports quickly go stale when vulnerabilities are patched across sprints without centralized re-verification tracking.",
+      "Static PDF security assessment reports quickly drift out of sync across fast-moving engineering sprints—leaving developers unsure which findings are patched, awaiting re-testing, or recurring across deployments.",
     capabilities: [
-      "Structured finding lifecycle (Open, In Remediation, Verified Fixed)",
-      "Severity classification & OWASP mapping",
-      "Header, TLS, and configuration posture checks",
-      "Executive and developer-friendly reporting views",
+      "Structured finding lifecycle (Open, In Remediation, Ready for Re-Test, Verified Fixed)",
+      "Severity classification mapped to OWASP WSTG and OWASP API Security Top 10",
+      "Continuous HTTP security header, TLS cipher, and configuration posture snapshots",
+      "Role-scoped executive risk summaries and developer reproduction guides",
     ],
     features: [
-      "Audit history timelines",
-      "Remediation verification checklists",
-      "Role-scoped stakeholder access",
+      "Immutable audit history timelines and re-test verification evidence",
+      "Actionable remediation checklists with framework-specific patch patterns",
+      "Strict tenant-isolated stakeholder and engineer access controls",
     ],
     intendedUsers: [
-      "Security-conscious startups",
-      "DevSecOps teams",
-      "Clients undergoing periodic assessments",
+      "Security-conscious SaaS startups",
+      "AppSec & DevSecOps engineering teams",
+      "Organizations running periodic authorized assessments",
     ],
     techStack: ["TypeScript", "PostgreSQL", "Redis", "Python", "Docker"],
+    docsPath: "/security-center/",
     seoTitle: "Karvion Security Intelligence | Vulnerability Platform",
     seoDescription:
       "Karvion Security Intelligence (Coming Soon) — a structured security posture and vulnerability remediation tracking platform from Karvion Technologies.",
@@ -511,29 +512,30 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
   {
     slug: "karvion-network-intelligence",
     name: "Karvion Network Intelligence",
-    tagline: "Server connectivity diagnostics, latency telemetry, and infrastructure health visibility.",
+    tagline: "Server connectivity diagnostics, TLS/DNS telemetry, and multi-region infrastructure health visibility.",
     status: "Coming Soon",
     overview:
-      "Karvion Network Intelligence is a planned diagnostics and monitoring toolset focused on uptime checks, DNS verification, TLS expiry alerts, and edge latency visibility for distributed deployments.",
+      "Karvion Network Intelligence is an infrastructure diagnostics and uptime telemetry platform focused on HTTP/TCP endpoint probing, DNS record verification, TLS certificate expiry monitoring, and edge latency visibility for distributed Linux VPS and cloud deployments.",
     problemSolved:
-      "Teams running multi-region VPS and cloud services need unified visibility into DNS drift, certificate expiration, and endpoint latency.",
+      "Operations teams running multi-region VPS nodes, reverse proxies, and API gateways often discover expired TLS certificates, silent DNS drift, or regional routing degradation only after end users report downtime.",
     capabilities: [
-      "HTTP/TCP endpoint health probing",
-      "DNS & TLS certificate monitoring",
-      "Latency trend diagnostics",
-      "Alert dispatch via email, Telegram, or webhooks",
+      "Continuous HTTP/HTTPS and TCP port health probing across regions",
+      "DNS propagation checks (A, AAAA, MX, TXT, CNAME) and TLS expiry monitoring",
+      "Response-time percentile tracking and upstream latency trend diagnostics",
+      "Automated alert dispatch via email, Telegram bots, Discord, or signed webhooks",
     ],
     features: [
-      "Configurable check intervals",
-      "Incident timeline logs",
-      "Public/private status snapshots",
+      "Configurable check intervals and multi-region confirmation before alerting",
+      "Structured incident timeline logs and maintenance window suppression",
+      "Public or private tenant status snapshots for engineering teams",
     ],
     intendedUsers: [
       "Linux system administrators",
-      "DevOps teams",
-      "SaaS & API operators",
+      "Cloud & DevOps engineering teams",
+      "SaaS, bot, and API infrastructure operators",
     ],
     techStack: ["Go", "Node.js", "PostgreSQL", "Redis", "Docker"],
+    docsPath: "/vps-cloud/",
     seoTitle: "Karvion Network Intelligence | Network Diagnostics",
     seoDescription:
       "Karvion Network Intelligence (Coming Soon) — network diagnostics, endpoint monitoring, and infrastructure telemetry by Karvion Technologies.",
@@ -1089,6 +1091,289 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
       {
         q: "Do you handle hosting and VPS maintenance for custom bots?",
         a: "Yes. We both provision/sell managed Linux VPS servers and handle ongoing patching, security checking, and uptime monitoring.",
+      },
+    ],
+  },
+  {
+    slug: "postgresql-query-optimization-indexing-and-zero-downtime-migrations",
+    title: "PostgreSQL Query Optimization, Indexing & Zero-Downtime Migrations",
+    subtitle:
+      "How backend teams eliminate N+1 bottlenecks, design composite indexes, and evolve live production schemas safely.",
+    excerpt:
+      "A practical engineering blueprint for diagnosing slow SQL queries with EXPLAIN ANALYZE, avoiding table locks during migrations, and securing database connections.",
+    category: "Software Development",
+    contentType: "Technical Guide",
+    tags: ["PostgreSQL", "Database Optimization", "Zero-Downtime Migrations", "Backend"],
+    authorName: "Karvion Systems Engineering Team",
+    authorRole: "Database & Backend Architecture",
+    readingTime: "7 min read",
+    publishedAt: "2026-12-11",
+    updatedAt: "2026-12-17",
+    status: "Published",
+    isFeatured: false,
+    relatedServiceSlugs: ["database-development", "software-development", "api-development", "saas-development"],
+    seoTitle: "PostgreSQL Indexing & Zero-Downtime Migrations | Karvion",
+    seoDescription:
+      "Learn practical PostgreSQL query optimization, composite indexing with EXPLAIN ANALYZE, and safe expand-and-contract zero-downtime migrations.",
+    sections: [
+      {
+        heading: "Start With EXPLAIN (ANALYZE, BUFFERS) Before Adding Indexes",
+        paragraphs: [
+          "Blindly adding single-column indexes often increases write amplification without fixing real read bottlenecks. Inspect slow queries using EXPLAIN (ANALYZE, BUFFERS) to compare estimated vs. actual row counts, identify sequential scans on large tables, and measure shared buffer hits versus disk reads.",
+          "Pay close attention to N+1 query loops introduced by ORMs inside API list endpoints. Replacing 50 per-row lookups with a single parameterized JOIN or batch IN/ANY query often reduces API p95 latency far more than hardware upgrades.",
+        ],
+      },
+      {
+        heading: "Composite Indexes, Column Order, and Partial Indexes",
+        paragraphs: [
+          "In a multi-tenant SaaS database, equality predicates (such as tenant_id and status) should generally precede range or sort columns (such as created_at DESC) inside composite B-tree indexes. This lets PostgreSQL filter directly to the active tenant slice and satisfy ORDER BY without an extra sort step.",
+          "When queries repeatedly inspect only active records—such as pending jobs or unread notifications—partial indexes with a WHERE clause keep index footprints compact and fit comfortably in memory.",
+        ],
+      },
+      {
+        heading: "Zero-Downtime Schema Changes via Expand-and-Contract",
+        paragraphs: [
+          "Renaming or altering heavily queried columns in a single transaction can acquire ACCESS EXCLUSIVE locks that stall live API traffic. Instead, use expand-and-contract phases: add the new nullable column first, deploy application code that dual-writes while reading backward-compatibly, backfill historical rows in throttled batches, and drop the deprecated column only after all workers run the new release.",
+          "Always create new production indexes using CREATE INDEX CONCURRENTLY and enforce statement_timeout and lock_timeout guards inside migration scripts so a blocked DDL statement never queues behind long-running analytics queries.",
+        ],
+      },
+      {
+        heading: "Connection Pooling and Private Network Isolation",
+        paragraphs: [
+          "Serverless functions and multi-worker Node.js/Python backends should route database traffic through a pooler (such as PgBouncer) to prevent connection exhaustion during traffic bursts. Bind PostgreSQL exclusively to private Docker bridge or VPC interfaces with TLS and least-privilege application roles.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "When should we add a composite index instead of separate single-column indexes?",
+        a: "Use a composite index when queries consistently filter and sort across the same combination of columns (for example, tenant_id + status + created_at), placing equality columns before range or ORDER BY columns.",
+      },
+      {
+        q: "How do you avoid locking production tables during PostgreSQL migrations?",
+        a: "Use lock_timeout guards, CREATE INDEX CONCURRENTLY, and multi-step expand-and-contract deployments so running API containers never break mid-rollout.",
+      },
+    ],
+  },
+  {
+    slug: "building-authoritative-game-backends-matchmaking-and-leaderboards",
+    title: "Building Authoritative Game Backends: Matchmaking, Economies & Leaderboards",
+    subtitle:
+      "Architecture patterns for tamper-resistant player inventories, low-latency lobbies, and scalable tournament platforms.",
+    excerpt:
+      "How studios and esports organizers design authoritative game APIs, Redis sorted-set leaderboards, and automated tournament brackets without trusting client state.",
+    category: "Game Development",
+    contentType: "Technical Guide",
+    tags: ["Game Backend", "Matchmaking", "Redis Leaderboards", "WebSockets"],
+    authorName: "Karvion Systems Engineering Team",
+    authorRole: "Game Backend & API Architecture",
+    readingTime: "7 min read",
+    publishedAt: "2026-12-12",
+    updatedAt: "2026-12-17",
+    status: "Published",
+    isFeatured: false,
+    relatedServiceSlugs: ["game-backend-development", "game-development", "api-development", "database-development"],
+    seoTitle: "Authoritative Game Backends & Leaderboards | Karvion",
+    seoDescription:
+      "Architect authoritative multiplayer game backends, matchmaking queues, anti-tamper player inventories, Redis leaderboards, and tournament systems.",
+    sections: [
+      {
+        heading: "Never Trust Client-Reported Scores or Currency Mutations",
+        paragraphs: [
+          "The most common vulnerability in indie and mobile games is allowing the game client to submit final match scores, XP deltas, or inventory grants directly over an unverified HTTP request. Any determined user can inspect traffic and replay forged payloads.",
+          "An authoritative game backend treats the client as a display and input layer only. Match results, currency spends, loot drops, and cooldown checks execute inside server-side handlers backed by atomic PostgreSQL transactions and idempotency keys.",
+        ],
+      },
+      {
+        heading: "Real-Time Matchmaking Queues and Lobby Synchronization",
+        paragraphs: [
+          "Effective matchmaking separates queue admission from active game room state. Players enter Redis-backed skill buckets (MMR/region) over authenticated REST calls; once a balanced lobby is formed, a signed room token connects players to a WebSocket or dedicated game-server instance with strict heartbeat timeouts and reconnect grace periods.",
+        ],
+      },
+      {
+        heading: "Fast Seasonal Leaderboards with Redis Sorted Sets",
+        paragraphs: [
+          "Calculating global rank offsets with SQL COUNT(*) queries degrades rapidly at scale. Storing validated seasonal scores in Redis Sorted Sets (ZADD / ZREVRANGE / ZREVRANK) yields O(log N) rank lookups for top-100 boards and surrounding-player views, while PostgreSQL retains the durable audit ledger of every match.",
+        ],
+      },
+      {
+        heading: "Automated Tournament Brackets and Discord Integration",
+        paragraphs: [
+          "Esports and community competitions thrive when registration, check-in timers, bracket advancement, and dispute escalation run from one unified API. Pairing the backend with Discord slash commands or a web bracket console removes manual spreadsheet coordination.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Can a single game backend serve Unity, Unreal, Godot, and web dashboards?",
+        a: "Yes. Standard HTTPS JSON APIs and WebSocket events allow cross-platform game clients, admin moderation consoles, and tournament portals to share one authoritative backend.",
+      },
+      {
+        q: "Why pair Redis with PostgreSQL in a game backend?",
+        a: "Redis delivers sub-millisecond leaderboards, matchmaking queues, and rate limits, while PostgreSQL guarantees ACID integrity for player accounts, wallets, and purchase histories.",
+      },
+    ],
+  },
+  {
+    slug: "linux-vps-hardening-checklist-ssh-ufw-fail2ban-and-restic-backups",
+    title: "Linux VPS Hardening Checklist: SSH, UFW, Fail2ban & Restic Backups",
+    subtitle:
+      "A step-by-step defensive baseline for securing Ubuntu and Debian production servers before exposing services online.",
+    excerpt:
+      "Practical Linux server security controls covering Ed25519 SSH keys, UFW firewalling, Fail2ban intrusion prevention, unattended CVE patching, and encrypted off-site backups.",
+    category: "Linux Administration",
+    contentType: "Tutorial",
+    tags: ["Linux VPS", "Ubuntu Hardening", "Fail2ban", "Restic Backups"],
+    authorName: "Karvion Cloud & DevOps Team",
+    authorRole: "VPS & Cloud Infrastructure",
+    readingTime: "8 min read",
+    publishedAt: "2026-12-13",
+    updatedAt: "2026-12-17",
+    status: "Published",
+    isFeatured: false,
+    relatedServiceSlugs: ["vps-management", "vps-selling-hosting", "linux-server-administration", "cloud-computing"],
+    seoTitle: "Linux VPS Hardening & Backup Checklist | Karvion",
+    seoDescription:
+      "Step-by-step Linux VPS hardening guide: Ed25519 SSH keys, UFW firewall rules, Fail2ban jails, unattended security updates, and encrypted Restic backups.",
+    sections: [
+      {
+        heading: "1. Lock Down SSH Access Before Deploying Applications",
+        paragraphs: [
+          "Automated scanners probe port 22 on newly provisioned VPS IP addresses within minutes of boot. Immediately create a non-root sudo user, install an Ed25519 SSH public key, set PermitRootLogin no and PasswordAuthentication no in /etc/ssh/sshd_config, and verify key-based login in a second terminal before closing your initial session.",
+        ],
+      },
+      {
+        heading: "2. Enforce Default-Deny Firewalling and Fail2ban",
+        paragraphs: [
+          "Configure UFW or nftables with default deny incoming and default allow outgoing, opening only SSH (or WireGuard VPN) plus ports 80 and 443 for your Nginx/Caddy reverse proxy. Pair SSH with Fail2ban to automatically ban repeated authentication failures at the packet filter layer.",
+          "If using Docker, verify that internal database and Redis ports are bound strictly to 127.0.0.1 or internal Docker bridge networks—remembering that Docker's port publishing (-p 5432:5432) can bypass UFW input rules unless bound to localhost.",
+        ],
+      },
+      {
+        heading: "3. Enable Unattended Security Updates and Telemetry",
+        paragraphs: [
+          "Configure unattended-upgrades on Ubuntu/Debian so critical OpenSSL, kernel, and system library CVEs are patched promptly, paired with disk, memory, and HTTP health alerting so issues surface before users notice.",
+        ],
+      },
+      {
+        heading: "4. Verify Encrypted Off-Site Backups with Restic",
+        paragraphs: [
+          "Snapshots stored only on the same VPS disk do not survive host corruption or accidental deletion. Stream daily pg_dump or mongodump exports into client-side encrypted Restic repositories on off-site S3/R2 object storage, and run periodic restore drills inside clean staging containers.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Does Docker bypass UFW firewall rules on Ubuntu VPS?",
+        a: "Yes, publishing container ports without binding to 127.0.0.1 (for example using 127.0.0.1:5432:5432 or internal Docker networks) can expose services past UFW rules. Always keep databases on internal bridge networks.",
+      },
+      {
+        q: "How often should VPS backups be tested?",
+        a: "Run automated encrypted backups daily and execute a documented test restore at least monthly or before major schema/OS upgrades.",
+      },
+    ],
+  },
+  {
+    slug: "owasp-api-security-top-10-preventing-bola-ssrf-and-token-abuse",
+    title: "OWASP API Security Top 10: Preventing BOLA, SSRF & Token Abuse",
+    subtitle:
+      "Defensive engineering controls for modern REST, GraphQL, and webhook backends serving web and mobile clients.",
+    excerpt:
+      "Learn how engineering teams prevent Broken Object Level Authorization (BOLA/IDOR), Server-Side Request Forgery (SSRF), and excessive data exposure in production APIs.",
+    category: "Cybersecurity",
+    contentType: "Technical Guide",
+    tags: ["OWASP API Top 10", "BOLA", "SSRF", "API Security"],
+    authorName: "Karvion Security Engineering Team",
+    authorRole: "Cybersecurity & AppSec Practice",
+    readingTime: "7 min read",
+    publishedAt: "2026-12-14",
+    updatedAt: "2026-12-17",
+    status: "Published",
+    isFeatured: false,
+    relatedServiceSlugs: ["api-security", "penetration-testing", "web-application-security", "api-development"],
+    seoTitle: "OWASP API Security: BOLA, SSRF & Auth Fixes | Karvion",
+    seoDescription:
+      "Practical defenses against OWASP API Security Top 10 risks including BOLA/IDOR, Server-Side Request Forgery (SSRF), mass assignment, and token leakage.",
+    sections: [
+      {
+        heading: "Broken Object Level Authorization (BOLA / IDOR)",
+        paragraphs: [
+          "Authentication proves who a caller is; authorization proves what they are permitted to touch. BOLA occurs when an endpoint like GET /api/invoices/1042 checks that a valid session cookie exists, but fails to enforce WHERE id = $1 AND organization_id = $2.",
+          "Enforce ownership and tenant scoping inside the data-access layer itself—never trusting client-supplied userId or orgId fields in request bodies.",
+        ],
+      },
+      {
+        heading: "Server-Side Request Forgery (SSRF) in Diagnostic & Webhook Features",
+        paragraphs: [
+          "Whenever an API fetches a user-supplied URL—such as webhook testers, link previews, or HTTP header checkers—validate the scheme (HTTPS only), resolve DNS first, reject private/loopback/link-local IP ranges (127.0.0.0/8, 10.0.0.0/8, 169.254.169.254, ::1), disable automatic unsafe redirects, and re-validate every redirect hop.",
+        ],
+      },
+      {
+        heading: "Preventing Mass Assignment and Excessive Data Exposure",
+        paragraphs: [
+          "Passing req.body directly into an ORM update call can let callers overwrite privileged fields such as role, isVerified, or subscriptionStatus. Parse every payload with strict allowlisted Zod or Pydantic schemas and explicitly project only public response columns.",
+        ],
+      },
+      {
+        heading: "Token Hygiene and Sliding-Window Rate Limiting",
+        paragraphs: [
+          "Store API keys as cryptographic hashes rather than plaintext, set short expiration and rotation paths on bearer tokens, and enforce layered rate limits across login, password-reset, OTP, and export endpoints.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "How can teams verify whether their APIs are vulnerable to BOLA or SSRF?",
+        a: "Combine automated schema/unit tests for cross-tenant 403 denials with periodic authorized manual API penetration testing across staging or scoped production environments.",
+      },
+    ],
+  },
+  {
+    slug: "technical-seo-and-http-security-headers-for-modern-nextjs-apps",
+    title: "Technical SEO & HTTP Security Headers for Modern Next.js Applications",
+    subtitle:
+      "Aligning server-side rendering, canonical URL hygiene, XML sitemaps, CSP, and HSTS for fast, crawlable web platforms.",
+    excerpt:
+      "How full-stack teams eliminate duplicate query-parameter URLs, keep SSR HTML meaningful for search bots, and score A+ on HTTP security headers without breaking Core Web Vitals.",
+    category: "Web Development",
+    contentType: "Tutorial",
+    tags: ["Technical SEO", "Next.js", "Security Headers", "Core Web Vitals"],
+    authorName: "Karvion Systems Engineering Team",
+    authorRole: "Web Engineering & Technical SEO",
+    readingTime: "6 min read",
+    publishedAt: "2026-12-15",
+    updatedAt: "2026-12-17",
+    status: "Published",
+    isFeatured: false,
+    relatedServiceSlugs: ["web-development", "software-development", "cybersecurity", "api-development"],
+    seoTitle: "Technical SEO & Security Headers for Next.js | Karvion",
+    seoDescription:
+      "Implement clean canonicalization, query-parameter governance, valid JSON-LD, XML sitemaps, CSP, and HSTS in Next.js App Router applications.",
+    sections: [
+      {
+        heading: "Keep Essential Content Visible in Initial SSR HTML",
+        paragraphs: [
+          "Client-only dashboards and interactive widgets often render empty shells until JavaScript hydrates. Always render descriptive headings, service/product specifications, and internal navigation links directly from Next.js Server Components so Googlebot and users receive complete content on the first byte.",
+        ],
+      },
+      {
+        heading: "Canonical URL Standardization & Query-Parameter Hygiene",
+        paragraphs: [
+          "Choose one preferred protocol, hostname (e.g., https://www.), and trailing-slash convention, and enforce it with 1-hop permanent redirects (301/308). For filter query parameters such as ?category=..., emit a canonical link pointing to the clean parent URL rather than omitting canonicals—avoiding conflicting noindex + cross-canonical directives.",
+          "Internal search result pages (such as ?q=...) should return noindex, follow via both meta robots and X-Robots-Tag headers and never appear in sitemap.xml or clickable internal links.",
+        ],
+      },
+      {
+        heading: "Shipping Strict Security Headers Without Hurting LCP",
+        paragraphs: [
+          "Enforce Strict-Transport-Security (HSTS), X-Content-Type-Options: nosniff, X-Frame-Options: DENY, Referrer-Policy, and a well-scoped Content-Security-Policy directly in next.config.ts or Nginx. Self-host WOFF2 fonts with display: swap and assign explicit width/height attributes to every image to keep Cumulative Layout Shift near zero.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Should filtered category URLs use noindex or canonical tags?",
+        a: "If a query parameter simply filters an existing list without creating a standalone landing page, pointing rel='canonical' to the parent URL consolidates signals cleanly without noindex/canonical conflicts.",
       },
     ],
   },

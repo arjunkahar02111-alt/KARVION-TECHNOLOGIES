@@ -248,6 +248,25 @@ async function main() {
     noindexCanonicalConflicts.length === 0 ? "0 conflicts across public & utility routes" : noindexCanonicalConflicts.join(", ")
   );
 
+  // 19. AdSense readiness checks (ads.txt, head meta tag, and Privacy Policy disclosures)
+  const adsTxtRes = await fetchRaw(`${BASE}/ads.txt`);
+  const adsTxtBody = await adsTxtRes.text();
+  const homeRes = await fetchRaw(`${BASE}/`);
+  const homeHtml = await homeRes.text();
+  const privRes = await fetchRaw(`${BASE}/privacy-policy/`);
+  const privHtml = await privRes.text();
+  const adsenseOk =
+    adsTxtRes.status === 200 &&
+    adsTxtBody.includes("google.com, pub-9744017436012154, DIRECT, f08c47fec0942fa0") &&
+    homeHtml.includes("ca-pub-9744017436012154") &&
+    privHtml.includes("Google AdSense") &&
+    privHtml.includes("adssettings.google.com");
+  record(
+    "Google AdSense Policy & Verification Readiness",
+    adsenseOk ? "PASS" : "FAIL",
+    `ads.txt=${adsTxtRes.status}, headMeta=${homeHtml.includes("ca-pub-9744017436012154")}, privacyDisclosure=${privHtml.includes("Google AdSense")}`
+  );
+
   const failCount = results.filter((r) => r.status === "FAIL").length;
   const warnCount = results.filter((r) => r.status === "WARNING").length;
   console.log(`\nValidation Summary: ${results.length - failCount - warnCount} PASS, ${warnCount} WARNING, ${failCount} FAIL`);

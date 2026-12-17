@@ -3,31 +3,21 @@
 import { usePathname } from "next/navigation";
 import Script from "next/script";
 
-const ADSENSE_ELIGIBLE_PREFIXES = [
-  "/blog",
-  "/guides",
-  "/insights",
-  "/free-tools",
-  "/free-seo-tools",
-  "/resources",
-  "/glossary",
-  "/docs",
-  "/knowledge-base",
-];
+const NON_AD_PREFIXES = ["/admin", "/portal"];
 
 export function AdSenseLoader() {
   const pathname = usePathname() || "/";
-  const isEligible = ADSENSE_ELIGIBLE_PREFIXES.some(
+  const isExcluded = NON_AD_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
 
-  if (!isEligible) return null;
+  if (isExcluded) return null;
 
   return (
     <Script
       id="google-adsense-script"
       src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9744017436012154"
-      strategy="lazyOnload"
+      strategy="afterInteractive"
       crossOrigin="anonymous"
     />
   );
