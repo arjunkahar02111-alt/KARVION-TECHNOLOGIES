@@ -830,6 +830,213 @@ export const BLOG_CATEGORIES = [
 
 export const INITIAL_BLOG_POSTS: BlogPost[] = [
   {
+    slug: "production-llm-gateways-prompt-injection-defense-and-token-budgeting",
+    title: "Production LLM Gateways: Prompt Injection Defense & Token Governance",
+    subtitle:
+      "Architecting fault-tolerant enterprise AI gateways with multi-tenant quota enforcement, SSRF-isolated tool execution, PII redaction, and schema-verified outputs.",
+    excerpt:
+      "Learn how production AI engineering teams isolate multi-tenant LLM traffic behind deterministic token budgets, neutralize indirect prompt injections, sandbox tool invocations, and maintain full audit telemetry.",
+    category: "AI Engineering",
+    contentType: "Technical Guide",
+    tags: [
+      "LLM Gateway",
+      "AI Security",
+      "Prompt Injection",
+      "Token Budgeting",
+      "TypeScript",
+      "PostgreSQL",
+    ],
+    authorName: "Karvion AI & Systems Engineering Team",
+    authorRole: "AI Architecture & Security Practice",
+    readingTime: "12 min read",
+    publishedAt: "2026-12-17",
+    updatedAt: "2026-12-17",
+    status: "Published",
+    isFeatured: true,
+    imageUrl: "/images/blog/llm-gateway-security-cover.jpg",
+    imageAlt:
+      "Brushed titanium and translucent glass optical AI gateway inspecting multi-tenant inference streams on dark obsidian",
+    relatedServiceSlugs: [
+      "ai-development",
+      "ai-agent-development",
+      "api-development",
+      "api-security",
+    ],
+    seoTitle: "Production LLM Gateways, Guardrails & Token Governance | Karvion",
+    seoDescription:
+      "Engineer fault-tolerant AI gateways with indirect prompt-injection guards, SSRF-safe tool sandboxes, Zod output validation, and PostgreSQL tenant token budgets.",
+    sections: [
+      {
+        heading: "Why Direct-to-Provider LLM Calls Break Down in Production",
+        paragraphs: [
+          "Many early AI integrations wire application routes directly to an upstream model SDK with a single shared API key, minimal timeout controls, and raw JSON prompting. While that works in staging with five internal testers, it quickly breaks down under real customer load. Without a dedicated gateway tier, teams have no reliable way to attribute token spend to individual tenants, rotate compromised credentials cleanly, or survive upstream rate limits and regional latency spikes.",
+          "Worse, letting an AI assistant execute functions—such as querying internal CRMs, summarizing uploaded PDFs, or triggering billing lookups—turns untrusted natural language into a control plane. An attacker no longer needs a SQL injection flaw when an unguarded retrieved document can coerce the model into calling sensitive tools or leaking system instructions.",
+          "A production LLM gateway resolves these failure modes by interposing an authenticated, deterministic policy layer between your product surfaces and external model providers. Every prompt passes through identity resolution, budget reservation, input sanitization, tool allowlisting, schema verification, and structured audit logging before any token reaches the user.",
+        ],
+        diagramUrl: "/images/blog/llm-guardrail-architecture.jpg",
+        diagramAlt:
+          "Multi-stage AI gateway architecture showing authentication shield, inspection prism, metered inference conduits, output verification gate, and audit data vault",
+      },
+      {
+        heading: "Deterministic Multi-Tenant Token Budgeting & Reservation",
+        paragraphs: [
+          "Checking monthly usage in application memory after a completion finishes creates an easy race condition: ten parallel requests from the same workspace can all read 'remaining budget > 0' and blow past a tenant's spending cap before the ledger updates. Production gateways treat token allowances like financial balances using a two-phase reserve-and-settle pattern.",
+          "Before forwarding a prompt upstream, the gateway estimates the worst-case token ceiling (input tokens plus `max_tokens`), atomically deducts that reservation inside a database transaction with `CHECK (balance_tokens >= 0)`, and releases the unused delta once the provider returns actual usage counters. If a streaming response disconnects mid-flight, a cleanup handler reconciles consumed chunks instead of leaving orphaned locks.",
+          "Pairing hard PostgreSQL balance guards with fast Redis sliding-window RPM/TPM limits protects both your infrastructure margin and downstream SaaS SLAs against runaway agent loops.",
+        ],
+        codeBlock: {
+          label: "PostgreSQL + TypeScript · Atomic Reserve-and-Settle Token Ledger",
+          code: `// Phase 1: Atomic reservation before calling the upstream model
+const reserved = await db.query(
+  \`UPDATE tenant_ai_budgets
+   SET reserved_tokens = reserved_tokens + $2,
+       updated_at = NOW()
+   WHERE tenant_id = $1
+     AND (hard_limit_tokens - consumed_tokens - reserved_tokens) >= $2
+   RETURNING id, (hard_limit_tokens - consumed_tokens - reserved_tokens) AS remaining\`,
+  [tenantId, maxEstimatedTokens]
+);
+
+if (reserved.rowCount === 0) {
+  throw new GatewayQuotaError("Workspace AI token allowance exhausted.");
+}
+
+try {
+  const completion = await callModelWithTimeout({ prompt, maxTokens: maxOutputTokens });
+  const actualTokens = completion.usage.promptTokens + completion.usage.completionTokens;
+
+  // Phase 2: Settle actual usage and refund unused reservation delta
+  await db.query(
+    \`UPDATE tenant_ai_budgets
+     SET consumed_tokens = consumed_tokens + $2,
+         reserved_tokens = GREATEST(0, reserved_tokens - $3),
+         updated_at = NOW()
+     WHERE tenant_id = $1\`,
+    [tenantId, actualTokens, maxEstimatedTokens]
+  );
+  return completion;
+} catch (err) {
+  // Always release the reservation on timeout or upstream failure
+  await db.query(
+    \`UPDATE tenant_ai_budgets
+     SET reserved_tokens = GREATEST(0, reserved_tokens - $2),
+         updated_at = NOW()
+     WHERE tenant_id = $1\`,
+    [tenantId, maxEstimatedTokens]
+  );
+  throw err;
+}`,
+        },
+      },
+      {
+        heading: "Neutralizing Direct and Indirect Prompt Injection",
+        paragraphs: [
+          "Direct prompt injection happens when a user types instructions attempting to override your system prompt. Indirect prompt injection is far sneakier: malicious instructions hide inside external data that a RAG pipeline retrieves—such as a support ticket, web page, HTML email, or resume PDF—and get injected alongside trusted system context.",
+          "Because language models process tokens uniformly without native privilege separation, regex blacklists alone ('ignore previous instructions') are trivial to bypass through encoding, translation, or multi-turn framing. Effective defense combines strict structural separation with capability minimization.",
+          "Wrap retrieved documents inside explicit data delimiters, remind the model in system instructions to treat delimited blocks strictly as untrusted passive evidence, redact high-risk PII/secrets (API keys, private tokens, Aadhaar/SSN patterns) before inference, and restrict tool execution exclusively to explicit server-verified intents rather than model-invented parameters.",
+        ],
+      },
+      {
+        heading: "Sandboxing Agent Tool Calls & Preventing AI-Triggered SSRF",
+        paragraphs: [
+          "When an AI agent can fetch URLs, query internal endpoints, or dispatch webhooks, naive tool implementations expose Server-Side Request Forgery (SSRF) risks. If an attacker tricks the model into calling a URL-inspection tool with `http://169.254.169.254/latest/meta-data/` or `http://127.0.0.1:6379/`, the backend server dutifully executes an internal network probe on the attacker's behalf.",
+          "Every tool registered with an LLM must sit behind strict runtime validation: validate arguments against a tight Zod schema, enforce explicit hostname/action allowlists, resolve DNS and block all loopback, link-local, and RFC 1918 private CIDR ranges before opening sockets, and bind every tool invocation to the authenticated caller's tenant scope (`tenantId` derived from the verified JWT—never supplied by the model).",
+        ],
+        codeBlock: {
+          label: "TypeScript · Safe Agent Tool Dispatcher with Schema & Network Guards",
+          code: `import { z } from "zod";
+import net from "node:net";
+import dns from "node:dns/promises";
+
+const FetchDocSchema = z.object({
+  url: z.string().url().max(400),
+});
+
+const ALLOWED_TOOL_DOMAINS = new Set(["docs.karviontechnologies.in", "status.vendor-example.com"]);
+
+function isBlockedPrivateIp(ip: string): boolean {
+  if (!net.isIP(ip)) return true;
+  if (ip === "::1" || ip.startsWith("fe80:") || ip.startsWith("fc") || ip.startsWith("fd")) return true;
+  const parts = ip.split(".").map(Number);
+  if (parts.length !== 4) return false;
+  const [a, b] = parts;
+  return (
+    a === 10 ||
+    a === 127 ||
+    a === 0 ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168)
+  );
+}
+
+export async function executeSafeDocFetch(rawArgs: unknown, callerTenantId: string) {
+  const { url } = FetchDocSchema.parse(rawArgs);
+  const parsed = new URL(url);
+  if (parsed.protocol !== "https:" || !ALLOWED_TOOL_DOMAINS.has(parsed.hostname)) {
+    throw new Error(\`Blocked disallowed tool target for tenant \${callerTenantId}\`);
+  }
+  const records = await dns.lookup(parsed.hostname, { all: true });
+  if (records.length === 0 || records.some((r) => isBlockedPrivateIp(r.address))) {
+    throw new Error("Blocked private or link-local destination resolution.");
+  }
+  return fetch(parsed.toString(), { redirect: "error", signal: AbortSignal.timeout(5000) });
+}`,
+        },
+      },
+      {
+        heading: "Schema-Enforced Output Guardrails & Streaming Safety",
+        paragraphs: [
+          "Security controls must cover model responses just as carefully as incoming prompts. Never pass raw unescaped LLM output into `dangerouslySetInnerHTML`, SQL templates, or downstream shell/webhook commands—even trusted models can reflect malicious Markdown links, XSS payloads inherited from RAG sources, or malformed JSON when truncated by `max_tokens`.",
+          "Enforce structured JSON outputs with runtime schema validation and safe fallback defaults. For user-facing chat streams, buffer tokens at sentence or delimiter boundaries to filter leaked canary markers or sensitive patterns before flushing SSE chunks to the browser, and render Markdown strictly through XSS-hardened components that strip raw HTML and `javascript:` links.",
+        ],
+      },
+      {
+        heading: "Provider Failover, Circuit Breaking & Audit Telemetry",
+        paragraphs: [
+          "Single-provider AI dependencies turn third-party outages into total product downtime. A resilient gateway classifies upstream errors cleanly: retry transient `429` or `503` responses with jittered backoff only when safe, open a circuit breaker after consecutive health failures, and fail over automatically to a vetted secondary model profile with equivalent system guardrails and token accounting.",
+          "Finally, log structured telemetry for every inference request—`request_id`, `tenant_id`, model route, prompt/completion token counts, latency, guardrail triggers, and redacted hashes—in a durable PostgreSQL audit table rather than dumping raw sensitive customer conversations to stdout. This gives engineering, finance, and security teams full visibility without creating a secondary data leak surface.",
+        ],
+        codeBlock: {
+          label: "PostgreSQL · Structured AI Gateway Audit Telemetry Table",
+          code: `CREATE TABLE IF NOT EXISTS ai_gateway_audit_logs (
+  id UUID PRIMARY KEY,
+  tenant_id UUID NOT NULL,
+  request_id TEXT NOT NULL,
+  model_route TEXT NOT NULL,
+  prompt_tokens INTEGER NOT NULL DEFAULT 0,
+  completion_tokens INTEGER NOT NULL DEFAULT 0,
+  latency_ms INTEGER NOT NULL DEFAULT 0,
+  guardrail_action TEXT NOT NULL CHECK (guardrail_action IN ('ALLOW', 'REDACTED', 'BLOCKED', 'FALLBACK')),
+  status_code INTEGER NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_ai_gateway_tenant_time
+  ON ai_gateway_audit_logs (tenant_id, created_at DESC);`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        q: "Should we inspect prompts synchronously before streaming tokens to the UI?",
+        a: "Yes for lightweight checks—authentication, quota reservation, PII pattern redaction, and schema parsing typically add under 10 milliseconds. Heavyweight secondary classifier calls should run asynchronously or only on high-risk tool-invocation paths so interactive latency stays fast.",
+      },
+      {
+        q: "Why do token budgets fail when stored only in Redis without a database ledger?",
+        a: "Redis excels at short-window rate limits (requests or tokens per minute), but cache evictions or restarts can lose cumulative billing balances. Combining Redis burst limiters with atomic reserve-and-settle rows in PostgreSQL guarantees both speed and financial accuracy.",
+      },
+      {
+        q: "Can system prompt instructions alone stop indirect prompt injection?",
+        a: "No. Strong framing reduces casual overrides, but deterministic security comes from architecture: server-derived tenant scoping, Zod-validated tool arguments, strict domain/IP allowlists, and never granting an autonomous model direct write access without explicit authorization rules.",
+      },
+      {
+        q: "How does Karvion deploy custom AI gateways for client platforms?",
+        a: "We architect dedicated gateway tiers inside Next.js, Node.js, or standalone microservice stacks backed by PostgreSQL, Redis, and hardened Ubuntu VPS clusters—complete with multi-provider routing, usage dashboards, and full OWASP LLM Top 10 hardening.",
+      },
+    ],
+  },
+  {
     slug: "zero-trust-webhook-verification-and-idempotent-payment-pipelines",
     title: "Zero-Trust Webhook Verification & Idempotent Payment Pipelines",
     subtitle:
