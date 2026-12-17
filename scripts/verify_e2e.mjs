@@ -1077,6 +1077,28 @@ async function main() {
     }),
   });
   assert.equal(unknownRes.status, 200);
+  const unknownJson = await unknownRes.json();
+  assert.equal(unknownJson?.data?.isUnanswered, true, "Expected unknown out-of-domain query to set isUnanswered=true");
+
+  // Leadership / CEO / Founder factual grounding check (must return Arjun Kahar, NOT unrelated services)
+  const ceoRes = await fetch(`${BASE}/api/ai/chat/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: aiSessionCookie },
+    body: JSON.stringify({ conversationId: convId, question: "who is ceo", pagePath: "/" }),
+  });
+  assert.equal(ceoRes.status, 200);
+  const ceoJson = await ceoRes.json();
+  assert.ok(String(ceoJson?.data?.answer || "").includes("Arjun Kahar"), "Expected 'who is ceo' to return Arjun Kahar leadership profile");
+  assert.equal(String(ceoJson?.data?.answer || "").includes("Discord Bot"), false, "Must not return unrelated Discord service");
+
+  const founderRes = await fetch(`${BASE}/api/ai/chat/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: aiSessionCookie },
+    body: JSON.stringify({ conversationId: convId, question: "who is founder", pagePath: "/" }),
+  });
+  assert.equal(founderRes.status, 200);
+  const founderJson = await founderRes.json();
+  assert.ok(String(founderJson?.data?.answer || "").includes("Arjun Kahar"), "Expected 'who is founder' to return Arjun Kahar");
 
   // Feedback persistence
   const fbRes = await fetch(`${BASE}/api/ai/feedback/`, {

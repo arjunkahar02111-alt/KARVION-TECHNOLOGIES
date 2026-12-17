@@ -50,13 +50,20 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const ip = getClientIp(req);
+  const contentLength = Number(req.headers.get("content-length") || "0");
+  if (contentLength > 16384) {
+    return NextResponse.json(
+      { ok: false, error: { message: "Request payload exceeds maximum allowed size." } },
+      { status: 413 }
+    );
+  }
   await ensureMongoHydrated();
   const cfg = getAiConciergeConfig();
 
   if (!checkRateLimit(`ai-chat:${ip}`, Math.max(5, cfg.rateLimitPerHour), 60 * 60 * 1000)) {
     return NextResponse.json(
       { ok: false, error: { message: "AI request rate limit reached. Please wait before sending more messages." } },
-      { status: 429 }
+      { status: 429, headers: { "Cache-Control": "no-store" } }
     );
   }
 

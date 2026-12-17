@@ -1071,6 +1071,15 @@ function syncCatalogDefaults(db: DatabaseSync) {
         sourceUrl: "/about/",
       },
       {
+        id: "kb-founder-leadership",
+        category: "Company Info",
+        title: "Founder & Engineering Leadership — Arjun Kahar",
+        content:
+          "KARVION TECHNOLOGIES PVT LTD was founded by Arjun Kahar, Founder & Lead Full-Stack / Cybersecurity Architect (based in India, IST UTC+5:30). Karvion does not list a separate 'CEO' title publicly; leadership and system architecture are led directly by Arjun Kahar. Reach leadership via admin@karviontechnologies.in or /about/.",
+        source: "Verified Leadership Profile",
+        sourceUrl: "/about/",
+      },
+      {
         id: "kb-mission-vision",
         category: "Company Info",
         title: "Company Mission, Vision & Engineering Standards",

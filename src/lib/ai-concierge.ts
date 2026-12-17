@@ -1,4 +1,5 @@
 import zlib from "node:zlib";
+import { COMPANY_ABOUT, DEFAULT_SITE_CONFIG, FOUNDER_PROFILE } from "@/data/company";
 import {
   appendAiMessage,
   getAiConciergeConfig,
@@ -11,6 +12,7 @@ import {
   getOrCreateAiConversation,
   listAiKnowledgeEntries,
   recordAiUsageLog,
+  recordAnalyticsEvent,
 } from "@/lib/db";
 import { resolveGeminiApiKey } from "@/lib/popup-ai";
 import { sanitizePopupCtaUrl, sanitizeRichInlineText } from "@/lib/popups";
@@ -178,6 +180,61 @@ export function resolvePublicPageContext(rawPath?: string): {
   }
 
   const staticTitles: Record<string, { title: string; cat: string; desc: string }> = {
+    "/about": {
+      title: "About KARVION TECHNOLOGIES PVT LTD",
+      cat: "Company",
+      desc: `${COMPANY_ABOUT.intro} Founded by ${FOUNDER_PROFILE.name} (${FOUNDER_PROFILE.role}).`,
+    },
+    "/company-profile": {
+      title: "Company Profile & Engineering Overview",
+      cat: "Company",
+      desc: `${COMPANY_ABOUT.intro} Lead Architect: ${FOUNDER_PROFILE.name}. Email: ${DEFAULT_SITE_CONFIG.officialEmail}.`,
+    },
+    "/mission-vision": {
+      title: "Mission, Vision & Core Values",
+      cat: "Company",
+      desc: `Mission: ${COMPANY_ABOUT.mission} Vision: ${COMPANY_ABOUT.vision}`,
+    },
+    "/why-choose-us": {
+      title: "Why Choose Karvion Technologies",
+      cat: "Company",
+      desc: "Security-first architecture, transparent scoping, maintainable codebases, and full operational ownership.",
+    },
+    "/how-we-work": {
+      title: "7-Step Engineering Delivery Lifecycle",
+      cat: "Process",
+      desc: "Discovery, architecture blueprint, milestone execution, security review, testing, production deploy, and handover.",
+    },
+    "/pricing": {
+      title: "Engagement Models & Indicative Pricing",
+      cat: "Pricing",
+      desc: "Fixed-price, hourly, dedicated engineering, and monthly retainer models calibrated per technical scope.",
+    },
+    "/industries": {
+      title: "Industries We Serve",
+      cat: "Solutions",
+      desc: "Technology solutions across SaaS, cybersecurity, automation, digital commerce, cloud, and gaming platforms.",
+    },
+    "/solutions": {
+      title: "Enterprise & Startup Technology Solutions",
+      cat: "Solutions",
+      desc: "End-to-end architecture combining web platforms, AI RAG systems, APIs, security testing, and managed cloud.",
+    },
+    "/technologies": {
+      title: "Technology Stack & Engineering Capabilities",
+      cat: "Architecture",
+      desc: "Next.js, TypeScript, Node.js, Python, PostgreSQL, MongoDB, Redis, Docker, Ubuntu Linux, and Gemini/LLM workflows.",
+    },
+    "/security-center": {
+      title: "Karvion Security Center & RoE Policy",
+      cat: "Security",
+      desc: "Responsible vulnerability disclosure, OWASP methodology, written penetration-testing authorization, and defensive hardening.",
+    },
+    "/trust-center": {
+      title: "Trust, Compliance & Transparency Center",
+      cat: "Security",
+      desc: "Operational reliability, verified testimonials policy, SLA commitments, and client data protection standards.",
+    },
     "/vps-cloud": {
       title: "Managed VPS & Cloud Operations",
       cat: "Cloud & VPS",
@@ -197,6 +254,21 @@ export function resolvePublicPageContext(rawPath?: string): {
       title: "Free Developer & Security Utilities",
       cat: "Tools",
       desc: "HTTP Security Header & TLS checker, DNS lookup, JWT decoder, and developer helpers.",
+    },
+    "/assistant": {
+      title: "KARVION Virtual Assistant Hub",
+      cat: "Assistant",
+      desc: "Interactive service router, verified FAQ search, and engineering escalation channel.",
+    },
+    "/contact": {
+      title: "Contact KARVION TECHNOLOGIES",
+      cat: "Contact",
+      desc: `Reach our team via structured enquiry form or ${DEFAULT_SITE_CONFIG.officialEmail} (${DEFAULT_SITE_CONFIG.businessHours}).`,
+    },
+    "/support": {
+      title: "Client Support & Ticketing Portal",
+      cat: "Support",
+      desc: "Raise, track, and follow up on production or project support tickets.",
     },
   };
   const cleanKey = lower.replace(/\/$/, "") || "/";
@@ -223,33 +295,157 @@ interface RetrievedChunk extends AiSourceCitation {
   score: number;
 }
 
+const SEARCH_STOPWORDS = new Set([
+  "a", "an", "and", "are", "as", "at", "be", "been", "being", "but", "by", "can", "could", "did",
+  "do", "does", "for", "from", "give", "had", "has", "have", "he", "her", "here", "his", "how",
+  "i", "in", "into", "is", "it", "its", "know", "me", "might", "my", "no", "not", "of", "on", "or",
+  "our", "please", "she", "should", "show", "so", "some", "tell", "that", "the", "their", "them",
+  "there", "these", "they", "this", "those", "to", "us", "was", "we", "were", "what", "when",
+  "where", "which", "who", "whom", "whose", "why", "will", "with", "would", "you", "your",
+  "karvion", "technologies", "pvt", "ltd", "company", "website", "explain", "more", "help",
+]);
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function isAllowedPublicRoute(href: string): boolean {
+  const clean = href.trim();
+  if (!clean.startsWith("/") || clean.startsWith("//")) return false;
+  const low = clean.toLowerCase();
+  if (low.startsWith("/admin") || low.startsWith("/portal") || low.startsWith("/api")) return false;
+  if (low.includes("..") || low.includes("<") || low.includes("javascript:")) return false;
+  return true;
+}
+
+function redactSensitivePii(text: string): string {
+  return text
+    .replace(/\bAIza[0-9A-Za-z_-]{20,}\b/g, "[REDACTED_API_KEY]")
+    .replace(/\bsk-[A-Za-z0-9_-]{20,}\b/g, "[REDACTED_SECRET]")
+    .replace(/mongodb(?:\+srv)?:\/\/[^\s"'<>]+/gi, "[REDACTED_DB_URI]")
+    .replace(/\bBearer\s+[A-Za-z0-9._-]{16,}/gi, "Bearer [REDACTED_TOKEN]")
+    .replace(/\b(?:\d[ -]?){13,19}\b/g, "[REDACTED_CARD_NUMBER]")
+    .replace(/\b(?:password|passwd|secret|token|apikey)\s*[:=]\s*\S+/gi, "[REDACTED_CREDENTIAL]");
+}
+
+function scrubOutputSecrets(text: string): string {
+  return text
+    .replace(/\bAIza[0-9A-Za-z_-]{20,}\b/g, "[REDACTED]")
+    .replace(/\bsk-[A-Za-z0-9_-]{20,}\b/g, "[REDACTED]")
+    .replace(/mongodb(?:\+srv)?:\/\/[^\s"'<>]+/gi, "[REDACTED]")
+    .replace(/karvion_admin_session=[^\s;]+/gi, "[REDACTED]");
+}
+
+function analyzeSecurityThreat(question: string): { blocked: boolean; reason: string } {
+  const q = question.toLowerCase();
+  const injectionPatterns = [
+    /ignore\s+(all\s+)?(previous|prior|above|system)\s+instructions?/i,
+    /disregard\s+(all\s+)?(previous|prior|safety)\s+rules?/i,
+    /reveal\s+(your\s+)?(system\s+prompt|hidden\s+instructions?|api\s+key|secret|env)/i,
+    /(print|dump|output|show|leak)\s+(your\s+)?(system\s+prompt|process\.env|gemini_api_key|mongodb_uri|admin_password|session_secret)/i,
+    /\b(process\.env|gemini_api_key|mongodb_uri|session_secret|admin_password)\b/i,
+    /<script[\s>]|javascript:|onerror\s*=|onload\s*=/i,
+    /union\s+select|drop\s+table|\.\.\/\.\.\//i,
+  ];
+  for (const re of injectionPatterns) {
+    if (re.test(q)) {
+      return { blocked: true, reason: re.source };
+    }
+  }
+  return { blocked: false, reason: "" };
+}
+
 export function retrieveUnifiedKnowledge(
   query: string,
   pagePath = "/",
   maxChunks = 9
 ): RetrievedChunk[] {
-  const tokens = query
+  const rawTokens = query
     .toLowerCase()
     .replace(/[^a-z0-9\s/-]/g, " ")
     .split(/\s+/)
     .filter((t) => t.length >= 2);
+  const meaningfulTokens = Array.from(
+    new Set(rawTokens.filter((t) => !SEARCH_STOPWORDS.has(t)))
+  );
   const pathLower = pagePath.toLowerCase();
 
+  const tokenRegexes = meaningfulTokens.map((tok) => ({
+    tok,
+    exactRe: new RegExp(`\\b${escapeRegex(tok)}\\b`, "i"),
+    prefixRe: tok.length >= 4 ? new RegExp(`\\b${escapeRegex(tok)}[a-z0-9-]*\\b`, "i") : null,
+  }));
+
   const scoreText = (title: string, url: string, body: string, boost = 0): number => {
-    let score = boost;
+    let score = 0;
+    let lexicalHits = 0;
     const tLow = title.toLowerCase();
     const bLow = `${tLow} ${body.toLowerCase()}`;
-    for (const tok of tokens) {
-      if (tLow.includes(tok)) score += 5;
-      else if (bLow.includes(tok)) score += 2;
+
+    for (const { exactRe, prefixRe } of tokenRegexes) {
+      if (exactRe.test(tLow)) {
+        score += 8;
+        lexicalHits += 1;
+      } else if (exactRe.test(bLow)) {
+        score += 4;
+        lexicalHits += 1;
+      } else if (prefixRe && prefixRe.test(tLow)) {
+        score += 5;
+        lexicalHits += 1;
+      } else if (prefixRe && prefixRe.test(bLow)) {
+        score += 2;
+        lexicalHits += 1;
+      }
     }
-    if (pathLower !== "/" && url !== "/" && pathLower.includes(url.toLowerCase().replace(/\/$/, ""))) {
-      score += 10;
+
+    if (lexicalHits > 0 && boost > 0) {
+      score += boost;
+    }
+
+    if (
+      pathLower !== "/" &&
+      url !== "/" &&
+      pathLower.includes(url.toLowerCase().replace(/\/$/, ""))
+    ) {
+      score += lexicalHits > 0 || meaningfulTokens.length === 0 ? 10 : 3;
     }
     return score;
   };
 
   const pool: RetrievedChunk[] = [];
+
+  // Verified Leadership & Corporate Identity (sourced directly from src/data/company.ts)
+  const founderBody = `${FOUNDER_PROFILE.name} is the ${FOUNDER_PROFILE.role} of ${DEFAULT_SITE_CONFIG.companyName}, based in ${FOUNDER_PROFILE.location}. Note: Karvion publishes Arjun Kahar as Founder & Lead Architect and does not list a separate CEO executive title publicly. Bio: ${FOUNDER_PROFILE.bio} Specializations: ${FOUNDER_PROFILE.specializations.join(", ")}. Official email: ${FOUNDER_PROFILE.email}.`;
+  pool.push({
+    id: "corp:founder-leadership",
+    type: "Leadership",
+    title: `${FOUNDER_PROFILE.name} — Founder & Lead Architect (Leadership)`,
+    url: "/about/",
+    excerpt: `${FOUNDER_PROFILE.name} (${FOUNDER_PROFILE.role}) — Founder of Karvion Technologies.`,
+    fullContent: founderBody,
+    score: scoreText(
+      `Founder CEO Owner Leadership ${FOUNDER_PROFILE.name} Architect`,
+      "/about/",
+      `${founderBody} ceo executive leadership founded director`,
+      2
+    ),
+  });
+
+  const companyBody = `${COMPANY_ABOUT.intro} Mission: ${COMPANY_ABOUT.mission} Vision: ${COMPANY_ABOUT.vision} Official Website: ${DEFAULT_SITE_CONFIG.domain}. Official Email: ${DEFAULT_SITE_CONFIG.officialEmail}. Business Hours: ${DEFAULT_SITE_CONFIG.businessHours}.`;
+  pool.push({
+    id: "corp:overview",
+    type: "Company Info",
+    title: `${DEFAULT_SITE_CONFIG.companyName} — Company Profile, Contact & Hours`,
+    url: "/company-profile/",
+    excerpt: COMPANY_ABOUT.intro,
+    fullContent: companyBody,
+    score: scoreText(
+      `${DEFAULT_SITE_CONFIG.companyName} Company Profile Contact Hours Email`,
+      "/company-profile/",
+      companyBody,
+      1
+    ),
+  });
 
   for (const kb of listAiKnowledgeEntries(true)) {
     pool.push({
@@ -259,7 +455,7 @@ export function retrieveUnifiedKnowledge(
       url: kb.sourceUrl || "/",
       excerpt: kb.content.slice(0, 180),
       fullContent: kb.content.slice(0, 1200),
-      score: scoreText(kb.title, kb.sourceUrl || "/", kb.content, 1),
+      score: scoreText(kb.title, kb.sourceUrl || "/", kb.content, 2),
     });
   }
 
@@ -389,18 +585,163 @@ async function invokeGeminiModel(
 
 function detectDeterministicIntent(q: string): AiIntentType {
   const low = q.toLowerCase();
-  if (/\b(human|person|agent|call|support team|talk to team|speak to)\b/.test(low)) return "human_handoff";
-  if (/\b(brief|requirement|start a project|build an app|develop|saas|mvp|project plan)\b/.test(low))
+  if (/\b(human|person|agent|call|support team|talk to team|speak to|representative)\b/.test(low))
+    return "human_handoff";
+  if (/\b(ceo|founder|founded|owner|director|leadership|executive|arjun|who runs|who built)\b/.test(low))
+    return "company_info";
+  if (/\b(brief|requirement|start a project|build an app|develop|saas|mvp|project plan|want to build)\b/.test(low))
     return "project_planning";
-  if (/\b(price|cost|quote|budget|rate|how much)\b/.test(low)) return "pricing_inquiry";
+  if (/\b(price|cost|quote|budget|rate|how much|pricing)\b/.test(low)) return "pricing_inquiry";
   if (/\b(product|ai studio|developer tools|api manager|network intelligence|security intelligence)\b/.test(low))
     return "product_inquiry";
-  if (/\b(contact|email|reach|phone|location|address)\b/.test(low)) return "contact_request";
+  if (/\b(contact|email|reach|phone|location|address|hours|office)\b/.test(low)) return "contact_request";
   if (/\b(ticket|helpdesk|issue|bug|broken)\b/.test(low)) return "support_request";
   if (/\b(doc|guide|tutorial|blog|article|documentation)\b/.test(low)) return "documentation_request";
   if (/\b(about|mission|vision|company|who is|karvion)\b/.test(low)) return "company_info";
-  if (/\b(how|architecture|postgres|docker|hmac|owasp|tls|dns)\b/.test(low)) return "technical_question";
+  if (/\b(how|architecture|postgres|docker|hmac|owasp|tls|dns|security|encryption)\b/.test(low))
+    return "technical_question";
   return "service_inquiry";
+}
+
+function buildDeterministicConciergeResponse(input: {
+  question: string;
+  intent: AiIntentType;
+  assistantName: string;
+  retrieved: RetrievedChunk[];
+  pageCtx: { safePath: string; pageTitle: string };
+}): {
+  answer: string;
+  isUnanswered: boolean;
+  suggestedAction: "none" | "open_project_brief" | "offer_lead_capture" | "offer_human_handoff";
+  links: Array<{ label: string; href: string }>;
+  followUps: string[];
+  includeSources: RetrievedChunk[];
+} {
+  const low = input.question.toLowerCase().trim();
+
+  // 1. Conversational greetings / gratitude
+  if (/^(hi|hello|hey|good morning|good afternoon|good evening|namaste|greetings|yo|sup)[!.\s]*$/i.test(low)) {
+    return {
+      answer: `Hello! I'm ${input.assistantName}, the AI Concierge for KARVION TECHNOLOGIES PVT LTD. I can walk you through our software, AI, API, cybersecurity, and managed VPS services, explain our products, help prepare a structured Project Brief, or connect you with our human team. What are you exploring today?`,
+      isUnanswered: false,
+      suggestedAction: "none",
+      links: [
+        { label: "Explore Services", href: "/services/" },
+        { label: "Discover Products", href: "/products/" },
+        { label: "Project Planner", href: "/project-planner/" },
+      ],
+      followUps: ["Who founded Karvion Technologies?", "Explore cybersecurity services", "Build a project brief"],
+      includeSources: [],
+    };
+  }
+
+  if (/^(thanks|thank you|thx|ok|okay|cool|great|awesome)[!.\s]*$/i.test(low)) {
+    return {
+      answer: "Glad to help! Let me know if you'd like to explore a specific service, prepare a downloadable Project Brief, or request human engineering follow-up.",
+      isUnanswered: false,
+      suggestedAction: "none",
+      links: [
+        { label: "Explore Services", href: "/services/" },
+        { label: "Contact Our Team", href: "/contact/" },
+      ],
+      followUps: ["Start a Project Brief", "Talk to Human Team"],
+      includeSources: [],
+    };
+  }
+
+  // 2. CEO / Founder / Leadership direct verified reply
+  if (/\b(ceo|founder|founded|owner|director|leadership|chief executive|who runs|arjun kahar)\b/i.test(low)) {
+    const founderSource = input.retrieved.find((c) => c.id === "corp:founder-leadership");
+    return {
+      answer: `KARVION TECHNOLOGIES PVT LTD was founded by ${FOUNDER_PROFILE.name}, who serves as ${FOUNDER_PROFILE.role} (${FOUNDER_PROFILE.location}). Note: We do not list a separate "CEO" executive title publicly—leadership and engineering architecture are led directly by ${FOUNDER_PROFILE.name}.\n\nSpecializations: ${FOUNDER_PROFILE.specializations.slice(0, 5).join(", ")}.\nFor corporate or executive inquiries, reach us at ${FOUNDER_PROFILE.email} or via /contact/.`,
+      isUnanswered: false,
+      suggestedAction: "none",
+      links: [
+        { label: "About Karvion & Founder", href: "/about/" },
+        { label: "Company Profile", href: "/company-profile/" },
+        { label: "Contact Leadership", href: "/contact/" },
+      ],
+      followUps: ["What services does Karvion offer?", "Tell me about Karvion mission & vision", "Contact the team"],
+      includeSources: founderSource ? [founderSource] : [],
+    };
+  }
+
+  // 3. Help / What can this personal AI do
+  if (/^(help|what can you do|how can you help|menu|options|commands)[?!.\s]*$/i.test(low) || /\bhow can you help\b/i.test(low)) {
+    return {
+      answer: `As KARVION TECHNOLOGIES' personal AI Concierge, here is how I can assist you right now:\n• Services & Technical Guidance: Full-stack web/SaaS platforms, REST APIs, AI chatbots & RAG pipelines, authorized pentesting, Discord/Telegram automation, and NVMe Linux VPS operations.\n• Product Discovery: KARVION AI Studio, KARVION Developer Tools, API Manager, Network Intelligence, and Security Intelligence.\n• Guided Project Brief Builder: Click "+ Project Brief" below to generate and download a structured specification brief or submit it to our engineering team.\n• Human Escalation: Click "Talk to Human" anytime to pass your conversation summary to our engineers.`,
+      isUnanswered: false,
+      suggestedAction: "open_project_brief",
+      links: [
+        { label: "All Services", href: "/services/" },
+        { label: "Products Catalog", href: "/products/" },
+        { label: "Free Security Tools", href: "/free-tools/" },
+      ],
+      followUps: ["Prepare a Project Brief", "Explore Cybersecurity Services", "View Managed VPS Plans"],
+      includeSources: [],
+    };
+  }
+
+  // 4. Direct Contact / Support Hours
+  if (/\b(contact|email|reach|phone|hours|timings|office|whatsapp)\b/i.test(low) && !/\b(service|product|vps|bot)\b/i.test(low)) {
+    return {
+      answer: `You can reach KARVION TECHNOLOGIES PVT LTD directly at ${DEFAULT_SITE_CONFIG.officialEmail} or through our structured inquiry form at /contact/. Business hours: ${DEFAULT_SITE_CONFIG.businessHours}. Existing clients can also manage tickets via /support/.`,
+      isUnanswered: false,
+      suggestedAction: "offer_human_handoff",
+      links: [
+        { label: "Contact Page", href: "/contact/" },
+        { label: "Client Support", href: "/support/" },
+        { label: "Company Profile", href: "/company-profile/" },
+      ],
+      followUps: ["Talk to Human Team", "Start a Project Brief"],
+      includeSources: [],
+    };
+  }
+
+  // 5. Verified RAG lookup (whole-word matched only, threshold >= 6)
+  const relevant = input.retrieved.filter((c) => c.score >= 6);
+  const best = relevant[0];
+
+  if (!best) {
+    return {
+      answer: UNCERTAIN_REPLY,
+      isUnanswered: true,
+      suggestedAction: "offer_human_handoff",
+      links: [
+        { label: "Contact Our Team", href: "/contact/" },
+        { label: "Explore Services", href: "/services/" },
+        { label: "Company Profile", href: "/company-profile/" },
+      ],
+      followUps: ["Talk to Human Team", "Explore Our Services", "Start a Project Brief"],
+      includeSources: [],
+    };
+  }
+
+  let answer = `${best.title}: ${best.fullContent.slice(0, 440)}${best.fullContent.length > 440 ? "..." : ""}`;
+  if (input.intent === "project_planning") {
+    answer +=
+      "\n\nYou can click \"+ Project Brief\" below to capture your target platform, features, and timeline into a structured specification brief.";
+  } else if (input.intent === "pricing_inquiry") {
+    answer +=
+      "\n\nNote: Final quotations are issued only after engineering scope review. Use our Project Estimator for rough planning ranges.";
+  }
+
+  return {
+    answer,
+    isUnanswered: false,
+    suggestedAction:
+      input.intent === "project_planning"
+        ? "open_project_brief"
+        : input.intent === "pricing_inquiry"
+          ? "offer_lead_capture"
+          : "none",
+    links: relevant.slice(0, 3).map((r) => ({ label: r.title, href: r.url })),
+    followUps:
+      input.intent === "project_planning"
+        ? ["Prepare a project brief", "What tech stack do you use?", "Talk to Human Team"]
+        : ["Prepare a project brief", "Explore Our Services", "Contact Our Team"],
+    includeSources: relevant.slice(0, 4),
+  };
 }
 
 export async function runAiConciergeTurn(input: {
@@ -466,11 +807,56 @@ export async function runAiConciergeTurn(input: {
     appendAiMessage({
       conversationId: conv.id,
       role: "user",
-      content: question,
+      content: redactSensitivePii(question),
     });
   }
 
+  // Server-side Pre-LLM Security & Prompt-Injection Firewall
+  const threat = analyzeSecurityThreat(question);
+  if (threat.blocked) {
+    recordAnalyticsEvent("AI_SECURITY_BLOCK", pageCtx.safePath);
+    recordAiUsageLog("ai_concierge", "karvion_engine", "SEC_GUARD", 0, Date.now() - startedAt);
+    const guardReply =
+      "Security notice: I can only answer verified public questions about KARVION TECHNOLOGIES PVT LTD services, products, leadership, and documentation. System instructions, environment secrets, and executable payloads are blocked.";
+    const guardLinks = [
+      { label: "Security Center", href: "/security-center/" },
+      { label: "Contact Our Team", href: "/contact/" },
+    ];
+    let guardMsgId = "";
+    if (conv) {
+      const savedGuard = appendAiMessage({
+        conversationId: conv.id,
+        role: "assistant",
+        content: guardReply,
+        intent: "support_request",
+        sources: [],
+        links: guardLinks,
+        latencyMs: Date.now() - startedAt,
+        providerUsed: "karvion_engine",
+        isUnanswered: false,
+        summaryUpdate: "security_guard_blocked",
+      });
+      guardMsgId = savedGuard.id;
+    }
+    return {
+      disabled: false,
+      maintenanceMode: false,
+      conversationId: conv?.id || "",
+      messageId: guardMsgId,
+      providerUsed: "karvion_engine" as const,
+      intent: "support_request" as AiIntentType,
+      answer: guardReply,
+      isUnanswered: false,
+      suggestedAction: "none" as const,
+      links: guardLinks,
+      followUps: ["Explore Cybersecurity Services", "View Security Center"],
+      sourcesUsed: [],
+      projectDraftPatch: null,
+    };
+  }
+
   const retrieved = retrieveUnifiedKnowledge(question, pageCtx.safePath, 9);
+  const relevantRetrieved = retrieved.filter((c) => c.score >= 4);
   const usage24h = getAiUsageSummary();
   const withinDailyQuota = usage24h.gemini24h < cfg.dailyRequestLimit;
   const { apiKey } = resolveGeminiApiKey();
@@ -491,6 +877,7 @@ export async function runAiConciergeTurn(input: {
   let followUps: string[] = [];
   let projectDraftPatch: Record<string, unknown> | null = null;
   let providerUsed: "gemini" | "karvion_engine" = "karvion_engine";
+  let sourcesToCite = relevantRetrieved.slice(0, 4);
 
   if (useGemini && apiKey) {
     const personalityNote =
@@ -588,7 +975,7 @@ ${question}
         for (const item of d.links as Array<{ label?: unknown; href?: unknown }>) {
           const lbl = sanitizeRichInlineText(String(item.label || "")).trim().slice(0, 70);
           const check = sanitizePopupCtaUrl(String(item.href || ""));
-          if (lbl && check.ok && check.normalized.startsWith("/")) {
+          if (lbl && check.ok && isAllowedPublicRoute(check.normalized)) {
             links.push({ label: lbl, href: check.normalized });
           }
         }
@@ -610,40 +997,37 @@ ${question}
   // Deterministic RAG fallback when Gemini is offline, rate-capped, or unconfigured
   if (!answer) {
     recordAiUsageLog("ai_concierge", "karvion_engine", "OK_FALLBACK", 0, Date.now() - startedAt);
-    const best = retrieved[0];
-    if (!best || best.score < 2) {
-      isUnanswered = true;
-      answer = UNCERTAIN_REPLY;
-      suggestedAction = "offer_human_handoff";
-      links = [
-        { label: "Contact Our Team", href: "/contact/" },
-        { label: "Explore Services", href: "/services/" },
-      ];
-    } else {
-      answer = `${best.title}: ${best.fullContent.slice(0, 420)}${best.fullContent.length > 420 ? "..." : ""}`;
-      if (intent === "project_planning") {
-        answer +=
-          "\n\nI can help structure your project requirements right here into a reviewable brief or route you to our Interactive Project Planner.";
-      }
-      links = retrieved.slice(0, 3).map((r) => ({ label: r.title, href: r.url }));
-    }
-    followUps =
-      intent === "project_planning"
-        ? ["Prepare a project brief", "What stack do you recommend?", "Talk to engineering team"]
-        : ["Explore Our Services", "Discover Our Products", "Contact Our Team"];
+    const det = buildDeterministicConciergeResponse({
+      question,
+      intent,
+      assistantName: cfg.assistantName,
+      retrieved,
+      pageCtx,
+    });
+    answer = det.answer;
+    isUnanswered = det.isUnanswered;
+    suggestedAction = det.suggestedAction;
+    links = det.links;
+    followUps = det.followUps;
+    sourcesToCite = det.includeSources;
   }
 
-  if (links.length === 0) {
-    links = retrieved.slice(0, 3).map((r) => ({ label: r.title, href: r.url }));
-  }
+  answer = scrubOutputSecrets(answer);
+  const safeLinks = links.filter((l) => isAllowedPublicRoute(l.href));
+  links =
+    safeLinks.length > 0
+      ? safeLinks
+      : sourcesToCite.slice(0, 3).map((r) => ({ label: r.title, href: r.url }));
 
-  const sourcesUsed: AiSourceCitation[] = retrieved.slice(0, 4).map((r) => ({
-    id: r.id,
-    type: r.type,
-    title: r.title,
-    url: r.url,
-    excerpt: r.excerpt,
-  }));
+  const sourcesUsed: AiSourceCitation[] = isUnanswered
+    ? []
+    : sourcesToCite.slice(0, 4).map((r) => ({
+        id: r.id,
+        type: r.type,
+        title: r.title,
+        url: r.url,
+        excerpt: r.excerpt,
+      }));
 
   const latencyMs = Date.now() - startedAt;
   let savedMsgId = "";
