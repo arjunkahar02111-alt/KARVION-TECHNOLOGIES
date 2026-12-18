@@ -51,6 +51,8 @@ import {
   COMPANY_ABOUT,
   DELIVERY_PROCESS_STEPS,
   ENGAGEMENT_MODELS,
+  FOUNDER_PROFILE,
+  HOME_ENTITY_FAQS,
   SOLUTIONS_FOR_EVERY_NEED,
   WHY_CHOOSE_POINTS,
 } from "@/data/company";
@@ -1007,6 +1009,62 @@ export function HomeClient({
           </div>
 
           <NewsletterBox />
+        </div>
+      </section>
+
+      {/* 9B. VERIFIED ENTITY OVERVIEW & ESSENTIAL FAQS (CRAWLABLE GEO SUMMARY) */}
+      <section className="cv-auto relative w-full bg-[#0a0a0a] text-white py-12 md:py-14 px-6 md:px-12 overflow-hidden">
+        <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
+        <div className="relative z-10 max-w-[1200px] mx-auto space-y-8">
+          <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-7 space-y-3">
+              <div className="text-xs font-mono-tech uppercase tracking-[0.28em] text-[#89AACC]">
+                {"// VERIFIED ENTITY SUMMARY"}
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-display italic text-white">
+                KARVION TECHNOLOGIES — India &amp; Global Digital Engineering
+              </h2>
+              <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
+                <strong className="text-white font-medium">KARVION TECHNOLOGIES</strong> is an Information Technology
+                and Digital Engineering company based in <strong className="text-white font-medium">India</strong>,
+                founded by{" "}
+                <Link href="/about/arjun-kahar/" className="text-[#89AACC] hover:underline font-medium">
+                  {FOUNDER_PROFILE.name} ({FOUNDER_PROFILE.role})
+                </Link>
+                . Operating globally via{" "}
+                <span className="font-mono-tech text-neutral-200">https://www.karviontechnologies.in/</span>, we
+                deliver Artificial Intelligence development, custom software, web &amp; mobile apps, REST APIs,
+                cybersecurity, game development, and authorized reverse engineering.
+              </p>
+            </div>
+            <div className="lg:col-span-5 grid grid-cols-2 gap-3 text-xs">
+              <Link href="/about/arjun-kahar/" className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/50">
+                <div className="text-[10px] font-mono-tech text-[#89AACC] uppercase">Founder &amp; CEO</div>
+                <div className="text-white font-medium mt-0.5">{FOUNDER_PROFILE.name} →</div>
+              </Link>
+              <Link href="/about/" className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/50">
+                <div className="text-[10px] font-mono-tech text-[#89AACC] uppercase">Organization</div>
+                <div className="text-white font-medium mt-0.5">About Karvion →</div>
+              </Link>
+              <Link href="/services/" className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/50">
+                <div className="text-[10px] font-mono-tech text-[#89AACC] uppercase">Capabilities</div>
+                <div className="text-white font-medium mt-0.5">14 Divisions →</div>
+              </Link>
+              <Link href="/faq/" className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/50">
+                <div className="text-[10px] font-mono-tech text-[#89AACC] uppercase">Answers</div>
+                <div className="text-white font-medium mt-0.5">Full FAQ Hub →</div>
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {HOME_ENTITY_FAQS.map((item) => (
+              <div key={item.question} className="liquid-glass rounded-2xl p-5 border border-white/10 space-y-1.5">
+                <h3 className="text-sm font-semibold text-white">{item.question}</h3>
+                <p className="text-xs text-neutral-300 font-light leading-relaxed">{item.answer}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

@@ -24,7 +24,7 @@ import {
   getVerifiedTestimonials,
 } from "@/lib/db";
 import { ensureMongoHydrated } from "@/lib/mongodb";
-import { buildMetadata, canonicalUrl } from "@/lib/seo";
+import { buildMetadata, canonicalUrl, ORGANIZATION_ID } from "@/lib/seo";
 
 export const revalidate = 3600;
 
@@ -62,11 +62,7 @@ export default async function TrustCenterPage() {
     description:
       "Company trust profile, security practices, verified client feedback, and engineering case studies for Karvion Technologies.",
     publisher: {
-      "@type": "Organization",
-      name: config.companyName,
-      legalName: "Karvion Technologies Pvt Ltd",
-      url: canonicalUrl("/"),
-      email: config.officialEmail,
+      "@id": ORGANIZATION_ID,
     },
   };
 
@@ -146,7 +142,10 @@ export default async function TrustCenterPage() {
             <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs">
               <div className="space-y-1 text-neutral-300">
                 <div>
-                  Corporate Entity: <strong className="text-white">KARVION TECHNOLOGIES PVT LTD</strong>
+                  Brand Identity: <strong className="text-white">KARVION TECHNOLOGIES</strong> ·{" "}
+                  <Link href="/about/arjun-kahar/" className="text-[#89AACC] hover:underline">
+                    Founder &amp; CEO: Arjun Kahar
+                  </Link>
                 </div>
                 <div className="flex items-center gap-2">
                   <Mail className="w-3.5 h-3.5 text-[#89AACC]" />

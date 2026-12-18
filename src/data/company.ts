@@ -89,11 +89,11 @@ export const COMPANY_ABOUT = {
 
 export const FOUNDER_PROFILE = {
   name: "Arjun Kahar",
-  role: "Founder & Lead Full-Stack / Cybersecurity Architect",
+  role: "Founder & CEO",
   location: "India (IST · UTC +5:30)",
   website: "https://www.arjunkaharofficial.in/",
   email: "admin@karviontechnologies.in",
-  bio: "Full-Stack Developer, System Architect, and Cybersecurity Practitioner specializing in modern Next.js/TypeScript web platforms, scalable backend APIs, Linux/Docker cloud infrastructure, and OWASP security auditing.",
+  bio: "Founder & CEO of KARVION TECHNOLOGIES, Full-Stack Developer, System Architect, and Cybersecurity Practitioner specializing in modern Next.js/TypeScript web platforms, AI systems, scalable backend APIs, Linux/Docker cloud infrastructure, and authorized OWASP security auditing.",
   philosophy:
     "Code is poetry written in logic. Every system should balance clean architecture, security-first engineering, and effortless user experience.",
   specializations: [
@@ -2249,3 +2249,41 @@ export const INITIAL_EMAIL_TEMPLATES = [
  * Populated only with genuine client approvals (never fabricated reviews).
  */
 export const INITIAL_TESTIMONIALS: TestimonialItem[] = [];
+
+export const HOME_ENTITY_FAQS: Array<{ question: string; answer: string }> = [
+  {
+    question: "What is KARVION TECHNOLOGIES?",
+    answer:
+      "KARVION TECHNOLOGIES is an India-based information technology and digital engineering brand delivering custom software, AI systems, web and mobile applications, REST APIs, authorized cybersecurity, game development, and managed cloud infrastructure worldwide.",
+  },
+  {
+    question: "Who is the founder of KARVION TECHNOLOGIES?",
+    answer:
+      "KARVION TECHNOLOGIES was founded by Arjun Kahar, who serves as Founder & CEO, directly overseeing system architecture, software engineering, and authorized cybersecurity practices.",
+  },
+  {
+    question: "What services does KARVION TECHNOLOGIES provide?",
+    answer:
+      "KARVION TECHNOLOGIES provides Artificial Intelligence Development, Software Development, Website Development, Mobile Application Development, API Development, Cybersecurity & Authorized Penetration Testing, Game Development, Authorized Reverse Engineering, and Digital Engineering Solutions.",
+  },
+  {
+    question: "Does KARVION TECHNOLOGIES develop APIs?",
+    answer:
+      "Yes. We architect and build production REST/JSON APIs, API gateways, bearer-token authentication, rate limiting, webhook pipelines, and OpenAPI developer portals.",
+  },
+  {
+    question: "Does KARVION TECHNOLOGIES provide AI development?",
+    answer:
+      "Yes. We build citation-backed RAG pipelines, tool-calling AI agents, custom chatbots, and LLM workflow integrations tailored to business data and security policies.",
+  },
+  {
+    question: "Where does KARVION TECHNOLOGIES operate and how can someone contact the team?",
+    answer:
+      "KARVION TECHNOLOGIES operates from India (IST · UTC +5:30) and serves clients globally. Reach the team via the enquiry form at https://www.karviontechnologies.in/contact/ or email admin@karviontechnologies.in.",
+  },
+  {
+    question: "What is the official website of KARVION TECHNOLOGIES?",
+    answer:
+      "The official website of KARVION TECHNOLOGIES is https://www.karviontechnologies.in/.",
+  },
+];

@@ -1,39 +1,42 @@
-# Karvion Technologies
+# KARVION TECHNOLOGIES
 
-> Karvion Technologies is an independent software engineering, cybersecurity, custom bot & API, SaaS, and managed Linux VPS infrastructure company founded by Arjun Kahar, serving startups, businesses, and enterprises worldwide.
+> KARVION TECHNOLOGIES is an India-based information technology and digital engineering brand founded by Arjun Kahar (Founder & CEO), delivering Artificial Intelligence development, software development, web & mobile applications, REST APIs, cybersecurity, game development, authorized reverse engineering, and managed cloud infrastructure worldwide.
 
-Official business contact: admin@karviontechnologies.in · Operating from India (IST · UTC +5:30) and serving clients globally across India, the United States, the United Kingdom, Canada, Australia, Europe, UAE, and APAC. Private operational endpoints (`/admin/`, `/portal/`, `/api/`) are excluded from public indexing.
+Official website: https://www.karviontechnologies.in/ · Official contact: admin@karviontechnologies.in · Operating from India (IST · UTC +5:30). Private operational endpoints (`/admin/`, `/portal/`, `/api/`) are excluded from public indexing.
+
+## Leadership & Identity
+
+- [About KARVION TECHNOLOGIES](https://www.karviontechnologies.in/about/): Company mission, engineering principles, core values, and leadership overview.
+- [Arjun Kahar — Founder & CEO](https://www.karviontechnologies.in/about/arjun-kahar/): Official profile, technical background, engineering builds, and verified links for Founder & CEO Arjun Kahar.
+- [Company Profile Brief](https://www.karviontechnologies.in/company-profile/): Printable technical capability brief and verified contact details.
 
 ## Core Services
 
-- [Custom Software Development](https://www.karviontechnologies.in/services/software-development/): Full-stack web platforms, custom enterprise software, and legacy modernization.
-- [Custom API Development & Gateways](https://www.karviontechnologies.in/services/api-development/): REST/JSON APIs, reseller & vendor gateways, API key management, rate limiting, and OpenAPI portals.
-- [Custom Telegram Bot Development](https://www.karviontechnologies.in/services/telegram-bot-development/): Production Telegram bots for automated storefronts, digital selling, payment webhooks, AI assistants, and alerts.
-- [Custom Discord Bot Development](https://www.karviontechnologies.in/services/discord-bot-development/): Slash-command Discord bots for communities, role/subscription gating, ticketing, and automated commerce.
-- [VPS Selling, Provisioning & Cloud Servers](https://www.karviontechnologies.in/services/vps-selling-hosting/): Custom-sized NVMe Linux VPS provisioning and sales with OS hardening and optional full management.
-- [VPS Management & Security Checking](https://www.karviontechnologies.in/services/vps-management/): Automated OS updates, SSH/UFW/Fail2ban hardening, Docker isolation, and encrypted off-site backups.
-- [Third-Party Reselling & Digital Storefronts](https://www.karviontechnologies.in/services/digital-commerce-reselling/): Authorized third-party selling platforms, reseller portals, supplier APIs, and Web/Telegram/Discord fulfillment.
-- [Cybersecurity & Penetration Testing](https://www.karviontechnologies.in/services/cybersecurity/): Authorized web, API, and infrastructure security testing, vulnerability assessments, and remediation verification.
-- [AI Agents & Machine Learning](https://www.karviontechnologies.in/services/ai-development/): Citation-backed RAG pipelines, tool-calling AI agents, and workflow automation.
+- [Artificial Intelligence Development](https://www.karviontechnologies.in/services/ai-development/): Citation-backed RAG pipelines, AI agents, LLM integrations, and workflow automation.
+- [Software Development](https://www.karviontechnologies.in/services/software-development/): Full-stack platforms, custom enterprise software, and SaaS engineering.
+- [Website Development](https://www.karviontechnologies.in/services/web-development/): High-speed, SEO-engineered corporate websites and web applications.
+- [Mobile Application Development](https://www.karviontechnologies.in/services/mobile-app-development/): Android and iOS mobile apps backed by resilient APIs.
+- [API Development](https://www.karviontechnologies.in/services/api-development/): REST/JSON APIs, gateways, key management, rate limiting, and OpenAPI portals.
+- [Cybersecurity](https://www.karviontechnologies.in/services/cybersecurity/): Authorized web, API, and infrastructure security testing and remediation.
+- [Game Development](https://www.karviontechnologies.in/services/game-development/): 2D/3D game engineering, multiplayer servers, and game backends.
+- [Authorized Reverse Engineering](https://www.karviontechnologies.in/services/reverse-engineering/): Authorized binary analysis, legacy interoperability, and defensive research.
+- [VPS Management & Cloud Infrastructure](https://www.karviontechnologies.in/services/vps-management/): Automated OS updates, SSH/UFW/Fail2ban hardening, Docker isolation, and encrypted backups.
 
 ## Key Public Pages
 
-- [Home & Engineering Overview](https://www.karviontechnologies.in/): Primary overview of Karvion Technologies services, interactive architecture, and builds.
-- [Full Services Directory](https://www.karviontechnologies.in/services/): Complete 14-division engineering, cybersecurity, bot, API, and VPS directory.
-- [VPS & Cloud Hub](https://www.karviontechnologies.in/vps-cloud/): Managed Linux VPS operations, server header checker, and cloud projects.
-- [Solutions by Requirement](https://www.karviontechnologies.in/solutions/): Guided pathways mapped to specific business and technical goals.
-- [Projects & Case Studies](https://www.karviontechnologies.in/projects/): Verified R&D architectures and technical case studies.
-- [Free Developer & Security Tools](https://www.karviontechnologies.in/free-tools/): Client-side developer utilities, security header audit, and DNS lookup tools.
-- [Technical Blog & Guides](https://www.karviontechnologies.in/blog/): Tutorials and engineering notes on APIs, bots, VPS hardening, and cybersecurity.
-- [About & Founder Profile](https://www.karviontechnologies.in/about/): Company mission, engineering principles, and founder Arjun Kahar profile.
-- [Company Profile Brief](https://www.karviontechnologies.in/company-profile/): Printable technical capability brief and verified contact details.
-- [Frequently Asked Questions](https://www.karviontechnologies.in/faq/): Searchable FAQ covering services, authorization policies, bots, APIs, VPS, and billing.
+- [Home & Engineering Overview](https://www.karviontechnologies.in/): Primary overview of KARVION TECHNOLOGIES, Founder & CEO Arjun Kahar, services, products, and FAQs.
+- [Full Services Directory](https://www.karviontechnologies.in/services/): Complete 14-division engineering and cybersecurity directory.
+- [Products Catalog](https://www.karviontechnologies.in/products/): Proprietary engineering tools and software platforms.
+- [Projects & Case Studies](https://www.karviontechnologies.in/projects/): Documented R&D architectures and technical case studies.
+- [Documentation Portal](https://www.karviontechnologies.in/docs/): Architecture standards, REST API conventions, and product references.
+- [Technical Blog & Insights](https://www.karviontechnologies.in/blog/): Original engineering articles and guides.
+- [Frequently Asked Questions](https://www.karviontechnologies.in/faq/): Searchable FAQ covering services, authorization policies, APIs, AI, and contact.
 - [Contact & Project Scoping](https://www.karviontechnologies.in/contact/): Submit project enquiries or request a custom quotation.
 
 ## Optional
 
 - [XML Sitemap](https://www.karviontechnologies.in/sitemap.xml): Canonical indexable URLs across pages, services, products, projects, and blog articles.
-- [Robots Policy](https://www.karviontechnologies.in/robots.txt): Crawler allow/disallow directives and sitemap reference.
+- [Robots Policy](https://www.karviontechnologies.in/robots.txt): Search and AI crawler allow/disallow directives and sitemap reference.
 - [Security Policy (RFC 9116)](https://www.karviontechnologies.in/.well-known/security.txt): Official security disclosure contact and policy URL.
 - [RSS Feed](https://www.karviontechnologies.in/rss.xml): Syndicated feed of published technical articles and guides.
-- [Founder Portfolio](https://www.arjunkaharofficial.in/): Official portfolio of founder and lead architect Arjun Kahar.
+- [Founder Portfolio](https://www.arjunkaharofficial.in/): Official personal developer portfolio of Arjun Kahar.

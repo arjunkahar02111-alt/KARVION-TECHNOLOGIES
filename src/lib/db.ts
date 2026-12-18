@@ -1064,20 +1064,20 @@ function syncCatalogDefaults(db: DatabaseSync) {
       {
         id: "kb-company-identity",
         category: "Company Info",
-        title: "About KARVION TECHNOLOGIES PVT LTD",
+        title: "About KARVION TECHNOLOGIES",
         content:
-          "KARVION TECHNOLOGIES PVT LTD builds custom web platforms, REST/JSON APIs, AI/LLM workflows, mobile apps, Telegram/Discord automation bots, authorized cybersecurity testing, and managed Ubuntu Linux VPS infrastructure. Official website: https://www.karviontechnologies.in/. Contact channels: admin@karviontechnologies.in and the structured enquiry forms at /contact/.",
-        source: "Verified Corporate Profile",
+          "KARVION TECHNOLOGIES builds custom web platforms, REST/JSON APIs, AI/LLM workflows, mobile apps, game backends, authorized reverse engineering, authorized cybersecurity testing, and managed Ubuntu Linux VPS infrastructure. Official website: https://www.karviontechnologies.in/. Contact channels: admin@karviontechnologies.in and the structured enquiry forms at /contact/.",
+        source: "Verified Company Profile",
         sourceUrl: "/about/",
       },
       {
         id: "kb-founder-leadership",
         category: "Company Info",
-        title: "Founder & Engineering Leadership — Arjun Kahar",
+        title: "Founder & CEO — Arjun Kahar",
         content:
-          "KARVION TECHNOLOGIES PVT LTD was founded by Arjun Kahar, Founder & Lead Full-Stack / Cybersecurity Architect (based in India, IST UTC+5:30). Karvion does not list a separate 'CEO' title publicly; leadership and system architecture are led directly by Arjun Kahar. Reach leadership via admin@karviontechnologies.in or /about/.",
+          "KARVION TECHNOLOGIES was founded by Arjun Kahar, Founder & CEO (based in India, IST UTC+5:30). Reach leadership via admin@karviontechnologies.in or /about/arjun-kahar/.",
         source: "Verified Leadership Profile",
-        sourceUrl: "/about/",
+        sourceUrl: "/about/arjun-kahar/",
       },
       {
         id: "kb-mission-vision",
@@ -1119,6 +1119,28 @@ function syncCatalogDefaults(db: DatabaseSync) {
     for (const k of initialKb) {
       seedKb.run(k.id, k.category, k.title, k.content, k.source, k.sourceUrl, now, now);
     }
+  } else {
+    // Keep seeded core identity rows aligned with verified brand & Founder & CEO facts
+    db.prepare(
+      `UPDATE ai_knowledge_entries
+       SET title = ?, content = ?, source = ?, updated_at = ?
+       WHERE id = 'kb-company-identity' AND (content LIKE '%PVT LTD%' OR title LIKE '%PVT LTD%')`
+    ).run(
+      "About KARVION TECHNOLOGIES",
+      "KARVION TECHNOLOGIES builds custom web platforms, REST/JSON APIs, AI/LLM workflows, mobile apps, game backends, authorized reverse engineering, authorized cybersecurity testing, and managed Ubuntu Linux VPS infrastructure. Official website: https://www.karviontechnologies.in/. Contact channels: admin@karviontechnologies.in and the structured enquiry forms at /contact/.",
+      "Verified Company Profile",
+      now
+    );
+    db.prepare(
+      `UPDATE ai_knowledge_entries
+       SET title = ?, content = ?, source_url = ?, updated_at = ?
+       WHERE id = 'kb-founder-leadership' AND (content LIKE '%PVT LTD%' OR content LIKE '%does not list a separate%')`
+    ).run(
+      "Founder & CEO — Arjun Kahar",
+      "KARVION TECHNOLOGIES was founded by Arjun Kahar, Founder & CEO (based in India, IST UTC+5:30). Reach leadership via admin@karviontechnologies.in or /about/arjun-kahar/.",
+      "/about/arjun-kahar/",
+      now
+    );
   }
 
   const annCols = new Set(

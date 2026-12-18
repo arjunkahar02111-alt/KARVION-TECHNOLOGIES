@@ -1,4 +1,5 @@
 import { HomeClient } from "@/components/HomeClient";
+import { HOME_ENTITY_FAQS } from "@/data/company";
 import { SERVICE_DIVISIONS } from "@/data/services";
 import {
   getActiveAnnouncements,
@@ -32,6 +33,19 @@ export default async function HomePage() {
   const testimonials = getVerifiedTestimonials();
   const announcements = getActiveAnnouncements();
 
+  const homeFaqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: HOME_ENTITY_FAQS.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+
   return (
     <>
       <script
@@ -45,6 +59,10 @@ export default async function HomePage() {
             })
           ),
         }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeFaqSchema) }}
       />
       <HomeClient
         divisions={SERVICE_DIVISIONS}

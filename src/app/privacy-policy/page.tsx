@@ -15,7 +15,7 @@ export default function PrivacyPolicyPage() {
         eyebrow="// LEGAL & PRIVACY"
         title="Privacy"
         accentTitle="policy"
-        description="Effective Date: December 2026 · KARVION TECHNOLOGIES PVT LTD (https://www.karviontechnologies.in/)"
+        description="Effective Date: December 2026 · KARVION TECHNOLOGIES (https://www.karviontechnologies.in/)"
         breadcrumbs={[
           { name: "Home", path: "/" },
           { name: "Privacy Policy", path: "/privacy-policy/" },
@@ -26,7 +26,7 @@ export default function PrivacyPolicyPage() {
           <section className="space-y-2">
             <h2 className="text-xl font-display italic text-white">1. Data Controller &amp; Scope</h2>
             <p>
-              This Privacy Policy describes how <strong className="text-white">KARVION TECHNOLOGIES PVT LTD</strong> (&ldquo;Karvion Technologies&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;) collects, uses, stores, and protects personal and technical information across <span className="text-white">https://www.karviontechnologies.in/</span>. By using this website or submitting project, support, or newsletter forms, you acknowledge the practices described below.
+              This Privacy Policy describes how <strong className="text-white">KARVION TECHNOLOGIES</strong> (&ldquo;Karvion Technologies&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;) collects, uses, stores, and protects personal and technical information across <span className="text-white">https://www.karviontechnologies.in/</span>. By using this website or submitting project, support, or newsletter forms, you acknowledge the practices described below.
             </p>
           </section>
 

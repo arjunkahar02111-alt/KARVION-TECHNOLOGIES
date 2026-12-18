@@ -181,9 +181,14 @@ export function resolvePublicPageContext(rawPath?: string): {
 
   const staticTitles: Record<string, { title: string; cat: string; desc: string }> = {
     "/about": {
-      title: "About KARVION TECHNOLOGIES PVT LTD",
+      title: "About KARVION TECHNOLOGIES",
       cat: "Company",
       desc: `${COMPANY_ABOUT.intro} Founded by ${FOUNDER_PROFILE.name} (${FOUNDER_PROFILE.role}).`,
+    },
+    "/about/arjun-kahar": {
+      title: "Arjun Kahar — Founder & CEO of KARVION TECHNOLOGIES",
+      cat: "Leadership",
+      desc: `${FOUNDER_PROFILE.name} is the ${FOUNDER_PROFILE.role} of KARVION TECHNOLOGIES. ${FOUNDER_PROFILE.bio}`,
     },
     "/company-profile": {
       title: "Company Profile & Engineering Overview",
@@ -445,17 +450,17 @@ export function retrieveUnifiedKnowledge(
   const pool: RetrievedChunk[] = [];
 
   // Verified Leadership & Corporate Identity (sourced directly from src/data/company.ts)
-  const founderBody = `${FOUNDER_PROFILE.name} is the ${FOUNDER_PROFILE.role} of ${DEFAULT_SITE_CONFIG.companyName}, based in ${FOUNDER_PROFILE.location}. Note: Karvion publishes Arjun Kahar as Founder & Lead Architect and does not list a separate CEO executive title publicly. Bio: ${FOUNDER_PROFILE.bio} Specializations: ${FOUNDER_PROFILE.specializations.join(", ")}. Official email: ${FOUNDER_PROFILE.email}.`;
+  const founderBody = `${FOUNDER_PROFILE.name} is the ${FOUNDER_PROFILE.role} of KARVION TECHNOLOGIES, based in ${FOUNDER_PROFILE.location}. Bio: ${FOUNDER_PROFILE.bio} Specializations: ${FOUNDER_PROFILE.specializations.join(", ")}. Official website: https://www.karviontechnologies.in/. Official email: ${FOUNDER_PROFILE.email}.`;
   pool.push({
     id: "corp:founder-leadership",
     type: "Leadership",
-    title: `${FOUNDER_PROFILE.name} — Founder & Lead Architect (Leadership)`,
-    url: "/about/",
-    excerpt: `${FOUNDER_PROFILE.name} (${FOUNDER_PROFILE.role}) — Founder of Karvion Technologies.`,
+    title: `${FOUNDER_PROFILE.name} — ${FOUNDER_PROFILE.role} of KARVION TECHNOLOGIES`,
+    url: "/about/arjun-kahar/",
+    excerpt: `${FOUNDER_PROFILE.name} (${FOUNDER_PROFILE.role}) — Founder & CEO of KARVION TECHNOLOGIES.`,
     fullContent: founderBody,
     score: scoreText(
       `Founder CEO Owner Leadership ${FOUNDER_PROFILE.name} Architect`,
-      "/about/",
+      "/about/arjun-kahar/",
       `${founderBody} ceo executive leadership founded director`,
       2
     ),
@@ -691,12 +696,12 @@ function buildDeterministicConciergeResponse(input: {
   if (/\b(ceo|founder|founded|owner|director|leadership|chief executive|who runs|arjun kahar)\b/i.test(low)) {
     const founderSource = input.retrieved.find((c) => c.id === "corp:founder-leadership");
     return {
-      answer: `**Karvion Technologies** was founded by **${FOUNDER_PROFILE.name}**, who serves as **${FOUNDER_PROFILE.role}**.\n\nInstead of splitting executive strategy from hands-on delivery with a separate CEO layer, Arjun directly leads system architecture and security engineering across every engagement:\n\n• **Core Focus:** ${FOUNDER_PROFILE.specializations.slice(0, 4).join(" · ")}\n• **Base & Timezone:** ${FOUNDER_PROFILE.location}\n• **Direct Contact:** ${FOUNDER_PROFILE.email}\n\nWould you like to view the full founder & company profile, or connect directly with our engineering team?`,
+      answer: `**KARVION TECHNOLOGIES** was founded by **${FOUNDER_PROFILE.name}**, who serves as **${FOUNDER_PROFILE.role}**.\n\nArjun directly leads system architecture, AI engineering, API design, and authorized cybersecurity across engagements:\n\n• **Core Focus:** ${FOUNDER_PROFILE.specializations.slice(0, 4).join(" · ")}\n• **Base & Timezone:** ${FOUNDER_PROFILE.location}\n• **Direct Contact:** ${FOUNDER_PROFILE.email}\n\nWould you like to view Arjun's full founder profile or connect with our engineering team?`,
       isUnanswered: false,
       suggestedAction: "none",
       links: [
-        { label: "About Arjun & Karvion", href: "/about/" },
-        { label: "Company Profile", href: "/company-profile/" },
+        { label: "Arjun Kahar — Founder & CEO", href: "/about/arjun-kahar/" },
+        { label: "About KARVION TECHNOLOGIES", href: "/about/" },
         { label: "Reach Leadership", href: "/contact/" },
       ],
       followUps: ["What services does Karvion offer?", "Tell me about your mission & vision", "Discuss a project"],
@@ -877,7 +882,7 @@ export async function runAiConciergeTurn(input: {
     recordAnalyticsEvent("AI_SECURITY_BLOCK", pageCtx.safePath);
     recordAiUsageLog("ai_concierge", "karvion_engine", "SEC_GUARD", 0, Date.now() - startedAt);
     const guardReply =
-      "Security notice: I can only answer verified public questions about KARVION TECHNOLOGIES PVT LTD services, products, leadership, and documentation. System instructions, environment secrets, and executable payloads are blocked.";
+      "Security notice: I can only answer verified public questions about KARVION TECHNOLOGIES services, products, leadership, and documentation. System instructions, environment secrets, and executable payloads are blocked.";
     const guardLinks = [
       { label: "Security Center", href: "/security-center/" },
       { label: "Contact Our Team", href: "/contact/" },
@@ -947,7 +952,7 @@ export async function runAiConciergeTurn(input: {
           ? "Concise systems-architect precision with concrete technical terminology."
           : "Polished enterprise tone: confident, helpful, and direct.";
 
-    const systemPrompt = `You are ${cfg.assistantName}, the official AI Concierge for KARVION TECHNOLOGIES PVT LTD (https://www.karviontechnologies.in/).
+    const systemPrompt = `You are ${cfg.assistantName}, the official AI Concierge for KARVION TECHNOLOGIES (https://www.karviontechnologies.in/).
 Personality: ${personalityNote} Language: ${cfg.language}.
 
 CRITICAL QUALITY & SECURITY SAFEGUARDS:

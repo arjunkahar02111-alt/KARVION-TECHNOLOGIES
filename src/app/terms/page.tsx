@@ -15,7 +15,7 @@ export default function TermsPage() {
         eyebrow="// LEGAL"
         title="Terms &"
         accentTitle="conditions"
-        description="Effective Date: December 2026 · KARVION TECHNOLOGIES PVT LTD"
+        description="Effective Date: December 2026 · KARVION TECHNOLOGIES"
         breadcrumbs={[
           { name: "Home", path: "/" },
           { name: "Terms & Conditions", path: "/terms/" },
@@ -48,7 +48,7 @@ export default function TermsPage() {
           <section className="space-y-2">
             <h2 className="text-xl font-display italic text-white">4. Intellectual Property &amp; Third-Party Services</h2>
             <p>
-              Original brand assets, UI implementations, documentation, and site articles belong to KARVION TECHNOLOGIES PVT LTD. Client deliverable IP ownership is governed by each signed Statement of Work. Third-party advertisements served via Google AdSense remain the responsibility of their respective advertisers.
+              Original brand assets, UI implementations, documentation, and site articles belong to KARVION TECHNOLOGIES. Client deliverable IP ownership is governed by each signed Statement of Work. Third-party advertisements served via Google AdSense remain the responsibility of their respective advertisers.
             </p>
           </section>
           <section className="space-y-2">

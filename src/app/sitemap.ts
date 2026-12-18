@@ -11,7 +11,7 @@ import { canonicalUrl } from "@/lib/seo";
 
 export const revalidate = 3600;
 
-const CATALOG_LAST_MODIFIED = new Date("2026-12-17T08:10:00.000Z");
+const CATALOG_LAST_MODIFIED = new Date("2026-12-18T11:45:00.000Z");
 
 function resolveLastMod(iso?: string): Date {
   if (!iso) return CATALOG_LAST_MODIFIED;
@@ -24,6 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPaths = [
     "/",
     "/about/",
+    "/about/arjun-kahar/",
     "/company-profile/",
     "/mission-vision/",
     "/services/",

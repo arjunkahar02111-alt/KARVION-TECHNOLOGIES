@@ -342,7 +342,7 @@ export async function generateAiDesignBlueprint(
   prompt: string,
   currentDraft: PopupCampaign
 ): Promise<AiDesignBlueprintResult> {
-  const systemPrompt = `You are KARVION AI Design Assistant for KARVION TECHNOLOGIES PVT LTD (https://www.karviontechnologies.in/).
+  const systemPrompt = `You are KARVION AI Design Assistant for KARVION TECHNOLOGIES (https://www.karviontechnologies.in/).
 Generate a complete, high-converting, non-intrusive website popup campaign JSON object.
 Valid layouts: welcome, image_promo, full_width, product_launch, special_offer, custom_media, newsletter, maintenance, limited_campaign, minimal_toast, two_column.
 Valid animations: smooth_fade, scale_in, slide_up, slide_side, soft_blur, 3d_entrance, minimal_zoom, none.

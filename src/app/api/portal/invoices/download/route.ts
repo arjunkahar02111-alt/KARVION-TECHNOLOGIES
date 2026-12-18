@@ -62,7 +62,7 @@ export async function GET(req: Request) {
     <div class="top">
       <div>
         <div class="brand">${esc(cfg.companyName)}</div>
-        <div class="muted">Karvion Technologies Pvt Ltd · ${esc(cfg.officialEmail)}</div>
+        <div class="muted">${esc(cfg.companyName)} · ${esc(cfg.officialEmail)}</div>
       </div>
       <div style="text-align:right">
         <div style="font-weight:700;font-size:16px;">${esc(inv.invoiceNumber)}</div>

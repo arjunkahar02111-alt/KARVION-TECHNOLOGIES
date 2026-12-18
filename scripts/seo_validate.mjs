@@ -61,6 +61,8 @@ async function main() {
   const invalidDates = lastmods.filter((d) => Number.isNaN(Date.parse(d)) || Date.parse(d) > Date.now() + 86400_000);
 
   const requiredAffectedPaths = [
+    "/about/",
+    "/about/arjun-kahar/",
     "/assistant/",
     "/blog/what-is-penetration-testing-authorized-security-guide/",
     "/guides/",
@@ -70,6 +72,7 @@ async function main() {
     "/products/karvion-developer-tools/",
     "/services/database-development/",
     "/services/penetration-testing/",
+    "/services/reverse-engineering/",
     "/vps-cloud/",
     "/services/game-backend-development/",
   ];
@@ -84,7 +87,7 @@ async function main() {
     "Sitemap Required Route Inclusion",
     missingRequired.length === 0 ? "PASS" : "FAIL",
     missingRequired.length === 0
-      ? "All 11 affected indexable routes included"
+      ? `All ${requiredAffectedPaths.length} required indexable routes included`
       : `Missing: ${missingRequired.join(", ")}`
   );
 
@@ -191,6 +194,9 @@ async function main() {
   const redirectTests = [
     { from: "/software-development/", expectedTarget: "/services/software-development/" },
     { from: "/penetration-testing/", expectedTarget: "/services/penetration-testing/" },
+    { from: "/services/artificial-intelligence/", expectedTarget: "/services/ai-development/" },
+    { from: "/documentation/", expectedTarget: "/docs/" },
+    { from: "/news/", expectedTarget: "/blog/" },
     { from: "/Services/", expectedTarget: "/services/" },
   ];
   const redirectErrors = [];
@@ -265,6 +271,71 @@ async function main() {
     "Google AdSense Policy & Verification Readiness",
     adsenseOk ? "PASS" : "FAIL",
     `ads.txt=${adsTxtRes.status}, headMeta=${homeHtml.includes("ca-pub-9744017436012154")}, privacyDisclosure=${privHtml.includes("Google AdSense")}`
+  );
+
+  // 20. Knowledge Graph, Founder Authority & Identity Accuracy checks
+  const founderRes = await fetchRaw(`${BASE}/about/arjun-kahar/`);
+  const founderHtml = await founderRes.text();
+  const founderTitle = extractAttr(founderHtml, /<title>([^<]*)<\/title>/i)
+    .replace(/&amp;/g, "&")
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&mdash;/g, "—")
+    .trim();
+  const founderSchemas = [...founderHtml.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
+    .map((m) => {
+      try {
+        return JSON.parse(m[1]);
+      } catch {
+        return null;
+      }
+    })
+    .filter(Boolean);
+  const founderGraphNodes = founderSchemas.flatMap((s) => (Array.isArray(s["@graph"]) ? s["@graph"] : [s]));
+  const personNode = founderGraphNodes.find((n) => n["@type"] === "Person");
+  const orgNode = founderGraphNodes.find((n) => n["@type"] === "Organization");
+  const founderIdentityOk =
+    founderRes.status === 200 &&
+    founderTitle === "Arjun Kahar — Founder & CEO of KARVION TECHNOLOGIES" &&
+    personNode?.jobTitle === "Founder & CEO" &&
+    personNode?.worksFor?.["@id"] === `${PREFERRED_ORIGIN}/#organization` &&
+    orgNode?.founder?.["@id"] === `${PREFERRED_ORIGIN}/about/arjun-kahar/#person` &&
+    !orgNode?.legalName;
+  record(
+    "Founder Authority Page & Knowledge Graph Linkage",
+    founderIdentityOk ? "PASS" : "FAIL",
+    `status=${founderRes.status}, titleOk=${founderTitle === "Arjun Kahar — Founder & CEO of KARVION TECHNOLOGIES"}, personLinked=${Boolean(personNode?.worksFor?.["@id"])}, orgLinked=${Boolean(orgNode?.founder?.["@id"])}`
+  );
+
+  // 21. Verify no unverified Private Limited / Pvt Ltd claims on public core pages
+  const unverifiedClaimRoutes = ["/", "/about/", "/about/arjun-kahar/", "/trust-center/", "/privacy-policy/", "/terms/", "/service-agreement/"];
+  const unverifiedMatches = [];
+  for (const r of unverifiedClaimRoutes) {
+    const resp = await fetchRaw(`${BASE}${r}`);
+    const body = await resp.text();
+    if (/pvt\s*ltd|private\s+limited/i.test(body)) {
+      unverifiedMatches.push(r);
+    }
+  }
+  record(
+    "Verified Brand Identity (Zero Unverified Pvt Ltd Claims)",
+    unverifiedMatches.length === 0 ? "PASS" : "FAIL",
+    unverifiedMatches.length === 0 ? "0 unverified registration claims on public identity/legal pages" : `Found on: ${unverifiedMatches.join(", ")}`
+  );
+
+  // 22. Security Headers check on /
+  const requiredHeaders = [
+    "strict-transport-security",
+    "x-content-type-options",
+    "x-frame-options",
+    "referrer-policy",
+    "permissions-policy",
+    "content-security-policy",
+  ];
+  const missingHeaders = requiredHeaders.filter((h) => !homeRes.headers.get(h));
+  record(
+    "Production Security Headers on /",
+    missingHeaders.length === 0 ? "PASS" : "FAIL",
+    missingHeaders.length === 0 ? "All 6 core security headers present" : `Missing: ${missingHeaders.join(", ")}`
   );
 
   const failCount = results.filter((r) => r.status === "FAIL").length;

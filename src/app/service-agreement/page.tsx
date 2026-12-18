@@ -26,7 +26,7 @@ export default function ServiceAgreementPage() {
           <section className="space-y-2">
             <h2 className="text-xl font-display italic text-white">1. Statement of Work &amp; Mutual Confidentiality</h2>
             <p>
-              All client engagements delivered by <strong className="text-white">KARVION TECHNOLOGIES PVT LTD</strong> are governed by an explicit Statement of Work (SoW) defining technical scope, milestone deliverables, timelines, acceptance criteria, and mutual Non-Disclosure Agreement (NDA) protections.
+              All client engagements delivered by <strong className="text-white">KARVION TECHNOLOGIES</strong> are governed by an explicit Statement of Work (SoW) defining technical scope, milestone deliverables, timelines, acceptance criteria, and mutual Non-Disclosure Agreement (NDA) protections.
             </p>
           </section>
           <section className="space-y-2">

@@ -2439,6 +2439,72 @@ export function AdminDashboardClient() {
             <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
+                  <h2 className="text-lg font-semibold">Digital Authority &amp; Search Infrastructure Status</h2>
+                  <p className="text-xs text-neutral-400">
+                    Live crawlability endpoints, Knowledge Graph schema coverage, and webmaster verification readiness.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2 text-xs">
+                  <a
+                    href="/sitemap.xml"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded-full bg-white/5 border border-white/15 text-[#89AACC] hover:text-white font-mono-tech"
+                  >
+                    /sitemap.xml ↗
+                  </a>
+                  <a
+                    href="/robots.txt"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded-full bg-white/5 border border-white/15 text-[#89AACC] hover:text-white font-mono-tech"
+                  >
+                    /robots.txt ↗
+                  </a>
+                  <a
+                    href="/llms.txt"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded-full bg-white/5 border border-white/15 text-[#89AACC] hover:text-white font-mono-tech"
+                  >
+                    /llms.txt ↗
+                  </a>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1">
+                  <div className="text-[10px] font-mono-tech uppercase text-neutral-400">Canonical Origin</div>
+                  <div className="font-mono-tech text-[#89AACC] truncate">https://www.karviontechnologies.in/</div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1">
+                  <div className="text-[10px] font-mono-tech uppercase text-neutral-400">Indexed Catalog Items</div>
+                  <div className="text-white font-semibold">
+                    {cms.services.filter((s) => s.isPublished !== false).length} Services ·{" "}
+                    {cms.products.filter((p) => p.isPublished).length} Products ·{" "}
+                    {cms.projects.filter((p) => p.isPublished).length} Projects ·{" "}
+                    {cms.posts.filter((b) => b.status === "Published").length} Articles
+                  </div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1">
+                  <div className="text-[10px] font-mono-tech uppercase text-neutral-400">Knowledge Graph</div>
+                  <div className="text-emerald-300 font-medium">
+                    Organization · Person (Arjun Kahar) · WebSite · Service · BlogPosting
+                  </div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1">
+                  <div className="text-[10px] font-mono-tech uppercase text-neutral-400">Webmaster Verification</div>
+                  <div className="text-neutral-200 font-mono-tech">
+                    GSC: {cms.config.googleVerification ? "Set" : "Pending"} · Bing:{" "}
+                    {cms.config.bingVerification ? "Set" : "Pending"} · Yandex:{" "}
+                    {cms.config.yandexVerification ? "Set" : "Pending"}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
                   <h2 className="text-lg font-semibold">Automated SEO Health Auditor</h2>
                   <p className="text-xs text-neutral-400">
                     Scans titles, descriptions, keyword cannibalization, visuals, and Search Console/Bing verification.

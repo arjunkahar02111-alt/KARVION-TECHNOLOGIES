@@ -161,8 +161,9 @@ export default function CompanyProfilePage() {
           <footer className="space-y-3">
             <div className="p-4 rounded-2xl bg-white/[0.025] border border-white/10 text-xs text-neutral-300 flex flex-wrap items-center justify-between gap-2 print:text-black print:border-neutral-300">
               <span>
-                <strong className="text-white print:text-black">Lead Architect:</strong> {FOUNDER_PROFILE.name} —{" "}
-                {FOUNDER_PROFILE.role}
+                <Link href="/about/arjun-kahar/" className="text-white hover:text-[#89AACC] print:text-black">
+                  <strong>{FOUNDER_PROFILE.role}:</strong> {FOUNDER_PROFILE.name}
+                </Link>
               </span>
               <a
                 href={FOUNDER_PROFILE.website}

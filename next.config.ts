@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   trailingSlash: true,
   htmlLimitedBots:
-    /Googlebot|[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight|AhrefsBot|SemrushBot|Screaming Frog|curl/i,
+    /Googlebot|[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight|AhrefsBot|SemrushBot|Screaming Frog|OAI-SearchBot|GPTBot|ChatGPT-User|PerplexityBot|ClaudeBot|curl/i,
   images: {
     unoptimized: true,
   },
@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
       { source: "/cybersecurity", destination: "/services/cybersecurity/", permanent: true },
       { source: "/penetration-testing", destination: "/services/penetration-testing/", permanent: true },
       { source: "/ai-development", destination: "/services/ai-development/", permanent: true },
+      { source: "/services/artificial-intelligence", destination: "/services/ai-development/", permanent: true },
       { source: "/api-development", destination: "/services/api-development/", permanent: true },
       { source: "/saas-development", destination: "/services/saas-development/", permanent: true },
       { source: "/vps-management", destination: "/services/vps-management/", permanent: true },
@@ -32,6 +33,10 @@ const nextConfig: NextConfig = {
       { source: "/discord-bots", destination: "/services/discord-bot-development/", permanent: true },
       { source: "/reselling", destination: "/services/digital-commerce-reselling/", permanent: true },
       { source: "/cloud-devops", destination: "/vps-cloud/", permanent: true },
+      { source: "/documentation", destination: "/docs/", permanent: true },
+      { source: "/news", destination: "/blog/", permanent: true },
+      { source: "/founder", destination: "/about/arjun-kahar/", permanent: true },
+      { source: "/arjun-kahar", destination: "/about/arjun-kahar/", permanent: true },
       { source: "/privacy", destination: "/privacy-policy/", permanent: true },
     ];
   },

@@ -424,6 +424,7 @@ export function SiteShell({
                 <h3 className="text-xs font-mono-tech uppercase tracking-wider text-neutral-300 mb-4">Company</h3>
                 <ul className="space-y-2.5 text-xs text-neutral-400">
                   <li><Link href="/about/" className="hover:text-white transition-colors">About Us</Link></li>
+                  <li><Link href="/about/arjun-kahar/" className="hover:text-white transition-colors">Founder &amp; CEO</Link></li>
                   <li><Link href="/mission-vision/" className="hover:text-white transition-colors">Mission &amp; Vision</Link></li>
                   <li><Link href="/why-choose-us/" className="hover:text-white transition-colors">Why Choose Us</Link></li>
                   <li><Link href="/trust-center/" className="hover:text-white transition-colors">Trust Center</Link></li>
@@ -499,14 +500,12 @@ export function SiteShell({
                 <SystemHealthBadge />
               </div>
               <div className="flex flex-wrap items-center gap-4">
-                <a
-                  href="https://www.arjunkaharofficial.in/"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href="/about/arjun-kahar/"
                   className="text-neutral-400 hover:text-[#89AACC] transition-colors"
                 >
-                  Lead Architect: Arjun Kahar
-                </a>
+                  Founder &amp; CEO: Arjun Kahar
+                </Link>
                 {config.socialLinks.linkedin ? (
                   <a href={config.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-white">
                     LinkedIn

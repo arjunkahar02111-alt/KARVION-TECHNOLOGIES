@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { FOUNDER_PROFILE } from "@/data/company";
 import { getAllBlogPosts, getAllServices, getBlogPostBySlug } from "@/lib/db";
 import { ensureMongoHydrated } from "@/lib/mongodb";
-import { buildMetadata, canonicalUrl, ORGANIZATION_ID, SITE_URL } from "@/lib/seo";
+import { buildMetadata, canonicalUrl, FOUNDER_ID, ORGANIZATION_ID, SITE_URL } from "@/lib/seo";
 
 export const revalidate = 3600;
 
@@ -58,8 +58,15 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
     keywords: post.tags.join(", "),
     inLanguage: "en-US",
     author: isOrgAuthor
-      ? { "@type": "Organization", name: post.authorName, url: canonicalUrl("/about/") }
-      : { "@type": "Person", name: post.authorName, url: FOUNDER_PROFILE.website },
+      ? { "@id": ORGANIZATION_ID }
+      : /arjun\s+kahar/i.test(post.authorName)
+        ? {
+            "@type": "Person",
+            "@id": FOUNDER_ID,
+            name: FOUNDER_PROFILE.name,
+            url: canonicalUrl("/about/arjun-kahar/"),
+          }
+        : { "@type": "Person", name: post.authorName, url: FOUNDER_PROFILE.website },
     publisher: {
       "@id": ORGANIZATION_ID,
     },

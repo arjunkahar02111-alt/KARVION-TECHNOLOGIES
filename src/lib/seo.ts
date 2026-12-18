@@ -13,6 +13,7 @@ import {
 export const SITE_URL = "https://www.karviontechnologies.in";
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
+export const FOUNDER_ID = `${SITE_URL}/about/arjun-kahar/#person`;
 
 export function canonicalUrl(pathStr: string): string {
   const clean = pathStr.startsWith("/") ? pathStr : `/${pathStr}`;
@@ -102,6 +103,33 @@ export function buildMetadata(opts: {
   };
 }
 
+export function founderPersonNode() {
+  return {
+    "@type": "Person",
+    "@id": FOUNDER_ID,
+    name: FOUNDER_PROFILE.name,
+    url: canonicalUrl("/about/arjun-kahar/"),
+    image: {
+      "@type": "ImageObject",
+      url: `${SITE_URL}/images/karvion-og.png`,
+      width: 1200,
+      height: 630,
+      caption: `${FOUNDER_PROFILE.name} — ${FOUNDER_PROFILE.role} of KARVION TECHNOLOGIES`,
+    },
+    jobTitle: FOUNDER_PROFILE.role,
+    description: FOUNDER_PROFILE.bio,
+    worksFor: {
+      "@id": ORGANIZATION_ID,
+    },
+    knowsAbout: FOUNDER_PROFILE.specializations,
+    sameAs: [
+      FOUNDER_PROFILE.socials.portfolio,
+      FOUNDER_PROFILE.socials.x,
+      FOUNDER_PROFILE.socials.instagram,
+    ].filter((v) => v && v.startsWith("http")),
+  };
+}
+
 export function organizationNode() {
   const cfg = getSiteConfig();
   const sameAs = Object.values(cfg.socialLinks).filter((v) => v && v.startsWith("http"));
@@ -110,7 +138,6 @@ export function organizationNode() {
     "@id": ORGANIZATION_ID,
     name: "KARVION TECHNOLOGIES",
     alternateName: cfg.companyName,
-    legalName: "KARVION TECHNOLOGIES PVT LTD",
     url: `${SITE_URL}/`,
     logo: {
       "@type": "ImageObject",
@@ -130,24 +157,19 @@ export function organizationNode() {
       addressCountry: "IN",
     },
     knowsAbout: [
+      "Artificial Intelligence Development",
       "Custom Software Development",
       "Web Application Engineering",
+      "Mobile Application Development",
       "REST API Development",
-      "Telegram and Discord Bot Development",
+      "Cybersecurity & Authorized Penetration Testing",
+      "Game Development",
+      "Authorized Reverse Engineering",
       "Managed Linux VPS and Cloud Infrastructure",
-      "Authorized Cybersecurity Auditing",
-      "Artificial Intelligence and Machine Learning",
+      "Digital Engineering Solutions",
     ],
     founder: {
-      "@type": "Person",
-      name: FOUNDER_PROFILE.name,
-      url: FOUNDER_PROFILE.website,
-      jobTitle: FOUNDER_PROFILE.role,
-      sameAs: [
-        FOUNDER_PROFILE.socials.portfolio,
-        FOUNDER_PROFILE.socials.x,
-        FOUNDER_PROFILE.socials.instagram,
-      ].filter((v) => v && v.startsWith("http")),
+      "@id": FOUNDER_ID,
     },
     contactPoint: {
       "@type": "ContactPoint",
@@ -236,16 +258,22 @@ export function pageGraphJsonLd(opts: {
   path: string;
   breadcrumbs?: Array<{ name: string; path: string }>;
 }) {
-  const isHome = opts.path === "/";
-  const graph: Array<Record<string, unknown>> = isHome
-    ? [
-        organizationNode(),
-        websiteNode(),
-        webPageNode({ name: opts.name, description: opts.description, path: opts.path }),
-      ]
-    : [
-        webPageNode({ name: opts.name, description: opts.description, path: opts.path }),
-      ];
+  const includeFullIdentityGraph =
+    opts.path === "/" ||
+    opts.path === "/about/" ||
+    opts.path === "/about/arjun-kahar/" ||
+    opts.path === "/company-profile/";
+  const pageNode =
+    opts.path === "/about/arjun-kahar/"
+      ? {
+          ...webPageNode({ name: opts.name, description: opts.description, path: opts.path }),
+          about: { "@id": FOUNDER_ID },
+          mainEntity: { "@id": FOUNDER_ID },
+        }
+      : webPageNode({ name: opts.name, description: opts.description, path: opts.path });
+  const graph: Array<Record<string, unknown>> = includeFullIdentityGraph
+    ? [organizationNode(), founderPersonNode(), websiteNode(), pageNode]
+    : [pageNode];
   if (opts.breadcrumbs && opts.breadcrumbs.length > 0) {
     graph.push(breadcrumbNode(opts.breadcrumbs));
   }
@@ -273,18 +301,7 @@ export function serviceJsonLd(opts: { name: string; description: string; path: s
 export function personJsonLd() {
   return {
     "@context": "https://schema.org",
-    "@type": "Person",
-    name: FOUNDER_PROFILE.name,
-    url: FOUNDER_PROFILE.website,
-    jobTitle: FOUNDER_PROFILE.role,
-    worksFor: {
-      "@id": ORGANIZATION_ID,
-    },
-    sameAs: [
-      FOUNDER_PROFILE.socials.portfolio,
-      FOUNDER_PROFILE.socials.x,
-      FOUNDER_PROFILE.socials.instagram,
-    ].filter((v) => v && v.startsWith("http")),
+    ...founderPersonNode(),
   };
 }
 
@@ -330,8 +347,9 @@ export function runAutomatedSeoAudit() {
     recommendation: string;
   }> = [];
 
-  // 1. Duplicate SEO titles across services/products/blog
+  // 1. Duplicate SEO titles and descriptions across services/products/blog
   const seenTitles = new Map<string, string>();
+  const seenDescriptions = new Map<string, string>();
   const checkTitle = (url: string, title: string, desc: string) => {
     if (!title || title.trim().length < 15) {
       issues.push({
@@ -352,7 +370,8 @@ export function runAutomatedSeoAudit() {
     } else {
       seenTitles.set(title.toLowerCase(), url);
     }
-    if (!desc || desc.trim().length < 50) {
+    const cleanDesc = (desc || "").trim();
+    if (!cleanDesc || cleanDesc.length < 50) {
       issues.push({
         severity: "Medium",
         affectedUrl: url,
@@ -360,6 +379,16 @@ export function runAutomatedSeoAudit() {
         description: "Meta description is under 50 characters.",
         recommendation: "Expand meta description to 120-158 characters summarizing value and CTA.",
       });
+    } else if (seenDescriptions.has(cleanDesc.toLowerCase())) {
+      issues.push({
+        severity: "High",
+        affectedUrl: url,
+        issueType: "Duplicate Meta Description",
+        description: `Description matches ${seenDescriptions.get(cleanDesc.toLowerCase())}.`,
+        recommendation: "Write a unique 120-158 character summary tailored to this route.",
+      });
+    } else {
+      seenDescriptions.set(cleanDesc.toLowerCase(), url);
     }
   };
 
