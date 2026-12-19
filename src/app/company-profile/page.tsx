@@ -44,8 +44,41 @@ export default async function CompanyProfilePage() {
       : []),
   ];
 
+  const companyFaqs = [
+    {
+      q: "What is KARVION TECHNOLOGIES in India?",
+      a: "KARVION TECHNOLOGIES is an India-based information technology and digital engineering brand operating via https://www.karviontechnologies.in/, delivering AI development, custom software, web & mobile applications, REST APIs, cybersecurity, game development, authorized reverse engineering, and managed cloud infrastructure.",
+    },
+    {
+      q: "Who founded KARVION TECHNOLOGIES and who serves as CEO?",
+      a: "KARVION TECHNOLOGIES was founded by Arjun Kahar, who serves as Founder & CEO in India, overseeing software architecture, AI systems, API design, and authorized security practices.",
+    },
+    {
+      q: "What is the official website of KARVION TECHNOLOGIES India?",
+      a: "The official Indian website of KARVION TECHNOLOGIES is https://www.karviontechnologies.in/, and the official contact email is admin@karviontechnologies.in.",
+    },
+    {
+      q: "How can I verify KARVION TECHNOLOGIES (karviontechnologies.in) vs. similarly named companies?",
+      a: COMPANY_IDENTITY.disambiguationNotice,
+    },
+  ];
+
+  const companyFaqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: companyFaqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
+
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(companyFaqSchema) }}
+      />
       <div className="print:hidden">
         <PageHeader
           eyebrow="// OFFICIAL COMPANY PROFILE · INDIA"
@@ -369,6 +402,24 @@ export default async function CompanyProfilePage() {
                   ))}
                 </ul>
               </div>
+            </div>
+          </section>
+
+          {/* Official Identity & Brand Verification FAQ */}
+          <section className="space-y-4">
+            <h3 className="text-lg font-semibold text-white print:text-black">
+              Official Identity &amp; Verification FAQ
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {companyFaqs.map((item) => (
+                <div
+                  key={item.q}
+                  className="p-4 rounded-2xl bg-white/[0.025] border border-white/10 space-y-1.5 print:border-neutral-300"
+                >
+                  <h4 className="text-xs sm:text-sm font-semibold text-white print:text-black">{item.q}</h4>
+                  <p className="text-xs text-neutral-300 leading-relaxed print:text-neutral-700">{item.a}</p>
+                </div>
+              ))}
             </div>
           </section>
 

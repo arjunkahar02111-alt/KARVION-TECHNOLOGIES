@@ -30,10 +30,11 @@ export function buildMetadata(opts: {
   noindex?: boolean;
   follow?: boolean;
   omitCanonical?: boolean;
-  type?: "website" | "article";
+  type?: "website" | "article" | "profile";
   publishedTime?: string;
   modifiedTime?: string;
   authors?: string[];
+  profile?: { firstName: string; lastName: string; username?: string };
   image?: string;
 }): Metadata {
   const canonical = canonicalUrl(opts.path);
@@ -84,7 +85,13 @@ export function buildMetadata(opts: {
             ...(opts.modifiedTime ? { modifiedTime: opts.modifiedTime } : {}),
             ...(opts.authors && opts.authors.length > 0 ? { authors: opts.authors } : {}),
           }
-        : {}),
+        : ogType === "profile" && opts.profile
+          ? {
+              firstName: opts.profile.firstName,
+              lastName: opts.profile.lastName,
+              ...(opts.profile.username ? { username: opts.profile.username } : {}),
+            }
+          : {}),
       images: [
         {
           url: ogImage,
@@ -139,10 +146,15 @@ export function founderPersonNode() {
       "@type": "Country",
       name: "India",
     },
+    homeLocation: {
+      "@type": "Country",
+      name: "India",
+    },
     address: {
       "@type": "PostalAddress",
       addressCountry: "IN",
     },
+    knowsLanguage: ["English", "Hindi"],
     worksFor: {
       "@id": ORGANIZATION_ID,
     },
@@ -183,6 +195,10 @@ export function organizationNode() {
     email: cfg.officialEmail,
     description: cfg.tagline,
     areaServed: [{ "@type": "Country", name: "India" }, "Worldwide"],
+    foundingLocation: {
+      "@type": "Country",
+      name: "India",
+    },
     address: {
       "@type": "PostalAddress",
       addressCountry: "IN",

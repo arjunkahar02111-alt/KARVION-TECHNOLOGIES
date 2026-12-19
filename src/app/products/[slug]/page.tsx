@@ -76,6 +76,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     description: prod.overview,
     featureList: prod.features,
     url: canonicalUrl(`/products/${prod.slug}/`),
+    author: { "@id": ORGANIZATION_ID },
+    creator: { "@id": ORGANIZATION_ID },
     publisher: { "@id": ORGANIZATION_ID },
   };
 

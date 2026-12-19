@@ -2706,20 +2706,7 @@ export function AdminDashboardClient() {
                         config: { ...cms.config, socialLinks: { ...cms.config.socialLinks, linkedin: e.target.value } },
                       })
                     }
-                    className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">GitHub URL</label>
-                  <input
-                    type="text"
-                    value={cms.config.socialLinks.github}
-                    onChange={(e) =>
-                      setCms({
-                        ...cms,
-                        config: { ...cms.config, socialLinks: { ...cms.config.socialLinks, github: e.target.value } },
-                      })
-                    }
+                    placeholder="https://www.linkedin.com/company/..."
                     className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white"
                   />
                 </div>

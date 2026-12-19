@@ -13,6 +13,12 @@ export const metadata = buildMetadata({
   description:
     "Official profile of Arjun Kahar, Founder & CEO of KARVION TECHNOLOGIES (karviontechnologies.in) in India — software, AI, APIs, and cybersecurity.",
   path: "/about/arjun-kahar/",
+  type: "profile",
+  profile: {
+    firstName: "Arjun",
+    lastName: "Kahar",
+    username: "ArjunKahar021",
+  },
   image: FOUNDER_PROFILE.photoUrl,
 });
 
@@ -24,8 +30,37 @@ export default async function ArjunKaharFounderPage() {
   const linkedInUrl =
     (FOUNDER_PROFILE.socials.linkedin || process.env.NEXT_PUBLIC_LINKEDIN_FOUNDER_URL || process.env.LINKEDIN_FOUNDER_URL || cfg.socialLinks.linkedin || "").trim();
 
+  const founderFaqs = [
+    {
+      q: "Who is Arjun Kahar?",
+      a: "Arjun Kahar is an India-based Full-Stack Developer, System Architect, and Cybersecurity Practitioner, and the Founder & CEO of KARVION TECHNOLOGIES (https://www.karviontechnologies.in/).",
+    },
+    {
+      q: "Is Arjun Kahar the CEO of KARVION TECHNOLOGIES?",
+      a: "Yes. Arjun Kahar serves as Founder & CEO of KARVION TECHNOLOGIES (karviontechnologies.in), directly overseeing software architecture, AI systems, API engineering, and authorized cybersecurity services from India.",
+    },
+    {
+      q: "What are the official websites of Arjun Kahar and KARVION TECHNOLOGIES?",
+      a: "The official company website of KARVION TECHNOLOGIES is https://www.karviontechnologies.in/ and Arjun Kahar's personal developer portfolio is https://www.arjunkaharofficial.in/.",
+    },
+  ];
+
+  const founderFaqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: founderFaqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
+
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(founderFaqSchema) }}
+      />
       <PageHeader
         eyebrow="// FOUNDER & CEO PROFILE · INDIA"
         title="Arjun Kahar —"
@@ -292,6 +327,19 @@ export default async function ArjunKaharFounderPage() {
                   Read Case Study <ArrowRight className="w-3 h-3" />
                 </span>
               </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* Founder Verification FAQ */}
+        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+          <h2 className="text-2xl font-display italic text-white">Founder Verification FAQ</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {founderFaqs.map((item) => (
+              <div key={item.q} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
+                <h3 className="text-sm font-semibold text-white">{item.q}</h3>
+                <p className="text-xs text-neutral-300 leading-relaxed">{item.a}</p>
+              </div>
             ))}
           </div>
         </section>
