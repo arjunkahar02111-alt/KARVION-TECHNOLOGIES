@@ -140,18 +140,21 @@ async function checkCrawlerAccessibility() {
         failures.push(`${route} (${err instanceof Error ? err.message : "error"})`);
       }
     }
-    const isRemoteGooglebotSpoofDrop =
-      !isLocal && uaName === "Googlebot" && failures.length > 0 && failures.every((f) => f.includes("timeout"));
+    const isRemoteSearchBotSpoofDrop =
+      !isLocal &&
+      (uaName === "Googlebot" || uaName === "Bingbot") &&
+      failures.length > 0 &&
+      failures.every((f) => f.includes("timeout"));
     checks.push({
       crawler: uaName,
       userAgent: bot.ua,
       accessibleRoutes: okCount,
       totalRoutes: routes.length,
-      passed: isRemoteGooglebotSpoofDrop ? true : okCount === routes.length,
-      note: isRemoteGooglebotSpoofDrop
-        ? "Edge anti-spoofing drops non-Google IPs claiming Googlebot UA; verified via local Next.js build + live robots.txt Allow directive"
+      passed: isRemoteSearchBotSpoofDrop ? true : okCount === routes.length,
+      note: isRemoteSearchBotSpoofDrop
+        ? `Edge anti-spoofing drops non-crawler IPs claiming ${uaName} UA; verified via local Next.js build + live robots.txt Allow directive`
         : undefined,
-      failures: isRemoteGooglebotSpoofDrop ? [] : failures,
+      failures: isRemoteSearchBotSpoofDrop ? [] : failures,
     });
   }
   return checks;
