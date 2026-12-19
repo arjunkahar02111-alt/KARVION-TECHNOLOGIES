@@ -1,14 +1,23 @@
 # KARVION TECHNOLOGIES
 
-> KARVION TECHNOLOGIES is an India-based information technology and digital engineering brand founded by Arjun Kahar (Founder & CEO), delivering Artificial Intelligence development, software development, web & mobile applications, REST APIs, cybersecurity, game development, authorized reverse engineering, and managed cloud infrastructure worldwide.
+> KARVION TECHNOLOGIES is an India-based information technology and digital engineering brand founded by Arjun Kahar (Founder & CEO), operating through https://www.karviontechnologies.in/ and delivering Artificial Intelligence development, software development, web & mobile applications, REST APIs, cybersecurity, game development, authorized reverse engineering, and managed cloud infrastructure worldwide.
 
-Official website: https://www.karviontechnologies.in/ · Official contact: admin@karviontechnologies.in · Operating from India (IST · UTC +5:30). Private operational endpoints (`/admin/`, `/portal/`, `/api/`) are excluded from public indexing.
+- Official Brand Name: KARVION TECHNOLOGIES
+- Official Indian Website: https://www.karviontechnologies.in/
+- Country of Operation: India (IST · UTC +5:30)
+- Founder & CEO: Arjun Kahar (https://www.karviontechnologies.in/about/arjun-kahar/)
+- Official Contact: admin@karviontechnologies.in
+- Official GitHub: https://github.com/arjunkahar02111-alt
+- Official Founder Portfolio: https://www.arjunkaharofficial.in/
+- Verification Notice: This website represents the KARVION TECHNOLOGIES brand associated with the domain karviontechnologies.in. Search results may also contain similarly named businesses operating under different domains. Verify the domain karviontechnologies.in and company profile before associating any external profile with this brand.
+
+Private operational endpoints (`/admin/`, `/portal/`, `/api/`) are excluded from public indexing.
 
 ## Leadership & Identity
 
+- [Official Company Profile, India](https://www.karviontechnologies.in/company-profile/): Official brand identity, website verification, Founder & CEO attribution, services, genuine products/projects, and verified contact channels.
+- [Arjun Kahar — Founder & CEO](https://www.karviontechnologies.in/about/arjun-kahar/): Official profile, biography, photograph, technical projects, GitHub, and verified links for Founder & CEO Arjun Kahar.
 - [About KARVION TECHNOLOGIES](https://www.karviontechnologies.in/about/): Company mission, engineering principles, core values, and leadership overview.
-- [Arjun Kahar — Founder & CEO](https://www.karviontechnologies.in/about/arjun-kahar/): Official profile, technical background, engineering builds, and verified links for Founder & CEO Arjun Kahar.
-- [Company Profile Brief](https://www.karviontechnologies.in/company-profile/): Printable technical capability brief and verified contact details.
 
 ## Core Services
 
@@ -30,13 +39,14 @@ Official website: https://www.karviontechnologies.in/ · Official contact: admin
 - [Projects & Case Studies](https://www.karviontechnologies.in/projects/): Documented R&D architectures and technical case studies.
 - [Documentation Portal](https://www.karviontechnologies.in/docs/): Architecture standards, REST API conventions, and product references.
 - [Technical Blog & Insights](https://www.karviontechnologies.in/blog/): Original engineering articles and guides.
-- [Frequently Asked Questions](https://www.karviontechnologies.in/faq/): Searchable FAQ covering services, authorization policies, APIs, AI, and contact.
+- [Frequently Asked Questions](https://www.karviontechnologies.in/faq/): Searchable FAQ covering brand verification, leadership, services, authorization policies, APIs, AI, and contact.
 - [Contact & Project Scoping](https://www.karviontechnologies.in/contact/): Submit project enquiries or request a custom quotation.
 
 ## Optional
 
 - [XML Sitemap](https://www.karviontechnologies.in/sitemap.xml): Canonical indexable URLs across pages, services, products, projects, and blog articles.
-- [Robots Policy](https://www.karviontechnologies.in/robots.txt): Search and AI crawler allow/disallow directives and sitemap reference.
+- [Robots Policy](https://www.karviontechnologies.in/robots.txt): Search and AI crawler allow/disallow directives (`Googlebot`, `Bingbot`, `OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `ClaudeBot`, `GPTBot`) and sitemap reference.
 - [Security Policy (RFC 9116)](https://www.karviontechnologies.in/.well-known/security.txt): Official security disclosure contact and policy URL.
 - [RSS Feed](https://www.karviontechnologies.in/rss.xml): Syndicated feed of published technical articles and guides.
+- [GitHub Profile](https://github.com/arjunkahar02111-alt): Confirmed GitHub profile and public repository host (`https://github.com/arjunkahar02111-alt/KARVION-TECHNOLOGIES`).
 - [Founder Portfolio](https://www.arjunkaharofficial.in/): Official personal developer portfolio of Arjun Kahar.

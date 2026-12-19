@@ -142,7 +142,11 @@ export default async function TrustCenterPage() {
             <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs">
               <div className="space-y-1 text-neutral-300">
                 <div>
-                  Brand Identity: <strong className="text-white">KARVION TECHNOLOGIES</strong> ·{" "}
+                  Brand Identity: <strong className="text-white">KARVION TECHNOLOGIES</strong> (India ·{" "}
+                  <Link href="/company-profile/" className="text-[#89AACC] hover:underline font-mono-tech">
+                    karviontechnologies.in
+                  </Link>
+                  ) ·{" "}
                   <Link href="/about/arjun-kahar/" className="text-[#89AACC] hover:underline">
                     Founder &amp; CEO: Arjun Kahar
                   </Link>

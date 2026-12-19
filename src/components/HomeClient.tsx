@@ -1038,6 +1038,10 @@ export function HomeClient({
               </p>
             </div>
             <div className="lg:col-span-5 grid grid-cols-2 gap-3 text-xs">
+              <Link href="/company-profile/" className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/50">
+                <div className="text-[10px] font-mono-tech text-[#89AACC] uppercase">Official Profile</div>
+                <div className="text-white font-medium mt-0.5">Company Profile (India) →</div>
+              </Link>
               <Link href="/about/arjun-kahar/" className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/50">
                 <div className="text-[10px] font-mono-tech text-[#89AACC] uppercase">Founder &amp; CEO</div>
                 <div className="text-white font-medium mt-0.5">{FOUNDER_PROFILE.name} →</div>
@@ -1045,10 +1049,6 @@ export function HomeClient({
               <Link href="/about/" className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/50">
                 <div className="text-[10px] font-mono-tech text-[#89AACC] uppercase">Organization</div>
                 <div className="text-white font-medium mt-0.5">About Karvion →</div>
-              </Link>
-              <Link href="/services/" className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/50">
-                <div className="text-[10px] font-mono-tech text-[#89AACC] uppercase">Capabilities</div>
-                <div className="text-white font-medium mt-0.5">14 Divisions →</div>
               </Link>
               <Link href="/faq/" className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/50">
                 <div className="text-[10px] font-mono-tech text-[#89AACC] uppercase">Answers</div>

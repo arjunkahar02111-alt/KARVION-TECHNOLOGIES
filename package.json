@@ -19,7 +19,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "next lint",
     "test:e2e": "node scripts/verify_e2e.mjs",
-    "seo:validate": "node scripts/seo_validate.mjs"
+    "seo:validate": "node scripts/seo_validate.mjs",
+    "ai:identity-test": "node scripts/ai_identity_test.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

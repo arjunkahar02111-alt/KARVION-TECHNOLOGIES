@@ -151,6 +151,12 @@ export async function POST(req: Request) {
         ? body.payload.urls
         : [
             "/",
+            "/about/",
+            "/about/arjun-kahar/",
+            "/company-profile/",
+            "/trust-center/",
+            "/contact/",
+            "/docs/",
             "/services/",
             "/products/",
             "/projects/",

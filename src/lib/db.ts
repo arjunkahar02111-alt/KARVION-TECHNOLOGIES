@@ -1066,18 +1066,27 @@ function syncCatalogDefaults(db: DatabaseSync) {
         category: "Company Info",
         title: "About KARVION TECHNOLOGIES",
         content:
-          "KARVION TECHNOLOGIES builds custom web platforms, REST/JSON APIs, AI/LLM workflows, mobile apps, game backends, authorized reverse engineering, authorized cybersecurity testing, and managed Ubuntu Linux VPS infrastructure. Official website: https://www.karviontechnologies.in/. Contact channels: admin@karviontechnologies.in and the structured enquiry forms at /contact/.",
+          "KARVION TECHNOLOGIES is an India-based information technology and digital engineering brand founded by Arjun Kahar (Founder & CEO). Official website: https://www.karviontechnologies.in/. Services include custom web platforms, REST/JSON APIs, AI/LLM workflows, mobile apps, game backends, authorized reverse engineering, authorized cybersecurity testing, and managed Ubuntu Linux VPS infrastructure. Contact channels: admin@karviontechnologies.in and /contact/.",
         source: "Verified Company Profile",
-        sourceUrl: "/about/",
+        sourceUrl: "/company-profile/",
       },
       {
         id: "kb-founder-leadership",
         category: "Company Info",
         title: "Founder & CEO — Arjun Kahar",
         content:
-          "KARVION TECHNOLOGIES was founded by Arjun Kahar, Founder & CEO (based in India, IST UTC+5:30). Reach leadership via admin@karviontechnologies.in or /about/arjun-kahar/.",
+          "KARVION TECHNOLOGIES (https://www.karviontechnologies.in/) was founded by Arjun Kahar, who serves as Founder & CEO in India (IST UTC+5:30). Confirmed profiles: https://www.arjunkaharofficial.in/ and https://github.com/arjunkahar02111-alt. Reach leadership via admin@karviontechnologies.in or /about/arjun-kahar/.",
         source: "Verified Leadership Profile",
         sourceUrl: "/about/arjun-kahar/",
+      },
+      {
+        id: "kb-domain-verification",
+        category: "Company Info",
+        title: "Official Website Identification & Brand Verification",
+        content:
+          "This website represents the KARVION TECHNOLOGIES brand associated with the domain karviontechnologies.in, operating from India and founded by Arjun Kahar (Founder & CEO). Search results may also contain similarly named businesses operating under different domains (such as .com domains). Verify the domain karviontechnologies.in and official company information at /company-profile/ before associating any external profile with this brand.",
+        source: "Official Company Profile",
+        sourceUrl: "/company-profile/",
       },
       {
         id: "kb-mission-vision",
@@ -1123,22 +1132,36 @@ function syncCatalogDefaults(db: DatabaseSync) {
     // Keep seeded core identity rows aligned with verified brand & Founder & CEO facts
     db.prepare(
       `UPDATE ai_knowledge_entries
-       SET title = ?, content = ?, source = ?, updated_at = ?
-       WHERE id = 'kb-company-identity' AND (content LIKE '%PVT LTD%' OR title LIKE '%PVT LTD%')`
+       SET title = ?, content = ?, source = ?, source_url = ?, updated_at = ?
+       WHERE id = 'kb-company-identity'`
     ).run(
       "About KARVION TECHNOLOGIES",
-      "KARVION TECHNOLOGIES builds custom web platforms, REST/JSON APIs, AI/LLM workflows, mobile apps, game backends, authorized reverse engineering, authorized cybersecurity testing, and managed Ubuntu Linux VPS infrastructure. Official website: https://www.karviontechnologies.in/. Contact channels: admin@karviontechnologies.in and the structured enquiry forms at /contact/.",
+      "KARVION TECHNOLOGIES is an India-based information technology and digital engineering brand founded by Arjun Kahar (Founder & CEO). Official website: https://www.karviontechnologies.in/. Services include custom web platforms, REST/JSON APIs, AI/LLM workflows, mobile apps, game backends, authorized reverse engineering, authorized cybersecurity testing, and managed Ubuntu Linux VPS infrastructure. Contact channels: admin@karviontechnologies.in and /contact/.",
       "Verified Company Profile",
+      "/company-profile/",
       now
     );
     db.prepare(
       `UPDATE ai_knowledge_entries
        SET title = ?, content = ?, source_url = ?, updated_at = ?
-       WHERE id = 'kb-founder-leadership' AND (content LIKE '%PVT LTD%' OR content LIKE '%does not list a separate%')`
+       WHERE id = 'kb-founder-leadership'`
     ).run(
       "Founder & CEO — Arjun Kahar",
-      "KARVION TECHNOLOGIES was founded by Arjun Kahar, Founder & CEO (based in India, IST UTC+5:30). Reach leadership via admin@karviontechnologies.in or /about/arjun-kahar/.",
+      "KARVION TECHNOLOGIES (https://www.karviontechnologies.in/) was founded by Arjun Kahar, who serves as Founder & CEO in India (IST UTC+5:30). Confirmed profiles: https://www.arjunkaharofficial.in/ and https://github.com/arjunkahar02111-alt. Reach leadership via admin@karviontechnologies.in or /about/arjun-kahar/.",
       "/about/arjun-kahar/",
+      now
+    );
+    db.prepare(
+      `INSERT OR IGNORE INTO ai_knowledge_entries (id, category, title, content, source, source_url, doc_id, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, NULL, 'Active', ?, ?)`
+    ).run(
+      "kb-domain-verification",
+      "Company Info",
+      "Official Website Identification & Brand Verification",
+      "This website represents the KARVION TECHNOLOGIES brand associated with the domain karviontechnologies.in, operating from India and founded by Arjun Kahar (Founder & CEO). Search results may also contain similarly named businesses operating under different domains (such as .com domains). Verify the domain karviontechnologies.in and official company information at /company-profile/ before associating any external profile with this brand.",
+      "Official Company Profile",
+      "/company-profile/",
+      now,
       now
     );
   }
@@ -1547,8 +1570,15 @@ export function getSiteConfig(): SiteConfig {
   } catch {
     // fallback to defaults + env
   }
+  const mergedSocials = merged.socialLinks || DEFAULT_SITE_CONFIG.socialLinks;
   return {
     ...merged,
+    socialLinks: {
+      linkedin: (mergedSocials.linkedin || process.env.NEXT_PUBLIC_LINKEDIN_COMPANY_URL || process.env.LINKEDIN_COMPANY_URL || DEFAULT_SITE_CONFIG.socialLinks.linkedin).trim(),
+      github: (mergedSocials.github || process.env.NEXT_PUBLIC_GITHUB_URL || process.env.GITHUB_ORG_URL || DEFAULT_SITE_CONFIG.socialLinks.github).trim(),
+      instagram: (mergedSocials.instagram || DEFAULT_SITE_CONFIG.socialLinks.instagram).trim(),
+      x: (mergedSocials.x || DEFAULT_SITE_CONFIG.socialLinks.x).trim(),
+    },
     googleVerification: merged.googleVerification || (process.env.GOOGLE_SITE_VERIFICATION || "").trim(),
     bingVerification:
       merged.bingVerification ||

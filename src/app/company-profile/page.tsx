@@ -1,32 +1,60 @@
 import Link from "next/link";
-import { ArrowUpRight, CheckCircle2, Globe, Mail, Shield } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CheckCircle2, ExternalLink, Globe, Mail, Shield, ShieldCheck } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { PrintProfileButton } from "@/components/PrintProfileButton";
-import { COMPANY_ABOUT, DELIVERY_PROCESS_STEPS, ENGAGEMENT_MODELS, FOUNDER_PROFILE } from "@/data/company";
+import {
+  COMPANY_ABOUT,
+  COMPANY_IDENTITY,
+  DELIVERY_PROCESS_STEPS,
+  ENGAGEMENT_MODELS,
+  FOUNDER_PROFILE,
+} from "@/data/company";
 import { SERVICE_DIVISIONS } from "@/data/services";
-import { getSiteConfig } from "@/lib/db";
+import { getAllProducts, getAllProjects, getSiteConfig } from "@/lib/db";
+import { ensureMongoHydrated } from "@/lib/mongodb";
 import { buildMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
 
 export const metadata = buildMetadata({
-  title: "Company Profile & Brief | Karvion Technologies",
+  title: "KARVION TECHNOLOGIES — Official Company Profile, India",
   description:
-    "Printable corporate overview, 14 engineering & cybersecurity service divisions, delivery methodology, and engagement models for Karvion Technologies.",
+    "Official Company Profile for KARVION TECHNOLOGIES (karviontechnologies.in) in India, founded by Arjun Kahar (Founder & CEO): services, products, and contact.",
   path: "/company-profile/",
 });
 
-export default function CompanyProfilePage() {
+export default async function CompanyProfilePage() {
+  await ensureMongoHydrated();
   const cfg = getSiteConfig();
+  const products = getAllProducts();
+  const projects = getAllProjects();
+
+  const officialProfiles = [
+    { label: "Official Website (India)", href: COMPANY_IDENTITY.officialDomain, display: "www.karviontechnologies.in" },
+    { label: "Founder Profile", href: "/about/arjun-kahar/", display: "Arjun Kahar — Founder & CEO", internal: true },
+    { label: "Founder Portfolio", href: FOUNDER_PROFILE.socials.portfolio, display: "www.arjunkaharofficial.in" },
+    ...(cfg.socialLinks.github
+      ? [{ label: "GitHub", href: cfg.socialLinks.github, display: cfg.socialLinks.github.replace(/^https?:\/\//, "") }]
+      : []),
+    ...(cfg.socialLinks.linkedin
+      ? [{ label: "LinkedIn", href: cfg.socialLinks.linkedin, display: cfg.socialLinks.linkedin.replace(/^https?:\/\//, "") }]
+      : []),
+    ...(cfg.socialLinks.x
+      ? [{ label: "X (Twitter)", href: cfg.socialLinks.x, display: "@ArjunKahar021" }]
+      : []),
+    ...(cfg.socialLinks.instagram
+      ? [{ label: "Instagram", href: cfg.socialLinks.instagram, display: "@arjunnn021" }]
+      : []),
+  ];
 
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <div className="print:hidden">
         <PageHeader
-          eyebrow="// COMPANY PROFILE BRIEF"
-          title="Karvion"
-          accentTitle="capability profile"
-          description="Executive engineering summary, 14 technology divisions, security governance, and delivery methodology. Print or save directly as PDF."
+          eyebrow="// OFFICIAL COMPANY PROFILE · INDIA"
+          title="KARVION TECHNOLOGIES —"
+          accentTitle="Official Company Profile"
+          description="Official brand identity, website verification, Founder & CEO leadership, actual technology services, genuine products and engineering projects, and verified contact channels for KARVION TECHNOLOGIES in India."
           breadcrumbs={[
             { name: "Home", path: "/" },
             { name: "About", path: "/about/" },
@@ -35,11 +63,16 @@ export default function CompanyProfilePage() {
         />
       </div>
 
-      <div className="max-w-[1000px] mx-auto px-6 md:px-12 pt-10 space-y-8">
+      <div className="max-w-[1050px] mx-auto px-6 md:px-12 pt-10 space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-          <Link href="/services/" className="text-xs text-[#89AACC] hover:underline">
-            ← Back to Services Directory
-          </Link>
+          <div className="flex flex-wrap items-center gap-4 text-xs">
+            <Link href="/about/arjun-kahar/" className="text-[#89AACC] hover:underline">
+              Founder &amp; CEO Profile →
+            </Link>
+            <Link href="/services/" className="text-neutral-300 hover:text-white">
+              Services Directory →
+            </Link>
+          </div>
           <div className="flex flex-wrap gap-3">
             <PrintProfileButton />
             <Link
@@ -63,27 +96,96 @@ export default function CompanyProfilePage() {
               />
               <div>
                 <div className="text-xs font-mono-tech uppercase tracking-widest text-[#89AACC]">
-                  CORPORATE CAPABILITY BRIEF
+                  OFFICIAL BRAND &amp; CAPABILITY PROFILE · {COMPANY_IDENTITY.country.toUpperCase()}
                 </div>
                 <h2 className="text-3xl sm:text-4xl font-display italic text-white mt-1 print:text-black">
-                  {cfg.companyName}
+                  {COMPANY_IDENTITY.brandName}
                 </h2>
                 <p className="text-sm text-neutral-300 mt-1 print:text-neutral-700">{cfg.tagline}</p>
               </div>
             </div>
-            <div className="text-xs font-mono-tech text-neutral-300 space-y-1 print:text-neutral-700">
+            <div className="text-xs font-mono-tech text-neutral-300 space-y-1 print:text-neutral-700 shrink-0">
               <div className="flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5 text-[#89AACC]" /> {cfg.domain}
+                <Globe className="w-3.5 h-3.5 text-[#89AACC]" /> {COMPANY_IDENTITY.officialDomain}
               </div>
               <div className="flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5 text-[#89AACC]" /> {cfg.officialEmail}
+                <Mail className="w-3.5 h-3.5 text-[#89AACC]" /> {COMPANY_IDENTITY.officialEmail}
               </div>
             </div>
           </header>
 
+          {/* Visible Official Website Identification & Brand Verification Section */}
+          <section
+            aria-labelledby="official-website-id"
+            className="rounded-2xl p-6 bg-white/[0.035] border border-[#89AACC]/35 space-y-5 print:border-neutral-400"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="official-website-id" className="text-lg sm:text-xl font-semibold text-white flex items-center gap-2 print:text-black">
+                <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" /> Official Website Identification
+              </h2>
+              <span className="text-[10px] font-mono-tech uppercase px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 print:text-black">
+                Verified Indian Brand Identity
+              </span>
+            </div>
+
+            <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+              <div className="p-3.5 rounded-xl bg-black/35 border border-white/10 print:border-neutral-300">
+                <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Official Brand Name</dt>
+                <dd className="text-white font-semibold mt-1 print:text-black">{COMPANY_IDENTITY.brandName}</dd>
+              </div>
+              <div className="p-3.5 rounded-xl bg-black/35 border border-white/10 print:border-neutral-300">
+                <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Official Indian Website</dt>
+                <dd className="mt-1 font-mono-tech">
+                  <Link href="/" className="text-[#89AACC] hover:underline print:text-black">
+                    {COMPANY_IDENTITY.officialDomain}
+                  </Link>
+                </dd>
+              </div>
+              <div className="p-3.5 rounded-xl bg-black/35 border border-white/10 print:border-neutral-300">
+                <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Country of Operation</dt>
+                <dd className="text-white font-medium mt-1 print:text-black">{COMPANY_IDENTITY.country} (IST · UTC +5:30)</dd>
+              </div>
+              <div className="p-3.5 rounded-xl bg-black/35 border border-white/10 print:border-neutral-300">
+                <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Founder</dt>
+                <dd className="mt-1">
+                  <Link href="/about/arjun-kahar/" className="text-[#89AACC] hover:underline font-semibold print:text-black">
+                    {COMPANY_IDENTITY.founderName}
+                  </Link>
+                </dd>
+              </div>
+              <div className="p-3.5 rounded-xl bg-black/35 border border-white/10 print:border-neutral-300">
+                <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Founder Designation</dt>
+                <dd className="text-white font-medium mt-1 print:text-black">{COMPANY_IDENTITY.founderDesignation}</dd>
+              </div>
+              <div className="p-3.5 rounded-xl bg-black/35 border border-white/10 print:border-neutral-300">
+                <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Official Contact Email</dt>
+                <dd className="mt-1 font-mono-tech">
+                  <a href={`mailto:${COMPANY_IDENTITY.officialEmail}`} className="text-[#89AACC] hover:underline print:text-black">
+                    {COMPANY_IDENTITY.officialEmail}
+                  </a>
+                </dd>
+              </div>
+            </dl>
+
+            <div className="p-4 rounded-xl bg-black/45 border border-white/15 text-xs sm:text-sm text-neutral-200 leading-relaxed print:border-neutral-400 print:text-black">
+              <strong className="block text-[11px] font-mono-tech uppercase text-[#89AACC] mb-1 print:text-black">
+                Domain &amp; Brand Verification Notice
+              </strong>
+              {COMPANY_IDENTITY.disambiguationNotice}
+            </div>
+          </section>
+
+          {/* Overview, Mission, Vision */}
           <section className="space-y-3">
             <h3 className="text-lg font-semibold text-white print:text-black">Executive Overview</h3>
             <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed print:text-neutral-800">
+              <strong className="text-white print:text-black">{COMPANY_IDENTITY.brandName}</strong> is an India-based
+              technology brand founded by{" "}
+              <Link href="/about/arjun-kahar/" className="text-[#89AACC] hover:underline font-medium print:text-black">
+                {FOUNDER_PROFILE.name} ({FOUNDER_PROFILE.role})
+              </Link>
+              , operating through{" "}
+              <span className="font-mono-tech text-neutral-200 print:text-black">{COMPANY_IDENTITY.officialDomain}</span>.{" "}
               {COMPANY_ABOUT.intro}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -102,15 +204,22 @@ export default function CompanyProfilePage() {
             </div>
           </section>
 
+          {/* Actual Technology Services */}
           <section className="space-y-4">
-            <h3 className="text-lg font-semibold text-white print:text-black">
-              14 Specialized Engineering &amp; Security Divisions
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-lg font-semibold text-white print:text-black">
+                14 Specialized Technology &amp; Security Service Divisions
+              </h3>
+              <Link href="/services/" className="text-xs font-mono-tech text-[#89AACC] hover:underline print:hidden">
+                Browse Full Directory →
+              </Link>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {SERVICE_DIVISIONS.map((div, idx) => (
-                <div
+                <Link
                   key={div.slug}
-                  className="p-4 rounded-2xl bg-white/[0.025] border border-white/10 space-y-1.5 print:border-neutral-300"
+                  href={`/services/${div.slug}/`}
+                  className="p-4 rounded-2xl bg-white/[0.025] border border-white/10 hover:border-[#89AACC]/50 transition-colors space-y-1.5 print:border-neutral-300"
                 >
                   <div className="text-[10px] font-mono-tech text-[#89AACC]">
                     {String(idx + 1).padStart(2, "0")} · {div.subServices.length} Capabilities
@@ -119,11 +228,63 @@ export default function CompanyProfilePage() {
                   <p className="text-xs text-neutral-400 leading-relaxed print:text-neutral-700">
                     {div.summary}
                   </p>
-                </div>
+                </Link>
               ))}
             </div>
           </section>
 
+          {/* Genuine Products & Projects */}
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-lg font-semibold text-white print:text-black">
+                Genuine Software Products &amp; Engineering Projects
+              </h3>
+              <div className="flex gap-4 text-xs font-mono-tech print:hidden">
+                <Link href="/products/" className="text-[#89AACC] hover:underline">
+                  Products ({products.length}) →
+                </Link>
+                <Link href="/projects/" className="text-[#89AACC] hover:underline">
+                  Projects ({projects.length}) →
+                </Link>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {products.map((prod) => (
+                <Link
+                  key={prod.slug}
+                  href={`/products/${prod.slug}/`}
+                  className="p-4 rounded-2xl bg-white/[0.025] border border-white/10 hover:border-[#89AACC]/50 transition-colors space-y-1.5 print:border-neutral-300"
+                >
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-mono-tech text-[#89AACC]">
+                    <span>PRODUCT</span>
+                    <span>{prod.status}</span>
+                  </div>
+                  <div className="text-sm font-semibold text-white print:text-black">{prod.name}</div>
+                  <p className="text-xs text-neutral-400 leading-relaxed print:text-neutral-700">{prod.tagline}</p>
+                </Link>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              {projects.map((proj) => (
+                <Link
+                  key={proj.slug}
+                  href={`/projects/${proj.slug}/`}
+                  className="p-4 rounded-2xl bg-white/[0.025] border border-white/10 hover:border-[#89AACC]/50 transition-colors space-y-1.5 print:border-neutral-300"
+                >
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-mono-tech text-[#89AACC]">
+                    <span>{proj.category}</span>
+                    <span>{proj.status}</span>
+                  </div>
+                  <div className="text-sm font-semibold text-white print:text-black">{proj.title}</div>
+                  <p className="text-xs text-neutral-400 leading-relaxed print:text-neutral-700">{proj.subtitle}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          {/* Delivery Lifecycle & Engagement Models */}
           <section className="space-y-4">
             <h3 className="text-lg font-semibold text-white print:text-black">7-Step Delivery Lifecycle</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -158,22 +319,63 @@ export default function CompanyProfilePage() {
             </div>
           </section>
 
-          <footer className="space-y-3">
-            <div className="p-4 rounded-2xl bg-white/[0.025] border border-white/10 text-xs text-neutral-300 flex flex-wrap items-center justify-between gap-2 print:text-black print:border-neutral-300">
-              <span>
-                <Link href="/about/arjun-kahar/" className="text-white hover:text-[#89AACC] print:text-black">
-                  <strong>{FOUNDER_PROFILE.role}:</strong> {FOUNDER_PROFILE.name}
-                </Link>
-              </span>
-              <a
-                href={FOUNDER_PROFILE.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-mono-tech text-[#89AACC] hover:underline print:text-black"
-              >
-                arjunkaharofficial.in
-              </a>
+          {/* Official Contact Channels & Social Media Accounts */}
+          <section className="space-y-4">
+            <h3 className="text-lg font-semibold text-white print:text-black">
+              Official Contact Channels &amp; Verified Accounts
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-5 rounded-2xl bg-white/[0.025] border border-white/10 space-y-2.5 text-xs print:border-neutral-300">
+                <div className="text-[10px] font-mono-tech uppercase text-[#89AACC]">Direct Business Channels</div>
+                <div>
+                  <span className="text-neutral-400 print:text-neutral-700">Official Email: </span>
+                  <a href={`mailto:${COMPANY_IDENTITY.officialEmail}`} className="text-[#89AACC] hover:underline font-mono-tech print:text-black">
+                    {COMPANY_IDENTITY.officialEmail}
+                  </a>
+                </div>
+                <div>
+                  <span className="text-neutral-400 print:text-neutral-700">Project Scoping &amp; Quotes: </span>
+                  <Link href="/contact/" className="text-[#89AACC] hover:underline print:text-black">
+                    https://www.karviontechnologies.in/contact/
+                  </Link>
+                </div>
+                <div>
+                  <span className="text-neutral-400 print:text-neutral-700">Support Desk: </span>
+                  <Link href="/support/" className="text-[#89AACC] hover:underline print:text-black">
+                    https://www.karviontechnologies.in/support/
+                  </Link>
+                </div>
+                <div className="text-neutral-300 print:text-neutral-700">{COMPANY_IDENTITY.businessHours}</div>
+              </div>
+
+              <div className="p-5 rounded-2xl bg-white/[0.025] border border-white/10 space-y-2.5 text-xs print:border-neutral-300">
+                <div className="text-[10px] font-mono-tech uppercase text-[#89AACC]">Official Online Profiles</div>
+                <ul className="space-y-2">
+                  {officialProfiles.map((prof) => (
+                    <li key={prof.label} className="flex items-center justify-between gap-2">
+                      <span className="text-neutral-400 print:text-neutral-700">{prof.label}:</span>
+                      {prof.internal ? (
+                        <Link href={prof.href} className="text-[#89AACC] hover:underline inline-flex items-center gap-1 print:text-black">
+                          {prof.display} <ArrowRight className="w-3 h-3" />
+                        </Link>
+                      ) : (
+                        <a
+                          href={prof.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[#89AACC] hover:underline inline-flex items-center gap-1 print:text-black"
+                        >
+                          {prof.display} <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
+          </section>
+
+          <footer className="space-y-3">
             <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 flex items-start gap-2.5 print:text-black print:border-neutral-400">
               <Shield className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
               <span>

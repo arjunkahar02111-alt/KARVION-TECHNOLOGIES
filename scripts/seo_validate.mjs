@@ -63,6 +63,7 @@ async function main() {
   const requiredAffectedPaths = [
     "/about/",
     "/about/arjun-kahar/",
+    "/company-profile/",
     "/assistant/",
     "/blog/what-is-penetration-testing-authorized-security-guide/",
     "/guides/",
@@ -296,18 +297,60 @@ async function main() {
   const founderIdentityOk =
     founderRes.status === 200 &&
     founderTitle === "Arjun Kahar — Founder & CEO of KARVION TECHNOLOGIES" &&
+    founderHtml.includes("/images/arjun-kahar.jpg") &&
+    founderHtml.includes("https://github.com/arjunkahar02111-alt") &&
     personNode?.jobTitle === "Founder & CEO" &&
+    personNode?.image?.url === `${PREFERRED_ORIGIN}/images/arjun-kahar.jpg` &&
     personNode?.worksFor?.["@id"] === `${PREFERRED_ORIGIN}/#organization` &&
     orgNode?.founder?.["@id"] === `${PREFERRED_ORIGIN}/about/arjun-kahar/#person` &&
+    orgNode?.address?.addressCountry === "IN" &&
     !orgNode?.legalName;
   record(
     "Founder Authority Page & Knowledge Graph Linkage",
     founderIdentityOk ? "PASS" : "FAIL",
-    `status=${founderRes.status}, titleOk=${founderTitle === "Arjun Kahar — Founder & CEO of KARVION TECHNOLOGIES"}, personLinked=${Boolean(personNode?.worksFor?.["@id"])}, orgLinked=${Boolean(orgNode?.founder?.["@id"])}`
+    `status=${founderRes.status}, titleOk=${founderTitle === "Arjun Kahar — Founder & CEO of KARVION TECHNOLOGIES"}, photo=${founderHtml.includes("/images/arjun-kahar.jpg")}, github=${founderHtml.includes("https://github.com/arjunkahar02111-alt")}, personLinked=${Boolean(personNode?.worksFor?.["@id"])}, orgLinked=${Boolean(orgNode?.founder?.["@id"])}`
+  );
+
+  // 20B. Dedicated Company Profile Identity & Disambiguation check
+  const cpRes = await fetchRaw(`${BASE}/company-profile/`);
+  const cpHtml = await cpRes.text();
+  const cpTitle = extractAttr(cpHtml, /<title>([^<]*)<\/title>/i)
+    .replace(/&amp;/g, "&")
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&mdash;/g, "—")
+    .trim();
+  const cpSchemas = [...cpHtml.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
+    .map((m) => {
+      try {
+        return JSON.parse(m[1]);
+      } catch {
+        return null;
+      }
+    })
+    .filter(Boolean);
+  const cpNodes = cpSchemas.flatMap((s) => (Array.isArray(s["@graph"]) ? s["@graph"] : [s]));
+  const cpHasOrg = cpNodes.some((n) => n["@type"] === "Organization" && n["@id"] === `${PREFERRED_ORIGIN}/#organization`);
+  const cpHasPerson = cpNodes.some((n) => n["@type"] === "Person" && n["@id"] === `${PREFERRED_ORIGIN}/about/arjun-kahar/#person`);
+  const cpHasWebSite = cpNodes.some((n) => n["@type"] === "WebSite" && n["@id"] === `${PREFERRED_ORIGIN}/#website`);
+  const cpHasWebPage = cpNodes.some((n) => n["@type"] === "WebPage" && n.mainEntity?.["@id"] === `${PREFERRED_ORIGIN}/#organization`);
+  const cpDisambig = cpHtml.includes("This website represents the KARVION TECHNOLOGIES brand associated with the domain karviontechnologies.in.");
+  const cpOk =
+    cpRes.status === 200 &&
+    cpTitle === "KARVION TECHNOLOGIES — Official Company Profile, India" &&
+    cpHtml.includes("Official Website Identification") &&
+    cpDisambig &&
+    cpHasOrg &&
+    cpHasPerson &&
+    cpHasWebSite &&
+    cpHasWebPage;
+  record(
+    "Company Profile Identity, Disambiguation & Graph",
+    cpOk ? "PASS" : "FAIL",
+    `status=${cpRes.status}, titleOk=${cpTitle === "KARVION TECHNOLOGIES — Official Company Profile, India"}, disambig=${cpDisambig}, graph=${cpHasOrg && cpHasPerson && cpHasWebSite && cpHasWebPage}`
   );
 
   // 21. Verify no unverified Private Limited / Pvt Ltd claims on public core pages
-  const unverifiedClaimRoutes = ["/", "/about/", "/about/arjun-kahar/", "/trust-center/", "/privacy-policy/", "/terms/", "/service-agreement/"];
+  const unverifiedClaimRoutes = ["/", "/about/", "/about/arjun-kahar/", "/company-profile/", "/trust-center/", "/privacy-policy/", "/terms/", "/service-agreement/"];
   const unverifiedMatches = [];
   for (const r of unverifiedClaimRoutes) {
     const resp = await fetchRaw(`${BASE}${r}`);

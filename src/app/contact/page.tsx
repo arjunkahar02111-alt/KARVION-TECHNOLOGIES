@@ -90,9 +90,13 @@ export default async function ContactPage({
             <div className="flex items-start gap-3">
               <Globe className="w-4 h-4 text-[#89AACC] shrink-0 mt-1" />
               <div>
-                <div className="text-[10px] font-mono-tech uppercase text-neutral-400">International Clients</div>
+                <div className="text-[10px] font-mono-tech uppercase text-neutral-400">Country &amp; Official Website</div>
                 <p className="text-xs text-neutral-300 leading-relaxed">
-                  Serving individuals, startups, agencies, and enterprises globally.
+                  KARVION TECHNOLOGIES operates from <strong className="text-white">India</strong> via{" "}
+                  <a href="https://www.karviontechnologies.in/" className="text-[#89AACC] hover:underline font-mono-tech">
+                    https://www.karviontechnologies.in/
+                  </a>
+                  , serving individuals, startups, agencies, and enterprises globally.
                 </p>
               </div>
             </div>

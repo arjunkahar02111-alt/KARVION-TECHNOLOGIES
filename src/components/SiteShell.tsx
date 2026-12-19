@@ -390,8 +390,12 @@ export function SiteShell({
                   <span className="font-display italic text-2xl text-white">Karvion Technologies</span>
                 </div>
                 <p className="text-xs sm:text-sm text-neutral-400 font-light leading-relaxed max-w-sm">
-                  Engineering secure, intelligent, and scalable digital solutions for individuals, startups,
-                  businesses, and enterprises worldwide.
+                  KARVION TECHNOLOGIES (India) — Engineering secure, intelligent, and scalable digital solutions for
+                  individuals, startups, businesses, and enterprises worldwide via{" "}
+                  <Link href="/company-profile/" className="text-[#89AACC] hover:underline">
+                    karviontechnologies.in
+                  </Link>
+                  .
                 </p>
                 <a
                   href={`mailto:${config.officialEmail}`}
@@ -424,6 +428,7 @@ export function SiteShell({
                 <h3 className="text-xs font-mono-tech uppercase tracking-wider text-neutral-300 mb-4">Company</h3>
                 <ul className="space-y-2.5 text-xs text-neutral-400">
                   <li><Link href="/about/" className="hover:text-white transition-colors">About Us</Link></li>
+                  <li><Link href="/company-profile/" className="hover:text-white transition-colors">Company Profile</Link></li>
                   <li><Link href="/about/arjun-kahar/" className="hover:text-white transition-colors">Founder &amp; CEO</Link></li>
                   <li><Link href="/mission-vision/" className="hover:text-white transition-colors">Mission &amp; Vision</Link></li>
                   <li><Link href="/why-choose-us/" className="hover:text-white transition-colors">Why Choose Us</Link></li>
@@ -496,7 +501,7 @@ export function SiteShell({
 
             <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono-tech text-neutral-400">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
-                <p>© {new Date().getFullYear()} {config.companyName}. All rights reserved.</p>
+                <p>© {new Date().getFullYear()} KARVION TECHNOLOGIES · India · karviontechnologies.in</p>
                 <SystemHealthBadge />
               </div>
               <div className="flex flex-wrap items-center gap-4">

@@ -104,41 +104,70 @@ export function buildMetadata(opts: {
 }
 
 export function founderPersonNode() {
+  const cfg = getSiteConfig();
+  const founderLinkedIn = (
+    FOUNDER_PROFILE.socials.linkedin ||
+    process.env.NEXT_PUBLIC_LINKEDIN_FOUNDER_URL ||
+    process.env.LINKEDIN_FOUNDER_URL ||
+    ""
+  ).trim();
+  const sameAs = Array.from(
+    new Set(
+      [
+        FOUNDER_PROFILE.socials.portfolio,
+        FOUNDER_PROFILE.socials.github || cfg.socialLinks.github,
+        founderLinkedIn,
+        FOUNDER_PROFILE.socials.x,
+        FOUNDER_PROFILE.socials.instagram,
+      ].filter((v) => v && v.startsWith("http"))
+    )
+  );
   return {
     "@type": "Person",
     "@id": FOUNDER_ID,
     name: FOUNDER_PROFILE.name,
     url: canonicalUrl("/about/arjun-kahar/"),
+    mainEntityOfPage: canonicalUrl("/about/arjun-kahar/"),
     image: {
       "@type": "ImageObject",
-      url: `${SITE_URL}/images/karvion-og.png`,
-      width: 1200,
-      height: 630,
+      url: `${SITE_URL}${FOUNDER_PROFILE.photoUrl}`,
+      width: 900,
+      height: 900,
       caption: `${FOUNDER_PROFILE.name} — ${FOUNDER_PROFILE.role} of KARVION TECHNOLOGIES`,
     },
     jobTitle: FOUNDER_PROFILE.role,
     description: FOUNDER_PROFILE.bio,
+    nationality: {
+      "@type": "Country",
+      name: "India",
+    },
+    address: {
+      "@type": "PostalAddress",
+      addressCountry: "IN",
+    },
     worksFor: {
       "@id": ORGANIZATION_ID,
     },
+    affiliation: {
+      "@id": ORGANIZATION_ID,
+    },
     knowsAbout: FOUNDER_PROFILE.specializations,
-    sameAs: [
-      FOUNDER_PROFILE.socials.portfolio,
-      FOUNDER_PROFILE.socials.x,
-      FOUNDER_PROFILE.socials.instagram,
-    ].filter((v) => v && v.startsWith("http")),
+    ...(sameAs.length > 0 ? { sameAs } : {}),
   };
 }
 
 export function organizationNode() {
   const cfg = getSiteConfig();
-  const sameAs = Object.values(cfg.socialLinks).filter((v) => v && v.startsWith("http"));
+  const sameAs = Array.from(
+    new Set(Object.values(cfg.socialLinks).filter((v) => v && v.startsWith("http")))
+  );
   return {
     "@type": "Organization",
     "@id": ORGANIZATION_ID,
     name: "KARVION TECHNOLOGIES",
-    alternateName: cfg.companyName,
+    alternateName: ["Karvion Technologies", "KARVION"],
     url: `${SITE_URL}/`,
+    mainEntityOfPage: canonicalUrl("/company-profile/"),
     logo: {
       "@type": "ImageObject",
       "@id": `${SITE_URL}/#logo`,
@@ -151,7 +180,7 @@ export function organizationNode() {
     image: `${SITE_URL}/images/karvion-emblem.png`,
     email: cfg.officialEmail,
     description: cfg.tagline,
-    areaServed: "Worldwide",
+    areaServed: [{ "@type": "Country", name: "India" }, "Worldwide"],
     address: {
       "@type": "PostalAddress",
       addressCountry: "IN",
@@ -194,9 +223,10 @@ export function websiteNode() {
     "@type": "WebSite",
     "@id": WEBSITE_ID,
     name: "KARVION TECHNOLOGIES",
-    alternateName: "KARVION",
+    alternateName: "Karvion Technologies",
     url: `${SITE_URL}/`,
     publisher: { "@id": ORGANIZATION_ID },
+    inLanguage: "en-US",
     potentialAction: {
       "@type": "SearchAction",
       target: {
@@ -258,22 +288,31 @@ export function pageGraphJsonLd(opts: {
   path: string;
   breadcrumbs?: Array<{ name: string; path: string }>;
 }) {
-  const includeFullIdentityGraph =
-    opts.path === "/" ||
-    opts.path === "/about/" ||
-    opts.path === "/about/arjun-kahar/" ||
-    opts.path === "/company-profile/";
+  const basePage = webPageNode({ name: opts.name, description: opts.description, path: opts.path });
   const pageNode =
     opts.path === "/about/arjun-kahar/"
       ? {
-          ...webPageNode({ name: opts.name, description: opts.description, path: opts.path }),
+          ...basePage,
           about: { "@id": FOUNDER_ID },
           mainEntity: { "@id": FOUNDER_ID },
+          primaryImageOfPage: {
+            "@type": "ImageObject",
+            url: `${SITE_URL}${FOUNDER_PROFILE.photoUrl}`,
+          },
         }
-      : webPageNode({ name: opts.name, description: opts.description, path: opts.path });
-  const graph: Array<Record<string, unknown>> = includeFullIdentityGraph
-    ? [organizationNode(), founderPersonNode(), websiteNode(), pageNode]
-    : [pageNode];
+      : opts.path === "/company-profile/" || opts.path === "/"
+        ? {
+            ...basePage,
+            about: { "@id": ORGANIZATION_ID },
+            mainEntity: { "@id": ORGANIZATION_ID },
+          }
+        : basePage;
+  const graph: Array<Record<string, unknown>> = [
+    organizationNode(),
+    founderPersonNode(),
+    websiteNode(),
+    pageNode,
+  ];
   if (opts.breadcrumbs && opts.breadcrumbs.length > 0) {
     graph.push(breadcrumbNode(opts.breadcrumbs));
   }

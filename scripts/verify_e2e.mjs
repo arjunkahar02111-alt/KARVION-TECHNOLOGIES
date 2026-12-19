@@ -16,7 +16,8 @@ async function main() {
 
   await checkRoute("/", 200, "Karvion");
   await checkRoute("/services/", 200, "Technology");
-  await checkRoute("/company-profile/", 200, "CORPORATE CAPABILITY BRIEF");
+  await checkRoute("/company-profile/", 200, "Official Website Identification");
+  await checkRoute("/about/arjun-kahar/", 200, "Founder & CEO");
   await checkRoute("/vps-cloud/", 200, "Live Server Header");
   await checkRoute("/free-tools/", 200, "Security Headers");
   await checkRoute("/projects/api-management-platform/", 200, "System Topology");

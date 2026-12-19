@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, ExternalLink, Shield, Terminal } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
-import { COMPANY_ABOUT, FOUNDER_PROFILE } from "@/data/company";
+import { COMPANY_ABOUT, COMPANY_IDENTITY, FOUNDER_PROFILE } from "@/data/company";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
@@ -48,7 +48,12 @@ export default function AboutPage() {
               </Link>
             </div>
             <p className="text-xs text-neutral-400 pt-2">
-              Official brand identity: <strong className="text-neutral-200">KARVION TECHNOLOGIES</strong> · Direct engineering contact:{" "}
+              Official brand identity: <strong className="text-neutral-200">{COMPANY_IDENTITY.brandName}</strong> ·
+              Country: <strong className="text-neutral-200">{COMPANY_IDENTITY.country}</strong> · Official website:{" "}
+              <Link href="/company-profile/" className="text-[#89AACC] hover:underline font-mono-tech">
+                www.karviontechnologies.in
+              </Link>{" "}
+              · Direct contact:{" "}
               <a href="mailto:admin@karviontechnologies.in" className="text-[#89AACC] hover:underline font-mono-tech">
                 admin@karviontechnologies.in
               </a>
@@ -84,16 +89,26 @@ export default function AboutPage() {
         {/* Founder & Lead Architect Profile */}
         <section className="liquid-glass-strong rounded-3xl p-6 sm:p-8 border border-white/15 space-y-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-5">
-            <div>
-              <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC] flex items-center gap-2">
-                <Terminal className="w-3.5 h-3.5" /> Founder &amp; CEO
+            <div className="flex items-center gap-4">
+              <img
+                src={FOUNDER_PROFILE.photoUrl}
+                alt="Arjun Kahar — Founder & CEO of KARVION TECHNOLOGIES"
+                width={80}
+                height={80}
+                loading="lazy"
+                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-[#89AACC]/40 shrink-0"
+              />
+              <div>
+                <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC] flex items-center gap-2">
+                  <Terminal className="w-3.5 h-3.5" /> Founder &amp; CEO
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-display italic text-white mt-1">
+                  {FOUNDER_PROFILE.name}
+                </h2>
+                <p className="text-xs text-neutral-400 mt-0.5">
+                  {FOUNDER_PROFILE.role} of {COMPANY_IDENTITY.brandName} · {FOUNDER_PROFILE.location}
+                </p>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-display italic text-white mt-1">
-                {FOUNDER_PROFILE.name}
-              </h2>
-              <p className="text-xs text-neutral-400 mt-0.5">
-                {FOUNDER_PROFILE.role} of KARVION TECHNOLOGIES · {FOUNDER_PROFILE.location}
-              </p>
             </div>
             <div className="flex flex-wrap gap-2.5 shrink-0 self-start">
               <Link
@@ -132,6 +147,9 @@ export default function AboutPage() {
           </div>
 
           <div className="flex flex-wrap gap-4 pt-2 text-xs text-neutral-400">
+            <a href={FOUNDER_PROFILE.socials.github} target="_blank" rel="noopener noreferrer" className="hover:text-[#89AACC]">
+              GitHub ↗
+            </a>
             <a href={FOUNDER_PROFILE.socials.portfolio} target="_blank" rel="noopener noreferrer" className="hover:text-[#89AACC]">
               Portfolio ↗
             </a>

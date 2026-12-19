@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ExternalLink, Globe, Mail, Shield, Terminal } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ExternalLink, Github, Globe, Mail, Shield, Terminal } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
-import { COMPANY_ABOUT, FOUNDER_PROFILE } from "@/data/company";
-import { getAllProjects } from "@/lib/db";
+import { COMPANY_ABOUT, COMPANY_IDENTITY, FOUNDER_PROFILE } from "@/data/company";
+import { getAllProducts, getAllProjects, getSiteConfig } from "@/lib/db";
 import { ensureMongoHydrated } from "@/lib/mongodb";
 import { buildMetadata } from "@/lib/seo";
 
@@ -11,21 +11,27 @@ export const revalidate = 3600;
 export const metadata = buildMetadata({
   title: "Arjun Kahar — Founder & CEO of KARVION TECHNOLOGIES",
   description:
-    "Official profile of Arjun Kahar, Founder & CEO of KARVION TECHNOLOGIES — full-stack engineering, AI systems, API architecture, and authorized cybersecurity in India.",
+    "Official profile of Arjun Kahar, Founder & CEO of KARVION TECHNOLOGIES (karviontechnologies.in) in India — software, AI, APIs, and cybersecurity.",
   path: "/about/arjun-kahar/",
+  image: FOUNDER_PROFILE.photoUrl,
 });
 
 export default async function ArjunKaharFounderPage() {
   await ensureMongoHydrated();
-  const projects = getAllProjects().slice(0, 6);
+  const cfg = getSiteConfig();
+  const projects = getAllProjects();
+  const products = getAllProducts();
+  const linkedInUrl =
+    (FOUNDER_PROFILE.socials.linkedin || process.env.NEXT_PUBLIC_LINKEDIN_FOUNDER_URL || process.env.LINKEDIN_FOUNDER_URL || cfg.socialLinks.linkedin || "").trim();
+  const githubUrl = (FOUNDER_PROFILE.socials.github || cfg.socialLinks.github || "").trim();
 
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// FOUNDER & CEO PROFILE"
+        eyebrow="// FOUNDER & CEO PROFILE · INDIA"
         title="Arjun Kahar —"
         accentTitle="Founder & CEO"
-        description="Founder & CEO of KARVION TECHNOLOGIES, leading software architecture, AI engineering, API infrastructure, and authorized cybersecurity initiatives from India."
+        description="Founder & CEO of KARVION TECHNOLOGIES (karviontechnologies.in), leading software architecture, AI engineering, API infrastructure, and authorized cybersecurity initiatives from India."
         breadcrumbs={[
           { name: "Home", path: "/" },
           { name: "About Us", path: "/about/" },
@@ -34,50 +40,75 @@ export default async function ArjunKaharFounderPage() {
       />
 
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-10">
-        {/* Profile Summary & Direct Identity */}
+        {/* Profile Summary, Photograph & Direct Identity */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-8 liquid-glass-strong rounded-3xl p-6 sm:p-8 border border-white/15 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
-              <div>
+          <div className="lg:col-span-8 liquid-glass-strong rounded-3xl p-6 sm:p-8 border border-white/15 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-6 border-b border-white/10 pb-6">
+              <figure className="shrink-0">
+                <img
+                  src={FOUNDER_PROFILE.photoUrl}
+                  alt="Arjun Kahar — Founder & CEO of KARVION TECHNOLOGIES"
+                  width={160}
+                  height={160}
+                  className="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl object-cover border border-[#89AACC]/40 shadow-xl"
+                />
+              </figure>
+              <div className="flex-1 space-y-2">
                 <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC] flex items-center gap-2">
                   <Terminal className="w-3.5 h-3.5" /> Executive &amp; Engineering Leadership
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-display italic text-white mt-1">
+                <h2 className="text-2xl sm:text-3xl font-display italic text-white">
                   {FOUNDER_PROFILE.name}
                 </h2>
-                <p className="text-xs sm:text-sm text-neutral-300 mt-1">
-                  {FOUNDER_PROFILE.role} ·{" "}
-                  <Link href="/" className="text-[#89AACC] hover:underline font-medium">
-                    KARVION TECHNOLOGIES
+                <p className="text-xs sm:text-sm text-neutral-300">
+                  <strong className="text-white font-medium">{FOUNDER_PROFILE.role}</strong> ·{" "}
+                  <Link href="/company-profile/" className="text-[#89AACC] hover:underline font-medium">
+                    {COMPANY_IDENTITY.brandName}
                   </Link>{" "}
-                  · {FOUNDER_PROFILE.location}
+                  · {FOUNDER_PROFILE.country}
                 </p>
+                <div className="pt-1 flex flex-wrap gap-2.5">
+                  <a
+                    href={FOUNDER_PROFILE.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs"
+                  >
+                    Official Portfolio <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                  {githubUrl ? (
+                    <a
+                      href={githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full liquid-glass text-white text-xs hover:text-[#89AACC]"
+                    >
+                      <Github className="w-3.5 h-3.5" /> GitHub Profile
+                    </a>
+                  ) : null}
+                </div>
               </div>
-              <a
-                href={FOUNDER_PROFILE.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full accent-gradient text-black font-semibold text-xs shrink-0"
-              >
-                Official Portfolio <ExternalLink className="w-3.5 h-3.5" />
-              </a>
             </div>
 
             <div className="space-y-4 text-sm text-neutral-300 font-light leading-relaxed">
               <p>
                 <strong className="text-white font-medium">{FOUNDER_PROFILE.name}</strong> is the{" "}
                 <strong className="text-white font-medium">{FOUNDER_PROFILE.role}</strong> of{" "}
-                <Link href="/" className="text-[#89AACC] hover:underline">
-                  KARVION TECHNOLOGIES
+                <Link href="/company-profile/" className="text-[#89AACC] hover:underline font-medium">
+                  {COMPANY_IDENTITY.brandName}
                 </Link>
-                , an India-based technology brand focused on engineering secure, intelligent, and scalable digital
-                systems for startups, businesses, and enterprises worldwide.
+                , an India-based technology brand operating through{" "}
+                <Link href="/" className="text-[#89AACC] hover:underline font-mono-tech">
+                  {COMPANY_IDENTITY.officialDomain}
+                </Link>{" "}
+                to engineer secure, intelligent, and scalable digital systems for startups, businesses, and
+                enterprises worldwide.
               </p>
               <p>{FOUNDER_PROFILE.bio}</p>
               <p>
                 Rather than separating executive direction from hands-on technical delivery, Arjun directly oversees
-                system architecture, security-first code standards, API design, and infrastructure hardening across
-                client and internal R&amp;D builds.
+                system architecture, security-first code standards, REST API design, AI/RAG pipelines, and Linux/Docker
+                infrastructure hardening across client and internal R&amp;D builds.
               </p>
             </div>
 
@@ -87,16 +118,16 @@ export default async function ArjunKaharFounderPage() {
 
             <div className="pt-2 flex flex-wrap gap-3">
               <Link
-                href="/about/"
+                href="/company-profile/"
                 className="px-5 py-2.5 rounded-full bg-white text-black text-xs font-semibold inline-flex items-center gap-1.5"
               >
-                About KARVION TECHNOLOGIES <ArrowRight className="w-3.5 h-3.5" />
+                Official Company Profile <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               <Link
-                href="/services/"
+                href="/about/"
                 className="px-5 py-2.5 rounded-full liquid-glass text-xs text-white hover:text-[#89AACC]"
               >
-                Explore Engineering Services
+                About KARVION TECHNOLOGIES
               </Link>
               <Link
                 href="/contact/"
@@ -112,7 +143,7 @@ export default async function ArjunKaharFounderPage() {
               <h2 className="text-lg font-semibold text-white">Verified Identity &amp; Links</h2>
               <dl className="space-y-3 text-xs">
                 <div className="border-b border-white/10 pb-2.5">
-                  <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Name</dt>
+                  <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Full Name</dt>
                   <dd className="text-white font-medium mt-0.5">{FOUNDER_PROFILE.name}</dd>
                 </div>
                 <div className="border-b border-white/10 pb-2.5">
@@ -120,23 +151,23 @@ export default async function ArjunKaharFounderPage() {
                   <dd className="text-white font-medium mt-0.5">{FOUNDER_PROFILE.role}</dd>
                 </div>
                 <div className="border-b border-white/10 pb-2.5">
-                  <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Organization</dt>
+                  <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Company</dt>
                   <dd className="mt-0.5">
-                    <Link href="/" className="text-[#89AACC] hover:underline font-medium">
-                      KARVION TECHNOLOGIES
+                    <Link href="/company-profile/" className="text-[#89AACC] hover:underline font-medium">
+                      {COMPANY_IDENTITY.brandName}
                     </Link>
                   </dd>
                 </div>
                 <div className="border-b border-white/10 pb-2.5">
                   <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Country</dt>
-                  <dd className="text-neutral-200 mt-0.5">India (IST · UTC +5:30)</dd>
+                  <dd className="text-neutral-200 mt-0.5">{FOUNDER_PROFILE.location}</dd>
                 </div>
                 <div className="border-b border-white/10 pb-2.5">
-                  <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Official Website</dt>
+                  <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Official Company Website</dt>
                   <dd className="mt-0.5 flex items-center gap-1.5">
                     <Globe className="w-3.5 h-3.5 text-[#89AACC] shrink-0" />
                     <Link href="/" className="text-[#89AACC] hover:underline font-mono-tech">
-                      www.karviontechnologies.in
+                      https://www.karviontechnologies.in/
                     </Link>
                   </dd>
                 </div>
@@ -154,34 +185,76 @@ export default async function ArjunKaharFounderPage() {
                 </div>
               </dl>
 
-              <div className="pt-2 border-t border-white/10 space-y-2">
-                <div className="font-mono-tech text-[10px] uppercase text-neutral-400">Official Profiles</div>
-                <div className="flex flex-wrap gap-3 text-xs text-neutral-300">
-                  <a
-                    href={FOUNDER_PROFILE.socials.portfolio}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-[#89AACC] underline"
-                  >
-                    Portfolio ↗
-                  </a>
-                  <a
-                    href={FOUNDER_PROFILE.socials.x}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-[#89AACC] underline"
-                  >
-                    X (Twitter) ↗
-                  </a>
-                  <a
-                    href={FOUNDER_PROFILE.socials.instagram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-[#89AACC] underline"
-                  >
-                    Instagram ↗
-                  </a>
-                </div>
+              <div className="pt-2 border-t border-white/10 space-y-2.5">
+                <div className="font-mono-tech text-[10px] uppercase text-neutral-400">Confirmed External Profiles</div>
+                <ul className="space-y-2 text-xs text-neutral-300">
+                  {githubUrl ? (
+                    <li>
+                      <a
+                        href={githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#89AACC] hover:underline inline-flex items-center gap-1.5"
+                      >
+                        GitHub: github.com/arjunkahar02111-alt <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </li>
+                  ) : null}
+                  {FOUNDER_PROFILE.socials.repository ? (
+                    <li>
+                      <a
+                        href={FOUNDER_PROFILE.socials.repository}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-neutral-300 hover:text-[#89AACC] underline inline-flex items-center gap-1.5"
+                      >
+                        GitHub Repo: KARVION-TECHNOLOGIES <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </li>
+                  ) : null}
+                  {linkedInUrl ? (
+                    <li>
+                      <a
+                        href={linkedInUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#89AACC] hover:underline inline-flex items-center gap-1.5"
+                      >
+                        LinkedIn Profile <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </li>
+                  ) : null}
+                  <li>
+                    <a
+                      href={FOUNDER_PROFILE.socials.portfolio}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-[#89AACC] underline inline-flex items-center gap-1.5"
+                    >
+                      Portfolio: arjunkaharofficial.in <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={FOUNDER_PROFILE.socials.x}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-[#89AACC] underline inline-flex items-center gap-1.5"
+                    >
+                      X: @ArjunKahar021 <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={FOUNDER_PROFILE.socials.instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-[#89AACC] underline inline-flex items-center gap-1.5"
+                    >
+                      Instagram: @arjunnn021 <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </li>
+                </ul>
               </div>
             </div>
 
@@ -219,15 +292,20 @@ export default async function ArjunKaharFounderPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-2xl font-display italic text-white">
-                Engineering Builds &amp; R&amp;D Architectures at KARVION TECHNOLOGIES
+                Technical Projects &amp; Platforms at KARVION TECHNOLOGIES
               </h2>
               <p className="text-xs text-neutral-400 mt-1">
-                Documented internal platforms and architecture blueprints published across the Karvion catalog.
+                Documented software platforms and engineering architectures published across the Karvion catalog.
               </p>
             </div>
-            <Link href="/projects/" className="text-xs font-mono-tech text-[#89AACC] hover:underline">
-              View All Projects →
-            </Link>
+            <div className="flex gap-4 text-xs font-mono-tech">
+              <Link href="/products/" className="text-[#89AACC] hover:underline">
+                Products ({products.length}) →
+              </Link>
+              <Link href="/projects/" className="text-[#89AACC] hover:underline">
+                All Projects ({projects.length}) →
+              </Link>
+            </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {projects.map((proj) => (

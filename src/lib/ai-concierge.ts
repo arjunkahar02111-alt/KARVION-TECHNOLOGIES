@@ -191,9 +191,9 @@ export function resolvePublicPageContext(rawPath?: string): {
       desc: `${FOUNDER_PROFILE.name} is the ${FOUNDER_PROFILE.role} of KARVION TECHNOLOGIES. ${FOUNDER_PROFILE.bio}`,
     },
     "/company-profile": {
-      title: "Company Profile & Engineering Overview",
+      title: "KARVION TECHNOLOGIES — Official Company Profile, India",
       cat: "Company",
-      desc: `${COMPANY_ABOUT.intro} Lead Architect: ${FOUNDER_PROFILE.name}. Email: ${DEFAULT_SITE_CONFIG.officialEmail}.`,
+      desc: `Official company profile for KARVION TECHNOLOGIES (https://www.karviontechnologies.in/) in India, founded by ${FOUNDER_PROFILE.name} (${FOUNDER_PROFILE.role}).`,
     },
     "/mission-vision": {
       title: "Mission, Vision & Core Values",
@@ -450,35 +450,35 @@ export function retrieveUnifiedKnowledge(
   const pool: RetrievedChunk[] = [];
 
   // Verified Leadership & Corporate Identity (sourced directly from src/data/company.ts)
-  const founderBody = `${FOUNDER_PROFILE.name} is the ${FOUNDER_PROFILE.role} of KARVION TECHNOLOGIES, based in ${FOUNDER_PROFILE.location}. Bio: ${FOUNDER_PROFILE.bio} Specializations: ${FOUNDER_PROFILE.specializations.join(", ")}. Official website: https://www.karviontechnologies.in/. Official email: ${FOUNDER_PROFILE.email}.`;
+  const founderBody = `${FOUNDER_PROFILE.name} is the ${FOUNDER_PROFILE.role} of KARVION TECHNOLOGIES (https://www.karviontechnologies.in/), operating from India (IST · UTC +5:30). Bio: ${FOUNDER_PROFILE.bio} Specializations: ${FOUNDER_PROFILE.specializations.join(", ")}. GitHub: ${FOUNDER_PROFILE.socials.github}. Official email: ${FOUNDER_PROFILE.email}.`;
   pool.push({
     id: "corp:founder-leadership",
     type: "Leadership",
     title: `${FOUNDER_PROFILE.name} — ${FOUNDER_PROFILE.role} of KARVION TECHNOLOGIES`,
     url: "/about/arjun-kahar/",
-    excerpt: `${FOUNDER_PROFILE.name} (${FOUNDER_PROFILE.role}) — Founder & CEO of KARVION TECHNOLOGIES.`,
+    excerpt: `${FOUNDER_PROFILE.name} (${FOUNDER_PROFILE.role}) — Founder & CEO of KARVION TECHNOLOGIES in India.`,
     fullContent: founderBody,
     score: scoreText(
-      `Founder CEO Owner Leadership ${FOUNDER_PROFILE.name} Architect`,
+      `Founder CEO Owner Leadership ${FOUNDER_PROFILE.name} Architect India`,
       "/about/arjun-kahar/",
       `${founderBody} ceo executive leadership founded director`,
       2
     ),
   });
 
-  const companyBody = `${COMPANY_ABOUT.intro} Mission: ${COMPANY_ABOUT.mission} Vision: ${COMPANY_ABOUT.vision} Official Website: ${DEFAULT_SITE_CONFIG.domain}. Official Email: ${DEFAULT_SITE_CONFIG.officialEmail}. Business Hours: ${DEFAULT_SITE_CONFIG.businessHours}.`;
+  const companyBody = `KARVION TECHNOLOGIES (https://www.karviontechnologies.in/) is an Indian digital engineering brand founded by Arjun Kahar (Founder & CEO). ${COMPANY_ABOUT.intro} Mission: ${COMPANY_ABOUT.mission} Vision: ${COMPANY_ABOUT.vision} Official Email: ${DEFAULT_SITE_CONFIG.officialEmail}. Business Hours: ${DEFAULT_SITE_CONFIG.businessHours}. Domain verification: This website represents the KARVION TECHNOLOGIES brand associated with karviontechnologies.in; similarly named businesses under other domains (such as .com domains) are separate entities.`;
   pool.push({
     id: "corp:overview",
     type: "Company Info",
-    title: `${DEFAULT_SITE_CONFIG.companyName} — Company Profile, Contact & Hours`,
+    title: `KARVION TECHNOLOGIES — Official Company Profile, India`,
     url: "/company-profile/",
     excerpt: COMPANY_ABOUT.intro,
     fullContent: companyBody,
     score: scoreText(
-      `${DEFAULT_SITE_CONFIG.companyName} Company Profile Contact Hours Email`,
+      `KARVION TECHNOLOGIES Company Profile India Official Website karviontechnologies.in Contact Hours Email`,
       "/company-profile/",
       companyBody,
-      1
+      2
     ),
   });
 
@@ -692,16 +692,33 @@ function buildDeterministicConciergeResponse(input: {
     };
   }
 
-  // 2. CEO / Founder / Leadership direct verified reply
+  // 2. Domain disambiguation / official website verification
+  if (/\b(karviontechnologies\.com|same business|different domain|official website|official domain)\b/i.test(low)) {
+    const disambigSource = input.retrieved.find((c) => c.id === "kb-domain-verification") || input.retrieved.find((c) => c.id === "corp:overview");
+    return {
+      answer: `The official website of **KARVION TECHNOLOGIES** in **India**, founded by **${FOUNDER_PROFILE.name} (${FOUNDER_PROFILE.role})**, is **https://www.karviontechnologies.in/**.\n\nThis website represents the KARVION TECHNOLOGIES brand associated with the domain **karviontechnologies.in**. Search results may also contain similarly named businesses operating under different domains (such as \`.com\` domains)—those are separate entities. Always verify **karviontechnologies.in** and **${FOUNDER_PROFILE.email}** before associating any external profile with this brand.`,
+      isUnanswered: false,
+      suggestedAction: "none",
+      links: [
+        { label: "Official Company Profile (India)", href: "/company-profile/" },
+        { label: "Arjun Kahar — Founder & CEO", href: "/about/arjun-kahar/" },
+        { label: "Verification FAQs", href: "/faq/" },
+      ],
+      followUps: ["Who founded KARVION TECHNOLOGIES?", "What services does karviontechnologies.in provide?"],
+      includeSources: disambigSource ? [disambigSource] : [],
+    };
+  }
+
+  // 2B. CEO / Founder / Leadership direct verified reply
   if (/\b(ceo|founder|founded|owner|director|leadership|chief executive|who runs|arjun kahar)\b/i.test(low)) {
     const founderSource = input.retrieved.find((c) => c.id === "corp:founder-leadership");
     return {
-      answer: `**KARVION TECHNOLOGIES** was founded by **${FOUNDER_PROFILE.name}**, who serves as **${FOUNDER_PROFILE.role}**.\n\nArjun directly leads system architecture, AI engineering, API design, and authorized cybersecurity across engagements:\n\n• **Core Focus:** ${FOUNDER_PROFILE.specializations.slice(0, 4).join(" · ")}\n• **Base & Timezone:** ${FOUNDER_PROFILE.location}\n• **Direct Contact:** ${FOUNDER_PROFILE.email}\n\nWould you like to view Arjun's full founder profile or connect with our engineering team?`,
+      answer: `**KARVION TECHNOLOGIES** (https://www.karviontechnologies.in/) was founded by **${FOUNDER_PROFILE.name}**, who serves as **${FOUNDER_PROFILE.role}** in **India**.\n\nArjun directly leads system architecture, AI engineering, API design, and authorized cybersecurity across engagements:\n\n• **Core Focus:** ${FOUNDER_PROFILE.specializations.slice(0, 4).join(" · ")}\n• **Country & Timezone:** ${FOUNDER_PROFILE.location}\n• **Official Website:** https://www.karviontechnologies.in/\n• **GitHub:** ${FOUNDER_PROFILE.socials.github}\n• **Direct Contact:** ${FOUNDER_PROFILE.email}\n\nWould you like to view Arjun's full founder profile or official company profile?`,
       isUnanswered: false,
       suggestedAction: "none",
       links: [
         { label: "Arjun Kahar — Founder & CEO", href: "/about/arjun-kahar/" },
-        { label: "About KARVION TECHNOLOGIES", href: "/about/" },
+        { label: "Official Company Profile", href: "/company-profile/" },
         { label: "Reach Leadership", href: "/contact/" },
       ],
       followUps: ["What services does Karvion offer?", "Tell me about your mission & vision", "Discuss a project"],
@@ -952,7 +969,8 @@ export async function runAiConciergeTurn(input: {
           ? "Concise systems-architect precision with concrete technical terminology."
           : "Polished enterprise tone: confident, helpful, and direct.";
 
-    const systemPrompt = `You are ${cfg.assistantName}, the official AI Concierge for KARVION TECHNOLOGIES (https://www.karviontechnologies.in/).
+    const systemPrompt = `You are ${cfg.assistantName}, the official AI Concierge for KARVION TECHNOLOGIES (https://www.karviontechnologies.in/), an India-based technology brand founded by Arjun Kahar (Founder & CEO).
+Verified Brand Identity: Official Website = https://www.karviontechnologies.in/ | Country = India | Founder & CEO = Arjun Kahar | Official Email = admin@karviontechnologies.in. If asked about similarly named domains (such as .com), clarify factually that karviontechnologies.in represents the India-based KARVION TECHNOLOGIES brand founded by Arjun Kahar (Founder & CEO) and other domains belong to separate entities.
 Personality: ${personalityNote} Language: ${cfg.language}.
 
 CRITICAL QUALITY & SECURITY SAFEGUARDS:

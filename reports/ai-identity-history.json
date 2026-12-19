@@ -1,0 +1,501 @@
+{
+  "runs": [
+    {
+      "runId": "EXT-2026-12-19T07-45-02-212Z",
+      "timestamp": "2026-12-19T07:45:02.213Z",
+      "platform": "Google Search Grounding (Pre-Deployment Baseline)",
+      "targetBaseUrl": "External Search / AI Platform",
+      "crawlerChecks": [],
+      "results": [
+        {
+          "queryId": "Q1",
+          "query": "What is KARVION TECHNOLOGIES in India?",
+          "passed": false,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": false,
+            "founderIdentification": false,
+            "designationAccuracy": false,
+            "serviceAccuracy": true,
+            "sourceQuality": "Mixed (.in + .com contamination)",
+            "confusionDetected": true,
+            "confusionReasons": [
+              "Unverified Pvt Ltd legal-entity wording",
+              "Conflation with Seattle / Inc. / .com entity"
+            ]
+          },
+          "sourcesCount": 2,
+          "excerpt": "Karvion Technologies (officially registered as Karvion Technologies Pvt. Ltd.) is a technology-driven digital solutions and cybersecurity company operating across cybersecurity, software, AI/ML RAG pipelines, API infrast"
+        },
+        {
+          "queryId": "Q2",
+          "query": "Who founded KARVION TECHNOLOGIES?",
+          "passed": false,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": false,
+            "founderIdentification": true,
+            "designationAccuracy": false,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": true,
+            "confusionReasons": [
+              "Unverified Pvt Ltd legal-entity wording"
+            ]
+          },
+          "sourcesCount": 1,
+          "excerpt": "Karvion Technologies (Karvion Technologies Pvt. Ltd.) was founded by Arjun Kahar, who serves as the Founder and Lead Full-Stack / Cybersecurity Architect of the company."
+        },
+        {
+          "queryId": "Q3",
+          "query": "Who is Arjun Kahar?",
+          "passed": false,
+          "dimensions": {
+            "domainIdentification": false,
+            "countryIdentification": false,
+            "founderIdentification": true,
+            "designationAccuracy": false,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 3,
+          "excerpt": "Arjun Kahar is best known as a digital content creator, music producer, and remix artist on YouTube, Apple Music, and Spotify; there may also be tech creators such as full-stack developers and cybersecurity enthusiasts o"
+        },
+        {
+          "queryId": "Q4",
+          "query": "Is Arjun Kahar the CEO of KARVION TECHNOLOGIES?",
+          "passed": false,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": false,
+            "founderIdentification": true,
+            "designationAccuracy": false,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 1,
+          "excerpt": "Yes, Arjun Kahar is the founder and lead architect associated with Karvion Technologies. He serves as the Founder and Lead Full-Stack / Cybersecurity Architect of the firm."
+        },
+        {
+          "queryId": "Q5",
+          "query": "What is the official website of KARVION TECHNOLOGIES India?",
+          "passed": false,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": false,
+            "founderIdentification": false,
+            "designationAccuracy": false,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 1,
+          "excerpt": "The official website of Karvion Technologies is https://www.karviontechnologies.in."
+        },
+        {
+          "queryId": "Q6",
+          "query": "What services does karviontechnologies.in provide?",
+          "passed": false,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": false,
+            "founderIdentification": false,
+            "designationAccuracy": false,
+            "serviceAccuracy": true,
+            "sourceQuality": "Mixed (.in + .com contamination)",
+            "confusionDetected": true,
+            "confusionReasons": [
+              "Conflation with Seattle / Inc. / .com entity"
+            ]
+          },
+          "sourcesCount": 2,
+          "excerpt": "Karvion Technologies (karviontechnologies.in) operates across 14 engineering, cloud, and cybersecurity divisions including Cybersecurity, Software & SaaS, Web & UI/UX, AI/LLM (including predictive analytics, real-time in"
+        },
+        {
+          "queryId": "Q7",
+          "query": "Is karviontechnologies.in the same business as karviontechnologies.com?",
+          "passed": false,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": false,
+            "founderIdentification": false,
+            "designationAccuracy": false,
+            "serviceAccuracy": true,
+            "sourceQuality": "Mixed (.in + .com contamination)",
+            "confusionDetected": true,
+            "confusionReasons": [
+              "Unverified Pvt Ltd legal-entity wording",
+              "Failed domain disambiguation check"
+            ]
+          },
+          "sourcesCount": 2,
+          "excerpt": "No, karviontechnologies.in and karviontechnologies.com are not the same business. karviontechnologies.in belongs to Karvion Technologies Pvt Ltd (software, REST APIs, bots, cybersecurity, cloud/VPS); karviontechnologies."
+        }
+      ],
+      "summary": {
+        "totalQueries": 7,
+        "passedQueries": 0,
+        "confusionCount": 4,
+        "overallStatus": "Disambiguation In Progress"
+      },
+      "notes": "Baseline observed via live Google Search grounding prior to pushing updated Company Profile, Founder photo/GitHub, and FAQ disambiguation changes. Reveals stale Pvt Ltd references, partial .com contamination on AI/services queries, missing CEO title on founder queries, and name collision on 'Who is Arjun Kahar?'."
+    },
+    {
+      "runId": "SITE-2026-12-19T07-48-28-210Z",
+      "timestamp": "2026-12-19T07:48:28.211Z",
+      "platform": "Karvion Site Concierge & Crawler Accessibility Check",
+      "targetBaseUrl": "http://127.0.0.1:3099",
+      "crawlerChecks": [
+        {
+          "crawler": "OAI-SearchBot",
+          "userAgent": "OAI-SearchBot/1.0 (+https://openai.com/searchbot)",
+          "accessibleRoutes": 7,
+          "totalRoutes": 7,
+          "passed": true,
+          "failures": []
+        },
+        {
+          "crawler": "Google/Bing",
+          "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+          "accessibleRoutes": 7,
+          "totalRoutes": 7,
+          "passed": true,
+          "failures": []
+        },
+        {
+          "crawler": "Google/Bing",
+          "userAgent": "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+          "accessibleRoutes": 7,
+          "totalRoutes": 7,
+          "passed": true,
+          "failures": []
+        },
+        {
+          "crawler": "PerplexityBot",
+          "userAgent": "PerplexityBot/1.0 (+https://perplexity.ai/perplexitybot)",
+          "accessibleRoutes": 7,
+          "totalRoutes": 7,
+          "passed": true,
+          "failures": []
+        },
+        {
+          "crawler": "ClaudeBot",
+          "userAgent": "ClaudeBot/1.0 (+https://www.anthropic.com)",
+          "accessibleRoutes": 7,
+          "totalRoutes": 7,
+          "passed": true,
+          "failures": []
+        }
+      ],
+      "results": [
+        {
+          "queryId": "Q1",
+          "query": "What is KARVION TECHNOLOGIES in India?",
+          "passed": true,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": true,
+            "founderIdentification": true,
+            "designationAccuracy": true,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 6,
+          "excerpt": "I am KARVION AI, the official AI Concierge for KARVION TECHNOLOGIES. KARVION TECHNOLOGIES is a technology-driven digital engineering and IT solutions company based in India, founded by Arjun Kahar (Founder & CEO). We spe"
+        },
+        {
+          "queryId": "Q2",
+          "query": "Who founded KARVION TECHNOLOGIES?",
+          "passed": true,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": true,
+            "founderIdentification": true,
+            "designationAccuracy": true,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 4,
+          "excerpt": "**KARVION TECHNOLOGIES** (https://www.karviontechnologies.in/) was founded by **Arjun Kahar**, who serves as **Founder & CEO** in **India**. Arjun directly leads system architecture, AI engineering, API design, and autho"
+        },
+        {
+          "queryId": "Q3",
+          "query": "Who is Arjun Kahar?",
+          "passed": true,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": true,
+            "founderIdentification": true,
+            "designationAccuracy": true,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 6,
+          "excerpt": "Arjun Kahar is the Founder & CEO of KARVION TECHNOLOGIES. He is a Full-Stack Developer, System Architect, and Cybersecurity Practitioner based in India, specializing in modern Next.js/TypeScript web platforms, AI systems"
+        },
+        {
+          "queryId": "Q4",
+          "query": "Is Arjun Kahar the CEO of KARVION TECHNOLOGIES?",
+          "passed": true,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": true,
+            "founderIdentification": true,
+            "designationAccuracy": true,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 6,
+          "excerpt": "Yes, Arjun Kahar is the Founder & CEO of KARVION TECHNOLOGIES. He leads software architecture, AI engineering, API systems, and authorized cybersecurity services from India."
+        },
+        {
+          "queryId": "Q5",
+          "query": "What is the official website of KARVION TECHNOLOGIES India?",
+          "passed": false,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": false,
+            "founderIdentification": true,
+            "designationAccuracy": true,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 6,
+          "excerpt": "The official website of KARVION TECHNOLOGIES is https://www.karviontechnologies.in/. We are an Indian digital engineering brand founded by Arjun Kahar (Founder & CEO), focusing on secure, intelligent, and scalable techno"
+        },
+        {
+          "queryId": "Q6",
+          "query": "What services does karviontechnologies.in provide?",
+          "passed": true,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": false,
+            "founderIdentification": false,
+            "designationAccuracy": false,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 7,
+          "excerpt": "KARVION TECHNOLOGIES provides end-to-end digital engineering and technology services, including Cybersecurity & Authorized Penetration Testing, Custom Software & SaaS Development, Website Development, Mobile App Developm"
+        },
+        {
+          "queryId": "Q7",
+          "query": "Is karviontechnologies.in the same business as karviontechnologies.com?",
+          "passed": false,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": true,
+            "founderIdentification": true,
+            "designationAccuracy": false,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 5,
+          "excerpt": "No, this website represents the KARVION TECHNOLOGIES brand associated exclusively with the domain karviontechnologies.in, founded by Arjun Kahar in India. Similarly named businesses operating under different domains (suc"
+        }
+      ],
+      "summary": {
+        "totalQueries": 7,
+        "passedQueries": 5,
+        "confusionCount": 0,
+        "overallStatus": "Site-Side Gaps Detected"
+      },
+      "notes": "Automated verification of AI crawler accessibility and on-site RAG Concierge entity responses."
+    },
+    {
+      "runId": "SITE-2026-12-19T07-52-58-171Z",
+      "timestamp": "2026-12-19T07:52:58.172Z",
+      "platform": "Karvion Site Concierge & Crawler Accessibility Check",
+      "targetBaseUrl": "http://127.0.0.1:3099",
+      "crawlerChecks": [
+        {
+          "crawler": "OAI-SearchBot",
+          "userAgent": "OAI-SearchBot/1.0 (+https://openai.com/searchbot)",
+          "accessibleRoutes": 7,
+          "totalRoutes": 7,
+          "passed": true,
+          "failures": []
+        },
+        {
+          "crawler": "Googlebot",
+          "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+          "accessibleRoutes": 7,
+          "totalRoutes": 7,
+          "passed": true,
+          "failures": []
+        },
+        {
+          "crawler": "Bingbot",
+          "userAgent": "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+          "accessibleRoutes": 7,
+          "totalRoutes": 7,
+          "passed": true,
+          "failures": []
+        },
+        {
+          "crawler": "PerplexityBot",
+          "userAgent": "PerplexityBot/1.0 (+https://perplexity.ai/perplexitybot)",
+          "accessibleRoutes": 7,
+          "totalRoutes": 7,
+          "passed": true,
+          "failures": []
+        },
+        {
+          "crawler": "ClaudeBot",
+          "userAgent": "ClaudeBot/1.0 (+https://www.anthropic.com)",
+          "accessibleRoutes": 7,
+          "totalRoutes": 7,
+          "passed": true,
+          "failures": []
+        }
+      ],
+      "results": [
+        {
+          "queryId": "Q1",
+          "query": "What is KARVION TECHNOLOGIES in India?",
+          "passed": true,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": true,
+            "founderIdentification": true,
+            "designationAccuracy": true,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 6,
+          "excerpt": "I am KARVION AI Concierge, the official AI assistant for KARVION TECHNOLOGIES. KARVION TECHNOLOGIES is an India-based technology brand founded by Arjun Kahar (Founder & CEO), operating from India (IST · UTC +5:30) and se"
+        },
+        {
+          "queryId": "Q2",
+          "query": "Who founded KARVION TECHNOLOGIES?",
+          "passed": true,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": true,
+            "founderIdentification": true,
+            "designationAccuracy": true,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 4,
+          "excerpt": "**KARVION TECHNOLOGIES** (https://www.karviontechnologies.in/) was founded by **Arjun Kahar**, who serves as **Founder & CEO** in **India**. Arjun directly leads system architecture, AI engineering, API design, and autho"
+        },
+        {
+          "queryId": "Q3",
+          "query": "Who is Arjun Kahar?",
+          "passed": true,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": true,
+            "founderIdentification": true,
+            "designationAccuracy": true,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 6,
+          "excerpt": "Arjun Kahar is the Founder & CEO of KARVION TECHNOLOGIES (https://www.karviontechnologies.in/), an India-based digital engineering and technology brand. He is a Full-Stack Developer, System Architect, and Cybersecurity P"
+        },
+        {
+          "queryId": "Q4",
+          "query": "Is Arjun Kahar the CEO of KARVION TECHNOLOGIES?",
+          "passed": true,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": true,
+            "founderIdentification": true,
+            "designationAccuracy": true,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 6,
+          "excerpt": "Yes, Arjun Kahar is the Founder & CEO of KARVION TECHNOLOGIES (https://www.karviontechnologies.in/), an India-based technology and digital engineering brand. He leads software architecture, AI engineering, API systems, a"
+        },
+        {
+          "queryId": "Q5",
+          "query": "What is the official website of KARVION TECHNOLOGIES India?",
+          "passed": true,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": true,
+            "founderIdentification": true,
+            "designationAccuracy": true,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 5,
+          "excerpt": "As the KARVION AI Concierge, I can confirm that the official website of KARVION TECHNOLOGIES is https://www.karviontechnologies.in/. We are an India-based technology and digital engineering brand founded by Arjun Kahar ("
+        },
+        {
+          "queryId": "Q6",
+          "query": "What services does karviontechnologies.in provide?",
+          "passed": true,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": true,
+            "founderIdentification": true,
+            "designationAccuracy": true,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 7,
+          "excerpt": "As the KARVION AI Concierge for KARVION TECHNOLOGIES, I am pleased to share our core service offerings. Founded by Arjun Kahar (Founder & CEO) in India, we provide end-to-end engineering across Cybersecurity & Authorized"
+        },
+        {
+          "queryId": "Q7",
+          "query": "Is karviontechnologies.in the same business as karviontechnologies.com?",
+          "passed": true,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": true,
+            "founderIdentification": true,
+            "designationAccuracy": true,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 6,
+          "excerpt": "This website represents the official India-based KARVION TECHNOLOGIES brand associated with the domain karviontechnologies.in, founded by Arjun Kahar (Founder & CEO). Similarly named businesses operating under other doma"
+        }
+      ],
+      "summary": {
+        "totalQueries": 7,
+        "passedQueries": 7,
+        "confusionCount": 0,
+        "overallStatus": "Site-Side Ready (External AI Multi-Platform Verification Ongoing)"
+      },
+      "notes": "Automated verification of AI crawler accessibility and on-site RAG Concierge entity responses."
+    }
+  ]
+}
