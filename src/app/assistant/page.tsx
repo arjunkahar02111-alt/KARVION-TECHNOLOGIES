@@ -3,7 +3,7 @@ import { ArrowRight, CheckCircle2, Compass, Shield } from "lucide-react";
 import { CompanyAssistantClient } from "@/components/CompanyAssistantClient";
 import { PageHeader } from "@/components/PageHeader";
 import { getAllFaqs } from "@/lib/db";
-import { ensureMongoHydrated } from "@/lib/mongodb";
+import { ensurePublicCmsHydrated } from "@/lib/mongodb";
 import { buildMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -55,7 +55,7 @@ const ASSISTANT_TOPICS = [
 ];
 
 export default async function AssistantPage() {
-  await ensureMongoHydrated();
+  await ensurePublicCmsHydrated();
   const faqs = getAllFaqs();
 
   return (

@@ -23,7 +23,7 @@ import {
   getSiteConfig,
   getVerifiedTestimonials,
 } from "@/lib/db";
-import { ensureMongoHydrated } from "@/lib/mongodb";
+import { ensurePublicCmsHydrated } from "@/lib/mongodb";
 import { buildMetadata, canonicalUrl, ORGANIZATION_ID } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -36,7 +36,7 @@ export const metadata = buildMetadata({
 });
 
 export default async function TrustCenterPage() {
-  await ensureMongoHydrated();
+  await ensurePublicCmsHydrated();
   const config = getSiteConfig();
   const services = getAllServices();
   const projects = getAllProjects();

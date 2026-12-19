@@ -6,6 +6,8 @@ declare global {
   var __karvionMongoHydrated: boolean | undefined;
   var __karvionMongoLastSyncAt: number | undefined;
   var __karvionMongoHydrationPromise: Promise<void> | undefined;
+  var __karvionPublicCmsLastSyncAt: number | undefined;
+  var __karvionPublicCmsPromise: Promise<void> | undefined;
   var __karvionMongoIndexesReady: boolean | undefined;
   var __karvionMongoRetryAfter: number | undefined;
 }
@@ -122,6 +124,337 @@ export async function getMongoHealthStatus(): Promise<{
       error: err instanceof Error ? err.message : "MongoDB connection failed",
     };
   }
+}
+
+function applyPublicCmsRecordsToSqlite(
+  db: ReturnType<typeof getDb>,
+  records: {
+    cmsConfigs: Array<Record<string, unknown>>;
+    cmsServices: Array<Record<string, unknown>>;
+    cmsProducts: Array<Record<string, unknown>>;
+    cmsProjects: Array<Record<string, unknown>>;
+    cmsBlogPosts: Array<Record<string, unknown>>;
+    cmsFaqs: Array<Record<string, unknown>>;
+    cmsTestimonials: Array<Record<string, unknown>>;
+    cmsAnnouncements: Array<Record<string, unknown>>;
+    pruneDeletedAnnouncements: boolean;
+  }
+) {
+  const {
+    cmsConfigs,
+    cmsServices,
+    cmsProducts,
+    cmsProjects,
+    cmsBlogPosts,
+    cmsFaqs,
+    cmsTestimonials,
+    cmsAnnouncements,
+    pruneDeletedAnnouncements,
+  } = records;
+
+  const upCfg = db.prepare(
+    `INSERT INTO site_config (id, config_json, updated_at) VALUES (?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       config_json = excluded.config_json,
+       updated_at = excluded.updated_at
+     WHERE excluded.updated_at >= site_config.updated_at`
+  );
+  for (const cfg of cmsConfigs) {
+    upCfg.run(String(cfg.id || "default"), String(cfg.config_json), String(cfg.updated_at || ""));
+  }
+
+  const upSvc = db.prepare(
+    `INSERT INTO services (slug, division_slug, title, is_published, is_featured, data_json, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(slug) DO UPDATE SET
+       division_slug = excluded.division_slug,
+       title = excluded.title,
+       is_published = excluded.is_published,
+       is_featured = excluded.is_featured,
+       data_json = excluded.data_json,
+       updated_at = excluded.updated_at
+     WHERE excluded.updated_at >= services.updated_at`
+  );
+  for (const s of cmsServices) {
+    upSvc.run(
+      String(s.slug),
+      String(s.division_slug),
+      String(s.title),
+      Number(s.is_published ?? 1),
+      Number(s.is_featured ?? 0),
+      String(s.data_json),
+      String(s.updated_at || "")
+    );
+  }
+
+  const upProd = db.prepare(
+    `INSERT INTO products (slug, name, status, is_published, data_json, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(slug) DO UPDATE SET
+       name = excluded.name,
+       status = excluded.status,
+       is_published = excluded.is_published,
+       data_json = excluded.data_json,
+       updated_at = excluded.updated_at
+     WHERE excluded.updated_at >= products.updated_at`
+  );
+  for (const p of cmsProducts) {
+    upProd.run(
+      String(p.slug),
+      String(p.name),
+      String(p.status),
+      Number(p.is_published ?? 1),
+      String(p.data_json),
+      String(p.updated_at || "")
+    );
+  }
+
+  const upProj = db.prepare(
+    `INSERT INTO projects (slug, title, category, is_featured, is_published, data_json, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(slug) DO UPDATE SET
+       title = excluded.title,
+       category = excluded.category,
+       is_featured = excluded.is_featured,
+       is_published = excluded.is_published,
+       data_json = excluded.data_json,
+       updated_at = excluded.updated_at
+     WHERE excluded.updated_at >= projects.updated_at`
+  );
+  for (const pr of cmsProjects) {
+    upProj.run(
+      String(pr.slug),
+      String(pr.title),
+      String(pr.category),
+      Number(pr.is_featured ?? 0),
+      Number(pr.is_published ?? 1),
+      String(pr.data_json),
+      String(pr.updated_at || "")
+    );
+  }
+
+  const upBlog = db.prepare(
+    `INSERT INTO blog_posts (slug, title, category, status, is_featured, published_at, data_json, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(slug) DO UPDATE SET
+       title = excluded.title,
+       category = excluded.category,
+       status = excluded.status,
+       is_featured = excluded.is_featured,
+       published_at = excluded.published_at,
+       data_json = excluded.data_json,
+       updated_at = excluded.updated_at
+     WHERE excluded.updated_at >= blog_posts.updated_at`
+  );
+  for (const b of cmsBlogPosts) {
+    upBlog.run(
+      String(b.slug),
+      String(b.title),
+      String(b.category),
+      String(b.status || "Published"),
+      Number(b.is_featured ?? 0),
+      String(b.published_at),
+      String(b.data_json),
+      String(b.updated_at || "")
+    );
+  }
+
+  const upFaq = db.prepare(
+    `INSERT INTO faqs (id, category, question, answer, display_order, is_published, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       category = excluded.category,
+       question = excluded.question,
+       answer = excluded.answer,
+       display_order = excluded.display_order,
+       is_published = excluded.is_published,
+       updated_at = excluded.updated_at
+     WHERE excluded.updated_at >= faqs.updated_at`
+  );
+  for (const f of cmsFaqs) {
+    upFaq.run(
+      String(f.id),
+      String(f.category),
+      String(f.question),
+      String(f.answer),
+      Number(f.display_order ?? 0),
+      Number(f.is_published ?? 1),
+      String(f.updated_at || "")
+    );
+  }
+
+  const upTest = db.prepare(
+    `INSERT INTO testimonials (
+      id, client_name, organization, role, feedback, project_category,
+      avatar_url, external_review_url, published_at, approval_status, is_featured,
+      has_permission, is_verified, is_published, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       client_name = excluded.client_name,
+       organization = excluded.organization,
+       role = excluded.role,
+       feedback = excluded.feedback,
+       project_category = excluded.project_category,
+       avatar_url = excluded.avatar_url,
+       external_review_url = excluded.external_review_url,
+       published_at = excluded.published_at,
+       approval_status = excluded.approval_status,
+       is_featured = excluded.is_featured,
+       has_permission = excluded.has_permission,
+       is_verified = excluded.is_verified,
+       is_published = excluded.is_published`
+  );
+  for (const t of cmsTestimonials) {
+    upTest.run(
+      String(t.id),
+      String(t.client_name),
+      String(t.organization || ""),
+      String(t.role || ""),
+      String(t.feedback),
+      String(t.project_category || "Custom Software"),
+      t.avatar_url ? String(t.avatar_url) : null,
+      t.external_review_url ? String(t.external_review_url) : null,
+      t.published_at ? String(t.published_at) : null,
+      String(t.approval_status || "Approved"),
+      Number(t.is_featured ?? 0),
+      Number(t.has_permission ?? 0),
+      Number(t.is_verified ?? 0),
+      Number(t.is_published ?? 0),
+      String(t.created_at || new Date().toISOString())
+    );
+  }
+
+  const upAnn = db.prepare(
+    `INSERT INTO announcements (
+      id, title, message, category, icon, cta_text, cta_url, start_at, expires_at,
+      priority, priority_level, countdown_enabled, countdown_label,
+      display_duration_sec, scrolling_enabled, scroll_speed, is_active, dismissible,
+      created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET
+      title = excluded.title,
+      message = excluded.message,
+      category = excluded.category,
+      icon = excluded.icon,
+      cta_text = excluded.cta_text,
+      cta_url = excluded.cta_url,
+      start_at = excluded.start_at,
+      expires_at = excluded.expires_at,
+      priority = excluded.priority,
+      priority_level = excluded.priority_level,
+      countdown_enabled = excluded.countdown_enabled,
+      countdown_label = excluded.countdown_label,
+      display_duration_sec = excluded.display_duration_sec,
+      scrolling_enabled = excluded.scrolling_enabled,
+      scroll_speed = excluded.scroll_speed,
+      is_active = excluded.is_active,
+      dismissible = excluded.dismissible,
+      updated_at = excluded.updated_at
+    WHERE excluded.updated_at >= announcements.updated_at`
+  );
+  for (const a of cmsAnnouncements) {
+    upAnn.run(
+      String(a.id),
+      String(a.title),
+      String(a.message),
+      String(a.category || "General Update"),
+      String(a.icon || "sparkles"),
+      String(a.cta_text || ""),
+      String(a.cta_url || ""),
+      a.start_at ? String(a.start_at) : null,
+      a.expires_at ? String(a.expires_at) : null,
+      Number(a.priority ?? 50),
+      String(a.priority_level || (Number(a.priority ?? 50) >= 95 ? "Critical" : Number(a.priority ?? 50) >= 70 ? "High" : "Normal")),
+      Number(a.countdown_enabled ?? 0),
+      String(a.countdown_label || "Ends in"),
+      Number(a.display_duration_sec ?? 7),
+      Number(a.scrolling_enabled ?? 0),
+      String(a.scroll_speed || "normal"),
+      Number(a.is_active ?? 1),
+      Number(a.dismissible ?? 1),
+      String(a.created_at || new Date().toISOString()),
+      String(a.updated_at || new Date().toISOString())
+    );
+  }
+  if (pruneDeletedAnnouncements) {
+    const mongoAnnIds = new Set(cmsAnnouncements.map((a) => String(a.id)));
+    const localAnnRows = db.prepare("SELECT id FROM announcements").all() as Array<{ id: string }>;
+    for (const row of localAnnRows) {
+      if (!mongoAnnIds.has(row.id)) {
+        db.prepare("DELETE FROM announcements WHERE id = ?").run(row.id);
+        db.prepare("DELETE FROM announcement_events WHERE announcement_id = ?").run(row.id);
+      }
+    }
+  }
+}
+
+/**
+ * Lightweight MongoDB hydration for public SSR/ISR pages (only public CMS collections, 60s TTL).
+ * Avoids downloading CRM emails, portal records, base64 popup media, and 5k+ event logs on public routes.
+ */
+export async function ensurePublicCmsHydrated(): Promise<void> {
+  if (process.env.NEXT_PHASE === "phase-production-build") return;
+  if (!isMongoConfigured()) return;
+  if (globalThis.__karvionMongoRetryAfter && Date.now() < globalThis.__karvionMongoRetryAfter) return;
+
+  const lastSync = Math.max(globalThis.__karvionPublicCmsLastSyncAt || 0, globalThis.__karvionMongoLastSyncAt || 0);
+  if (lastSync > 0 && (!process.env.VERCEL || Date.now() - lastSync < 60_000)) return;
+
+  if (!globalThis.__karvionPublicCmsPromise) {
+    globalThis.__karvionPublicCmsPromise = (async () => {
+      try {
+        const mongoDb = await getMongoDb();
+        if (!mongoDb) return;
+        const [
+          cmsConfigs,
+          cmsServices,
+          cmsProducts,
+          cmsProjects,
+          cmsBlogPosts,
+          cmsFaqs,
+          cmsTestimonials,
+          cmsAnnouncements,
+        ] = await Promise.all([
+          mongoDb.collection("cms_site_config").find({}).toArray(),
+          mongoDb.collection("cms_services").find({}).toArray(),
+          mongoDb.collection("cms_products").find({}).toArray(),
+          mongoDb.collection("cms_projects").find({}).toArray(),
+          mongoDb.collection("cms_blog_posts").find({}).toArray(),
+          mongoDb.collection("cms_faqs").find({}).toArray(),
+          mongoDb.collection("cms_testimonials").find({}).toArray(),
+          mongoDb.collection("cms_announcements").find({}).toArray(),
+        ]);
+
+        const db = getDb();
+        db.exec("BEGIN;");
+        try {
+          applyPublicCmsRecordsToSqlite(db, {
+            cmsConfigs,
+            cmsServices,
+            cmsProducts,
+            cmsProjects,
+            cmsBlogPosts,
+            cmsFaqs,
+            cmsTestimonials,
+            cmsAnnouncements,
+            pruneDeletedAnnouncements: lastSync > 0,
+          });
+          db.exec("COMMIT;");
+        } catch (err) {
+          db.exec("ROLLBACK;");
+          throw err;
+        }
+        globalThis.__karvionPublicCmsLastSyncAt = Date.now();
+      } catch (err) {
+        globalThis.__karvionMongoRetryAfter = Date.now() + 30000;
+        console.error("MongoDB public CMS hydration warning:", err instanceof Error ? err.message : "unknown error");
+      } finally {
+        globalThis.__karvionPublicCmsPromise = undefined;
+      }
+    })();
+  }
+
+  await globalThis.__karvionPublicCmsPromise;
 }
 
 export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }): Promise<void> {
@@ -511,177 +844,17 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
           }
 
           // Hydrate CMS collections (MongoDB wins when updated_at >= SQLite)
-          const upCfg = db.prepare(
-            `INSERT INTO site_config (id, config_json, updated_at) VALUES (?, ?, ?)
-             ON CONFLICT(id) DO UPDATE SET
-               config_json = excluded.config_json,
-               updated_at = excluded.updated_at
-             WHERE excluded.updated_at >= site_config.updated_at`
-          );
-          for (const cfg of cmsConfigs) {
-            upCfg.run(String(cfg.id || "default"), String(cfg.config_json), String(cfg.updated_at || ""));
-          }
-
-          const upSvc = db.prepare(
-            `INSERT INTO services (slug, division_slug, title, is_published, is_featured, data_json, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?)
-             ON CONFLICT(slug) DO UPDATE SET
-               division_slug = excluded.division_slug,
-               title = excluded.title,
-               is_published = excluded.is_published,
-               is_featured = excluded.is_featured,
-               data_json = excluded.data_json,
-               updated_at = excluded.updated_at
-             WHERE excluded.updated_at >= services.updated_at`
-          );
-          for (const s of cmsServices) {
-            upSvc.run(
-              String(s.slug),
-              String(s.division_slug),
-              String(s.title),
-              Number(s.is_published ?? 1),
-              Number(s.is_featured ?? 0),
-              String(s.data_json),
-              String(s.updated_at || "")
-            );
-          }
-
-          const upProd = db.prepare(
-            `INSERT INTO products (slug, name, status, is_published, data_json, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?)
-             ON CONFLICT(slug) DO UPDATE SET
-               name = excluded.name,
-               status = excluded.status,
-               is_published = excluded.is_published,
-               data_json = excluded.data_json,
-               updated_at = excluded.updated_at
-             WHERE excluded.updated_at >= products.updated_at`
-          );
-          for (const p of cmsProducts) {
-            upProd.run(
-              String(p.slug),
-              String(p.name),
-              String(p.status),
-              Number(p.is_published ?? 1),
-              String(p.data_json),
-              String(p.updated_at || "")
-            );
-          }
-
-          const upProj = db.prepare(
-            `INSERT INTO projects (slug, title, category, is_featured, is_published, data_json, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?)
-             ON CONFLICT(slug) DO UPDATE SET
-               title = excluded.title,
-               category = excluded.category,
-               is_featured = excluded.is_featured,
-               is_published = excluded.is_published,
-               data_json = excluded.data_json,
-               updated_at = excluded.updated_at
-             WHERE excluded.updated_at >= projects.updated_at`
-          );
-          for (const pr of cmsProjects) {
-            upProj.run(
-              String(pr.slug),
-              String(pr.title),
-              String(pr.category),
-              Number(pr.is_featured ?? 0),
-              Number(pr.is_published ?? 1),
-              String(pr.data_json),
-              String(pr.updated_at || "")
-            );
-          }
-
-          const upBlog = db.prepare(
-            `INSERT INTO blog_posts (slug, title, category, status, is_featured, published_at, data_json, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-             ON CONFLICT(slug) DO UPDATE SET
-               title = excluded.title,
-               category = excluded.category,
-               status = excluded.status,
-               is_featured = excluded.is_featured,
-               published_at = excluded.published_at,
-               data_json = excluded.data_json,
-               updated_at = excluded.updated_at
-             WHERE excluded.updated_at >= blog_posts.updated_at`
-          );
-          for (const b of cmsBlogPosts) {
-            upBlog.run(
-              String(b.slug),
-              String(b.title),
-              String(b.category),
-              String(b.status || "Published"),
-              Number(b.is_featured ?? 0),
-              String(b.published_at),
-              String(b.data_json),
-              String(b.updated_at || "")
-            );
-          }
-
-          const upFaq = db.prepare(
-            `INSERT INTO faqs (id, category, question, answer, display_order, is_published, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?)
-             ON CONFLICT(id) DO UPDATE SET
-               category = excluded.category,
-               question = excluded.question,
-               answer = excluded.answer,
-               display_order = excluded.display_order,
-               is_published = excluded.is_published,
-               updated_at = excluded.updated_at
-             WHERE excluded.updated_at >= faqs.updated_at`
-          );
-          for (const f of cmsFaqs) {
-            upFaq.run(
-              String(f.id),
-              String(f.category),
-              String(f.question),
-              String(f.answer),
-              Number(f.display_order ?? 0),
-              Number(f.is_published ?? 1),
-              String(f.updated_at || "")
-            );
-          }
-
-          const upTest = db.prepare(
-            `INSERT INTO testimonials (
-              id, client_name, organization, role, feedback, project_category,
-              avatar_url, external_review_url, published_at, approval_status, is_featured,
-              has_permission, is_verified, is_published, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-             ON CONFLICT(id) DO UPDATE SET
-               client_name = excluded.client_name,
-               organization = excluded.organization,
-               role = excluded.role,
-               feedback = excluded.feedback,
-               project_category = excluded.project_category,
-               avatar_url = excluded.avatar_url,
-               external_review_url = excluded.external_review_url,
-               published_at = excluded.published_at,
-               approval_status = excluded.approval_status,
-               is_featured = excluded.is_featured,
-               has_permission = excluded.has_permission,
-               is_verified = excluded.is_verified,
-               is_published = excluded.is_published`
-          );
-          for (const t of cmsTestimonials) {
-            upTest.run(
-              String(t.id),
-              String(t.client_name),
-              String(t.organization || ""),
-              String(t.role || ""),
-              String(t.feedback),
-              String(t.project_category || "Custom Software"),
-              t.avatar_url ? String(t.avatar_url) : null,
-              t.external_review_url ? String(t.external_review_url) : null,
-              t.published_at ? String(t.published_at) : null,
-              String(t.approval_status || "Approved"),
-              Number(t.is_featured ?? 0),
-              Number(t.has_permission ?? 0),
-              Number(t.is_verified ?? 0),
-              Number(t.is_published ?? 0),
-              String(t.created_at || new Date().toISOString())
-            );
-          }
+          applyPublicCmsRecordsToSqlite(db, {
+            cmsConfigs,
+            cmsServices,
+            cmsProducts,
+            cmsProjects,
+            cmsBlogPosts,
+            cmsFaqs,
+            cmsTestimonials,
+            cmsAnnouncements,
+            pruneDeletedAnnouncements: !isInitial,
+          });
 
           const upKw = db.prepare(
             `INSERT INTO seo_keywords (id, keyword, intent, service_category, target_url, market, priority, data_json, updated_at)
@@ -709,69 +882,6 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
               String(kw.data_json),
               String(kw.updated_at || "")
             );
-          }
-
-          const upAnn = db.prepare(
-            `INSERT INTO announcements (
-              id, title, message, category, icon, cta_text, cta_url, start_at, expires_at,
-              priority, priority_level, countdown_enabled, countdown_label,
-              display_duration_sec, scrolling_enabled, scroll_speed, is_active, dismissible,
-              created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(id) DO UPDATE SET
-              title = excluded.title,
-              message = excluded.message,
-              category = excluded.category,
-              icon = excluded.icon,
-              cta_text = excluded.cta_text,
-              cta_url = excluded.cta_url,
-              start_at = excluded.start_at,
-              expires_at = excluded.expires_at,
-              priority = excluded.priority,
-              priority_level = excluded.priority_level,
-              countdown_enabled = excluded.countdown_enabled,
-              countdown_label = excluded.countdown_label,
-              display_duration_sec = excluded.display_duration_sec,
-              scrolling_enabled = excluded.scrolling_enabled,
-              scroll_speed = excluded.scroll_speed,
-              is_active = excluded.is_active,
-              dismissible = excluded.dismissible,
-              updated_at = excluded.updated_at
-            WHERE excluded.updated_at >= announcements.updated_at`
-          );
-          for (const a of cmsAnnouncements) {
-            upAnn.run(
-              String(a.id),
-              String(a.title),
-              String(a.message),
-              String(a.category || "General Update"),
-              String(a.icon || "sparkles"),
-              String(a.cta_text || ""),
-              String(a.cta_url || ""),
-              a.start_at ? String(a.start_at) : null,
-              a.expires_at ? String(a.expires_at) : null,
-              Number(a.priority ?? 50),
-              String(a.priority_level || (Number(a.priority ?? 50) >= 95 ? "Critical" : Number(a.priority ?? 50) >= 70 ? "High" : "Normal")),
-              Number(a.countdown_enabled ?? 0),
-              String(a.countdown_label || "Ends in"),
-              Number(a.display_duration_sec ?? 7),
-              Number(a.scrolling_enabled ?? 0),
-              String(a.scroll_speed || "normal"),
-              Number(a.is_active ?? 1),
-              Number(a.dismissible ?? 1),
-              String(a.created_at || new Date().toISOString()),
-              String(a.updated_at || new Date().toISOString())
-            );
-          }
-          if (!isInitial) {
-            const mongoAnnIds = new Set(cmsAnnouncements.map((a) => String(a.id)));
-            const localAnnRows = db.prepare("SELECT id FROM announcements").all() as Array<{ id: string }>;
-            for (const row of localAnnRows) {
-              if (!mongoAnnIds.has(row.id)) {
-                db.prepare("DELETE FROM announcements WHERE id = ?").run(row.id);
-                db.prepare("DELETE FROM announcement_events WHERE announcement_id = ?").run(row.id);
-              }
-            }
           }
 
           const upAnnEv = db.prepare(

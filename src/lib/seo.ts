@@ -103,6 +103,8 @@ export function buildMetadata(opts: {
     },
     twitter: {
       card: "summary_large_image",
+      site: "@ArjunKahar021",
+      creator: "@ArjunKahar021",
       title: opts.title,
       description: opts.description,
       images: [ogImage],

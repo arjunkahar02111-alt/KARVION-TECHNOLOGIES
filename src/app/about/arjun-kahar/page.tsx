@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight, ExternalLink, Globe, Mail, Shield, Terminal }
 import { PageHeader } from "@/components/PageHeader";
 import { COMPANY_ABOUT, COMPANY_IDENTITY, FOUNDER_PROFILE } from "@/data/company";
 import { getAllProducts, getAllProjects, getSiteConfig } from "@/lib/db";
-import { ensureMongoHydrated } from "@/lib/mongodb";
+import { ensurePublicCmsHydrated } from "@/lib/mongodb";
 import { buildMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -23,7 +23,7 @@ export const metadata = buildMetadata({
 });
 
 export default async function ArjunKaharFounderPage() {
-  await ensureMongoHydrated();
+  await ensurePublicCmsHydrated();
   const cfg = getSiteConfig();
   const projects = getAllProjects();
   const products = getAllProducts();

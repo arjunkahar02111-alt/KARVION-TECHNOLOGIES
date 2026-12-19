@@ -6,7 +6,7 @@ import {
   getAllServices,
   getCatalogUpdatedAtMap,
 } from "@/lib/db";
-import { ensureMongoHydrated } from "@/lib/mongodb";
+import { ensurePublicCmsHydrated } from "@/lib/mongodb";
 import { canonicalUrl } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -20,7 +20,7 @@ function resolveLastMod(iso?: string): Date {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  await ensureMongoHydrated();
+  await ensurePublicCmsHydrated();
   const staticPaths = [
     "/",
     "/about/",

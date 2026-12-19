@@ -9,7 +9,7 @@ import {
   getSiteConfig,
   getVerifiedTestimonials,
 } from "@/lib/db";
-import { ensureMongoHydrated } from "@/lib/mongodb";
+import { ensurePublicCmsHydrated } from "@/lib/mongodb";
 import { buildMetadata, pageGraphJsonLd } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -25,7 +25,7 @@ export const metadata = buildMetadata({
 });
 
 export default async function HomePage() {
-  await ensureMongoHydrated();
+  await ensurePublicCmsHydrated();
   const products = getAllProducts();
   const projects = getAllProjects();
   const posts = getAllBlogPosts();

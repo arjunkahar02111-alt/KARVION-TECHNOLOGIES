@@ -291,7 +291,16 @@ export function SiteShell({
                 transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 className="pointer-events-auto mt-3 max-w-md mx-auto bg-[#141414]/95 backdrop-blur-2xl border border-white/15 rounded-3xl p-5 shadow-2xl flex flex-col gap-1.5 lg:hidden"
               >
-                {[...navItems, { label: "Free Tools", href: "/free-tools/" }, { label: "Case Studies", href: "/case-studies/" }, { label: "Pricing & Engagement", href: "/pricing/" }, { label: "Support Center", href: "/support/" }, { label: "FAQ", href: "/faq/" }].map(
+                {[
+                  ...navItems,
+                  { label: "Company Profile", href: "/company-profile/" },
+                  { label: "Founder & CEO", href: "/about/arjun-kahar/" },
+                  { label: "Free Tools", href: "/free-tools/" },
+                  { label: "Case Studies", href: "/case-studies/" },
+                  { label: "Pricing & Engagement", href: "/pricing/" },
+                  { label: "Support Center", href: "/support/" },
+                  { label: "FAQ", href: "/faq/" },
+                ].map(
                   (item) => (
                     <Link
                       key={item.href}
@@ -551,7 +560,7 @@ export function SiteShell({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.98 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed bottom-4 right-4 left-4 sm:left-auto sm:max-w-md z-[65] liquid-glass-strong rounded-2xl p-4 border border-white/15 shadow-2xl"
+              className="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-md z-[65] liquid-glass-strong rounded-2xl p-4 border border-white/15 shadow-2xl"
             >
               <p className="text-xs text-neutral-300 leading-relaxed mb-3">
                 We use essential cookies for security, optional first-party analytics, and Google AdSense advertising cookies on public pages. See our{" "}

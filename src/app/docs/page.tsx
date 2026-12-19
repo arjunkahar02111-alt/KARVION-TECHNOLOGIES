@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 import { getAllProducts } from "@/lib/db";
-import { ensureMongoHydrated } from "@/lib/mongodb";
+import { ensurePublicCmsHydrated } from "@/lib/mongodb";
 import { buildMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -13,7 +13,7 @@ export const metadata = buildMetadata({
 });
 
 export default async function DocsPage() {
-  await ensureMongoHydrated();
+  await ensurePublicCmsHydrated();
   const products = getAllProducts();
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">

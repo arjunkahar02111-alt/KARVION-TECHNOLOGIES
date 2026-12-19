@@ -11,7 +11,7 @@ import {
 } from "@/data/company";
 import { SERVICE_DIVISIONS } from "@/data/services";
 import { getAllProducts, getAllProjects, getSiteConfig } from "@/lib/db";
-import { ensureMongoHydrated } from "@/lib/mongodb";
+import { ensurePublicCmsHydrated } from "@/lib/mongodb";
 import { buildMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -24,7 +24,7 @@ export const metadata = buildMetadata({
 });
 
 export default async function CompanyProfilePage() {
-  await ensureMongoHydrated();
+  await ensurePublicCmsHydrated();
   const cfg = getSiteConfig();
   const products = getAllProducts();
   const projects = getAllProjects();

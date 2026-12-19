@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Compass } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { getAllBlogPosts } from "@/lib/db";
-import { ensureMongoHydrated } from "@/lib/mongodb";
+import { ensurePublicCmsHydrated } from "@/lib/mongodb";
 import { buildMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -35,7 +35,7 @@ const RESEARCH_THEMES = [
 ];
 
 export default async function InsightsPage() {
-  await ensureMongoHydrated();
+  await ensurePublicCmsHydrated();
   const allPosts = getAllBlogPosts();
   const researchPosts = allPosts.filter((p) => p.contentType !== "Tutorial");
   const posts = researchPosts.length > 0 ? researchPosts : allPosts;

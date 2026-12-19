@@ -5,8 +5,8 @@ import { NewsletterBox } from "@/components/NewsletterBox";
 import { PageHeader } from "@/components/PageHeader";
 import { BLOG_CATEGORIES } from "@/data/company";
 import { getAllBlogPosts } from "@/lib/db";
-import { ensureMongoHydrated } from "@/lib/mongodb";
-import { buildMetadata } from "@/lib/seo";
+import { ensurePublicCmsHydrated } from "@/lib/mongodb";
+import { buildMetadata, canonicalUrl, ORGANIZATION_ID } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +38,7 @@ export default async function BlogPage({
   searchParams: Promise<{ category?: string; q?: string; subscribed?: string; unsubscribed?: string }>;
 }) {
   const sp = await searchParams;
-  await ensureMongoHydrated();
+  await ensurePublicCmsHydrated();
   const initialCategory = typeof sp.category === "string" && sp.category.trim() ? sp.category.trim() : "All";
   const initialQuery = typeof sp.q === "string" ? sp.q.trim() : "";
   const hasNoindexState =
@@ -46,8 +46,25 @@ export default async function BlogPage({
 
   const posts = getAllBlogPosts();
 
+  const blogSchema = {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: "KARVION TECHNOLOGIES Engineering & Security Blog",
+    url: canonicalUrl("/blog/"),
+    publisher: { "@id": ORGANIZATION_ID },
+    blogPost: posts.slice(0, 12).map((p) => ({
+      "@type": "BlogPosting",
+      headline: p.title,
+      url: canonicalUrl(`/blog/${p.slug}/`),
+      datePublished: p.publishedAt,
+    })),
+  };
+
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
+      {!hasNoindexState ? (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogSchema) }} />
+      ) : null}
       <PageHeader
         eyebrow="// BLOG & KNOWLEDGE HUB"
         title="Engineering"

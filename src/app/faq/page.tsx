@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { FaqExplorer } from "@/components/FaqExplorer";
 import { PageHeader } from "@/components/PageHeader";
 import { getAllFaqs } from "@/lib/db";
-import { ensureMongoHydrated } from "@/lib/mongodb";
+import { ensurePublicCmsHydrated } from "@/lib/mongodb";
 import { buildMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ export async function generateMetadata({
   searchParams: Promise<{ q?: string; s?: string; search?: string }>;
 }): Promise<Metadata> {
   const sp = await searchParams;
-  await ensureMongoHydrated();
+  await ensurePublicCmsHydrated();
   const hasSearchQuery = typeof sp.q === "string" || typeof sp.s === "string" || typeof sp.search === "string";
   return buildMetadata({
     title: FAQ_TITLE,
@@ -33,7 +33,7 @@ export default async function FaqPage({
   searchParams: Promise<{ q?: string; s?: string; search?: string }>;
 }) {
   const sp = await searchParams;
-  await ensureMongoHydrated();
+  await ensurePublicCmsHydrated();
   const hasSearchQuery = typeof sp.q === "string" || typeof sp.s === "string" || typeof sp.search === "string";
   const rawQuery = (sp.q ?? sp.s ?? sp.search ?? "").trim();
   const safeInitialQuery = /\{?search_term_string\}?/i.test(rawQuery) ? "" : rawQuery;

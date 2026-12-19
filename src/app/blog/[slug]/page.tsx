@@ -6,14 +6,14 @@ import { NewsletterBox } from "@/components/NewsletterBox";
 import { PageHeader } from "@/components/PageHeader";
 import { FOUNDER_PROFILE } from "@/data/company";
 import { getAllBlogPosts, getAllServices, getBlogPostBySlug } from "@/lib/db";
-import { ensureMongoHydrated } from "@/lib/mongodb";
+import { ensurePublicCmsHydrated } from "@/lib/mongodb";
 import { buildMetadata, canonicalUrl, FOUNDER_ID, ORGANIZATION_ID, SITE_URL } from "@/lib/seo";
 
 export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  await ensureMongoHydrated();
+  await ensurePublicCmsHydrated();
   const post = getBlogPostBySlug(slug);
   if (!post || post.status !== "Published") {
     return buildMetadata({ title: "Article Not Found", description: "", path: `/blog/${slug}/`, noindex: true });
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function BlogDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  await ensureMongoHydrated();
+  await ensurePublicCmsHydrated();
   const post = getBlogPostBySlug(slug);
   if (!post || post.status !== "Published") notFound();
 

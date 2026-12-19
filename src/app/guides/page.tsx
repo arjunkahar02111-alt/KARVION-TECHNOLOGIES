@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { getAllBlogPosts } from "@/lib/db";
-import { ensureMongoHydrated } from "@/lib/mongodb";
+import { ensurePublicCmsHydrated } from "@/lib/mongodb";
 import { buildMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -69,7 +69,7 @@ const IMPLEMENTATION_TRACKS = [
 ];
 
 export default async function GuidesPage() {
-  await ensureMongoHydrated();
+  await ensurePublicCmsHydrated();
   const allPosts = getAllBlogPosts();
   const tutorialPosts = allPosts.filter((p) => p.contentType === "Tutorial" || p.contentType === "Technical Guide");
   const posts = tutorialPosts.length > 0 ? tutorialPosts : allPosts;

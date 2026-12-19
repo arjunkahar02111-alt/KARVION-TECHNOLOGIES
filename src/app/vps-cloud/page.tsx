@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight, CheckCircle2, Server, ShieldCheck } from "luc
 import { PageHeader } from "@/components/PageHeader";
 import { VpsOperationsShowcase } from "@/components/VpsOperationsShowcase";
 import { getAllProjects } from "@/lib/db";
-import { ensureMongoHydrated } from "@/lib/mongodb";
+import { ensurePublicCmsHydrated } from "@/lib/mongodb";
 import { buildMetadata, serviceJsonLd } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -49,7 +49,7 @@ const VPS_ARCHITECTURE_PILLARS = [
 ];
 
 export default async function VpsCloudPage() {
-  await ensureMongoHydrated();
+  await ensurePublicCmsHydrated();
   const cloudProjects = getAllProjects().filter((p) => p.category === "Cloud & Infrastructure");
 
   return (

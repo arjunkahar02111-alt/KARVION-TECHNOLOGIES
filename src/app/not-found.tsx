@@ -24,6 +24,12 @@ export default function NotFound() {
           <Link href="/services/" className="px-5 py-2.5 rounded-full liquid-glass text-xs text-white">
             Explore Services
           </Link>
+          <Link href="/company-profile/" className="px-5 py-2.5 rounded-full liquid-glass text-xs text-[#89AACC]">
+            Company Profile
+          </Link>
+          <Link href="/contact/" className="px-5 py-2.5 rounded-full liquid-glass text-xs text-white">
+            Contact Us
+          </Link>
         </div>
       </div>
     </div>
