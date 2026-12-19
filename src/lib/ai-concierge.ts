@@ -450,7 +450,7 @@ export function retrieveUnifiedKnowledge(
   const pool: RetrievedChunk[] = [];
 
   // Verified Leadership & Corporate Identity (sourced directly from src/data/company.ts)
-  const founderBody = `${FOUNDER_PROFILE.name} is the ${FOUNDER_PROFILE.role} of KARVION TECHNOLOGIES (https://www.karviontechnologies.in/), operating from India (IST · UTC +5:30). Bio: ${FOUNDER_PROFILE.bio} Specializations: ${FOUNDER_PROFILE.specializations.join(", ")}. GitHub: ${FOUNDER_PROFILE.socials.github}. Official email: ${FOUNDER_PROFILE.email}.`;
+  const founderBody = `${FOUNDER_PROFILE.name} is the ${FOUNDER_PROFILE.role} of KARVION TECHNOLOGIES (https://www.karviontechnologies.in/), operating from India (IST · UTC +5:30). Bio: ${FOUNDER_PROFILE.bio} Specializations: ${FOUNDER_PROFILE.specializations.join(", ")}. Official email: ${FOUNDER_PROFILE.email}.`;
   pool.push({
     id: "corp:founder-leadership",
     type: "Leadership",
@@ -713,7 +713,7 @@ function buildDeterministicConciergeResponse(input: {
   if (/\b(ceo|founder|founded|owner|director|leadership|chief executive|who runs|arjun kahar)\b/i.test(low)) {
     const founderSource = input.retrieved.find((c) => c.id === "corp:founder-leadership");
     return {
-      answer: `**KARVION TECHNOLOGIES** (https://www.karviontechnologies.in/) was founded by **${FOUNDER_PROFILE.name}**, who serves as **${FOUNDER_PROFILE.role}** in **India**.\n\nArjun directly leads system architecture, AI engineering, API design, and authorized cybersecurity across engagements:\n\n• **Core Focus:** ${FOUNDER_PROFILE.specializations.slice(0, 4).join(" · ")}\n• **Country & Timezone:** ${FOUNDER_PROFILE.location}\n• **Official Website:** https://www.karviontechnologies.in/\n• **GitHub:** ${FOUNDER_PROFILE.socials.github}\n• **Direct Contact:** ${FOUNDER_PROFILE.email}\n\nWould you like to view Arjun's full founder profile or official company profile?`,
+      answer: `**KARVION TECHNOLOGIES** (https://www.karviontechnologies.in/) was founded by **${FOUNDER_PROFILE.name}**, who serves as **${FOUNDER_PROFILE.role}** in **India**.\n\nArjun directly leads system architecture, AI engineering, API design, and authorized cybersecurity across engagements:\n\n• **Core Focus:** ${FOUNDER_PROFILE.specializations.slice(0, 4).join(" · ")}\n• **Country & Timezone:** ${FOUNDER_PROFILE.location}\n• **Official Website:** https://www.karviontechnologies.in/\n• **Official Portfolio:** ${FOUNDER_PROFILE.socials.portfolio}\n• **Direct Contact:** ${FOUNDER_PROFILE.email}\n\nWould you like to view Arjun's full founder profile or official company profile?`,
       isUnanswered: false,
       suggestedAction: "none",
       links: [

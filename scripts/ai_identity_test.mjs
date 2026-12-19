@@ -75,7 +75,7 @@ export function evaluateAiResponse(querySpec, answerText, sources = []) {
   const confusionDetected = hasPvtLtdConfusion || hasSeattleOrIncConfusion || !disambigCorrect;
 
   const officialSourceHits = srcList.filter((s) =>
-    /karviontechnologies\.in|arjunkaharofficial\.in|github\.com\/arjunkahar02111-alt/i.test(s)
+    /karviontechnologies\.in|arjunkaharofficial\.in/i.test(s)
   ).length;
   const externalComSourceHits = srcList.filter((s) => /karviontechnologies\.com/i.test(s)).length;
 

@@ -1075,7 +1075,7 @@ function syncCatalogDefaults(db: DatabaseSync) {
         category: "Company Info",
         title: "Founder & CEO — Arjun Kahar",
         content:
-          "KARVION TECHNOLOGIES (https://www.karviontechnologies.in/) was founded by Arjun Kahar, who serves as Founder & CEO in India (IST UTC+5:30). Confirmed profiles: https://www.arjunkaharofficial.in/ and https://github.com/arjunkahar02111-alt. Reach leadership via admin@karviontechnologies.in or /about/arjun-kahar/.",
+          "KARVION TECHNOLOGIES (https://www.karviontechnologies.in/) was founded by Arjun Kahar, who serves as Founder & CEO in India (IST UTC+5:30). Official portfolio: https://www.arjunkaharofficial.in/. Reach leadership via admin@karviontechnologies.in or /about/arjun-kahar/.",
         source: "Verified Leadership Profile",
         sourceUrl: "/about/arjun-kahar/",
       },
@@ -1147,7 +1147,7 @@ function syncCatalogDefaults(db: DatabaseSync) {
        WHERE id = 'kb-founder-leadership'`
     ).run(
       "Founder & CEO — Arjun Kahar",
-      "KARVION TECHNOLOGIES (https://www.karviontechnologies.in/) was founded by Arjun Kahar, who serves as Founder & CEO in India (IST UTC+5:30). Confirmed profiles: https://www.arjunkaharofficial.in/ and https://github.com/arjunkahar02111-alt. Reach leadership via admin@karviontechnologies.in or /about/arjun-kahar/.",
+      "KARVION TECHNOLOGIES (https://www.karviontechnologies.in/) was founded by Arjun Kahar, who serves as Founder & CEO in India (IST UTC+5:30). Official portfolio: https://www.arjunkaharofficial.in/. Reach leadership via admin@karviontechnologies.in or /about/arjun-kahar/.",
       "/about/arjun-kahar/",
       now
     );
@@ -1575,7 +1575,7 @@ export function getSiteConfig(): SiteConfig {
     ...merged,
     socialLinks: {
       linkedin: (mergedSocials.linkedin || process.env.NEXT_PUBLIC_LINKEDIN_COMPANY_URL || process.env.LINKEDIN_COMPANY_URL || DEFAULT_SITE_CONFIG.socialLinks.linkedin).trim(),
-      github: (mergedSocials.github || process.env.NEXT_PUBLIC_GITHUB_URL || process.env.GITHUB_ORG_URL || DEFAULT_SITE_CONFIG.socialLinks.github).trim(),
+      github: "",
       instagram: (mergedSocials.instagram || DEFAULT_SITE_CONFIG.socialLinks.instagram).trim(),
       x: (mergedSocials.x || DEFAULT_SITE_CONFIG.socialLinks.x).trim(),
     },

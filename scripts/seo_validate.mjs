@@ -298,7 +298,7 @@ async function main() {
     founderRes.status === 200 &&
     founderTitle === "Arjun Kahar — Founder & CEO of KARVION TECHNOLOGIES" &&
     founderHtml.includes("/images/arjun-kahar.jpg") &&
-    founderHtml.includes("https://github.com/arjunkahar02111-alt") &&
+    !founderHtml.includes("https://github.com/arjunkahar02111-alt") &&
     personNode?.jobTitle === "Founder & CEO" &&
     personNode?.image?.url === `${PREFERRED_ORIGIN}/images/arjun-kahar.jpg` &&
     personNode?.worksFor?.["@id"] === `${PREFERRED_ORIGIN}/#organization` &&
@@ -308,7 +308,7 @@ async function main() {
   record(
     "Founder Authority Page & Knowledge Graph Linkage",
     founderIdentityOk ? "PASS" : "FAIL",
-    `status=${founderRes.status}, titleOk=${founderTitle === "Arjun Kahar — Founder & CEO of KARVION TECHNOLOGIES"}, photo=${founderHtml.includes("/images/arjun-kahar.jpg")}, github=${founderHtml.includes("https://github.com/arjunkahar02111-alt")}, personLinked=${Boolean(personNode?.worksFor?.["@id"])}, orgLinked=${Boolean(orgNode?.founder?.["@id"])}`
+    `status=${founderRes.status}, titleOk=${founderTitle === "Arjun Kahar — Founder & CEO of KARVION TECHNOLOGIES"}, photo=${founderHtml.includes("/images/arjun-kahar.jpg")}, personLinked=${Boolean(personNode?.worksFor?.["@id"])}, orgLinked=${Boolean(orgNode?.founder?.["@id"])}`
   );
 
   // 20B. Dedicated Company Profile Identity & Disambiguation check

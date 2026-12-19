@@ -104,7 +104,6 @@ export function buildMetadata(opts: {
 }
 
 export function founderPersonNode() {
-  const cfg = getSiteConfig();
   const founderLinkedIn = (
     FOUNDER_PROFILE.socials.linkedin ||
     process.env.NEXT_PUBLIC_LINKEDIN_FOUNDER_URL ||
@@ -115,7 +114,6 @@ export function founderPersonNode() {
     new Set(
       [
         FOUNDER_PROFILE.socials.portfolio,
-        FOUNDER_PROFILE.socials.github || cfg.socialLinks.github,
         founderLinkedIn,
         FOUNDER_PROFILE.socials.x,
         FOUNDER_PROFILE.socials.instagram,
@@ -159,7 +157,11 @@ export function founderPersonNode() {
 export function organizationNode() {
   const cfg = getSiteConfig();
   const sameAs = Array.from(
-    new Set(Object.values(cfg.socialLinks).filter((v) => v && v.startsWith("http")))
+    new Set(
+      Object.entries(cfg.socialLinks)
+        .filter(([k, v]) => k !== "github" && v && v.startsWith("http"))
+        .map(([, v]) => v)
+    )
   );
   return {
     "@type": "Organization",

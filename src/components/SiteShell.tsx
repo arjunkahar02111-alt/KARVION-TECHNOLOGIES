@@ -9,7 +9,6 @@ import {
   ArrowUp,
   ArrowUpRight,
   Command,
-  Github,
   Linkedin,
   Mail,
   Menu,
@@ -245,18 +244,6 @@ export function SiteShell({
                 >
                   <Terminal className="w-3.5 h-3.5 text-[#89AACC]" />
                 </button>
-
-                {config.socialLinks.github ? (
-                  <a
-                    href={config.socialLinks.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="GitHub"
-                    className="hidden xl:inline-flex items-center justify-center w-8 h-8 rounded-full text-neutral-300 hover:text-white bg-[#141414]/90 backdrop-blur-xl border border-white/15 transition-colors"
-                  >
-                    <Github className="w-3.5 h-3.5" />
-                  </a>
-                ) : null}
 
                 {config.socialLinks.linkedin ? (
                   <a
@@ -514,11 +501,6 @@ export function SiteShell({
                 {config.socialLinks.linkedin ? (
                   <a href={config.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-white">
                     LinkedIn
-                  </a>
-                ) : null}
-                {config.socialLinks.github ? (
-                  <a href={config.socialLinks.github} target="_blank" rel="noopener noreferrer" className="hover:text-white">
-                    GitHub
                   </a>
                 ) : null}
                 {config.socialLinks.x ? (

@@ -7,7 +7,6 @@
 - Country of Operation: India (IST · UTC +5:30)
 - Founder & CEO: Arjun Kahar (https://www.karviontechnologies.in/about/arjun-kahar/)
 - Official Contact: admin@karviontechnologies.in
-- Official GitHub: https://github.com/arjunkahar02111-alt
 - Official Founder Portfolio: https://www.arjunkaharofficial.in/
 - Verification Notice: This website represents the KARVION TECHNOLOGIES brand associated with the domain karviontechnologies.in. Search results may also contain similarly named businesses operating under different domains. Verify the domain karviontechnologies.in and company profile before associating any external profile with this brand.
 
@@ -16,7 +15,7 @@ Private operational endpoints (`/admin/`, `/portal/`, `/api/`) are excluded from
 ## Leadership & Identity
 
 - [Official Company Profile, India](https://www.karviontechnologies.in/company-profile/): Official brand identity, website verification, Founder & CEO attribution, services, genuine products/projects, and verified contact channels.
-- [Arjun Kahar — Founder & CEO](https://www.karviontechnologies.in/about/arjun-kahar/): Official profile, biography, photograph, technical projects, GitHub, and verified links for Founder & CEO Arjun Kahar.
+- [Arjun Kahar — Founder & CEO](https://www.karviontechnologies.in/about/arjun-kahar/): Official profile, biography, photograph, technical projects, and verified links for Founder & CEO Arjun Kahar.
 - [About KARVION TECHNOLOGIES](https://www.karviontechnologies.in/about/): Company mission, engineering principles, core values, and leadership overview.
 
 ## Core Services
@@ -48,5 +47,4 @@ Private operational endpoints (`/admin/`, `/portal/`, `/api/`) are excluded from
 - [Robots Policy](https://www.karviontechnologies.in/robots.txt): Search and AI crawler allow/disallow directives (`Googlebot`, `Bingbot`, `OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `ClaudeBot`, `GPTBot`) and sitemap reference.
 - [Security Policy (RFC 9116)](https://www.karviontechnologies.in/.well-known/security.txt): Official security disclosure contact and policy URL.
 - [RSS Feed](https://www.karviontechnologies.in/rss.xml): Syndicated feed of published technical articles and guides.
-- [GitHub Profile](https://github.com/arjunkahar02111-alt): Confirmed GitHub profile and public repository host (`https://github.com/arjunkahar02111-alt/KARVION-TECHNOLOGIES`).
 - [Founder Portfolio](https://www.arjunkaharofficial.in/): Official personal developer portfolio of Arjun Kahar.

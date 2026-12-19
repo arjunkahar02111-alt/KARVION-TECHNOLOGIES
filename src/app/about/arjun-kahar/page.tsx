@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ExternalLink, Github, Globe, Mail, Shield, Terminal } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ExternalLink, Globe, Mail, Shield, Terminal } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { COMPANY_ABOUT, COMPANY_IDENTITY, FOUNDER_PROFILE } from "@/data/company";
 import { getAllProducts, getAllProjects, getSiteConfig } from "@/lib/db";
@@ -23,7 +23,6 @@ export default async function ArjunKaharFounderPage() {
   const products = getAllProducts();
   const linkedInUrl =
     (FOUNDER_PROFILE.socials.linkedin || process.env.NEXT_PUBLIC_LINKEDIN_FOUNDER_URL || process.env.LINKEDIN_FOUNDER_URL || cfg.socialLinks.linkedin || "").trim();
-  const githubUrl = (FOUNDER_PROFILE.socials.github || cfg.socialLinks.github || "").trim();
 
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
@@ -76,16 +75,6 @@ export default async function ArjunKaharFounderPage() {
                   >
                     Official Portfolio <ExternalLink className="w-3.5 h-3.5" />
                   </a>
-                  {githubUrl ? (
-                    <a
-                      href={githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full liquid-glass text-white text-xs hover:text-[#89AACC]"
-                    >
-                      <Github className="w-3.5 h-3.5" /> GitHub Profile
-                    </a>
-                  ) : null}
                 </div>
               </div>
             </div>
@@ -188,30 +177,6 @@ export default async function ArjunKaharFounderPage() {
               <div className="pt-2 border-t border-white/10 space-y-2.5">
                 <div className="font-mono-tech text-[10px] uppercase text-neutral-400">Confirmed External Profiles</div>
                 <ul className="space-y-2 text-xs text-neutral-300">
-                  {githubUrl ? (
-                    <li>
-                      <a
-                        href={githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[#89AACC] hover:underline inline-flex items-center gap-1.5"
-                      >
-                        GitHub: github.com/arjunkahar02111-alt <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </li>
-                  ) : null}
-                  {FOUNDER_PROFILE.socials.repository ? (
-                    <li>
-                      <a
-                        href={FOUNDER_PROFILE.socials.repository}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-neutral-300 hover:text-[#89AACC] underline inline-flex items-center gap-1.5"
-                      >
-                        GitHub Repo: KARVION-TECHNOLOGIES <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </li>
-                  ) : null}
                   {linkedInUrl ? (
                     <li>
                       <a

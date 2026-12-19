@@ -33,9 +33,6 @@ export default async function CompanyProfilePage() {
     { label: "Official Website (India)", href: COMPANY_IDENTITY.officialDomain, display: "www.karviontechnologies.in" },
     { label: "Founder Profile", href: "/about/arjun-kahar/", display: "Arjun Kahar — Founder & CEO", internal: true },
     { label: "Founder Portfolio", href: FOUNDER_PROFILE.socials.portfolio, display: "www.arjunkaharofficial.in" },
-    ...(cfg.socialLinks.github
-      ? [{ label: "GitHub", href: cfg.socialLinks.github, display: cfg.socialLinks.github.replace(/^https?:\/\//, "") }]
-      : []),
     ...(cfg.socialLinks.linkedin
       ? [{ label: "LinkedIn", href: cfg.socialLinks.linkedin, display: cfg.socialLinks.linkedin.replace(/^https?:\/\//, "") }]
       : []),
