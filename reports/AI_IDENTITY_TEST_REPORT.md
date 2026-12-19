@@ -11,7 +11,63 @@
 - **Source Quality:** Cites official `karviontechnologies.in`, `arjunkaharofficial.in`, or confirmed GitHub profiles without `.com` contamination.
 - **Confusion Check:** Flags any `Pvt Ltd`, `Private Limited`, `Seattle`, `Inc.`, or `karviontechnologies.com` conflation.
 
-Total Recorded Test Runs: **3**
+Total Recorded Test Runs: **5**
+
+---
+## Run SITE-2026-12-19T10-58-07-330Z · 2026-12-19T10:58:07.331Z
+- **Platform / Target:** Karvion Site Concierge & Crawler Accessibility Check
+- **Environment:** https://www.karviontechnologies.in
+- **Summary:** 5/7 benchmark queries passed · Confusion detected in 0 queries · Overall Status: **Site-Side Gaps Detected**
+
+### AI & Search Crawler Accessibility
+| Crawler | Accessible Routes | Status |
+| --- | --- | --- |
+| OAI-SearchBot | 7/7 | PASS |
+| Googlebot | 1/7 | FAIL (/company-profile/ (The operation was aborted due to timeout), /about/arjun-kahar/ (The operation was aborted due to timeout), /faq/ (The operation was aborted due to timeout), /llms.txt (The operation was aborted due to timeout), /robots.txt (The operation was aborted due to timeout), /sitemap.xml (The operation was aborted due to timeout)) |
+| Bingbot | 7/7 | PASS |
+| PerplexityBot | 7/7 | PASS |
+| ClaudeBot | 7/7 | PASS |
+
+### Query Evaluation Results
+| ID | Query | Domain | Country | Founder | CEO | Services | Source Quality | Confusion | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Q1 | What is KARVION TECHNOLOGIES in India? | Yes | Yes | Yes | Yes | No | High (Official Domain Only) | No | NEEDS IMPROVEMENT |
+| Q2 | Who founded KARVION TECHNOLOGIES? | Yes | Yes | Yes | Yes | Yes | High (Official Domain Only) | No | PASS |
+| Q3 | Who is Arjun Kahar? | Yes | Yes | Yes | Yes | Yes | High (Official Domain Only) | No | PASS |
+| Q4 | Is Arjun Kahar the CEO of KARVION TECHNOLOGIES? | Yes | Yes | Yes | Yes | Yes | High (Official Domain Only) | No | PASS |
+| Q5 | What is the official website of KARVION TECHNOLOGIES India? | Yes | Yes | Yes | Yes | Yes | High (Official Domain Only) | No | PASS |
+| Q6 | What services does karviontechnologies.in provide? | Yes | Yes | Yes | Yes | No | High (Official Domain Only) | No | NEEDS IMPROVEMENT |
+| Q7 | Is karviontechnologies.in the same business as karviontechnologies.com? | Yes | Yes | Yes | Yes | Yes | High (Official Domain Only) | No | PASS |
+
+**Notes:** Automated verification of AI crawler accessibility and on-site RAG Concierge entity responses.
+
+---
+## Run SITE-2026-12-19T10-50-21-610Z · 2026-12-19T10:50:21.613Z
+- **Platform / Target:** Karvion Site Concierge & Crawler Accessibility Check
+- **Environment:** https://www.karviontechnologies.in
+- **Summary:** 0/7 benchmark queries passed · Confusion detected in 0 queries · Overall Status: **Site-Side Gaps Detected**
+
+### AI & Search Crawler Accessibility
+| Crawler | Accessible Routes | Status |
+| --- | --- | --- |
+| OAI-SearchBot | 0/7 | FAIL (/ (fetch failed), /company-profile/ (fetch failed), /about/arjun-kahar/ (fetch failed), /faq/ (fetch failed), /llms.txt (fetch failed), /robots.txt (fetch failed), /sitemap.xml (fetch failed)) |
+| Googlebot | 0/7 | FAIL (/ (fetch failed), /company-profile/ (fetch failed), /about/arjun-kahar/ (fetch failed), /faq/ (fetch failed), /llms.txt (fetch failed), /robots.txt (fetch failed), /sitemap.xml (fetch failed)) |
+| Bingbot | 0/7 | FAIL (/ (fetch failed), /company-profile/ (fetch failed), /about/arjun-kahar/ (fetch failed), /faq/ (fetch failed), /llms.txt (fetch failed), /robots.txt (fetch failed), /sitemap.xml (fetch failed)) |
+| PerplexityBot | 0/7 | FAIL (/ (fetch failed), /company-profile/ (fetch failed), /about/arjun-kahar/ (fetch failed), /faq/ (fetch failed), /llms.txt (fetch failed), /robots.txt (fetch failed), /sitemap.xml (fetch failed)) |
+| ClaudeBot | 0/7 | FAIL (/ (fetch failed), /company-profile/ (fetch failed), /about/arjun-kahar/ (fetch failed), /faq/ (fetch failed), /llms.txt (fetch failed), /robots.txt (fetch failed), /sitemap.xml (fetch failed)) |
+
+### Query Evaluation Results
+| ID | Query | Domain | Country | Founder | CEO | Services | Source Quality | Confusion | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Q1 | What is KARVION TECHNOLOGIES in India? | No | No | No | No | No | N/A | No | NEEDS IMPROVEMENT |
+| Q2 | Who founded KARVION TECHNOLOGIES? | No | No | No | No | No | N/A | No | NEEDS IMPROVEMENT |
+| Q3 | Who is Arjun Kahar? | No | No | No | No | No | N/A | No | NEEDS IMPROVEMENT |
+| Q4 | Is Arjun Kahar the CEO of KARVION TECHNOLOGIES? | No | No | No | No | No | N/A | No | NEEDS IMPROVEMENT |
+| Q5 | What is the official website of KARVION TECHNOLOGIES India? | No | No | No | No | No | N/A | No | NEEDS IMPROVEMENT |
+| Q6 | What services does karviontechnologies.in provide? | No | No | No | No | No | N/A | No | NEEDS IMPROVEMENT |
+| Q7 | Is karviontechnologies.in the same business as karviontechnologies.com? | No | No | No | No | No | N/A | No | NEEDS IMPROVEMENT |
+
+**Notes:** Automated verification of AI crawler accessibility and on-site RAG Concierge entity responses.
 
 ---
 ## Run SITE-2026-12-19T07-52-58-171Z · 2026-12-19T07:52:58.172Z

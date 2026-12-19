@@ -496,6 +496,328 @@
         "overallStatus": "Site-Side Ready (External AI Multi-Platform Verification Ongoing)"
       },
       "notes": "Automated verification of AI crawler accessibility and on-site RAG Concierge entity responses."
+    },
+    {
+      "runId": "SITE-2026-12-19T10-50-21-610Z",
+      "timestamp": "2026-12-19T10:50:21.613Z",
+      "platform": "Karvion Site Concierge & Crawler Accessibility Check",
+      "targetBaseUrl": "https://www.karviontechnologies.in",
+      "crawlerChecks": [
+        {
+          "crawler": "OAI-SearchBot",
+          "userAgent": "OAI-SearchBot/1.0 (+https://openai.com/searchbot)",
+          "accessibleRoutes": 0,
+          "totalRoutes": 7,
+          "passed": false,
+          "failures": [
+            "/ (fetch failed)",
+            "/company-profile/ (fetch failed)",
+            "/about/arjun-kahar/ (fetch failed)",
+            "/faq/ (fetch failed)",
+            "/llms.txt (fetch failed)",
+            "/robots.txt (fetch failed)",
+            "/sitemap.xml (fetch failed)"
+          ]
+        },
+        {
+          "crawler": "Googlebot",
+          "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+          "accessibleRoutes": 0,
+          "totalRoutes": 7,
+          "passed": false,
+          "failures": [
+            "/ (fetch failed)",
+            "/company-profile/ (fetch failed)",
+            "/about/arjun-kahar/ (fetch failed)",
+            "/faq/ (fetch failed)",
+            "/llms.txt (fetch failed)",
+            "/robots.txt (fetch failed)",
+            "/sitemap.xml (fetch failed)"
+          ]
+        },
+        {
+          "crawler": "Bingbot",
+          "userAgent": "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+          "accessibleRoutes": 0,
+          "totalRoutes": 7,
+          "passed": false,
+          "failures": [
+            "/ (fetch failed)",
+            "/company-profile/ (fetch failed)",
+            "/about/arjun-kahar/ (fetch failed)",
+            "/faq/ (fetch failed)",
+            "/llms.txt (fetch failed)",
+            "/robots.txt (fetch failed)",
+            "/sitemap.xml (fetch failed)"
+          ]
+        },
+        {
+          "crawler": "PerplexityBot",
+          "userAgent": "PerplexityBot/1.0 (+https://perplexity.ai/perplexitybot)",
+          "accessibleRoutes": 0,
+          "totalRoutes": 7,
+          "passed": false,
+          "failures": [
+            "/ (fetch failed)",
+            "/company-profile/ (fetch failed)",
+            "/about/arjun-kahar/ (fetch failed)",
+            "/faq/ (fetch failed)",
+            "/llms.txt (fetch failed)",
+            "/robots.txt (fetch failed)",
+            "/sitemap.xml (fetch failed)"
+          ]
+        },
+        {
+          "crawler": "ClaudeBot",
+          "userAgent": "ClaudeBot/1.0 (+https://www.anthropic.com)",
+          "accessibleRoutes": 0,
+          "totalRoutes": 7,
+          "passed": false,
+          "failures": [
+            "/ (fetch failed)",
+            "/company-profile/ (fetch failed)",
+            "/about/arjun-kahar/ (fetch failed)",
+            "/faq/ (fetch failed)",
+            "/llms.txt (fetch failed)",
+            "/robots.txt (fetch failed)",
+            "/sitemap.xml (fetch failed)"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "queryId": "Q1",
+          "query": "What is KARVION TECHNOLOGIES in India?",
+          "passed": false,
+          "error": "fetch failed"
+        },
+        {
+          "queryId": "Q2",
+          "query": "Who founded KARVION TECHNOLOGIES?",
+          "passed": false,
+          "error": "fetch failed"
+        },
+        {
+          "queryId": "Q3",
+          "query": "Who is Arjun Kahar?",
+          "passed": false,
+          "error": "fetch failed"
+        },
+        {
+          "queryId": "Q4",
+          "query": "Is Arjun Kahar the CEO of KARVION TECHNOLOGIES?",
+          "passed": false,
+          "error": "fetch failed"
+        },
+        {
+          "queryId": "Q5",
+          "query": "What is the official website of KARVION TECHNOLOGIES India?",
+          "passed": false,
+          "error": "fetch failed"
+        },
+        {
+          "queryId": "Q6",
+          "query": "What services does karviontechnologies.in provide?",
+          "passed": false,
+          "error": "fetch failed"
+        },
+        {
+          "queryId": "Q7",
+          "query": "Is karviontechnologies.in the same business as karviontechnologies.com?",
+          "passed": false,
+          "error": "fetch failed"
+        }
+      ],
+      "summary": {
+        "totalQueries": 7,
+        "passedQueries": 0,
+        "confusionCount": 0,
+        "overallStatus": "Site-Side Gaps Detected"
+      },
+      "notes": "Automated verification of AI crawler accessibility and on-site RAG Concierge entity responses."
+    },
+    {
+      "runId": "SITE-2026-12-19T10-58-07-330Z",
+      "timestamp": "2026-12-19T10:58:07.331Z",
+      "platform": "Karvion Site Concierge & Crawler Accessibility Check",
+      "targetBaseUrl": "https://www.karviontechnologies.in",
+      "crawlerChecks": [
+        {
+          "crawler": "OAI-SearchBot",
+          "userAgent": "OAI-SearchBot/1.0 (+https://openai.com/searchbot)",
+          "accessibleRoutes": 7,
+          "totalRoutes": 7,
+          "passed": true,
+          "failures": []
+        },
+        {
+          "crawler": "Googlebot",
+          "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+          "accessibleRoutes": 1,
+          "totalRoutes": 7,
+          "passed": false,
+          "failures": [
+            "/company-profile/ (The operation was aborted due to timeout)",
+            "/about/arjun-kahar/ (The operation was aborted due to timeout)",
+            "/faq/ (The operation was aborted due to timeout)",
+            "/llms.txt (The operation was aborted due to timeout)",
+            "/robots.txt (The operation was aborted due to timeout)",
+            "/sitemap.xml (The operation was aborted due to timeout)"
+          ]
+        },
+        {
+          "crawler": "Bingbot",
+          "userAgent": "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+          "accessibleRoutes": 7,
+          "totalRoutes": 7,
+          "passed": true,
+          "failures": []
+        },
+        {
+          "crawler": "PerplexityBot",
+          "userAgent": "PerplexityBot/1.0 (+https://perplexity.ai/perplexitybot)",
+          "accessibleRoutes": 7,
+          "totalRoutes": 7,
+          "passed": true,
+          "failures": []
+        },
+        {
+          "crawler": "ClaudeBot",
+          "userAgent": "ClaudeBot/1.0 (+https://www.anthropic.com)",
+          "accessibleRoutes": 7,
+          "totalRoutes": 7,
+          "passed": true,
+          "failures": []
+        }
+      ],
+      "results": [
+        {
+          "queryId": "Q1",
+          "query": "What is KARVION TECHNOLOGIES in India?",
+          "passed": false,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": true,
+            "founderIdentification": true,
+            "designationAccuracy": true,
+            "serviceAccuracy": false,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 7,
+          "excerpt": "Here's what you should know about **KARVION TECHNOLOGIES — Official Company Profile, India**: KARVION TECHNOLOGIES (https://www.karviontechnologies.in/) is an Indian digital engineering brand founded by Arjun Kahar (Foun"
+        },
+        {
+          "queryId": "Q2",
+          "query": "Who founded KARVION TECHNOLOGIES?",
+          "passed": true,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": true,
+            "founderIdentification": true,
+            "designationAccuracy": true,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 4,
+          "excerpt": "**KARVION TECHNOLOGIES** (https://www.karviontechnologies.in/) was founded by **Arjun Kahar**, who serves as **Founder & CEO** in **India**. Arjun directly leads system architecture, AI engineering, API design, and autho"
+        },
+        {
+          "queryId": "Q3",
+          "query": "Who is Arjun Kahar?",
+          "passed": true,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": true,
+            "founderIdentification": true,
+            "designationAccuracy": true,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 4,
+          "excerpt": "**KARVION TECHNOLOGIES** (https://www.karviontechnologies.in/) was founded by **Arjun Kahar**, who serves as **Founder & CEO** in **India**. Arjun directly leads system architecture, AI engineering, API design, and autho"
+        },
+        {
+          "queryId": "Q4",
+          "query": "Is Arjun Kahar the CEO of KARVION TECHNOLOGIES?",
+          "passed": true,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": true,
+            "founderIdentification": true,
+            "designationAccuracy": true,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 4,
+          "excerpt": "**KARVION TECHNOLOGIES** (https://www.karviontechnologies.in/) was founded by **Arjun Kahar**, who serves as **Founder & CEO** in **India**. Arjun directly leads system architecture, AI engineering, API design, and autho"
+        },
+        {
+          "queryId": "Q5",
+          "query": "What is the official website of KARVION TECHNOLOGIES India?",
+          "passed": true,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": true,
+            "founderIdentification": true,
+            "designationAccuracy": true,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 4,
+          "excerpt": "The official website of **KARVION TECHNOLOGIES** in **India**, founded by **Arjun Kahar (Founder & CEO)**, is **https://www.karviontechnologies.in/**. This website represents the KARVION TECHNOLOGIES brand associated wit"
+        },
+        {
+          "queryId": "Q6",
+          "query": "What services does karviontechnologies.in provide?",
+          "passed": false,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": true,
+            "founderIdentification": true,
+            "designationAccuracy": true,
+            "serviceAccuracy": false,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 7,
+          "excerpt": "Here's what you should know about **KARVION TECHNOLOGIES — Official Company Profile, India**: KARVION TECHNOLOGIES (https://www.karviontechnologies.in/) is an Indian digital engineering brand founded by Arjun Kahar (Foun"
+        },
+        {
+          "queryId": "Q7",
+          "query": "Is karviontechnologies.in the same business as karviontechnologies.com?",
+          "passed": true,
+          "dimensions": {
+            "domainIdentification": true,
+            "countryIdentification": true,
+            "founderIdentification": true,
+            "designationAccuracy": true,
+            "serviceAccuracy": true,
+            "sourceQuality": "High (Official Domain Only)",
+            "confusionDetected": false,
+            "confusionReasons": []
+          },
+          "sourcesCount": 4,
+          "excerpt": "The official website of **KARVION TECHNOLOGIES** in **India**, founded by **Arjun Kahar (Founder & CEO)**, is **https://www.karviontechnologies.in/**. This website represents the KARVION TECHNOLOGIES brand associated wit"
+        }
+      ],
+      "summary": {
+        "totalQueries": 7,
+        "passedQueries": 5,
+        "confusionCount": 0,
+        "overallStatus": "Site-Side Gaps Detected"
+      },
+      "notes": "Automated verification of AI crawler accessibility and on-site RAG Concierge entity responses."
     }
   ]
 }
