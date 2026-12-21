@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AlertTriangle, ArrowUpRight, CheckCircle2, Shield } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
+import { contactHref } from "@/lib/links";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
@@ -98,7 +99,7 @@ export default function SecurityCenterPage() {
             </p>
           </div>
           <Link
-            href="/contact/?kind=Security%20Assessment&service=Penetration%20Testing%20Services"
+            href={contactHref({ kind: "Security Assessment", service: "Penetration Testing Services" })}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-full accent-gradient text-black font-semibold text-xs sm:text-sm shrink-0"
           >
             Request Security Assessment <ArrowUpRight className="w-4 h-4" />

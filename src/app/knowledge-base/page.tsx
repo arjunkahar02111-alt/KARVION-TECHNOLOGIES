@@ -48,12 +48,20 @@ export default function KnowledgeBasePage() {
 
   const quickArticles = [
     {
-      title: "What Is Penetration Testing? Scope & Authorization",
-      href: "/blog/what-is-penetration-testing-authorized-security-guide/",
+      title: "Production LLM Gateways: Prompt Injection & Token Budgets",
+      href: "/blog/production-llm-gateways-prompt-injection-defense-and-token-budgeting/",
     },
     {
-      title: "Designing Secure REST APIs: Auth & Rate Limiting",
-      href: "/blog/designing-secure-rest-apis-rate-limiting-auth/",
+      title: "Zero-Trust Webhooks & Idempotent Payment Pipelines",
+      href: "/blog/zero-trust-webhook-verification-and-idempotent-payment-pipelines/",
+    },
+    {
+      title: "OWASP API Security Top 10: BOLA, SSRF & Token Hygiene",
+      href: "/blog/owasp-api-security-top-10-preventing-bola-ssrf-and-token-abuse/",
+    },
+    {
+      title: "Authoritative Game Backends: Matchmaking & Leaderboards",
+      href: "/blog/building-authoritative-game-backends-matchmaking-and-leaderboards/",
     },
     {
       title: "Linux VPS Hardening Checklist: SSH, UFW & Restic",
@@ -62,6 +70,14 @@ export default function KnowledgeBasePage() {
     {
       title: "PostgreSQL Indexing & Zero-Downtime Migrations",
       href: "/blog/postgresql-query-optimization-indexing-and-zero-downtime-migrations/",
+    },
+    {
+      title: "What Is Penetration Testing? Scope & Authorization",
+      href: "/blog/what-is-penetration-testing-authorized-security-guide/",
+    },
+    {
+      title: "Designing Secure REST APIs: Auth & Rate Limiting",
+      href: "/blog/designing-secure-rest-apis-rate-limiting-auth/",
     },
   ];
 

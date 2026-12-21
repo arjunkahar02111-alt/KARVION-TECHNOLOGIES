@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { ENGAGEMENT_MODELS } from "@/data/company";
+import { contactHref } from "@/lib/links";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
@@ -19,7 +20,7 @@ export default function PricingPage() {
       bestFor: "Founders, internal tools, Telegram/Discord bots & landing architectures",
       deliverables: "Production codebase, responsive UI, core API/auth, deployment setup",
       governance: "Fixed milestone plan + full source-code ownership",
-      href: "/contact/?kind=Quote&service=Custom%20Software%20Development",
+      href: contactHref({ kind: "Quote", service: "Custom Software Development" }),
     },
     {
       track: "Production SaaS / API Platform",
@@ -27,7 +28,7 @@ export default function PricingPage() {
       bestFor: "Multi-tenant SaaS, custom REST gateways, AI/RAG agents & cloud infra",
       deliverables: "Full-stack architecture, OpenAPI docs, Docker/Nginx hardening, CI/CD",
       governance: "Sprint demos, automated QA, IP transfer & handover docs",
-      href: "/contact/?kind=Quote&service=SaaS%20Development",
+      href: contactHref({ kind: "Quote", service: "SaaS Development" }),
     },
     {
       track: "Authorized Security Audit",
@@ -35,7 +36,7 @@ export default function PricingPage() {
       bestFor: "Web apps, REST APIs, Linux VPS hosts & pre-launch security validation",
       deliverables: "Scoped vulnerability report, PoC steps, remediation guidance & re-test",
       governance: "Signed written authorization & strict Rules of Engagement",
-      href: "/contact/?kind=Security%20Assessment&service=Penetration%20Testing%20Services",
+      href: contactHref({ kind: "Security Assessment", service: "Penetration Testing Services" }),
     },
   ];
 
@@ -61,7 +62,7 @@ export default function PricingPage() {
                 <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed mb-6">{m.description}</p>
               </div>
               <Link
-                href={`/contact/?kind=Quote&service=${encodeURIComponent(m.name)}`}
+                href={contactHref({ kind: "Quote", service: m.name })}
                 className="inline-flex items-center justify-center gap-1.5 py-2.5 px-5 rounded-full accent-gradient text-black font-semibold text-xs"
               >
                 Request Quotation <ArrowUpRight className="w-3.5 h-3.5" />

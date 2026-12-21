@@ -1,8 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Info } from "lucide-react";
+import { ArrowRight, CheckCircle2, Info, Layers } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { INDUSTRIES_LIST } from "@/data/company";
-import { buildMetadata } from "@/lib/seo";
+import { contactHref } from "@/lib/links";
+import { buildMetadata, canonicalUrl, ORGANIZATION_ID } from "@/lib/seo";
+
+export const revalidate = 3600;
 
 export const metadata = buildMetadata({
   title: "Industries We Serve | Global Sectors | Karvion Technologies",
@@ -47,9 +50,100 @@ const SECTOR_PILLARS = [
   },
 ];
 
+const VERTICAL_ARCHITECTURE_MATRIX = [
+  {
+    vertical: "B2B SaaS & Developer Platforms",
+    stack: "Next.js App Router · PostgreSQL · Redis · OpenAPI",
+    controls: "Row-level tenant isolation, RBAC, SSO/MFA, idempotent billing webhooks",
+    guideHref: "/blog/postgresql-query-optimization-indexing-and-zero-downtime-migrations/",
+    guideLabel: "PostgreSQL & Zero-Downtime Migrations",
+  },
+  {
+    vertical: "FinTech, Billing & Reselling Portals",
+    stack: "TypeScript APIs · PostgreSQL ACID Ledger · HMAC-SHA256",
+    controls: "Constant-time webhook signature verification, replay windows, BOLA/IDOR audit trails",
+    guideHref: "/blog/zero-trust-webhook-verification-and-idempotent-payment-pipelines/",
+    guideLabel: "Zero-Trust Webhooks & Payment Pipelines",
+  },
+  {
+    vertical: "AI SaaS, Support & RAG Automation",
+    stack: "pgvector · LLM Gateway · Zod Output Validation",
+    controls: "Token reservation ledgers, indirect prompt-injection guards, SSRF-safe tool sandboxes",
+    guideHref: "/blog/production-llm-gateways-prompt-injection-defense-and-token-budgeting/",
+    guideLabel: "Production LLM Gateways & Guardrails",
+  },
+  {
+    vertical: "Gaming Studios & Esports Organizers",
+    stack: "Node/Go WebSockets · Redis Sorted Sets · PostgreSQL",
+    controls: "Authoritative score validation, anti-tamper inventories, tournament bracket automation",
+    guideHref: "/blog/building-authoritative-game-backends-matchmaking-and-leaderboards/",
+    guideLabel: "Authoritative Game Backends & Leaderboards",
+  },
+  {
+    vertical: "Managed Cloud, SaaS & Linux Hosts",
+    stack: "Ubuntu 24.04 · Docker · Nginx TLS 1.3 · Restic",
+    controls: "Ed25519 SSH, UFW/Fail2ban, unattended CVE patching, encrypted off-site backups",
+    guideHref: "/blog/linux-vps-hardening-checklist-ssh-ufw-fail2ban-and-restic-backups/",
+    guideLabel: "Linux VPS Hardening Checklist",
+  },
+];
+
+const INDUSTRY_FAQS = [
+  {
+    q: "How does Karvion Technologies adapt software architecture across different industries?",
+    a: "We tailor data modeling, authentication boundaries, API throttling, and deployment topology to each vertical's failure modes—for example, ACID payment ledgers and HMAC webhooks for FinTech vs. low-latency Redis matchmaking and authoritative state for Gaming.",
+  },
+  {
+    q: "Do you work with international startups and enterprises outside India?",
+    a: "Yes. Operating from India via karviontechnologies.in, we deliver custom software, AI systems, APIs, cloud VPS infrastructure, and authorized security testing remotely for clients across North America, Europe, the Middle East, and APAC.",
+  },
+  {
+    q: "Does Karvion Technologies claim healthcare or financial regulatory certifications on behalf of clients?",
+    a: "No. We implement strong technical security controls—such as encryption in transit, least-privilege access, audit logging, and OWASP API Top 10 validation—while formal regulatory audits and certifications remain the responsibility of accredited auditors.",
+  },
+  {
+    q: "Can we engage Karvion only for an authorized security assessment on an existing industry platform?",
+    a: "Yes. Teams with existing web apps, REST/GraphQL APIs, or Ubuntu VPS clusters can engage us strictly for scoped, written-authorization penetration testing and concrete remediation verification.",
+  },
+];
+
 export default function IndustriesPage() {
+  const industriesSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: "Industries Served by KARVION TECHNOLOGIES",
+        url: canonicalUrl("/industries/"),
+        about: { "@id": ORGANIZATION_ID },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: INDUSTRIES_LIST.length,
+          itemListElement: INDUSTRIES_LIST.map((ind, idx) => ({
+            "@type": "ListItem",
+            position: idx + 1,
+            name: ind.name,
+            description: ind.focus,
+          })),
+        },
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: INDUSTRY_FAQS.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: { "@type": "Answer", text: item.a },
+        })),
+      },
+    ],
+  };
+
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(industriesSchema) }}
+      />
       <PageHeader
         eyebrow="// INDUSTRIES WE SERVE"
         title="Cross-industry"
@@ -60,7 +154,7 @@ export default function IndustriesPage() {
           { name: "Industries", path: "/industries/" },
         ]}
       />
-      <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-10">
+      <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-12">
         <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 text-xs text-neutral-300 flex items-start gap-2.5">
           <Info className="w-4 h-4 text-[#89AACC] shrink-0 mt-0.5" />
           <span>
@@ -91,6 +185,43 @@ export default function IndustriesPage() {
           </div>
         </section>
 
+        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-5">
+          <div>
+            <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2 mb-1">
+              <Layers className="w-3.5 h-3.5" /> Vertical Engineering Blueprints
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-display italic text-white">
+              Reference Stacks &amp; Security Controls by Vertical
+            </h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-white/10 text-neutral-400 font-mono-tech uppercase text-[10px]">
+                  <th className="py-3 pr-4">Industry Vertical</th>
+                  <th className="py-3 pr-4">Reference Stack</th>
+                  <th className="py-3 pr-4">Critical Security &amp; Reliability Controls</th>
+                  <th className="py-3">Engineering Guide</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/10 text-neutral-300">
+                {VERTICAL_ARCHITECTURE_MATRIX.map((row) => (
+                  <tr key={row.vertical} className="align-top">
+                    <td className="py-3.5 pr-4 font-medium text-white">{row.vertical}</td>
+                    <td className="py-3.5 pr-4 font-mono-tech text-[11px] text-[#a8c6e5]">{row.stack}</td>
+                    <td className="py-3.5 pr-4 leading-relaxed">{row.controls}</td>
+                    <td className="py-3.5 whitespace-nowrap">
+                      <Link href={row.guideHref} className="text-[#89AACC] hover:underline inline-flex items-center gap-1">
+                        {row.guideLabel} <ArrowRight className="w-3 h-3" />
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <section className="space-y-4">
           <h2 className="text-2xl sm:text-3xl font-display italic text-white">
             18 Global Sectors Supported
@@ -112,7 +243,7 @@ export default function IndustriesPage() {
                       {mapped.label} →
                     </Link>
                     <Link
-                      href={`/contact/?service=${encodeURIComponent(ind.name)}`}
+                      href={contactHref({ service: ind.name })}
                       className="text-neutral-300 hover:text-white"
                     >
                       Scope Project
@@ -121,6 +252,18 @@ export default function IndustriesPage() {
                 </div>
               );
             })}
+          </div>
+        </section>
+
+        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+          <h2 className="text-2xl font-display italic text-white">Industry Engagement FAQ</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {INDUSTRY_FAQS.map((item) => (
+              <div key={item.q} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
+                <h3 className="text-sm font-semibold text-white">{item.q}</h3>
+                <p className="text-xs text-neutral-300 leading-relaxed">{item.a}</p>
+              </div>
+            ))}
           </div>
         </section>
 

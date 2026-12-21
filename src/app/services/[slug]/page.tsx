@@ -4,6 +4,7 @@ import { AlertTriangle, ArrowRight, ArrowUpRight, CheckCircle2, Info } from "luc
 import { PageHeader } from "@/components/PageHeader";
 import { DELIVERY_PROCESS_STEPS } from "@/data/company";
 import { getAllBlogPosts, getAllServices, getServiceBySlug } from "@/lib/db";
+import { contactHref } from "@/lib/links";
 import { ensurePublicCmsHydrated } from "@/lib/mongodb";
 import { buildMetadata, serviceJsonLd } from "@/lib/seo";
 
@@ -133,7 +134,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
                 Receive a scoped proposal, milestones, and quotation tailored to your technical goals.
               </p>
               <Link
-                href={`/contact/?service=${encodeURIComponent(svc.title)}`}
+                href={contactHref({ service: svc.title })}
                 className="w-full inline-flex items-center justify-center gap-2 py-3 px-6 rounded-full accent-gradient text-black font-semibold text-xs sm:text-sm"
               >
                 {svc.ctaLabel} <ArrowUpRight className="w-4 h-4" />

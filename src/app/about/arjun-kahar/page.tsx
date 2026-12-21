@@ -269,12 +269,14 @@ export default async function ArjunKaharFounderPage() {
         </section>
 
         {/* Core Technical Expertise */}
-        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
-          <h2 className="text-2xl font-display italic text-white">Core Technical Focus &amp; Engineering Interests</h2>
-          <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed max-w-3xl">
-            Technical work spans full-stack web architecture, AI/LLM pipelines, API gateways, Linux cloud operations,
-            and authorized defensive security reviews.
-          </p>
+        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-6">
+          <div>
+            <h2 className="text-2xl font-display italic text-white">Core Technical Focus &amp; Engineering Leadership</h2>
+            <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed max-w-3xl mt-1.5">
+              Technical work spans full-stack web architecture, AI/LLM pipelines, API gateways, Linux cloud operations,
+              and authorized defensive security reviews.
+            </p>
+          </div>
           <div className="flex flex-wrap gap-2.5">
             {FOUNDER_PROFILE.specializations.map((sp) => (
               <span
@@ -283,6 +285,94 @@ export default async function ArjunKaharFounderPage() {
               >
                 {sp}
               </span>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
+              <div className="text-[11px] font-mono-tech uppercase text-[#89AACC]">01 · Architecture &amp; Data Design</div>
+              <h3 className="text-sm font-semibold text-white">Zero-Downtime Backends &amp; APIs</h3>
+              <p className="text-xs text-neutral-300 leading-relaxed">
+                Designing tenant-isolated PostgreSQL schemas, idempotent payment/webhook pipelines, and strongly typed Next.js + Node.js APIs built for predictable scale.
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
+              <div className="text-[11px] font-mono-tech uppercase text-[#89AACC]">02 · Defensive Security Governance</div>
+              <h3 className="text-sm font-semibold text-white">Written-Authorization AppSec</h3>
+              <p className="text-xs text-neutral-300 leading-relaxed">
+                Enforcing OWASP API Top 10 protections (BOLA/IDOR checks, SSRF DNS/IP validation, constant-time HMAC signatures) and signed Rules of Engagement for every audit.
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
+              <div className="text-[11px] font-mono-tech uppercase text-[#89AACC]">03 · AI &amp; Hardened Cloud Ops</div>
+              <h3 className="text-sm font-semibold text-white">LLM Guardrails &amp; Linux VPS</h3>
+              <p className="text-xs text-neutral-300 leading-relaxed">
+                Operating multi-tenant LLM gateways with deterministic token ledgers alongside Ubuntu/Docker VPS clusters protected by UFW, Fail2ban, and encrypted Restic backups.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Engineering Briefings & Guides Overseen */}
+        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-2xl font-display italic text-white">
+                Engineering Briefings &amp; Technical Standards
+              </h2>
+              <p className="text-xs text-neutral-400 mt-1">
+                Production guides and defensive checklists authored and reviewed by KARVION TECHNOLOGIES leadership.
+              </p>
+            </div>
+            <Link href="/blog/" className="text-xs font-mono-tech text-[#89AACC] hover:underline">
+              All Technical Articles →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[
+              {
+                title: "Production LLM Gateways & Prompt Injection Defense",
+                tag: "AI Security",
+                href: "/blog/production-llm-gateways-prompt-injection-defense-and-token-budgeting/",
+              },
+              {
+                title: "Zero-Trust Webhooks & Idempotent Payment Pipelines",
+                tag: "API Engineering",
+                href: "/blog/zero-trust-webhook-verification-and-idempotent-payment-pipelines/",
+              },
+              {
+                title: "OWASP API Top 10: Preventing BOLA & SSRF",
+                tag: "Cybersecurity",
+                href: "/blog/owasp-api-security-top-10-preventing-bola-ssrf-and-token-abuse/",
+              },
+              {
+                title: "PostgreSQL Query Optimization & Zero-Downtime Migrations",
+                tag: "Database",
+                href: "/blog/postgresql-query-optimization-indexing-and-zero-downtime-migrations/",
+              },
+              {
+                title: "Linux VPS Hardening: SSH, UFW, Fail2ban & Restic",
+                tag: "Cloud Ops",
+                href: "/blog/linux-vps-hardening-checklist-ssh-ufw-fail2ban-and-restic-backups/",
+              },
+              {
+                title: "Authoritative Game Backends & Redis Leaderboards",
+                tag: "Game Systems",
+                href: "/blog/building-authoritative-game-backends-matchmaking-and-leaderboards/",
+              },
+            ].map((guide) => (
+              <Link
+                key={guide.href}
+                href={guide.href}
+                className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/50 transition-all flex flex-col justify-between space-y-2"
+              >
+                <div>
+                  <span className="text-[10px] font-mono-tech uppercase text-[#89AACC]">{guide.tag}</span>
+                  <h3 className="text-sm font-medium text-white mt-1 leading-snug">{guide.title}</h3>
+                </div>
+                <span className="text-[11px] font-mono-tech text-neutral-400 inline-flex items-center gap-1">
+                  Read Guide <ArrowRight className="w-3 h-3 text-[#89AACC]" />
+                </span>
+              </Link>
             ))}
           </div>
         </section>

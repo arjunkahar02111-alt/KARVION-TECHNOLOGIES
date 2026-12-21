@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, CheckCircle2, Server, ShieldCheck } from "luc
 import { PageHeader } from "@/components/PageHeader";
 import { VpsOperationsShowcase } from "@/components/VpsOperationsShowcase";
 import { getAllProjects } from "@/lib/db";
+import { contactHref } from "@/lib/links";
 import { ensurePublicCmsHydrated } from "@/lib/mongodb";
 import { buildMetadata, serviceJsonLd } from "@/lib/seo";
 
@@ -149,7 +150,7 @@ export default async function VpsCloudPage() {
               <Link href="/services/vps-selling-hosting/" className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white text-black font-semibold text-xs">
                 Order Custom VPS <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
-              <Link href="/contact/?service=VPS%20Management%2C%20Updates%20%26%20Security%20Checking" className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full accent-gradient text-black font-semibold text-xs">
+              <Link href={contactHref({ service: "VPS Management, Updates & Security Checking" })} className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full accent-gradient text-black font-semibold text-xs">
                 Request VPS Management <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             </div>

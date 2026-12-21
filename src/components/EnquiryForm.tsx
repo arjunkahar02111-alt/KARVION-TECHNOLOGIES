@@ -168,9 +168,28 @@ export function EnquiryForm({
     [form.requiredService]
   );
 
+  const availableServices = useMemo(
+    () =>
+      form.requiredService && !servicesList.includes(form.requiredService)
+        ? [form.requiredService, ...servicesList]
+        : servicesList,
+    [form.requiredService, servicesList]
+  );
+
   useEffect(() => {
     if (typeof window === "undefined") return;
+    const hashRaw = window.location.hash.replace(/^#/, "");
+    const hp = new URLSearchParams(hashRaw);
     const sp = new URLSearchParams(window.location.search);
+    const preKind = (hp.get("kind") || sp.get("kind") || "").trim();
+    const preService = (hp.get("service") || sp.get("service") || "").trim();
+    if (preKind || preService) {
+      setForm((prev) => ({
+        ...prev,
+        ...(preKind ? { kind: preKind } : {}),
+        ...(preService ? { requiredService: preService } : {}),
+      }));
+    }
     setUtmParams({
       utmSource: (sp.get("utm_source") || "").slice(0, 80),
       utmMedium: (sp.get("utm_medium") || "").slice(0, 80),
@@ -500,7 +519,7 @@ export function EnquiryForm({
                 }}
                 className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
               >
-                {servicesList.map((s) => (
+                {availableServices.map((s) => (
                   <option key={s} value={s}>
                     {s}
                   </option>

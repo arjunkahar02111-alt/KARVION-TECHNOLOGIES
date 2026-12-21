@@ -5,7 +5,7 @@ import { SERVICE_DIVISIONS } from "@/data/services";
 import { getSiteConfig } from "@/lib/db";
 import { buildMetadata, canonicalUrl, ORGANIZATION_ID } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = buildMetadata({
   title: "Contact & Request a Quote | Karvion Technologies",
@@ -14,12 +14,7 @@ export const metadata = buildMetadata({
   path: "/contact/",
 });
 
-export default async function ContactPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ service?: string; kind?: string }>;
-}) {
-  const sp = await searchParams;
+export default function ContactPage() {
   const cfg = getSiteConfig();
   const servicesList = [
     ...SERVICE_DIVISIONS.map((d) => d.title),
@@ -40,8 +35,7 @@ export default async function ContactPage({
     "Business Automation",
   ];
 
-  const defaultService = sp.service && servicesList.includes(sp.service) ? sp.service : sp.service || servicesList[0];
-  if (sp.service && !servicesList.includes(sp.service)) servicesList.unshift(sp.service);
+  const defaultService = servicesList[0];
 
   const contactSchema = {
     "@context": "https://schema.org",
@@ -106,7 +100,7 @@ export default async function ContactPage({
         <div className="lg:col-span-8">
           <EnquiryForm
             defaultService={defaultService}
-            defaultKind={sp.kind || "Project"}
+            defaultKind="Project"
             budgetTiers={cfg.budgetTiers}
             servicesList={servicesList}
           />

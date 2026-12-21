@@ -4,6 +4,7 @@ import { ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { ProjectCaseStudyInteractive } from "@/components/ProjectCaseStudyInteractive";
 import { getProjectBySlug } from "@/lib/db";
+import { contactHref } from "@/lib/links";
 import { ensurePublicCmsHydrated } from "@/lib/mongodb";
 import { buildMetadata, techArticleJsonLd } from "@/lib/seo";
 
@@ -165,7 +166,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             <div className="liquid-glass-strong rounded-3xl p-6 border border-white/20 space-y-3">
               <h3 className="text-lg font-display italic text-white">Need a similar architecture?</h3>
               <Link
-                href={`/contact/?service=${encodeURIComponent(proj.category)}`}
+                href={contactHref({ service: proj.category })}
                 className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-5 rounded-full accent-gradient text-black font-semibold text-xs"
               >
                 Discuss Similar Project <ArrowUpRight className="w-3.5 h-3.5" />

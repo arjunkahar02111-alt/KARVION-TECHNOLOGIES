@@ -29,6 +29,30 @@ export function middleware(req: NextRequest) {
     return NextResponse.redirect(destination, 308);
   }
 
+  // Consolidate legacy /contact/?kind=...&service=... URLs via 1-hop permanent redirect to fragment prefill
+  if (
+    (url.pathname === "/contact" || url.pathname === "/contact/") &&
+    (url.searchParams.has("kind") || url.searchParams.has("service"))
+  ) {
+    const hashParams = new URLSearchParams();
+    const kind = url.searchParams.get("kind");
+    const service = url.searchParams.get("service");
+    if (kind) hashParams.set("kind", kind);
+    if (service) hashParams.set("service", service);
+
+    const remainingSearch = new URLSearchParams(url.searchParams);
+    remainingSearch.delete("kind");
+    remainingSearch.delete("service");
+    const qs = remainingSearch.toString();
+
+    const origin =
+      hostHeader === APEX_HOST || hostHeader === CANONICAL_HOST
+        ? `https://${CANONICAL_HOST}`
+        : url.origin;
+    const destination = new URL(`/contact/${qs ? `?${qs}` : ""}#${hashParams.toString()}`, origin);
+    return NextResponse.redirect(destination, 308);
+  }
+
   const res = NextResponse.next();
 
   // Prevent indexing of internal FAQ search result variations while preserving crawlability

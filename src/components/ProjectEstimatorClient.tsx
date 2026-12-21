@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { AlertCircle, ArrowUpRight } from "lucide-react";
+import { contactHref } from "@/lib/links";
 
 export function ProjectEstimatorClient() {
   const [baseType, setBaseType] = useState<"website" | "webapp" | "mobile" | "saas">("webapp");
@@ -106,7 +107,7 @@ export function ProjectEstimatorClient() {
             </p>
           </div>
           <Link
-            href={`/contact/?kind=Quote&service=${encodeURIComponent(`Cost Estimate (${baseType}, ${modules} modules)`)}`}
+            href={contactHref({ kind: "Quote", service: `Cost Estimate (${baseType}, ${modules} modules)` })}
             className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-full accent-gradient text-black font-semibold text-xs sm:text-sm"
           >
             Request Formal Quotation <ArrowUpRight className="w-4 h-4" />

@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { contactHref } from "@/lib/links";
 import {
   AlertTriangle,
   ArrowRight,
@@ -235,7 +236,7 @@ export function ServicesDirectoryClient({
                     Full Specs <ArrowRight className="w-3 h-3" />
                   </Link>
                   <Link
-                    href={`/contact/?service=${encodeURIComponent(svc.title)}`}
+                    href={contactHref({ service: svc.title })}
                     className="px-3.5 py-1.5 rounded-full accent-gradient text-black font-semibold text-[11px]"
                   >
                     Enquire
@@ -283,7 +284,7 @@ export function ServicesDirectoryClient({
                     </p>
                   </div>
                   <Link
-                    href={`/contact/?service=${encodeURIComponent(div.title)}`}
+                    href={contactHref({ service: div.title })}
                     className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full accent-gradient text-black font-semibold text-xs shrink-0 self-start"
                   >
                     Enquire About {div.shortTitle} <ArrowUpRight className="w-3.5 h-3.5" />

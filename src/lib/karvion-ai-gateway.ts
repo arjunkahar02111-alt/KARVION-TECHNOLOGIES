@@ -7,6 +7,7 @@ import {
   getBlogPostBySlug,
   recordAiUsageLog,
 } from "@/lib/db";
+import { contactHref } from "@/lib/links";
 import { resolveGeminiApiKey } from "@/lib/popup-ai";
 import { sanitizePopupCtaUrl, sanitizeRichInlineText } from "@/lib/popups";
 
@@ -256,7 +257,7 @@ ${question}
     answer,
     links: [
       ...ctx.slice(0, 3).map((c) => ({ label: c.title, href: c.url })),
-      { label: "Request a Quote", href: "/contact/?kind=Quote" },
+      { label: "Request a Quote", href: contactHref({ kind: "Quote" }) },
     ].slice(0, 4),
     followUps: [
       "What does Karvion's development process look like?",

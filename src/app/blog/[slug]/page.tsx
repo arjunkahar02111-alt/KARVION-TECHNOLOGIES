@@ -6,6 +6,7 @@ import { NewsletterBox } from "@/components/NewsletterBox";
 import { PageHeader } from "@/components/PageHeader";
 import { FOUNDER_PROFILE } from "@/data/company";
 import { getAllBlogPosts, getAllServices, getBlogPostBySlug } from "@/lib/db";
+import { contactHref } from "@/lib/links";
 import { ensurePublicCmsHydrated } from "@/lib/mongodb";
 import { buildMetadata, canonicalUrl, FOUNDER_ID, ORGANIZATION_ID, SITE_URL } from "@/lib/seo";
 
@@ -36,8 +37,23 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
   const post = getBlogPostBySlug(slug);
   if (!post || post.status !== "Published") notFound();
 
+  const allPosts = getAllBlogPosts();
   const relatedServices = getAllServices().filter((s) => post.relatedServiceSlugs.includes(s.slug));
-  const relatedPosts = getAllBlogPosts().filter((p) => p.slug !== post.slug).slice(0, 3);
+  const relatedPosts = allPosts
+    .filter((p) => p.slug !== post.slug)
+    .map((candidate) => {
+      let score = candidate.category === post.category ? 3 : 0;
+      for (const svcSlug of candidate.relatedServiceSlugs) {
+        if (post.relatedServiceSlugs.includes(svcSlug)) score += 2;
+      }
+      for (const tag of candidate.tags) {
+        if (post.tags.includes(tag)) score += 1;
+      }
+      return { candidate, score };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 4)
+    .map((entry) => entry.candidate);
 
   const isOrgAuthor = /karvion|team/i.test(post.authorName);
   const resolvedImageUrl = post.imageUrl
@@ -107,7 +123,10 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
         <article className="lg:col-span-8 space-y-6">
           <div className="liquid-glass rounded-2xl px-5 py-3.5 border border-white/10 flex flex-wrap items-center gap-4 text-xs text-neutral-300">
             <span className="inline-flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5 text-[#89AACC]" /> {post.authorName}
+              <User className="w-3.5 h-3.5 text-[#89AACC]" />{" "}
+              <Link href="/about/arjun-kahar/" className="hover:text-[#89AACC] transition-colors">
+                {post.authorName}
+              </Link>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5 text-[#89AACC]" /> Published {post.publishedAt}
@@ -234,7 +253,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
             <p className="text-xs text-neutral-300">Speak with our team about your architecture or security goals.</p>
             <div className="flex flex-col gap-2">
               <Link
-                href="/contact/"
+                href={contactHref({ service: relatedServices[0]?.title || post.category })}
                 className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-5 rounded-full accent-gradient text-black font-semibold text-xs"
               >
                 Start a Project <ArrowUpRight className="w-3.5 h-3.5" />

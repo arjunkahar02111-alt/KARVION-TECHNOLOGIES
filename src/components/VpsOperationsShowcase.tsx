@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
+import { contactHref } from "@/lib/links";
 import {
   Activity,
   ArrowRight,
@@ -287,7 +288,7 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
               <Cloud className="w-5 h-5 text-[#89AACC]" /> VPS, Cloud &amp; Server Security Skills
             </h3>
             <Link
-              href="/contact/?service=VPS%20Management%2C%20Updates%20%26%20Security%20Checking"
+              href={contactHref({ service: "VPS Management, Updates & Security Checking" })}
               className="text-xs font-mono-tech text-[#89AACC] hover:underline inline-flex items-center gap-1"
             >
               Request VPS Audit <ArrowRight className="w-3.5 h-3.5" />

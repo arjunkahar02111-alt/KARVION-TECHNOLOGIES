@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, CheckCircle2, Layers } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { getAllProducts, getProductBySlug } from "@/lib/db";
+import { contactHref } from "@/lib/links";
 import { ensurePublicCmsHydrated } from "@/lib/mongodb";
 import { buildMetadata, canonicalUrl, ORGANIZATION_ID } from "@/lib/seo";
 
@@ -159,7 +160,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               </p>
               <div className="flex flex-wrap gap-3">
                 <Link
-                  href={`/contact/?kind=Product%20Access&service=${encodeURIComponent(prod.name)}`}
+                  href={contactHref({ kind: "Product Access", service: prod.name })}
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full accent-gradient text-black font-semibold text-xs"
                 >
                   Request Access <ArrowUpRight className="w-3.5 h-3.5" />
