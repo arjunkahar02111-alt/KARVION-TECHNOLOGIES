@@ -61,7 +61,7 @@ const DEFAULT_PUBLIC_CONFIG: PublicConciergeConfig = {
     "KARVION AI Concierge is temporarily undergoing maintenance. Please use /contact/ or /project-planner/.",
   assistantName: "KARVION AI",
   welcomeMessage:
-    "Hey there! Welcome to **Karvion Technologies**.\n\nI'm your virtual solutions specialist — ask me anything about our software engineering, cybersecurity audits, AI products, or founder & architecture team, or let's scope your project together.",
+    "Welcome to **KARVION TECHNOLOGIES**.\n\nI'm your virtual solutions specialist — ask about our custom software engineering, AI systems, APIs, managed cloud infrastructure, or authorized cybersecurity audits, or let's scope your project together.",
   introText: "Online · Virtual Engineering Specialist",
   suggestedPrompts: [
     "Explore Our Services",
@@ -78,7 +78,7 @@ const DEFAULT_PUBLIC_CONFIG: PublicConciergeConfig = {
   showUnreadDot: true,
   storeConversations: true,
   retentionDays: 14,
-  modelLabel: "gemini-2.5-flash",
+  modelLabel: "Karvion AI Engine",
 };
 
 const CONV_STORAGE_KEY = "karvion_ai_conversation_id";

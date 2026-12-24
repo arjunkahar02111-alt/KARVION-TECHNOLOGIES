@@ -664,7 +664,7 @@ function buildDeterministicConciergeResponse(input: {
   // 1. Conversational greetings / gratitude
   if (/^(hi|hello|hey|good morning|good afternoon|good evening|namaste|greetings|yo|sup)[!.\s]*$/i.test(low)) {
     return {
-      answer: `Hey there! Welcome to **Karvion Technologies** — glad you stopped by.\n\nI'm **${input.assistantName}**, your virtual solutions specialist. Tell me what you're looking to build, fix, or secure, and I'll point you right to the best engineering path:\n\n• **Custom Software & SaaS** — Next.js apps, REST APIs, and scalable databases\n• **AI & Automation** — Grounded RAG assistants, LLM gateways, and Discord/Telegram bots\n• **Cybersecurity & VPS** — Authorized OWASP pentesting and managed Linux servers\n\nWhat's on your mind today?`,
+      answer: `Welcome to **KARVION TECHNOLOGIES**.\n\nI'm **${input.assistantName}**, your virtual solutions specialist. Tell me what you're looking to build, modernize, or secure, and I'll point you directly to the right engineering path:\n\n• **Custom Software & SaaS** — Next.js platforms, REST APIs, and scalable databases\n• **Applied AI & Automation** — Grounded RAG assistants, LLM gateways, and workflow automation\n• **Cybersecurity & Cloud** — Authorized OWASP pentesting and managed Linux VPS infrastructure\n\nHow can I assist your team today?`,
       isUnanswered: false,
       suggestedAction: "none",
       links: [

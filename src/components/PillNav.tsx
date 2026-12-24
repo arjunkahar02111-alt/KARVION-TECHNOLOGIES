@@ -29,7 +29,7 @@ export interface PillNavProps {
 }
 
 /**
- * GSAP-powered floating PillNav tailored to Next.js App Router and Kinetic Orange Brutalist styling.
+ * GSAP-powered floating PillNav tailored to Next.js App Router and Dark Obsidian Liquid-Glass styling.
  * Features a rising hover circle reveal per navigation pill, vertical label swap, and elastic logo spin.
  */
 export const PillNav: React.FC<PillNavProps> = ({

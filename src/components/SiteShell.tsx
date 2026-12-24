@@ -168,7 +168,7 @@ export function SiteShell({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="bg-[#0a0a0a] text-white font-body selection:bg-[#89AACC]/30 selection:text-white relative min-h-screen flex flex-col">
+      <div className="bg-[#0a0a0a] text-white font-body selection:bg-[#89AACC]/30 selection:text-white relative min-h-screen flex flex-col overflow-x-clip">
         <CursorAura />
         <a
           href="#main-content"
@@ -188,20 +188,18 @@ export function SiteShell({
           />
         </div>
 
-        {/* Optional Announcement Bar */}
-        {config.announcementText ? (
-          <div className="bg-[#141414] border-b border-white/10 text-center py-2 px-4 text-xs text-neutral-300 z-50">
-            <Link href={config.announcementHref || "/contact/"} className="hover:text-[#89AACC] transition-colors">
-              {config.announcementText}
-            </Link>
-          </div>
-        ) : null}
-
         {/* Floating Obsidian Pill Header Powered by GSAP PillNav */}
         <header className="fixed top-0 left-0 right-0 z-50 px-4 md:px-8 pt-4 md:pt-5 pointer-events-none">
+          {config.announcementText ? (
+            <div className="pointer-events-auto max-w-[1320px] mx-auto mb-2 bg-[#141414]/95 backdrop-blur-xl border border-white/10 rounded-full text-center py-1.5 px-4 text-[11px] text-neutral-300">
+              <Link href={config.announcementHref || "/contact/"} className="hover:text-[#89AACC] transition-colors">
+                {config.announcementText}
+              </Link>
+            </div>
+          ) : null}
           <PillNav
             logo={
-              <span className="w-8 h-8 rounded-full p-[1px] bg-gradient-to-tr from-[#4e85bf]/80 via-[#06b6d4]/70 to-[#89aacc]/80 flex items-center justify-center shadow-[0_0_12px_rgba(56,189,248,0.3)]">
+              <span className="w-8 h-8 rounded-full border border-white/15 bg-[#0a0a0a] flex items-center justify-center overflow-hidden">
                 <img
                   src="/images/karvion-logo-xs.webp"
                   alt="KARVION TECHNOLOGIES official company logo"
@@ -213,7 +211,7 @@ export function SiteShell({
               </span>
             }
             logoHref="/"
-            logoLabel="Karvion"
+            logoLabel="KARVION"
             items={navItems}
             activeHref={pathname || "/"}
             baseColor={scrolled ? "rgba(20, 20, 20, 0.95)" : "rgba(20, 20, 20, 0.85)"}
@@ -233,16 +231,6 @@ export function SiteShell({
                   <Search className="w-3.5 h-3.5 text-[#89AACC]" />
                   <span className="hidden xl:inline">Search</span>
                   <kbd className="text-[10px] text-neutral-500 hidden xl:inline">Ctrl+K</kbd>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setTermOpen(true)}
-                  className="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-full text-neutral-300 hover:text-white bg-[#141414]/90 backdrop-blur-xl border border-white/15 transition-colors cursor-pointer"
-                  aria-label="Open KARVION_OS Explorer"
-                  title="Open KARVION_OS Explorer"
-                >
-                  <Terminal className="w-3.5 h-3.5 text-[#89AACC]" />
                 </button>
 
                 {config.socialLinks.linkedin ? (
@@ -347,24 +335,17 @@ export function SiteShell({
         </main>
 
         {/* Enterprise Footer */}
-        <footer className="relative w-full bg-[#0a0a0a] text-white border-t border-white/10 pt-16 pb-14 overflow-hidden">
+        <footer className="relative w-full bg-[#0a0a0a] text-white border-t border-white/10 pt-12 pb-14 overflow-hidden">
           <AmbientBackdrop variant="subtle" />
-          <div className="relative z-10 w-full overflow-hidden whitespace-nowrap mb-14 py-4 border-y border-white/10" aria-hidden="true">
-            <div className="animate-marquee items-center gap-8 font-display italic text-2xl sm:text-4xl text-neutral-400">
-              {[0, 1].map((dup) => (
-                <React.Fragment key={dup}>
-                  <span>KARVION TECHNOLOGIES</span>
-                  <span className="text-xs font-mono-tech text-[#89AACC]">✦</span>
-                  <span>CYBERSECURITY &amp; PENTESTING</span>
-                  <span className="text-xs font-mono-tech text-[#89AACC]">✦</span>
-                  <span>CUSTOM SOFTWARE &amp; SAAS</span>
-                  <span className="text-xs font-mono-tech text-[#89AACC]">✦</span>
-                  <span>AI &amp; API ENGINEERING</span>
-                  <span className="text-xs font-mono-tech text-[#89AACC]">✦</span>
-                  <span>VPS &amp; CLOUD ARCHITECTURE</span>
-                  <span className="text-xs font-mono-tech text-[#89AACC]">✦</span>
-                </React.Fragment>
-              ))}
+          <div className="relative z-10 max-w-[1200px] mx-auto px-6 md:px-10 mb-12">
+            <div className="rounded-2xl bg-white/[0.025] border border-white/10 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400">
+              <span className="text-neutral-200">KARVION TECHNOLOGIES · INDIA</span>
+              <span className="hidden sm:inline text-neutral-700">/</span>
+              <span>Global Engineering &amp; Delivery</span>
+              <span className="hidden sm:inline text-neutral-700">/</span>
+              <span>Signed RoE Security Governance</span>
+              <span className="hidden sm:inline text-neutral-700">/</span>
+              <span>Full Source &amp; IP Handover</span>
             </div>
           </div>
 
@@ -372,7 +353,7 @@ export function SiteShell({
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
               <div className="lg:col-span-4 space-y-4">
                 <div className="flex items-center gap-3">
-                  <span className="w-10 h-10 rounded-full p-[1px] bg-gradient-to-tr from-[#4e85bf]/80 via-[#06b6d4]/70 to-[#89aacc]/80 flex items-center justify-center shadow-[0_0_14px_rgba(56,189,248,0.28)] shrink-0">
+                  <span className="w-10 h-10 rounded-full border border-white/15 bg-[#0a0a0a] flex items-center justify-center overflow-hidden shrink-0">
                     <img
                       src="/images/karvion-logo-sm.webp"
                       alt="KARVION TECHNOLOGIES official company logo"
@@ -383,7 +364,14 @@ export function SiteShell({
                       className="w-full h-full rounded-full object-cover"
                     />
                   </span>
-                  <span className="font-display italic text-2xl text-white">Karvion Technologies</span>
+                  <div>
+                    <span className="block text-sm font-semibold tracking-wider text-white">
+                      KARVION TECHNOLOGIES
+                    </span>
+                    <span className="block text-[10px] font-mono-tech uppercase tracking-widest text-[#89AACC]">
+                      Software · AI · Security · Cloud
+                    </span>
+                  </div>
                 </div>
                 <p className="text-xs sm:text-sm text-neutral-400 font-light leading-relaxed max-w-sm">
                   KARVION TECHNOLOGIES (India) — Engineering secure, intelligent, and scalable digital solutions for

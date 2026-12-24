@@ -31,11 +31,11 @@ import {
 import { AmbientBackdrop } from "@/components/AmbientBackdrop";
 import { ArchitectureShowcase } from "@/components/ArchitectureShowcase";
 import CardSwap, { Card, CardSwapHandle } from "@/components/CardSwap";
-import { CyberMeshCanvas, CanvasThemeId } from "@/components/CyberMeshCanvas";
-import { FloatingAuroraCharacter } from "@/components/FloatingAuroraCharacter";
+import { CorporateOrbitCrest } from "@/components/CorporateOrbitCrest";
+import { CyberMeshCanvas } from "@/components/CyberMeshCanvas";
 import { HeroAnnouncementBar } from "@/components/HeroAnnouncementBar";
 import { LightBeamButton } from "@/components/LightBeamButton";
-import { SplitTextSlideDown, TypingHeadline } from "@/components/MotionPrimitives";
+import { SplitTextSlideDown } from "@/components/MotionPrimitives";
 import { NewsletterBox } from "@/components/NewsletterBox";
 import { SpotlightTiltCard } from "@/components/SpotlightTiltCard";
 import { VpsOperationsShowcase } from "@/components/VpsOperationsShowcase";
@@ -57,39 +57,15 @@ import {
   WHY_CHOOSE_POINTS,
 } from "@/data/company";
 
-const ATMOSPHERES: Array<{ id: CanvasThemeId; label: string; gradient: string }> = [
-  {
-    id: "cyber-mesh",
-    label: "Cyber Mesh",
-    gradient:
-      "radial-gradient(ellipse at 25% 25%, rgba(137,170,204,0.22) 0%, rgba(78,133,191,0.10) 45%, #0a0a0a 85%)",
-  },
-  {
-    id: "quantum-matrix",
-    label: "Quantum Matrix",
-    gradient:
-      "radial-gradient(ellipse at 70% 25%, rgba(52,211,153,0.18) 0%, rgba(16,45,38,0.28) 45%, #0a0a0a 85%)",
-  },
-  {
-    id: "cobalt-wave",
-    label: "Cobalt Wave",
-    gradient:
-      "radial-gradient(ellipse at 35% 30%, rgba(129,140,248,0.22) 0%, rgba(30,41,82,0.30) 45%, #0a0a0a 85%)",
-  },
-  {
-    id: "solar-obsidian",
-    label: "Solar Obsidian",
-    gradient:
-      "radial-gradient(ellipse at 65% 35%, rgba(251,191,36,0.16) 0%, rgba(35,30,22,0.28) 48%, #0a0a0a 86%)",
-  },
-];
+const HERO_BACKDROP_GRADIENT =
+  "radial-gradient(ellipse at 24% 24%, rgba(137,170,204,0.18) 0%, rgba(78,133,191,0.08) 46%, #0a0a0a 85%)";
 
 const ROTATING_PRACTICES = [
   "Custom Software & SaaS",
-  "Telegram, Discord Bots & APIs",
-  "VPS Selling & Cloud Ops",
-  "Cybersecurity & Pentesting",
-  "AI Agents & RAG Systems",
+  "Applied AI & RAG Systems",
+  "Authorized Cybersecurity",
+  "REST APIs & Automation",
+  "Managed Cloud & VPS Ops",
 ];
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -137,7 +113,6 @@ export function HomeClient({
   officialEmail: string;
 }) {
   const [roleIdx, setRoleIdx] = useState(0);
-  const [atmoIdx, setAtmoIdx] = useState(0);
   const [divisionCategory, setDivisionCategory] = useState<DivisionCategoryId>("all");
   const [showAllDivisions, setShowAllDivisions] = useState(false);
   const filteredDivisions = filterDivisions(divisions, divisionCategory);
@@ -158,36 +133,44 @@ export function HomeClient({
   const heroContent = (
     <div className="relative z-10 max-w-[1200px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
       {/* Left Hero Column */}
-      <div className="lg:col-span-7 flex flex-col items-start text-left">
-        <h1 className="text-4xl sm:text-6xl lg:text-[64px] font-display italic leading-[0.98] tracking-tight text-white mb-5 drop-shadow-2xl">
-          <TypingHeadline
-            prefix="Engineering Secure, Intelligent"
-            accent="Digital Solutions"
-            charDelayMs={50}
-            accentClassName="accent-text-gradient"
+      <div className="lg:col-span-7 min-w-0 flex flex-col items-start text-left">
+        <div className="inline-flex items-center gap-2.5 text-[11px] font-mono-tech uppercase tracking-[0.2em] sm:tracking-[0.26em] text-[#89AACC] mb-5 max-w-full">
+          <span className="w-6 sm:w-7 h-px bg-[#89AACC]/60 shrink-0" />
+          <span>KARVION TECHNOLOGIES · GLOBAL ENGINEERING &amp; SECURITY</span>
+        </div>
+
+        <h1 className="text-4xl sm:text-5xl lg:text-[62px] font-medium leading-[1.04] tracking-tight text-white mb-5 drop-shadow-2xl max-w-full">
+          <SplitTextSlideDown text="Engineering Secure, Intelligent" stagger={0.018} duration={0.36} />{" "}
+          <SplitTextSlideDown
+            text="Digital Solutions"
+            delay={0.14}
+            stagger={0.022}
+            duration={0.38}
+            className="font-display italic"
+            letterClassName="accent-text-gradient"
           />
         </h1>
 
         <p className="text-lg sm:text-2xl text-neutral-200 font-light mb-4 max-w-2xl min-h-[3.6rem] sm:min-h-[2.2rem]">
-          Engineering{" "}
-          <AnimatePresence mode="wait">
+          Architecting{" "}
+          <AnimatePresence mode="wait" initial={false}>
             <motion.span
               key={roleIdx}
-              initial={{ opacity: 0, y: 6 }}
+              initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
               className="font-display italic text-[#a8c6e5] inline-block px-1"
             >
               {ROTATING_PRACTICES[roleIdx]}
             </motion.span>
           </AnimatePresence>{" "}
-          for ambitious teams worldwide.
+          for organizations worldwide.
         </p>
 
         <p className="text-sm sm:text-base text-neutral-300 max-w-xl font-light leading-relaxed mb-8">
-          We build custom software, Telegram &amp; Discord bots, REST APIs, AI automation, and
-          third-party selling platforms—backed by hardened VPS selling, management, and authorized cybersecurity.
+          Karvion Technologies partners with startups, enterprises, and product teams worldwide to build custom
+          software, production AI systems, resilient APIs, managed cloud infrastructure, and authorized cybersecurity.
         </p>
 
         <div className="flex flex-wrap items-center gap-3.5 mb-6 w-full pointer-events-auto">
@@ -203,15 +186,15 @@ export function HomeClient({
             <ArrowRight className="w-4 h-4 text-[#89AACC]" />
           </Link>
           <Link
-            href="/vps-cloud/"
+            href="/company-profile/"
             className="liquid-glass interactive-press rounded-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium px-5 py-3.5 text-neutral-200 hover:text-white min-h-[44px]"
           >
-            <span>VPS &amp; Cloud Hub</span>
+            <span>Company Profile</span>
           </Link>
         </div>
 
         {/* Verified Governance & Trust Strip */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-mono-tech text-neutral-400 mb-6">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-mono-tech text-neutral-400">
           {[
             "Written RoE Security Governance",
             "Milestone-Based Delivery",
@@ -223,88 +206,65 @@ export function HomeClient({
             </span>
           ))}
         </div>
-
-        {/* Subtle Minimalist Canvas Ambience Switcher */}
-        <div className="pointer-events-auto">
-          <div className="liquid-glass rounded-2xl sm:rounded-full p-1 border border-white/10 bg-black/45 backdrop-blur-xl inline-flex flex-wrap items-center gap-1">
-            <span className="hidden sm:inline-flex items-center pl-3 pr-1.5 text-[10px] font-mono-tech text-neutral-500 uppercase tracking-wider shrink-0">
-              AMBIENCE
-            </span>
-            {ATMOSPHERES.map((a, idx) => (
-              <button
-                key={a.id}
-                type="button"
-                onClick={() => setAtmoIdx(idx)}
-                className={`interactive-press px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer whitespace-nowrap transition-colors ${
-                  atmoIdx === idx
-                    ? "bg-white/90 text-black font-semibold"
-                    : "text-neutral-400 hover:text-white hover:bg-white/10"
-                }`}
-              >
-                {a.label}
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
 
-      {/* Right Hero Column: 3D Tilting Interactive Command Hub */}
-      <div className="lg:col-span-5 pointer-events-auto">
-        <SpotlightTiltCard maxTilt={6}>
+      {/* Right Hero Column: Executive Practice & Architecture Brief */}
+      <div className="lg:col-span-5 min-w-0 pointer-events-auto">
+        <SpotlightTiltCard maxTilt={5}>
           <div className="liquid-glass-strong border-beam rounded-3xl p-6 border border-white/15 space-y-5 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
               <span className="text-[11px] font-mono-tech text-[#89AACC] uppercase tracking-wider flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-slow" />
-                Interactive Engineering Hub
+                Core Engineering Practice
               </span>
-              <span className="text-[10px] font-mono-tech text-neutral-400">FREE UTILITIES &amp; SCOPING</span>
+              <span className="text-[10px] font-mono-tech text-neutral-400 uppercase">INDIA · GLOBAL</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Link
-                href="/free-tools/"
+                href="/services/software-development/"
                 className="interactive-press p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 group"
               >
-                <Wrench className="w-4 h-4 text-[#89AACC] mb-2 group-hover:rotate-12 transition-transform duration-200" />
-                <div className="text-xs font-semibold text-white">Free Dev Tools</div>
-                <p className="text-[11px] text-neutral-400 mt-0.5">JWT, JSON, CIDR, Hash &amp; DNS</p>
+                <Cpu className="w-4 h-4 text-[#89AACC] mb-2 transition-transform duration-200 group-hover:scale-110" />
+                <div className="text-xs font-semibold text-white">Software &amp; SaaS</div>
+                <p className="text-[11px] text-neutral-400 mt-0.5">Multi-tenant platforms &amp; APIs</p>
               </Link>
               <Link
-                href="/free-seo-tools/"
+                href="/services/ai-development/"
                 className="interactive-press p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 group"
               >
-                <Search className="w-4 h-4 text-emerald-400 mb-2 group-hover:scale-110 transition-transform duration-200" />
-                <div className="text-xs font-semibold text-white">Free SEO Tools</div>
-                <p className="text-[11px] text-neutral-400 mt-0.5">SERP, Sitemap, Schema, HTML</p>
+                <Sparkles className="w-4 h-4 text-[#89AACC] mb-2 transition-transform duration-200 group-hover:scale-110" />
+                <div className="text-xs font-semibold text-white">Applied AI &amp; RAG</div>
+                <p className="text-[11px] text-neutral-400 mt-0.5">Grounded agents &amp; pipelines</p>
               </Link>
               <Link
-                href="/project-estimator/"
+                href="/services/cybersecurity/"
                 className="interactive-press p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 group"
               >
-                <Calculator className="w-4 h-4 text-amber-300 mb-2 group-hover:scale-110 transition-transform duration-200" />
-                <div className="text-xs font-semibold text-white">Cost Estimator</div>
-                <p className="text-[11px] text-neutral-400 mt-0.5">Interactive scope ranges</p>
+                <Shield className="w-4 h-4 text-[#89AACC] mb-2 transition-transform duration-200 group-hover:scale-110" />
+                <div className="text-xs font-semibold text-white">Authorized Security</div>
+                <p className="text-[11px] text-neutral-400 mt-0.5">Pentesting &amp; OWASP audits</p>
               </Link>
               <Link
-                href="/security-center/"
+                href="/vps-cloud/"
                 className="interactive-press p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 group"
               >
-                <Shield className="w-4 h-4 text-[#89AACC] mb-2 group-hover:scale-110 transition-transform duration-200" />
-                <div className="text-xs font-semibold text-white">Security Centre</div>
-                <p className="text-[11px] text-neutral-400 mt-0.5">Hardening &amp; Authorized Audits</p>
+                <Cloud className="w-4 h-4 text-[#89AACC] mb-2 transition-transform duration-200 group-hover:scale-110" />
+                <div className="text-xs font-semibold text-white">Cloud &amp; VPS Ops</div>
+                <p className="text-[11px] text-neutral-400 mt-0.5">Hardened Linux, Docker &amp; TLS</p>
               </Link>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-black/50 border border-white/10 flex items-center justify-between gap-3">
               <div>
-                <div className="text-[10px] font-mono-tech uppercase text-[#89AACC]">Need Instant Guidance?</div>
-                <div className="text-xs text-neutral-200">Ask our rule-based FAQ &amp; scope assistant</div>
+                <div className="text-[10px] font-mono-tech uppercase text-[#89AACC]">Technical Discovery</div>
+                <div className="text-xs text-neutral-200">Schedule an architecture or security scope review</div>
               </div>
               <Link
-                href="/assistant/"
+                href="/consultation/"
                 className="interactive-press px-3.5 py-2 rounded-full accent-gradient text-black font-semibold text-xs shrink-0 hover:opacity-95"
               >
-                Open Assistant
+                Consult
               </Link>
             </div>
           </div>
@@ -316,13 +276,13 @@ export function HomeClient({
   return (
     <>
       {/* 1. CYBER-CONSTELLATION HERO */}
-      <section className="relative w-full min-h-[94vh] bg-[#0a0a0a] text-white overflow-hidden flex flex-col">
+      <section className="relative w-full min-h-[92vh] bg-[#0a0a0a] text-white overflow-hidden flex flex-col">
         <div
-          className="absolute inset-0 transition-all duration-700 pointer-events-none"
-          style={{ background: ATMOSPHERES[atmoIdx].gradient }}
+          className="absolute inset-0 pointer-events-none"
+          style={{ background: HERO_BACKDROP_GRADIENT }}
           aria-hidden="true"
         />
-        <CyberMeshCanvas theme={ATMOSPHERES[atmoIdx].id} />
+        <CyberMeshCanvas theme="cyber-mesh" />
         <div className="relative z-20 w-full pt-[74px] md:pt-[80px]">
           <HeroAnnouncementBar initialAnnouncements={announcements} />
         </div>
@@ -352,19 +312,20 @@ export function HomeClient({
                 <span className="w-8 h-px bg-neutral-800" />
                 <span>{"// COMPANY PROFILE"}</span>
               </div>
-              <h2 className="text-4xl sm:text-5xl md:text-6xl font-display italic text-white tracking-tight">
+              <h2 className="text-4xl sm:text-5xl md:text-6xl font-medium text-white tracking-tight">
                 <SplitTextSlideDown text="Engineering systems," trigger="inView" stagger={0.018} />{" "}
                 <SplitTextSlideDown
                   text="securing digital infrastructure."
                   trigger="inView"
                   delay={0.2}
                   stagger={0.015}
+                  className="font-display italic"
                   letterClassName="accent-text-gradient"
                 />
               </h2>
             </div>
             <div className="flex justify-center md:justify-end shrink-0 md:pr-4">
-              <FloatingAuroraCharacter size="md" />
+              <CorporateOrbitCrest size="md" />
             </div>
           </div>
 
@@ -662,18 +623,18 @@ export function HomeClient({
         <AmbientBackdrop variant="intense" />
         <LightRays
           raysOrigin="top-right"
-          raysColor="#8b5cf6"
+          raysColor="#89AACC"
           raysSpeed={0.75}
           lightSpread={1.15}
           rayLength={1.55}
           pulsating={true}
           fadeDistance={1.05}
-          saturation={1.1}
+          saturation={1.0}
           followMouse={true}
           mouseInfluence={0.14}
           noiseAmount={0.03}
           distortion={0.04}
-          className="opacity-75 z-0"
+          className="opacity-70 z-0"
         />
         <div className="relative z-10 max-w-[1200px] mx-auto space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -742,7 +703,7 @@ export function HomeClient({
                   </p>
                 </div>
 
-                <div className="lg:col-span-7 flex justify-center lg:justify-end pt-10 pb-6 pr-2 sm:pr-12">
+                <div className="lg:col-span-7 min-w-0 overflow-hidden flex justify-center lg:justify-end pt-10 pb-6 pr-2 sm:pr-12">
                   <div className="relative w-full max-w-[430px] h-[330px] sm:h-[360px] flex items-center justify-center">
                     <CardSwap
                       ref={swapRef}
@@ -858,8 +819,9 @@ export function HomeClient({
             <div className="text-xs font-mono-tech uppercase tracking-[0.28em] text-[#89AACC]">
               {"// WHY KARVION TECHNOLOGIES"}
             </div>
-            <h2 className="text-3xl sm:text-4xl font-display italic text-white">
-              Security-first engineering from discovery to production
+            <h2 className="text-3xl sm:text-4xl font-medium tracking-tight text-white">
+              Security-first engineering{" "}
+              <span className="font-display italic accent-text-gradient">from discovery to production</span>
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {WHY_CHOOSE_POINTS.slice(0, 6).map((pt) => (
@@ -878,7 +840,9 @@ export function HomeClient({
               <div className="text-xs font-mono-tech uppercase tracking-[0.28em] text-[#89AACC]">
                 {"// DELIVERY & ENGAGEMENT"}
               </div>
-              <FloatingAuroraCharacter size="sm" />
+              <Link href="/how-we-work/" className="text-xs font-mono-tech text-[#89AACC] hover:underline">
+                Full Lifecycle →
+              </Link>
             </div>
             <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
               {DELIVERY_PROCESS_STEPS.slice(0, 4).map((st) => (
@@ -950,6 +914,54 @@ export function HomeClient({
         </div>
       </section>
 
+      {/* 8B. ENGINEERING UTILITIES & INTERACTIVE SCOPING */}
+      <section className="cv-auto relative w-full bg-[#0a0a0a] text-white py-12 md:py-14 px-6 md:px-12 overflow-hidden">
+        <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
+        <div className="relative z-10 max-w-[1200px] mx-auto space-y-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <div className="text-xs font-mono-tech uppercase tracking-[0.28em] text-[#89AACC] mb-2">
+                {"// DIAGNOSTIC UTILITIES & PROJECT SCOPING"}
+              </div>
+              <h2 className="text-2xl sm:text-4xl font-medium tracking-tight text-white">
+                Self-service engineering <span className="font-display italic accent-text-gradient">tools &amp; scoping</span>
+              </h2>
+            </div>
+            <Link href="/assistant/" className="text-xs font-mono-tech text-[#89AACC] hover:text-white inline-flex items-center gap-1">
+              Launch Virtual Assistant <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <Link href="/free-tools/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2">
+              <Wrench className="w-4 h-4 text-[#89AACC]" />
+              <div className="text-sm font-semibold text-white">Free Dev Tools</div>
+              <p className="text-xs text-neutral-400">Security headers, DNS, JWT, JSON &amp; CIDR</p>
+            </Link>
+            <Link href="/free-seo-tools/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2">
+              <Search className="w-4 h-4 text-[#89AACC]" />
+              <div className="text-sm font-semibold text-white">Free SEO Tools</div>
+              <p className="text-xs text-neutral-400">Meta/SERP, sitemap, robots &amp; JSON-LD</p>
+            </Link>
+            <Link href="/project-estimator/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2">
+              <Calculator className="w-4 h-4 text-[#89AACC]" />
+              <div className="text-sm font-semibold text-white">Cost Estimator</div>
+              <p className="text-xs text-neutral-400">Indicative project scope &amp; budget ranges</p>
+            </Link>
+            <Link href="/project-planner/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2">
+              <Compass className="w-4 h-4 text-[#89AACC]" />
+              <div className="text-sm font-semibold text-white">Project Planner</div>
+              <p className="text-xs text-neutral-400">Build &amp; export a structured spec brief</p>
+            </Link>
+            <Link href="/security-center/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2">
+              <Shield className="w-4 h-4 text-[#89AACC]" />
+              <div className="text-sm font-semibold text-white">Security Centre</div>
+              <p className="text-xs text-neutral-400">Hardening checklists &amp; RoE standards</p>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* 9. TECHNICAL INSIGHTS & NEWSLETTER */}
       <section className="cv-auto relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
@@ -960,8 +972,8 @@ export function HomeClient({
               <div className="text-xs font-mono-tech uppercase tracking-[0.28em] text-[#89AACC] mb-2">
                 {"// KNOWLEDGE & RESEARCH"}
               </div>
-              <h2 className="text-3xl sm:text-4xl font-display italic text-white">
-                Latest engineering notes &amp; guides
+              <h2 className="text-3xl sm:text-4xl font-medium tracking-tight text-white">
+                Latest engineering <span className="font-display italic accent-text-gradient">notes &amp; guides</span>
               </h2>
             </div>
             <Link href="/blog/" className="text-xs font-mono-tech text-[#89AACC] hover:text-white inline-flex items-center gap-1">
@@ -1073,28 +1085,32 @@ export function HomeClient({
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <LightRays
           raysOrigin="top-center"
-          raysColor="#22d3ee"
-          raysSpeed={0.95}
-          lightSpread={1.25}
-          rayLength={1.75}
+          raysColor="#89AACC"
+          raysSpeed={0.85}
+          lightSpread={1.2}
+          rayLength={1.7}
           pulsating={true}
           fadeDistance={1.15}
-          saturation={1.15}
+          saturation={1.0}
           followMouse={true}
-          mouseInfluence={0.18}
-          noiseAmount={0.04}
-          distortion={0.05}
-          className="opacity-95 z-0"
+          mouseInfluence={0.16}
+          noiseAmount={0.03}
+          distortion={0.04}
+          className="opacity-85 z-0"
         />
         <div className="relative z-10 max-w-[900px] mx-auto text-center space-y-6">
           <div className="text-xs font-mono-tech uppercase tracking-[0.3em] text-[#89AACC]">
             {"// READY TO ENGINEER OR SECURE YOUR SYSTEMS?"}
           </div>
-          <h2 className="text-4xl sm:text-6xl font-display italic text-white leading-tight">
-            Let&apos;s build something <span className="accent-text-gradient">reliable together</span>
+          <h2 className="text-4xl sm:text-6xl font-medium tracking-tight text-white leading-tight">
+            Let&apos;s build something <span className="font-display italic accent-text-gradient">reliable together</span>
           </h2>
           <p className="text-sm text-neutral-300 max-w-xl mx-auto leading-relaxed">
-            Share your requirements with {officialEmail} or submit our structured scoping form for a prompt engineering review.
+            Share your requirements with{" "}
+            <a href={`mailto:${officialEmail}`} className="text-[#89AACC] hover:underline font-mono-tech">
+              {officialEmail}
+            </a>{" "}
+            or submit our structured scoping form for a prompt engineering review.
           </p>
           <div className="flex flex-wrap justify-center gap-4 pt-2">
             <LightBeamButton href="/contact/">
