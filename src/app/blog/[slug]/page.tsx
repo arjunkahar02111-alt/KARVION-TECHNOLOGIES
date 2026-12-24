@@ -2,6 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Calendar, Clock, User } from "lucide-react";
 import { BlogArticleAiCompanion } from "@/components/BlogArticleAiCompanion";
+import {
+  BlogCodeBlock,
+  BlogCopyPermalinkButton,
+  BlogReadingProgress,
+  BlogStickyToc,
+} from "@/components/BlogArticleEnhancements";
 import { NewsletterBox } from "@/components/NewsletterBox";
 import { PageHeader } from "@/components/PageHeader";
 import { FOUNDER_PROFILE } from "@/data/company";
@@ -104,6 +110,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
 
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
+      <BlogReadingProgress />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
       {faqSchema ? (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
@@ -134,6 +141,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
             <span className="inline-flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-[#89AACC]" /> {post.readingTime}
             </span>
+            <BlogCopyPermalinkButton />
           </div>
 
           {post.imageUrl ? (
@@ -179,14 +187,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
                   </figure>
                 ) : null}
                 {sec.codeBlock ? (
-                  <div className="rounded-2xl overflow-hidden border border-white/15 bg-[#07090d]">
-                    <div className="px-4 py-2 border-b border-white/10 bg-white/[0.03] text-[10px] font-mono-tech uppercase tracking-wider text-[#89AACC]">
-                      {sec.codeBlock.label}
-                    </div>
-                    <pre className="p-4 overflow-x-auto text-xs font-mono-tech text-emerald-200/95 leading-relaxed">
-                      <code>{sec.codeBlock.code}</code>
-                    </pre>
-                  </div>
+                  <BlogCodeBlock label={sec.codeBlock.label} code={sec.codeBlock.code} />
                 ) : null}
               </section>
             ))}
@@ -207,19 +208,8 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
           <NewsletterBox />
         </article>
 
-        <aside className="lg:col-span-4 space-y-6">
-          <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">
-            <div className="text-xs font-mono-tech uppercase text-[#89AACC]">Table of Contents</div>
-            <ul className="space-y-2 text-xs text-neutral-300">
-              {post.sections.map((sec, idx) => (
-                <li key={sec.heading}>
-                  <a href={`#sec-${idx}`} className="hover:text-white transition-colors">
-                    {idx + 1}. {sec.heading}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+        <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-28 lg:self-start">
+          <BlogStickyToc headings={post.sections.map((s) => s.heading)} />
 
           {relatedServices.length > 0 && (
             <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">

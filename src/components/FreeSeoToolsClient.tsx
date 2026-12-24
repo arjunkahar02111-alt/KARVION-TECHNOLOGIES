@@ -1,14 +1,31 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, Info } from "lucide-react";
 import { ToolAiAdvisorBox } from "@/components/ToolAiAdvisorBox";
 
 type SeoTab = "meta" | "robots" | "sitemap" | "schema" | "html-audit";
 
+const VALID_SEO_TABS: SeoTab[] = ["meta", "robots", "sitemap", "schema", "html-audit"];
+
 export function FreeSeoToolsClient() {
   const [tab, setTab] = useState<SeoTab>("meta");
+
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get("tool") as SeoTab | null;
+    if (param && VALID_SEO_TABS.includes(param)) {
+      setTab(param);
+    }
+  }, []);
+
+  const selectTab = (id: SeoTab) => {
+    setTab(id);
+    const url = new URL(window.location.href);
+    if (id === "meta") url.searchParams.delete("tool");
+    else url.searchParams.set("tool", id);
+    window.history.replaceState({}, "", url.pathname + url.search);
+  };
 
   // Meta / OG / Canonical
   const [title, setTitle] = useState("Karvion Technologies | Custom Software & Cybersecurity");
@@ -88,7 +105,7 @@ export function FreeSeoToolsClient() {
           <button
             key={t.id}
             type="button"
-            onClick={() => setTab(t.id as SeoTab)}
+            onClick={() => selectTab(t.id as SeoTab)}
             className={`px-4 py-2 rounded-full text-xs cursor-pointer ${
               tab === t.id ? "bg-white text-black font-semibold" : "liquid-glass text-neutral-300"
             }`}

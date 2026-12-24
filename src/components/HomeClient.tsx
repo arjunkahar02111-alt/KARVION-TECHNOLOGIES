@@ -35,7 +35,13 @@ import { CorporateOrbitCrest } from "@/components/CorporateOrbitCrest";
 import { CyberMeshCanvas } from "@/components/CyberMeshCanvas";
 import { HeroAnnouncementBar } from "@/components/HeroAnnouncementBar";
 import { LightBeamButton } from "@/components/LightBeamButton";
-import { SplitTextSlideDown } from "@/components/MotionPrimitives";
+import {
+  CountUpMetric,
+  MotionReveal,
+  SplitTextSlideDown,
+  StaggerGrid,
+  StaggerItem,
+} from "@/components/MotionPrimitives";
 import { NewsletterBox } from "@/components/NewsletterBox";
 import { SpotlightTiltCard } from "@/components/SpotlightTiltCard";
 import { VpsOperationsShowcase } from "@/components/VpsOperationsShowcase";
@@ -815,7 +821,7 @@ export function HomeClient({
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="subtle" />
         <div className="relative z-10 max-w-[1200px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10">
-          <div className="lg:col-span-6 space-y-5">
+          <MotionReveal className="lg:col-span-6 space-y-5">
             <div className="text-xs font-mono-tech uppercase tracking-[0.28em] text-[#89AACC]">
               {"// WHY KARVION TECHNOLOGIES"}
             </div>
@@ -823,19 +829,21 @@ export function HomeClient({
               Security-first engineering{" "}
               <span className="font-display italic accent-text-gradient">from discovery to production</span>
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {WHY_CHOOSE_POINTS.slice(0, 6).map((pt) => (
-                <div key={pt.title} className="liquid-glass rounded-2xl p-4 border border-white/10">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-white mb-1 before:content-[''] before:w-2 before:h-2 before:rounded-full before:bg-emerald-400 before:shrink-0">
-                    {pt.title}
+                <StaggerItem key={pt.title}>
+                  <div className="liquid-glass rounded-2xl p-4 border border-white/10 hover:border-[#89AACC]/40 transition-colors h-full">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-white mb-1 before:content-[''] before:w-2 before:h-2 before:rounded-full before:bg-emerald-400 before:shrink-0">
+                      {pt.title}
+                    </div>
+                    <p className="text-[11px] text-neutral-400 leading-relaxed">{pt.description}</p>
                   </div>
-                  <p className="text-[11px] text-neutral-400 leading-relaxed">{pt.description}</p>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
-          </div>
+            </StaggerGrid>
+          </MotionReveal>
 
-          <div className="lg:col-span-6 space-y-5">
+          <MotionReveal delay={0.1} className="lg:col-span-6 space-y-5">
             <div className="flex items-center justify-between gap-4">
               <div className="text-xs font-mono-tech uppercase tracking-[0.28em] text-[#89AACC]">
                 {"// DELIVERY & ENGAGEMENT"}
@@ -862,23 +870,34 @@ export function HomeClient({
                 </span>
               ))}
             </div>
-          </div>
+          </MotionReveal>
         </div>
 
         {/* Verified Delivery Proof & Client Reviews */}
         <div className="relative z-10 max-w-[1200px] mx-auto mt-10 pt-10 border-t border-white/10 space-y-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[
-              { value: `${divisions.length}`, label: "Specialized Divisions" },
-              { value: `${projects.length}`, label: "Documented Architectures" },
-              { value: `${products.length}`, label: "Proprietary Platforms" },
-              { value: "4–12h", label: "Typical Enquiry Response" },
-            ].map((stat) => (
-              <div key={stat.label} className="liquid-glass rounded-2xl p-4 border border-white/10">
-                <div className="text-2xl sm:text-3xl font-display italic accent-text-gradient">{stat.value}</div>
-                <div className="text-[11px] font-mono-tech text-neutral-400 uppercase mt-1">{stat.label}</div>
+            <div className="liquid-glass rounded-2xl p-4 border border-white/10">
+              <div className="text-2xl sm:text-3xl font-display italic accent-text-gradient">
+                <CountUpMetric value={divisions.length} />
               </div>
-            ))}
+              <div className="text-[11px] font-mono-tech text-neutral-400 uppercase mt-1">Specialized Divisions</div>
+            </div>
+            <div className="liquid-glass rounded-2xl p-4 border border-white/10">
+              <div className="text-2xl sm:text-3xl font-display italic accent-text-gradient">
+                <CountUpMetric value={projects.length} />
+              </div>
+              <div className="text-[11px] font-mono-tech text-neutral-400 uppercase mt-1">Documented Architectures</div>
+            </div>
+            <div className="liquid-glass rounded-2xl p-4 border border-white/10">
+              <div className="text-2xl sm:text-3xl font-display italic accent-text-gradient">
+                <CountUpMetric value={products.length} />
+              </div>
+              <div className="text-[11px] font-mono-tech text-neutral-400 uppercase mt-1">Proprietary Platforms</div>
+            </div>
+            <div className="liquid-glass rounded-2xl p-4 border border-white/10">
+              <div className="text-2xl sm:text-3xl font-display italic accent-text-gradient">4–12h</div>
+              <div className="text-[11px] font-mono-tech text-neutral-400 uppercase mt-1">Typical Enquiry Response</div>
+            </div>
           </div>
 
           {testimonials.length > 0 ? (
@@ -932,33 +951,43 @@ export function HomeClient({
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <Link href="/free-tools/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2">
-              <Wrench className="w-4 h-4 text-[#89AACC]" />
-              <div className="text-sm font-semibold text-white">Free Dev Tools</div>
-              <p className="text-xs text-neutral-400">Security headers, DNS, JWT, JSON &amp; CIDR</p>
-            </Link>
-            <Link href="/free-seo-tools/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2">
-              <Search className="w-4 h-4 text-[#89AACC]" />
-              <div className="text-sm font-semibold text-white">Free SEO Tools</div>
-              <p className="text-xs text-neutral-400">Meta/SERP, sitemap, robots &amp; JSON-LD</p>
-            </Link>
-            <Link href="/project-estimator/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2">
-              <Calculator className="w-4 h-4 text-[#89AACC]" />
-              <div className="text-sm font-semibold text-white">Cost Estimator</div>
-              <p className="text-xs text-neutral-400">Indicative project scope &amp; budget ranges</p>
-            </Link>
-            <Link href="/project-planner/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2">
-              <Compass className="w-4 h-4 text-[#89AACC]" />
-              <div className="text-sm font-semibold text-white">Project Planner</div>
-              <p className="text-xs text-neutral-400">Build &amp; export a structured spec brief</p>
-            </Link>
-            <Link href="/security-center/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2">
-              <Shield className="w-4 h-4 text-[#89AACC]" />
-              <div className="text-sm font-semibold text-white">Security Centre</div>
-              <p className="text-xs text-neutral-400">Hardening checklists &amp; RoE standards</p>
-            </Link>
-          </div>
+          <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <StaggerItem>
+              <Link href="/free-tools/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2 block h-full">
+                <Wrench className="w-4 h-4 text-[#89AACC]" />
+                <div className="text-sm font-semibold text-white">Free Dev Tools</div>
+                <p className="text-xs text-neutral-400">Security headers, DNS, JWT, JSON &amp; CIDR</p>
+              </Link>
+            </StaggerItem>
+            <StaggerItem>
+              <Link href="/free-seo-tools/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2 block h-full">
+                <Search className="w-4 h-4 text-[#89AACC]" />
+                <div className="text-sm font-semibold text-white">Free SEO Tools</div>
+                <p className="text-xs text-neutral-400">Meta/SERP, sitemap, robots &amp; JSON-LD</p>
+              </Link>
+            </StaggerItem>
+            <StaggerItem>
+              <Link href="/project-estimator/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2 block h-full">
+                <Calculator className="w-4 h-4 text-[#89AACC]" />
+                <div className="text-sm font-semibold text-white">Cost Estimator</div>
+                <p className="text-xs text-neutral-400">Indicative project scope &amp; budget ranges</p>
+              </Link>
+            </StaggerItem>
+            <StaggerItem>
+              <Link href="/project-planner/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2 block h-full">
+                <Compass className="w-4 h-4 text-[#89AACC]" />
+                <div className="text-sm font-semibold text-white">Project Planner</div>
+                <p className="text-xs text-neutral-400">Build &amp; export a structured spec brief</p>
+              </Link>
+            </StaggerItem>
+            <StaggerItem>
+              <Link href="/security-center/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2 block h-full">
+                <Shield className="w-4 h-4 text-[#89AACC]" />
+                <div className="text-sm font-semibold text-white">Security Centre</div>
+                <p className="text-xs text-neutral-400">Hardening checklists &amp; RoE standards</p>
+              </Link>
+            </StaggerItem>
+          </StaggerGrid>
         </div>
       </section>
 
@@ -981,46 +1010,49 @@ export function HomeClient({
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {posts.slice(0, 3).map((post) => (
-              <Link
-                key={post.slug}
-                href={`/blog/${post.slug}/`}
-                className="liquid-glass rounded-2xl overflow-hidden border border-white/10 hover:border-[#89AACC]/45 transition-all flex flex-col justify-between group"
-              >
-                <div>
-                  {post.imageUrl ? (
-                    <div className="h-40 bg-[#0b0d12] overflow-hidden border-b border-white/10">
-                      <img
-                        src={post.imageUrl}
-                        alt={post.imageAlt || `${post.title} visual`}
-                        width={800}
-                        height={450}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
+              <StaggerItem key={post.slug}>
+                <Link
+                  href={`/blog/${post.slug}/`}
+                  className="liquid-glass rounded-2xl overflow-hidden border border-white/10 hover:border-[#89AACC]/45 transition-all flex flex-col justify-between group h-full"
+                >
+                  <div>
+                    {post.imageUrl ? (
+                      <div className="h-40 bg-[#0b0d12] overflow-hidden border-b border-white/10">
+                        <img
+                          src={post.imageUrl}
+                          alt={post.imageAlt || `${post.title} visual`}
+                          width={800}
+                          height={450}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      </div>
+                    ) : null}
+                    <div className="p-5 pb-3">
+                      <div className="text-[10px] font-mono-tech uppercase text-[#89AACC] mb-2">
+                        {post.category} · {post.readingTime}
+                      </div>
+                      <h3 className="text-base font-medium text-white group-hover:text-[#a8c6e5] mb-2 transition-colors">
+                        {post.title}
+                      </h3>
+                      <p className="text-xs text-neutral-400 line-clamp-3">{post.excerpt}</p>
                     </div>
-                  ) : null}
-                  <div className="p-5 pb-3">
-                    <div className="text-[10px] font-mono-tech uppercase text-[#89AACC] mb-2">
-                      {post.category} · {post.readingTime}
-                    </div>
-                    <h3 className="text-base font-medium text-white group-hover:text-[#a8c6e5] mb-2 transition-colors">
-                      {post.title}
-                    </h3>
-                    <p className="text-xs text-neutral-400 line-clamp-3">{post.excerpt}</p>
                   </div>
-                </div>
-                <div className="px-5 py-3.5 mx-5 mb-2 border-t border-white/10 text-[11px] font-mono-tech text-neutral-300 flex items-center justify-between">
-                  <span>{post.contentType}</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#89AACC] group-hover:translate-x-1 transition-transform" />
-                </div>
-              </Link>
+                  <div className="px-5 py-3.5 mx-5 mb-2 border-t border-white/10 text-[11px] font-mono-tech text-neutral-300 flex items-center justify-between">
+                    <span>{post.contentType}</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#89AACC] group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </Link>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
 
-          <NewsletterBox />
+          <MotionReveal>
+            <NewsletterBox />
+          </MotionReveal>
         </div>
       </section>
 
@@ -1069,14 +1101,16 @@ export function HomeClient({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {HOME_ENTITY_FAQS.map((item) => (
-              <div key={item.question} className="liquid-glass rounded-2xl p-5 border border-white/10 space-y-1.5">
-                <h3 className="text-sm font-semibold text-white">{item.question}</h3>
-                <p className="text-xs text-neutral-300 font-light leading-relaxed">{item.answer}</p>
-              </div>
+              <StaggerItem key={item.question}>
+                <div className="liquid-glass rounded-2xl p-5 border border-white/10 space-y-1.5 h-full">
+                  <h3 className="text-sm font-semibold text-white">{item.question}</h3>
+                  <p className="text-xs text-neutral-300 font-light leading-relaxed">{item.answer}</p>
+                </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
         </div>
       </section>
 

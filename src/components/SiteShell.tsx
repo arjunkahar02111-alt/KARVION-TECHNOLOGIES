@@ -684,9 +684,24 @@ function CommandPaletteModal({
     { type: "Page", title: "Cybersecurity & Pentesting", subtitle: "/services/cybersecurity/", href: "/services/cybersecurity/" },
     { type: "Page", title: "AI & LLM Engineering", subtitle: "/services/ai-development/", href: "/services/ai-development/" },
     { type: "Page", title: "Free Dev & Security Tools", subtitle: "/free-tools/", href: "/free-tools/" },
+    { type: "Tool", title: "Security Headers & TLS Checker", subtitle: "/free-tools/?tool=security-headers", href: "/free-tools/?tool=security-headers" },
+    { type: "Tool", title: "JWT Token Decoder (Local)", subtitle: "/free-tools/?tool=jwt", href: "/free-tools/?tool=jwt" },
+    { type: "Tool", title: "IP Subnet / CIDR Calculator", subtitle: "/free-tools/?tool=subnet", href: "/free-tools/?tool=subnet" },
+    { type: "Tool", title: "SEO Meta & SERP Preview", subtitle: "/free-seo-tools/?tool=meta", href: "/free-seo-tools/?tool=meta" },
+    { type: "Tool", title: "JSON-LD Schema Generator", subtitle: "/free-seo-tools/?tool=schema", href: "/free-seo-tools/?tool=schema" },
+    { type: "Tool", title: "Smart Project Cost Estimator", subtitle: "/project-estimator/", href: "/project-estimator/" },
   ];
 
-  const items = query.trim().length >= 2 ? hits : quickLinks;
+  const qLower = query.trim().toLowerCase();
+  const matchingTools =
+    qLower.length >= 2
+      ? quickLinks.filter(
+          (item) =>
+            item.type === "Tool" &&
+            (item.title.toLowerCase().includes(qLower) || item.subtitle.toLowerCase().includes(qLower))
+        )
+      : [];
+  const items = qLower.length >= 2 ? [...matchingTools, ...hits] : quickLinks.slice(0, 8);
 
   return (
     <AnimatePresence>

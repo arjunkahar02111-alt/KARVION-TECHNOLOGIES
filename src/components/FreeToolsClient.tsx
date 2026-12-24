@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, Key, Shield, Wrench } from "lucide-react";
 
@@ -90,6 +90,21 @@ function calcSubnet(cidrInput: string) {
 export function FreeToolsClient() {
   const [active, setActive] = useState<ToolId>("security-headers");
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get("tool");
+    if (param && TOOL_TABS.some((t) => t.id === param)) {
+      setActive(param as ToolId);
+    }
+  }, []);
+
+  const selectTool = (id: ToolId) => {
+    setActive(id);
+    const url = new URL(window.location.href);
+    if (id === "security-headers") url.searchParams.delete("tool");
+    else url.searchParams.set("tool", id);
+    window.history.replaceState({}, "", url.pathname + url.search);
+  };
 
   // Password
   const [pw, setPw] = useState("");
@@ -205,7 +220,7 @@ export function FreeToolsClient() {
           <button
             key={t.id}
             type="button"
-            onClick={() => setActive(t.id)}
+            onClick={() => selectTool(t.id)}
             className={`px-3.5 py-2 rounded-full text-xs cursor-pointer transition-colors ${
               active === t.id
                 ? "bg-white text-black font-semibold"

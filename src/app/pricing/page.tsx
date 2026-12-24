@@ -20,6 +20,7 @@ export default function PricingPage() {
       bestFor: "Founders, internal tools, Telegram/Discord bots & landing architectures",
       deliverables: "Production codebase, responsive UI, core API/auth, deployment setup",
       governance: "Fixed milestone plan + full source-code ownership",
+      estimatorHref: "/project-estimator/?track=mvp",
       href: contactHref({ kind: "Quote", service: "Custom Software Development" }),
     },
     {
@@ -28,6 +29,7 @@ export default function PricingPage() {
       bestFor: "Multi-tenant SaaS, custom REST gateways, AI/RAG agents & cloud infra",
       deliverables: "Full-stack architecture, OpenAPI docs, Docker/Nginx hardening, CI/CD",
       governance: "Sprint demos, automated QA, IP transfer & handover docs",
+      estimatorHref: "/project-estimator/?track=saas",
       href: contactHref({ kind: "Quote", service: "SaaS Development" }),
     },
     {
@@ -36,6 +38,7 @@ export default function PricingPage() {
       bestFor: "Web apps, REST APIs, Linux VPS hosts & pre-launch security validation",
       deliverables: "Scoped vulnerability report, PoC steps, remediation guidance & re-test",
       governance: "Signed written authorization & strict Rules of Engagement",
+      estimatorHref: "/project-estimator/?track=security",
       href: contactHref({ kind: "Security Assessment", service: "Penetration Testing Services" }),
     },
   ];
@@ -110,7 +113,10 @@ export default function PricingPage() {
                     <td className="py-4 pr-4 leading-relaxed">{row.bestFor}</td>
                     <td className="py-4 pr-4 leading-relaxed">{row.deliverables}</td>
                     <td className="py-4 pr-4 leading-relaxed">{row.governance}</td>
-                    <td className="py-4 text-right whitespace-nowrap">
+                    <td className="py-4 text-right whitespace-nowrap space-x-3">
+                      <Link href={row.estimatorHref} className="text-neutral-300 hover:text-white font-mono-tech">
+                        Estimate
+                      </Link>
                       <Link href={row.href} className="text-[#89AACC] hover:underline font-mono-tech">
                         Scope →
                       </Link>

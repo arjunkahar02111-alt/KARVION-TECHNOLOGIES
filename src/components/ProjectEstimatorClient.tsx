@@ -1,9 +1,54 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, ArrowUpRight } from "lucide-react";
+import { AlertCircle, ArrowUpRight, Download } from "lucide-react";
 import { contactHref } from "@/lib/links";
+
+const TRACK_PRESETS = {
+  mvp: {
+    baseType: "webapp" as const,
+    modules: 4,
+    opts: {
+      backend: true,
+      auth: true,
+      database: true,
+      payments: false,
+      ai: false,
+      customApis: false,
+      securityAudit: false,
+      maintenance: false,
+    },
+  },
+  saas: {
+    baseType: "saas" as const,
+    modules: 8,
+    opts: {
+      backend: true,
+      auth: true,
+      database: true,
+      payments: true,
+      ai: false,
+      customApis: true,
+      securityAudit: true,
+      maintenance: true,
+    },
+  },
+  security: {
+    baseType: "webapp" as const,
+    modules: 3,
+    opts: {
+      backend: false,
+      auth: true,
+      database: false,
+      payments: false,
+      ai: false,
+      customApis: true,
+      securityAudit: true,
+      maintenance: false,
+    },
+  },
+};
 
 export function ProjectEstimatorClient() {
   const [baseType, setBaseType] = useState<"website" | "webapp" | "mobile" | "saas">("webapp");
@@ -19,6 +64,20 @@ export function ProjectEstimatorClient() {
     maintenance: false,
   });
 
+  const applyPreset = (track: keyof typeof TRACK_PRESETS) => {
+    const preset = TRACK_PRESETS[track];
+    setBaseType(preset.baseType);
+    setModules(preset.modules);
+    setOpts(preset.opts);
+  };
+
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get("track");
+    if (param === "mvp" || param === "saas" || param === "security") {
+      applyPreset(param);
+    }
+  }, []);
+
   const baseRates = { website: 600, webapp: 1400, mobile: 1800, saas: 2400 };
   let low = baseRates[baseType] + modules * 120;
   if (opts.backend) low += 500;
@@ -33,13 +92,55 @@ export function ProjectEstimatorClient() {
 
   const toggle = (k: keyof typeof opts) => setOpts((p) => ({ ...p, [k]: !p[k] }));
 
+  const downloadEstimate = () => {
+    const selected = Object.entries(opts)
+      .filter(([, on]) => on)
+      .map(([k]) => `- ${k}`)
+      .join("\n");
+    const md = `# KARVION TECHNOLOGIES — Indicative Planning Estimate
+- **Foundation:** ${baseType}
+- **Core Pages / Modules:** ${modules}
+- **Indicative Range:** $${low.toLocaleString()} – $${high.toLocaleString()} USD
+
+## Selected Capabilities
+${selected || "- Core frontend only"}
+
+*Disclaimer: Rough planning baseline only—not a binding commercial quotation.*
+`;
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "karvion-project-estimate.md";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-8">
-      <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-100 flex items-start gap-2.5">
-        <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-        <span>
-          <strong>Indicative Estimate Notice:</strong> Figures below are rough planning ranges only—not a binding commercial quotation. Final pricing depends on detailed requirement analysis (Step 02).
-        </span>
+      <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-100 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-start gap-2.5 flex-1 min-w-[240px]">
+          <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <span>
+            <strong>Indicative Estimate Notice:</strong> Figures below are rough planning ranges only—not a binding commercial quotation. Final pricing depends on detailed requirement analysis (Step 02).
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-1.5 shrink-0">
+          {[
+            { id: "mvp", label: "MVP Preset" },
+            { id: "saas", label: "SaaS Preset" },
+            { id: "security", label: "Security Audit" },
+          ].map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => applyPreset(p.id as keyof typeof TRACK_PRESETS)}
+              className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-mono-tech text-white cursor-pointer transition-colors"
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -106,12 +207,22 @@ export function ProjectEstimatorClient() {
               Includes {modules} module(s) on a {baseType} foundation. Request a formal scoping review for an exact milestone quotation.
             </p>
           </div>
-          <Link
-            href={contactHref({ kind: "Quote", service: `Cost Estimate (${baseType}, ${modules} modules)` })}
-            className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-full accent-gradient text-black font-semibold text-xs sm:text-sm"
-          >
-            Request Formal Quotation <ArrowUpRight className="w-4 h-4" />
-          </Link>
+          <div className="flex flex-col gap-2.5">
+            <Link
+              href={contactHref({ kind: "Quote", service: `Cost Estimate (${baseType}, ${modules} modules)` })}
+              className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-full accent-gradient text-black font-semibold text-xs sm:text-sm"
+            >
+              Request Formal Quotation <ArrowUpRight className="w-4 h-4" />
+            </Link>
+            <button
+              type="button"
+              onClick={downloadEstimate}
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-full liquid-glass border border-white/15 text-xs text-neutral-200 hover:text-white cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5 text-[#89AACC]" />
+              Export Estimate (.MD)
+            </button>
+          </div>
         </div>
       </div>
     </div>

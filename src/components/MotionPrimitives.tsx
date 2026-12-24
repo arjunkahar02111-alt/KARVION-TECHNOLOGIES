@@ -169,3 +169,71 @@ export function StaggerItem({
     </motion.div>
   );
 }
+
+/**
+ * Scroll-triggered numeric count-up for verified organizational metrics.
+ * Renders the final value immediately in SSR and honors `prefers-reduced-motion`.
+ */
+export function CountUpMetric({
+  value,
+  suffix = "",
+  durationMs = 700,
+}: {
+  value: number;
+  suffix?: string;
+  durationMs?: number;
+}) {
+  const [display, setDisplay] = useState(value);
+  const spanRef = useRef<HTMLSpanElement>(null);
+  const animatedRef = useRef(false);
+  const prefersReduced = useReducedMotion();
+
+  useEffect(() => {
+    const el = spanRef.current;
+    if (!el || animatedRef.current || value <= 0) return;
+
+    const reduce =
+      prefersReduced ||
+      (typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (reduce) {
+      setDisplay(value);
+      animatedRef.current = true;
+      return;
+    }
+
+    let rafId = 0;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting || animatedRef.current) return;
+        animatedRef.current = true;
+        io.disconnect();
+
+        const start = performance.now();
+        const step = (now: number) => {
+          const t = Math.min(1, (now - start) / durationMs);
+          const eased = 1 - Math.pow(1 - t, 3);
+          setDisplay(Math.round(eased * value));
+          if (t < 1) rafId = requestAnimationFrame(step);
+          else setDisplay(value);
+        };
+        setDisplay(0);
+        rafId = requestAnimationFrame(step);
+      },
+      { threshold: 0.3 }
+    );
+    io.observe(el);
+
+    return () => {
+      io.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [value, durationMs, prefersReduced]);
+
+  return (
+    <span ref={spanRef}>
+      {display}
+      {suffix}
+    </span>
+  );
+}

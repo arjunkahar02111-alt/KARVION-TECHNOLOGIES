@@ -91,15 +91,30 @@ export function ArchitectureShowcase() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Interactive Stack Selector */}
-          <div className="lg:col-span-5 flex flex-col gap-3">
-            {LAYERS.map((layer) => {
+          <div
+            role="tablist"
+            aria-label="Architecture Layers"
+            className="lg:col-span-5 flex flex-col gap-3"
+          >
+            {LAYERS.map((layer, idx) => {
               const Icon = layer.icon;
               const active = layer.id === selectedId;
               return (
                 <button
                   key={layer.id}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => setSelectedId(layer.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+                      e.preventDefault();
+                      setSelectedId(LAYERS[(idx + 1) % LAYERS.length].id);
+                    } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+                      e.preventDefault();
+                      setSelectedId(LAYERS[(idx - 1 + LAYERS.length) % LAYERS.length].id);
+                    }
+                  }}
                   className={`text-left rounded-2xl p-4 sm:p-5 border transition-all cursor-pointer flex items-center gap-4 ${
                     active
                       ? "liquid-glass-strong border-[#89AACC]/60 shadow-[0_0_25px_rgba(137,170,204,0.16)]"
@@ -134,14 +149,31 @@ export function ArchitectureShowcase() {
             {/* Animated Signal Trace SVG */}
             <svg
               aria-hidden="true"
-              className="absolute right-0 top-0 w-72 h-72 opacity-15 pointer-events-none"
+              className="absolute right-0 top-0 w-72 h-72 opacity-20 pointer-events-none"
               viewBox="0 0 240 240"
               fill="none"
             >
               <circle cx="180" cy="60" r="95" stroke="#89AACC" strokeDasharray="5 5" />
               <circle cx="180" cy="60" r="55" stroke="#4E85BF" strokeDasharray="3 4" />
-              <path d="M40 60H180V190" stroke="#89AACC" strokeWidth="1.5" />
-              <circle cx="180" cy="60" r="5" fill="#34D399" />
+              <path d="M40 60H180V190" stroke="#89AACC" strokeWidth="1.2" strokeOpacity="0.45" />
+              <motion.path
+                key={current.id}
+                d="M40 60H180V190"
+                stroke="#A8C6E5"
+                strokeWidth="2"
+                strokeLinecap="round"
+                initial={{ pathLength: 0.25, pathOffset: 0 }}
+                animate={{ pathOffset: [0, 0.85] }}
+                transition={{ duration: 2.2, repeat: Infinity, ease: "linear" }}
+              />
+              <motion.circle
+                cx="180"
+                cy="60"
+                r="5"
+                fill="#34D399"
+                animate={{ scale: [1, 1.35, 1], opacity: [0.85, 1, 0.85] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+              />
             </svg>
 
             <AnimatePresence mode="wait">
