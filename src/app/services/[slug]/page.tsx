@@ -33,6 +33,18 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
   const allServices = getAllServices();
   const relatedServices = allServices.filter((s) => svc.relatedSlugs.includes(s.slug));
   const relatedPosts = getAllBlogPosts().filter((p) => p.relatedServiceSlugs.includes(svc.slug));
+  const faqSchema =
+    svc.commonQuestions && svc.commonQuestions.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: svc.commonQuestions.map((qa) => ({
+            "@type": "Question",
+            name: qa.q,
+            acceptedAnswer: { "@type": "Answer", text: qa.a },
+          })),
+        }
+      : null;
 
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
@@ -48,6 +60,12 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
           ),
         }}
       />
+      {faqSchema ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        />
+      ) : null}
 
       <PageHeader
         eyebrow={`// ${svc.divisionTitle.toUpperCase()}`}
@@ -248,6 +266,12 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
             </Link>
             <Link href="/vps-cloud/" className="text-neutral-300 hover:text-white">
               VPS &amp; Cloud Hub →
+            </Link>
+            <Link href="/services/database-development/" className="text-neutral-300 hover:text-white">
+              Database Development →
+            </Link>
+            <Link href="/assistant/" className="text-neutral-300 hover:text-white">
+              Company Assistant →
             </Link>
             <Link href="/projects/" className="text-neutral-300 hover:text-white">
               Engineering Case Studies →

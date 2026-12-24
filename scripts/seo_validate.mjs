@@ -107,7 +107,31 @@ async function main() {
   const jsonLdErrors = [];
   const noindexCanonicalConflicts = [];
   const placeholderLinks = [];
+  const missingAltImages = [];
+  const nonCanonicalInternalLinks = [];
   const internalLinkTargets = new Set();
+  const legacyAliasPaths = new Set([
+    "/software-development",
+    "/web-development",
+    "/mobile-app-development",
+    "/cybersecurity",
+    "/penetration-testing",
+    "/ai-development",
+    "/services/artificial-intelligence",
+    "/api-development",
+    "/saas-development",
+    "/vps-management",
+    "/vps-selling",
+    "/telegram-bots",
+    "/discord-bots",
+    "/reselling",
+    "/cloud-devops",
+    "/documentation",
+    "/news",
+    "/founder",
+    "/arjun-kahar",
+    "/privacy",
+  ]);
 
   for (const fullUrl of uniqueLocs) {
     const path = fullUrl.replace(PREFERRED_ORIGIN, "");
@@ -157,6 +181,13 @@ async function main() {
       }
     }
 
+    // Image alt check
+    const imgTags = [...html.matchAll(/<img\b[^>]*>/gi)].map((m) => m[0]);
+    for (const imgTag of imgTags) {
+      const altVal = extractAttr(imgTag, /alt=["']([^"']*)["']/i).trim();
+      if (!altVal) missingAltImages.push(path);
+    }
+
     // Internal links & search_term_string placeholder check
     const hrefMatches = [...html.matchAll(/<a[^>]+href=["']([^"'#]+)["']/gi)].map((m) => m[1]);
     for (const href of hrefMatches) {
@@ -164,6 +195,13 @@ async function main() {
         placeholderLinks.push(`${path} -> ${href}`);
       }
       if (href.startsWith("/") && !href.startsWith("//") && !href.startsWith("/api/") && !href.startsWith("/admin") && !href.startsWith("/portal")) {
+        const cleanHref = href.split(/[?#]/)[0];
+        if (cleanHref !== "/" && !cleanHref.endsWith("/") && !/\.[a-z0-9]+$/i.test(cleanHref)) {
+          nonCanonicalInternalLinks.push(`${path} -> ${href} (missing trailing slash)`);
+        }
+        if (legacyAliasPaths.has(cleanHref.replace(/\/$/, ""))) {
+          nonCanonicalInternalLinks.push(`${path} -> ${href} (legacy redirect alias)`);
+        }
         internalLinkTargets.add(href.split("#")[0]);
       }
     }
@@ -179,7 +217,9 @@ async function main() {
   record("Duplicate Titles Check", dupTitles.length === 0 ? "PASS" : "FAIL", dupTitles.length === 0 ? "0 duplicate titles" : dupTitles.join(", "));
   record("Duplicate Descriptions Check", dupDescs.length === 0 ? "PASS" : "FAIL", dupDescs.length === 0 ? "0 duplicate descriptions" : dupDescs.join(", "));
   record("Structured Data (JSON-LD) Validity", jsonLdErrors.length === 0 ? "PASS" : "FAIL", jsonLdErrors.length === 0 ? "All JSON-LD blocks valid" : jsonLdErrors.join(", "));
+  record("Image Alt Attributes Check", missingAltImages.length === 0 ? "PASS" : "WARNING", missingAltImages.length === 0 ? "All images across sitemap routes have descriptive alt text" : missingAltImages.join(", "));
   record("Accidental Search Placeholder Links", placeholderLinks.length === 0 ? "PASS" : "FAIL", placeholderLinks.length === 0 ? "0 clickable placeholder links" : placeholderLinks.join(", "));
+  record("Internal Links Canonical Hygiene", nonCanonicalInternalLinks.length === 0 ? "PASS" : "WARNING", nonCanonicalInternalLinks.length === 0 ? "0 links to legacy aliases or missing trailing slashes" : nonCanonicalInternalLinks.slice(0, 10).join(", "));
 
   // 10. Broken internal links check
   const brokenLinks = [];
@@ -191,14 +231,19 @@ async function main() {
   }
   record("Broken Internal Links Check", brokenLinks.length === 0 ? "PASS" : "FAIL", brokenLinks.length === 0 ? `${internalLinkTargets.size} unique internal targets verified` : brokenLinks.join(", "));
 
-  // 11. Redirect chains check (1-hop permanent)
+  // 11. Redirect chains check (1-hop permanent, including non-trailing-slash & uppercase paths)
   const redirectTests = [
+    { from: "/software-development", expectedTarget: "/services/software-development/" },
     { from: "/software-development/", expectedTarget: "/services/software-development/" },
     { from: "/penetration-testing/", expectedTarget: "/services/penetration-testing/" },
     { from: "/services/artificial-intelligence/", expectedTarget: "/services/ai-development/" },
+    { from: "/cloud-devops", expectedTarget: "/vps-cloud/" },
+    { from: "/privacy", expectedTarget: "/privacy-policy/" },
     { from: "/documentation/", expectedTarget: "/docs/" },
     { from: "/news/", expectedTarget: "/blog/" },
+    { from: "/Services", expectedTarget: "/services/" },
     { from: "/Services/", expectedTarget: "/services/" },
+    { from: "/services", expectedTarget: "/services/" },
   ];
   const redirectErrors = [];
   for (const rt of redirectTests) {
@@ -208,23 +253,46 @@ async function main() {
       redirectErrors.push(`${rt.from} -> ${r.status} ${loc}`);
     }
   }
-  record("Redirect Chains & Normalization", redirectErrors.length === 0 ? "PASS" : "FAIL", redirectErrors.length === 0 ? "All tested redirects resolve in 1 hop (308)" : redirectErrors.join(", "));
+  record("Redirect Chains & Normalization (1-Hop)", redirectErrors.length === 0 ? "PASS" : "FAIL", redirectErrors.length === 0 ? `All ${redirectTests.length} tested redirects resolve in 1 hop (308)` : redirectErrors.join(", "));
 
   // 17 & 18. Query-parameter canonicalization & noindex conflict checks
+  const contactParamUrls = [
+    "/contact/?kind=Security%20Assessment&service=Penetration%20Testing%20Services",
+    "/contact/?kind=Quote&service=SaaS%20Development",
+  ];
+  const contactParamIssues = [];
+  for (const cu of contactParamUrls) {
+    const cRes = await fetchRaw(`${BASE}${cu}`);
+    const cHtml = await cRes.text();
+    const cCanon = extractAttr(cHtml, /<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']*)["']/i);
+    const cRobots = extractAttr(cHtml, /<meta[^>]*name=["']robots["'][^>]*content=["']([^"']*)["']/i).toLowerCase();
+    const cXRobots = (cRes.headers.get("x-robots-tag") || "").toLowerCase();
+    if (cRes.status !== 200 || cCanon !== `${PREFERRED_ORIGIN}/contact/` || cRobots.includes("noindex") || cXRobots.includes("noindex")) {
+      contactParamIssues.push(`${cu} -> status=${cRes.status}, canon=${cCanon}, robots=${cRobots}`);
+    }
+  }
+  record(
+    "Contact Parameter Canonicalization (/contact/?kind=...&service=...)",
+    contactParamIssues.length === 0 ? "PASS" : "FAIL",
+    contactParamIssues.length === 0 ? "Both parameter variations return 200 and canonicalize cleanly to /contact/" : contactParamIssues.join("; ")
+  );
+
   const blogCatRes = await fetchRaw(`${BASE}/blog/?category=Ethical%20Hacking`);
   const blogCatHtml = await blogCatRes.text();
   const blogCatCanon = extractAttr(blogCatHtml, /<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']*)["']/i);
   const blogCatRobots = extractAttr(blogCatHtml, /<meta[^>]*name=["']robots["'][^>]*content=["']([^"']*)["']/i).toLowerCase();
   const blogCatXRobots = (blogCatRes.headers.get("x-robots-tag") || "").toLowerCase();
+  const blogCatHasPosts = !blogCatHtml.includes("No published articles matched this topic filter yet");
   const blogCatOk =
     blogCatRes.status === 200 &&
     blogCatCanon === `${PREFERRED_ORIGIN}/blog/` &&
     !blogCatRobots.includes("noindex") &&
-    !blogCatXRobots.includes("noindex");
+    !blogCatXRobots.includes("noindex") &&
+    blogCatHasPosts;
   record(
     "Blog Category Canonicalization (/blog/?category=Ethical%20Hacking)",
     blogCatOk ? "PASS" : "FAIL",
-    `status=${blogCatRes.status}, canonical=${blogCatCanon || "NONE"}, robots=${blogCatRobots}, x-robots=${blogCatXRobots || "none"}`
+    `status=${blogCatRes.status}, canonical=${blogCatCanon || "NONE"}, robots=${blogCatRobots}, hasArticles=${blogCatHasPosts}`
   );
 
   const faqSearchRes = await fetchRaw(`${BASE}/faq/?q=%7Bsearch_term_string%7D`);

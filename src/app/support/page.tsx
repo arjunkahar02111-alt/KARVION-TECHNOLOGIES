@@ -85,9 +85,14 @@ export default function SupportPage() {
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
               Direct escalation email: <span className="text-white font-mono-tech">admin@karviontechnologies.in</span> · Active clients can also review deliverables inside the Client Portal.
             </span>
-            <Link href="/portal/" className="text-[#89AACC] hover:underline font-mono-tech">
-              Open Client Portal →
-            </Link>
+            <div className="flex flex-wrap gap-4">
+              <Link href="/assistant/" className="text-[#89AACC] hover:underline font-mono-tech">
+                Ask Company Assistant →
+              </Link>
+              <Link href="/portal/" className="text-[#89AACC] hover:underline font-mono-tech">
+                Open Client Portal →
+              </Link>
+            </div>
           </div>
         </section>
       </div>

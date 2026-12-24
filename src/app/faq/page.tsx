@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { FaqExplorer } from "@/components/FaqExplorer";
 import { PageHeader } from "@/components/PageHeader";
 import { getAllFaqs } from "@/lib/db";
@@ -65,8 +67,25 @@ export default async function FaqPage({
         ]}
         omitStructuredData={hasSearchQuery}
       />
-      <div className="max-w-[1000px] mx-auto px-6 md:px-12 pt-12">
+      <div className="max-w-[1000px] mx-auto px-6 md:px-12 pt-12 space-y-10">
         <FaqExplorer faqs={faqs} initialQuery={safeInitialQuery} />
+
+        <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-display italic text-white">Need Interactive Service Guidance?</h2>
+            <p className="text-xs text-neutral-300 mt-1">
+              Ask our Company Assistant for grounded answers on architecture, database engineering, VPS ops, or project scoping.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3 shrink-0">
+            <Link href="/assistant/" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/5 border border-white/15 text-xs text-white hover:border-[#89AACC]">
+              Open Company Assistant <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+            <Link href="/contact/" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs">
+              Contact Engineering Team <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );

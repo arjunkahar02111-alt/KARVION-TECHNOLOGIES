@@ -30,6 +30,7 @@ export function FaqExplorer({ faqs, initialQuery = "" }: { faqs: FaqItem[]; init
           <Search className="w-4 h-4 text-[#89AACC] absolute left-4 top-1/2 -translate-y-1/2" />
           <input
             type="text"
+            aria-label="Search frequently asked questions"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search questions (e.g. penetration testing, API, mobile, quotes)..."

@@ -5,6 +5,15 @@ import Link from "next/link";
 import { ArrowUpRight, Rss, Search, X } from "lucide-react";
 import type { BlogPost } from "@/lib/types";
 
+const CATEGORY_ALIASES: Record<string, string[]> = {
+  "ethical hacking": ["cybersecurity"],
+  "pentesting": ["cybersecurity"],
+  "penetration testing": ["cybersecurity"],
+  "network security": ["cybersecurity", "linux administration"],
+  "saas engineering": ["software development", "api development"],
+  "cloud computing": ["devops", "linux administration"],
+};
+
 export function BlogDirectoryClient({
   posts,
   categories,
@@ -19,19 +28,28 @@ export function BlogDirectoryClient({
   const [activeCat, setActiveCat] = useState(initialCategory || "All");
   const [query, setQuery] = useState(initialQuery);
 
-  // Show categories that have published posts first, plus allow selecting "All"
+  // Show categories that have published posts first, plus allow selecting active filter if passed via URL
   const activeCategories = useMemo(() => {
     const counts = new Map<string, number>();
     for (const p of posts) {
       counts.set(p.category, (counts.get(p.category) || 0) + 1);
     }
-    return categories.filter((c) => (counts.get(c) || 0) > 0 || c === activeCat);
+    return categories.filter((c) => (counts.get(c) || 0) > 0 || c.toLowerCase() === activeCat.toLowerCase());
   }, [posts, categories, activeCat]);
 
   const filteredPosts = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const catLow = activeCat.trim().toLowerCase();
+    const aliasCats = CATEGORY_ALIASES[catLow] || [];
     return posts.filter((p) => {
-      if (activeCat !== "All" && p.category.toLowerCase() !== activeCat.toLowerCase()) return false;
+      if (activeCat !== "All") {
+        const postCatLow = p.category.toLowerCase();
+        const tagMatch =
+          aliasCats.length > 0 &&
+          (aliasCats.includes(postCatLow) ||
+            p.tags.some((t) => t.toLowerCase().includes(catLow) || catLow.includes(t.toLowerCase())));
+        if (postCatLow !== catLow && !tagMatch) return false;
+      }
       if (q && !`${p.title} ${p.excerpt} ${p.category} ${p.tags.join(" ")}`.toLowerCase().includes(q)) {
         return false;
       }

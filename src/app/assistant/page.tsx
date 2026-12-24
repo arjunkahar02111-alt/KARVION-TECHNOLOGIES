@@ -54,12 +54,41 @@ const ASSISTANT_TOPICS = [
   },
 ];
 
+const ASSISTANT_FAQS = [
+  {
+    q: "Is the Karvion Virtual Assistant a public tool or a private dashboard?",
+    a: "It is a public-facing interactive service and FAQ assistant designed to help prospective and existing clients quickly locate relevant Karvion Technologies engineering services, technical guides, and scoping pathways.",
+  },
+  {
+    q: "How does the assistant ensure accurate answers without inventing pricing or claims?",
+    a: "Every response is grounded strictly in published Karvion Technologies service definitions, verified product statuses, and approved FAQs. It never fabricates fixed prices, compliance certifications, or delivery guarantees.",
+  },
+  {
+    q: "How can I escalate a detailed project or security scope to a human engineer?",
+    a: "Use the Project Planner to draft a structured specification or submit your requirements directly via the Contact form or admin@karviontechnologies.in for direct engineering review.",
+  },
+];
+
 export default async function AssistantPage() {
   await ensurePublicCmsHydrated();
   const faqs = getAllFaqs();
 
+  const assistantFaqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: ASSISTANT_FAQS.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
+
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(assistantFaqSchema) }}
+      />
       <PageHeader
         eyebrow="// COMPANY ASSISTANT"
         title="Interactive"
@@ -109,6 +138,18 @@ export default async function AssistantPage() {
                     </Link>
                   ))}
                 </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+          <h2 className="text-2xl font-display italic text-white">Virtual Assistant FAQ</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {ASSISTANT_FAQS.map((item) => (
+              <div key={item.q} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
+                <h3 className="text-sm font-semibold text-white">{item.q}</h3>
+                <p className="text-xs text-neutral-300 leading-relaxed">{item.a}</p>
               </div>
             ))}
           </div>

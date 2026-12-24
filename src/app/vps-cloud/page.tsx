@@ -47,11 +47,49 @@ const VPS_ARCHITECTURE_PILLARS = [
     href: "/services/vps-selling-hosting/",
     label: "Order Custom NVMe VPS",
   },
+  {
+    title: "Server Deployment & Performance Optimization",
+    points: [
+      "Zero-downtime Docker Compose rollouts with pre-cutover health checks",
+      "Nginx HTTP/2, Brotli/gzip compression, and Linux sysctl TCP/BBR tuning",
+      "Redis caching and PostgreSQL connection pooling for predictable latency",
+    ],
+    href: "/services/devops/",
+    label: "Cloud & DevOps Engineering",
+  },
+];
+
+const VPS_FAQS = [
+  {
+    q: "Do you provision new VPS servers or manage existing client-owned servers?",
+    a: "Both. Karvion Technologies offers custom-sized NVMe Linux VPS provisioning as well as full management, patching, and security checking for existing Ubuntu or Debian servers across major cloud providers.",
+  },
+  {
+    q: "What security hardening is applied to managed Linux VPS nodes?",
+    a: "Standard baselines include Ed25519 SSH-key-only authentication (root password login disabled), UFW/nftables default-deny firewalls, Fail2ban intrusion jails, TLS 1.3 reverse proxies, and private Docker bridge isolation for databases.",
+  },
+  {
+    q: "How are application performance and OS updates handled without downtime?",
+    a: "We apply unattended CVE security patches on controlled schedules, tune Nginx HTTP/2/Brotli, Redis caching, and database connection pools, and run health-checked container swaps keeping previous image digests ready for rollback.",
+  },
+  {
+    q: "How do backups and recovery verification work?",
+    a: "Automated daily encrypted pg_dump, MongoDB, and volume snapshots are shipped off-site via Restic with retention rotation and periodic test restores in isolated containers.",
+  },
 ];
 
 export default async function VpsCloudPage() {
   await ensurePublicCmsHydrated();
   const cloudProjects = getAllProjects().filter((p) => p.category === "Cloud & Infrastructure");
+  const vpsFaqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: VPS_FAQS.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
 
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
@@ -67,6 +105,10 @@ export default async function VpsCloudPage() {
             })
           ),
         }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(vpsFaqSchema) }}
       />
       <PageHeader
         eyebrow="// VPS SELLING, MANAGEMENT & DEVOPS"
@@ -101,7 +143,7 @@ export default async function VpsCloudPage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             {VPS_ARCHITECTURE_PILLARS.map((pillar) => (
               <div key={pillar.title} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
                 <div className="space-y-3">
@@ -143,6 +185,18 @@ export default async function VpsCloudPage() {
           </div>
         </section>
 
+        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+          <h2 className="text-2xl font-display italic text-white">VPS &amp; Cloud Infrastructure FAQ</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {VPS_FAQS.map((item) => (
+              <div key={item.q} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
+                <h3 className="text-sm font-semibold text-white">{item.q}</h3>
+                <p className="text-xs text-neutral-300 leading-relaxed">{item.a}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
         <section className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <h2 className="text-2xl sm:text-3xl font-display italic text-white">Verified Cloud &amp; VPS Projects</h2>
@@ -156,7 +210,7 @@ export default async function VpsCloudPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             {cloudProjects.map((proj) => (
               <Link
                 key={proj.slug}
