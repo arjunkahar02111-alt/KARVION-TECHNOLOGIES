@@ -56,9 +56,9 @@ export function ToolAiAdvisorBox({
   };
 
   return (
-    <div className="rounded-2xl border border-[#00C8FF]/25 bg-[#0B1424]/70 p-4 space-y-3">
+    <div className="rounded-2xl border border-[#89AACC]/25 bg-[#141414]/80 p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs font-mono-tech text-[#00C8FF] flex items-center gap-1.5">
+        <div className="text-xs font-mono-tech text-[#89AACC] flex items-center gap-1.5">
           <Sparkles className="w-3.5 h-3.5" />
           AI Security &amp; Remediation Advisor
         </div>
@@ -66,7 +66,7 @@ export function ToolAiAdvisorBox({
           type="button"
           disabled={loading}
           onClick={() => void analyze()}
-          className="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#087CFF] to-[#00C8FF] text-[#080D16] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          className="px-4 py-1.5 rounded-full accent-gradient text-[#0a0a0a] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
         >
           {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
           {result ? "Re-Analyze With AI" : "Explain & Fix With AI"}
@@ -79,7 +79,7 @@ export function ToolAiAdvisorBox({
         <div className="space-y-3 pt-1 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-neutral-200 leading-relaxed">{result.summary}</p>
-            <span className="px-2.5 py-0.5 rounded-full font-mono-tech text-[10px] border border-[#00C8FF]/35 text-[#00C8FF]">
+            <span className="px-2.5 py-0.5 rounded-full font-mono-tech text-[10px] border border-[#89AACC]/35 text-[#89AACC]">
               Risk: {result.riskLevel}
             </span>
           </div>

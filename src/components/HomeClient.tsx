@@ -324,8 +324,8 @@ export function HomeClient({
                 />
               </h2>
             </div>
-            <div className="flex justify-center md:justify-end shrink-0 md:pr-4">
-              <CorporateOrbitCrest size="md" />
+            <div className="flex justify-center md:justify-end shrink-0 md:pr-2">
+              <CorporateOrbitCrest size="lg" />
             </div>
           </div>
 

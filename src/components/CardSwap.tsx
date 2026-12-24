@@ -129,10 +129,19 @@ export const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
     const onActiveChangeRef = useRef(onActiveChange);
     onActiveChangeRef.current = onActiveChange;
 
+    const getEffectiveDistance = useCallback(
+      () =>
+        typeof window !== "undefined" && window.innerWidth < 640
+          ? Math.min(cardDistance, 12)
+          : cardDistance,
+      [cardDistance]
+    );
+
     const runSwap = useCallback(() => {
       const gsapLib = gsapRef.current;
       if (!gsapLib || order.current.length < 2) return;
       if (tlRef.current && tlRef.current.isActive()) return;
+      const dist = getEffectiveDistance();
       const [front, ...rest] = order.current;
       const elFront = refs[front]?.current;
       if (!elFront) return;
@@ -152,7 +161,7 @@ export const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
       rest.forEach((idx, i) => {
         const el = refs[idx]?.current;
         if (!el) return;
-        const slot = makeSlot(i, cardDistance, verticalDistance, refs.length);
+        const slot = makeSlot(i, dist, verticalDistance, refs.length);
         tl.set(el, { zIndex: slot.zIndex }, "promote");
         tl.to(
           el,
@@ -167,7 +176,7 @@ export const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
         );
       });
 
-      const backSlot = makeSlot(refs.length - 1, cardDistance, verticalDistance, refs.length);
+      const backSlot = makeSlot(refs.length - 1, dist, verticalDistance, refs.length);
       tl.addLabel("return", `promote+=${config.durMove * config.returnDelay}`);
       tl.call(
         () => {
@@ -192,7 +201,7 @@ export const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
       tl.call(() => {
         order.current = [...rest, front];
       });
-    }, [cardDistance, verticalDistance, config, refs]);
+    }, [getEffectiveDistance, verticalDistance, config, refs]);
 
     useImperativeHandle(ref, () => ({ swapNext: runSwap }), [runSwap]);
 
@@ -227,7 +236,7 @@ export const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
         gsapRef.current = gsapLib;
         refs.forEach((r, i) => {
           if (r.current) {
-            placeNow(gsapLib, r.current, makeSlot(i, cardDistance, verticalDistance, total), skewAmount);
+            placeNow(gsapLib, r.current, makeSlot(i, getEffectiveDistance(), verticalDistance, total), skewAmount);
           }
         });
         if (!reduceMotion && delay > 0) {
@@ -262,14 +271,14 @@ export const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
         window.clearInterval(intervalRef.current);
         tlRef.current?.kill();
       };
-    }, [cardDistance, verticalDistance, delay, pauseOnHover, skewAmount, childArr.length, refs, runSwap]);
+    }, [getEffectiveDistance, verticalDistance, delay, pauseOnHover, skewAmount, childArr.length, refs, runSwap]);
 
     const rendered = childArr.map((child, i) =>
       isValidElement<CardProps>(child)
         ? cloneElement(child, {
             key: i,
             ref: refs[i],
-            style: { width, height, ...(child.props.style ?? {}) },
+            style: { width: "100%", maxWidth: width, height, ...(child.props.style ?? {}) },
             onClick: (e: React.MouseEvent<HTMLDivElement>) => {
               child.props.onClick?.(e);
               onCardClick?.(i);
@@ -281,8 +290,8 @@ export const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
     return (
       <div
         ref={container}
-        className="relative max-w-full perspective-[1200px] transform-gpu select-none"
-        style={{ width, height }}
+        className="relative w-full perspective-[1200px] transform-gpu select-none"
+        style={{ maxWidth: width, height }}
       >
         <div className="absolute inset-0 [transform-style:preserve-3d]">{rendered}</div>
       </div>

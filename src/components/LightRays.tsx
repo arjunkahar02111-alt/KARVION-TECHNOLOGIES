@@ -398,7 +398,7 @@ export function LightRays({
         fallbackActive
           ? {
               background:
-                "radial-gradient(ellipse 75% 65% at 50% 0%, rgba(137, 170, 204, 0.18), rgba(6, 182, 212, 0.08) 45%, transparent 78%)",
+                "radial-gradient(ellipse 75% 65% at 50% 0%, rgba(137, 170, 204, 0.18), rgba(78, 133, 191, 0.08) 45%, transparent 78%)",
             }
           : undefined
       }

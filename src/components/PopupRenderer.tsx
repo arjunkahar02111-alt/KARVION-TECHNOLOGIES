@@ -524,7 +524,7 @@ export function PopupRenderer({
                 ) : null}
 
                 {countdownText ? (
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-mono-tech text-[#00C8FF]">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-mono-tech text-[#89AACC]">
                     <Clock className="w-3 h-3" />
                     {countdownText}
                   </div>
@@ -572,7 +572,7 @@ export function PopupRenderer({
                           value={subEmail}
                           onChange={(e) => setSubEmail(e.target.value)}
                           placeholder="Enter email for instant updates..."
-                          className="flex-1 bg-black/40 border border-white/20 focus:border-[#00C8FF] rounded-full px-4 py-2 text-xs text-white placeholder-neutral-400"
+                          className="flex-1 bg-black/40 border border-white/20 focus:border-[#89AACC] rounded-full px-4 py-2 text-xs text-white placeholder-neutral-400"
                         />
                         <button
                           type="submit"

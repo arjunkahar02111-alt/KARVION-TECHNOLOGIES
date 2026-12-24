@@ -112,9 +112,19 @@ export function CyberMeshCanvas({ theme = "cyber-mesh" }: { theme?: CanvasThemeI
 
     let raf = 0;
     let tick = 0;
+    let lastFrameMs = 0;
+    let isVisible = true;
+    let isTabVisible = !document.hidden;
 
-    const drawFrame = () => {
-      tick += 0.008;
+    const drawFrame = (now = 0) => {
+      raf = 0;
+      if (!reduceMotion && (!isVisible || !isTabVisible)) return;
+      if (!reduceMotion && lastFrameMs !== 0 && now - lastFrameMs < 32) {
+        raf = requestAnimationFrame(drawFrame);
+        return;
+      }
+      lastFrameMs = now;
+      tick += 0.012;
       const pal = THEME_PALETTES[themeRef.current] || THEME_PALETTES["cyber-mesh"];
       ctx.clearRect(0, 0, width, height);
 
@@ -226,10 +236,48 @@ export function CyberMeshCanvas({ theme = "cyber-mesh" }: { theme?: CanvasThemeI
       }
     };
 
-    drawFrame();
+    const startLoop = () => {
+      if (!reduceMotion && isVisible && isTabVisible && raf === 0) {
+        raf = requestAnimationFrame(drawFrame);
+      }
+    };
+
+    const stopLoop = () => {
+      if (raf !== 0) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+
+    const onVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      if (isTabVisible) startLoop();
+      else stopLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        isVisible = entry.isIntersecting;
+        if (isVisible) startLoop();
+        else stopLoop();
+      },
+      { rootMargin: "100px", threshold: 0.01 }
+    );
+    observer.observe(canvas);
+
+    if (reduceMotion) {
+      drawFrame(0);
+    } else {
+      startLoop();
+    }
 
     return () => {
-      cancelAnimationFrame(raf);
+      stopLoop();
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("resize", resizeCanvas);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerleave", onLeave);

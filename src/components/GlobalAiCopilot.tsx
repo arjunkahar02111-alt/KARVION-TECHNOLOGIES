@@ -98,7 +98,7 @@ function renderInlineMarkdown(line: string): React.ReactNode[] {
         <a
           key={idx}
           href="mailto:admin@karviontechnologies.in"
-          className="text-[#00C8FF] hover:underline font-medium"
+          className="text-[#89AACC] hover:underline font-medium"
         >
           {part}
         </a>
@@ -123,7 +123,7 @@ function FormattedConciergeText({ text }: { text: string }) {
             <ul key={bIdx} className="space-y-1.5 py-0.5">
               {lines.map((l, lIdx) => (
                 <li key={lIdx} className="flex items-start gap-2.5">
-                  <span className="mt-[7px] w-1.5 h-1.5 rounded-full bg-[#00C8FF] shadow-[0_0_8px_rgba(0,200,255,0.65)] shrink-0" />
+                  <span className="mt-[7px] w-1.5 h-1.5 rounded-full bg-[#89AACC] shadow-[0_0_8px_rgba(137,170,204,0.55)] shrink-0" />
                   <span className="flex-1">{renderInlineMarkdown(l.replace(/^[•\-*]\s+/, ""))}</span>
                 </li>
               ))}
@@ -135,7 +135,7 @@ function FormattedConciergeText({ text }: { text: string }) {
             {lines.map((l, lIdx) =>
               /^[•\-*]\s+/.test(l) ? (
                 <div key={lIdx} className="flex items-start gap-2.5 pl-0.5">
-                  <span className="mt-[7px] w-1.5 h-1.5 rounded-full bg-[#00C8FF] shrink-0" />
+                  <span className="mt-[7px] w-1.5 h-1.5 rounded-full bg-[#89AACC] shrink-0" />
                   <span className="flex-1">{renderInlineMarkdown(l.replace(/^[•\-*]\s+/, ""))}</span>
                 </div>
               ) : (
@@ -172,6 +172,7 @@ export function GlobalAiCopilot() {
   const [conversationId, setConversationId] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [followUps, setFollowUps] = useState<string[]>([]);
+  const [cookieBannerVisible, setCookieBannerVisible] = useState(false);
 
   // Inline Interactive Project Brief & Human Handoff Lead Drawer
   const [drawerMode, setDrawerMode] = useState<"none" | "project_brief" | "human_handoff">("none");
@@ -196,10 +197,19 @@ export function GlobalAiCopilot() {
   const endRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  // Load admin-configured Concierge settings asynchronously after initial paint
+  // Load admin-configured Concierge settings and sync mobile offset with Cookie Banner
   useEffect(() => {
     if (typeof window === "undefined") return;
     let active = true;
+    const syncCookieBanner = () => {
+      try {
+        setCookieBannerVisible(!localStorage.getItem("karvion_cookie_consent"));
+      } catch {
+        setCookieBannerVisible(false);
+      }
+    };
+    syncCookieBanner();
+    window.addEventListener("karvion:cookie-consent", syncCookieBanner);
     fetch("/api/ai/config/", { cache: "no-store" })
       .then((r) => r.json())
       .then((json) => {
@@ -209,6 +219,7 @@ export function GlobalAiCopilot() {
       .catch(() => {});
     return () => {
       active = false;
+      window.removeEventListener("karvion:cookie-consent", syncCookieBanner);
     };
   }, []);
 
@@ -488,18 +499,22 @@ ${leadForm.projectDescription || "Generated during AI Concierge consultation."}
             transition={{ type: "spring", stiffness: 380, damping: 28 }}
             onClick={() => setOpen(true)}
             aria-label={`Open ${cfg.assistantName} Concierge`}
-            className={`group fixed bottom-[max(4rem,calc(env(safe-area-inset-bottom)+3.75rem))] sm:bottom-16 ${
+            className={`group fixed ${
+              cookieBannerVisible
+                ? "bottom-[calc(env(safe-area-inset-bottom)+11rem)] sm:bottom-16"
+                : "bottom-[max(4rem,calc(env(safe-area-inset-bottom)+3.75rem))] sm:bottom-16"
+            } ${
               isLeft ? "left-4" : "right-4"
-            } z-40 inline-flex items-center gap-2.5 rounded-full bg-[#080D16]/95 border border-[#00C8FF]/45 hover:border-[#00C8FF] text-white font-medium ${launcherSizing} shadow-[0_14px_44px_rgba(8,124,255,0.34),inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-xl cursor-pointer transition-colors`}
+            } z-40 inline-flex items-center gap-2.5 rounded-full bg-[#121418]/95 border border-[#89AACC]/35 hover:border-[#89AACC]/75 text-white font-medium ${launcherSizing} shadow-[0_14px_38px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl cursor-pointer transition-all`}
           >
-            <span className="relative flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-br from-[#087CFF] to-[#00C8FF] text-[#080D16] font-extrabold text-[11px] shadow-[0_0_14px_rgba(0,200,255,0.55)]">
+            <span className="relative flex items-center justify-center w-6 h-6 rounded-full accent-gradient text-[#0a0a0a] font-extrabold text-[11px] shadow-[0_0_12px_rgba(137,170,204,0.45)]">
               K
               {cfg.showUnreadDot ? (
                 <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
                   {!prefersReduced ? (
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                   ) : null}
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400 border border-[#080D16]" />
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400 border border-[#0a0a0a]" />
                 </span>
               ) : null}
             </span>
@@ -507,7 +522,7 @@ ${leadForm.projectDescription || "Generated during AI Concierge consultation."}
               <span className="text-xs font-semibold tracking-tight text-white">
                 {cfg.assistantName}
               </span>
-              <span className="text-[9px] text-[#00C8FF] font-mono-tech tracking-wide uppercase">
+              <span className="text-[9px] text-[#89AACC] font-mono-tech tracking-wide uppercase">
                 Ask Specialist
               </span>
             </span>
@@ -539,15 +554,15 @@ ${leadForm.projectDescription || "Generated during AI Concierge consultation."}
               expanded
                 ? "fixed inset-3 sm:inset-6 z-[78]"
                 : `fixed bottom-3 ${isLeft ? "left-2.5 sm:left-4" : "right-2.5 sm:right-4"} z-[68]`
-            } pb-[env(safe-area-inset-bottom)] rounded-[26px] border border-white/15 bg-[#080D16]/95 bg-[radial-gradient(ellipse_at_top,rgba(8,124,255,0.16),transparent_58%)] backdrop-blur-2xl shadow-[0_32px_100px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] overflow-hidden flex flex-col`}
+            } pb-[env(safe-area-inset-bottom)] rounded-[26px] border border-white/15 bg-[#0f1013]/95 bg-[radial-gradient(ellipse_at_top,rgba(137,170,204,0.12),transparent_58%)] backdrop-blur-2xl shadow-[0_32px_100px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] overflow-hidden flex flex-col`}
           >
             {/* Header */}
-            <div className="px-4 py-3.5 border-b border-white/10 bg-[#0B1424]/85 flex items-center justify-between gap-2 shrink-0">
+            <div className="px-4 py-3.5 border-b border-white/10 bg-[#14161b]/90 flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="relative w-9 h-9 rounded-2xl bg-gradient-to-br from-[#087CFF] to-[#00C8FF] text-[#080D16] font-extrabold text-sm flex items-center justify-center shadow-[0_6px_20px_rgba(8,124,255,0.45)] shrink-0">
+                <div className="relative w-9 h-9 rounded-2xl accent-gradient text-[#0a0a0a] font-extrabold text-sm flex items-center justify-center shadow-[0_6px_18px_rgba(78,133,191,0.35)] shrink-0">
                   K
                   <span
-                    className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#0B1424] ${
+                    className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#14161b] ${
                       cfg.maintenanceMode ? "bg-amber-400" : "bg-emerald-400"
                     }`}
                   />
@@ -555,16 +570,16 @@ ${leadForm.projectDescription || "Generated during AI Concierge consultation."}
                 <div className="min-w-0">
                   <div className="text-[13px] font-semibold text-white flex items-center gap-1.5 truncate">
                     <span>{cfg.assistantName}</span>
-                    <span className="px-1.5 py-0.5 rounded-md bg-white/10 border border-white/10 text-[9px] font-mono-tech text-[#00C8FF]">
+                    <span className="px-1.5 py-0.5 rounded-md bg-white/10 border border-white/10 text-[9px] font-mono-tech text-[#89AACC]">
                       AI Concierge
                     </span>
                   </div>
-                  <div className="text-[10px] text-[#9FB0C4] flex items-center gap-1.5 truncate">
+                  <div className="text-[10px] text-neutral-400 flex items-center gap-1.5 truncate">
                     <span className="truncate">
                       {cfg.maintenanceMode ? "Scheduled Maintenance" : cfg.introText}
                     </span>
                     <span className="text-white/25">·</span>
-                    <span className="text-[#00C8FF]/85 font-mono-tech shrink-0">
+                    <span className="text-[#a8c6e5] font-mono-tech shrink-0">
                       {getPageContextBadge(pathname)}
                     </span>
                   </div>
@@ -606,8 +621,8 @@ ${leadForm.projectDescription || "Generated during AI Concierge consultation."}
               {/* Executive Welcome Card */}
               {messages.length === 0 ? (
                 <div className="space-y-3.5">
-                  <div className="rounded-2xl bg-gradient-to-br from-[#0F1B31]/95 to-[#0A111E]/95 border border-white/10 p-4 shadow-[0_12px_32px_rgba(0,0,0,0.35)] space-y-3">
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#087CFF]/15 border border-[#00C8FF]/30 text-[10px] font-mono-tech text-[#00C8FF]">
+                  <div className="rounded-2xl bg-gradient-to-br from-[#17191f]/95 to-[#101216]/95 border border-white/10 p-4 shadow-[0_12px_32px_rgba(0,0,0,0.35)] space-y-3">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#4E85BF]/15 border border-[#89AACC]/30 text-[10px] font-mono-tech text-[#89AACC]">
                       <Sparkles className="w-3 h-3" /> Instant Solutions Desk
                     </div>
                     <FormattedConciergeText text={cfg.welcomeMessage} />
@@ -620,36 +635,36 @@ ${leadForm.projectDescription || "Generated during AI Concierge consultation."}
                       onClick={() => {
                         setDrawerMode("project_brief");
                       }}
-                      className="text-left p-3 rounded-2xl bg-[#0B1424]/90 border border-white/10 hover:border-[#00C8FF]/50 hover:bg-[#0F1D35] transition-all cursor-pointer group"
+                      className="text-left p-3 rounded-2xl bg-[#14161b]/95 border border-white/10 hover:border-[#89AACC]/50 hover:bg-[#1a1d24] transition-all cursor-pointer group"
                     >
-                      <Briefcase className="w-4 h-4 text-[#00C8FF] mb-1.5 group-hover:scale-110 transition-transform" />
+                      <Briefcase className="w-4 h-4 text-[#89AACC] mb-1.5 group-hover:scale-110 transition-transform" />
                       <div className="text-xs font-semibold text-white">Scope a Project</div>
                       <div className="text-[10px] text-neutral-400">Build a brief in 60s</div>
                     </button>
                     <button
                       type="button"
                       onClick={() => void sendQuestion("Does Karvion provide authorized penetration testing?")}
-                      className="text-left p-3 rounded-2xl bg-[#0B1424]/90 border border-white/10 hover:border-[#00C8FF]/50 hover:bg-[#0F1D35] transition-all cursor-pointer group"
+                      className="text-left p-3 rounded-2xl bg-[#14161b]/95 border border-white/10 hover:border-[#89AACC]/50 hover:bg-[#1a1d24] transition-all cursor-pointer group"
                     >
-                      <ShieldCheck className="w-4 h-4 text-[#00C8FF] mb-1.5 group-hover:scale-110 transition-transform" />
+                      <ShieldCheck className="w-4 h-4 text-[#89AACC] mb-1.5 group-hover:scale-110 transition-transform" />
                       <div className="text-xs font-semibold text-white">Security &amp; Pentest</div>
                       <div className="text-[10px] text-neutral-400">OWASP &amp; RoE scope</div>
                     </button>
                     <button
                       type="button"
                       onClick={() => void sendQuestion("What AI development and software services does Karvion offer?")}
-                      className="text-left p-3 rounded-2xl bg-[#0B1424]/90 border border-white/10 hover:border-[#00C8FF]/50 hover:bg-[#0F1D35] transition-all cursor-pointer group"
+                      className="text-left p-3 rounded-2xl bg-[#14161b]/95 border border-white/10 hover:border-[#89AACC]/50 hover:bg-[#1a1d24] transition-all cursor-pointer group"
                     >
-                      <Cpu className="w-4 h-4 text-[#00C8FF] mb-1.5 group-hover:scale-110 transition-transform" />
+                      <Cpu className="w-4 h-4 text-[#89AACC] mb-1.5 group-hover:scale-110 transition-transform" />
                       <div className="text-xs font-semibold text-white">AI &amp; Engineering</div>
                       <div className="text-[10px] text-neutral-400">SaaS, APIs &amp; RAG</div>
                     </button>
                     <button
                       type="button"
                       onClick={() => void sendQuestion("Who is the founder of Karvion Technologies?")}
-                      className="text-left p-3 rounded-2xl bg-[#0B1424]/90 border border-white/10 hover:border-[#00C8FF]/50 hover:bg-[#0F1D35] transition-all cursor-pointer group"
+                      className="text-left p-3 rounded-2xl bg-[#14161b]/95 border border-white/10 hover:border-[#89AACC]/50 hover:bg-[#1a1d24] transition-all cursor-pointer group"
                     >
-                      <UserCheck className="w-4 h-4 text-[#00C8FF] mb-1.5 group-hover:scale-110 transition-transform" />
+                      <UserCheck className="w-4 h-4 text-[#89AACC] mb-1.5 group-hover:scale-110 transition-transform" />
                       <div className="text-xs font-semibold text-white">Founder &amp; Story</div>
                       <div className="text-[10px] text-neutral-400">Leadership &amp; stack</div>
                     </button>
@@ -662,7 +677,7 @@ ${leadForm.projectDescription || "Generated during AI Concierge consultation."}
                         key={prompt}
                         type="button"
                         onClick={() => void sendQuestion(prompt)}
-                        className="px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/12 hover:border-[#00C8FF]/60 hover:bg-[#087CFF]/12 text-[11px] text-[#C8D1DC] hover:text-white cursor-pointer transition-colors"
+                        className="px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/12 hover:border-[#89AACC]/60 hover:bg-[#4E85BF]/15 text-[11px] text-neutral-300 hover:text-white cursor-pointer transition-colors"
                       >
                         {prompt}
                       </button>
@@ -682,10 +697,10 @@ ${leadForm.projectDescription || "Generated during AI Concierge consultation."}
                 >
                   {m.role === "assistant" ? (
                     <div className="flex items-center gap-1.5 mb-1 pl-1">
-                      <span className="w-4 h-4 rounded-full bg-gradient-to-br from-[#087CFF] to-[#00C8FF] text-[#080D16] font-bold text-[8px] flex items-center justify-center">
+                      <span className="w-4 h-4 rounded-full accent-gradient text-[#0a0a0a] font-bold text-[8px] flex items-center justify-center">
                         K
                       </span>
-                      <span className="text-[10px] font-medium text-[#9FB0C4]">
+                      <span className="text-[10px] font-medium text-neutral-400">
                         {cfg.assistantName}
                       </span>
                     </div>
@@ -694,8 +709,8 @@ ${leadForm.projectDescription || "Generated during AI Concierge consultation."}
                   <div
                     className={`max-w-[92%] rounded-2xl px-3.5 py-3 ${
                       m.role === "user"
-                        ? "bg-gradient-to-br from-[#087CFF] to-[#0659C8] text-white text-[12.5px] font-medium leading-relaxed shadow-[0_8px_24px_rgba(8,124,255,0.28)] rounded-br-md"
-                        : "bg-gradient-to-br from-[#0E1A30]/95 to-[#09111F]/95 border border-white/10 shadow-[0_8px_28px_rgba(0,0,0,0.38)] rounded-tl-md space-y-2.5"
+                        ? "bg-gradient-to-br from-[#4E85BF] to-[#3B6B9E] text-white text-[12.5px] font-medium leading-relaxed shadow-[0_8px_24px_rgba(78,133,191,0.28)] rounded-br-md"
+                        : "bg-gradient-to-br from-[#17191f]/95 to-[#101216]/95 border border-white/10 shadow-[0_8px_28px_rgba(0,0,0,0.38)] rounded-tl-md space-y-2.5"
                     }`}
                   >
                     {m.role === "user" ? (
@@ -711,7 +726,7 @@ ${leadForm.projectDescription || "Generated during AI Concierge consultation."}
                             key={l.href + l.label}
                             href={l.href}
                             onClick={() => setOpen(false)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#087CFF]/15 border border-[#00C8FF]/30 hover:border-[#00C8FF] hover:bg-[#087CFF]/25 text-[10.5px] font-medium text-[#7ADFFF] hover:text-white transition-colors"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#4E85BF]/15 border border-[#89AACC]/30 hover:border-[#89AACC] hover:bg-[#4E85BF]/25 text-[10.5px] font-medium text-[#a8c6e5] hover:text-white transition-colors"
                           >
                             <span>{l.label}</span>
                             <ArrowUpRight className="w-3 h-3 opacity-80" />
@@ -725,13 +740,13 @@ ${leadForm.projectDescription || "Generated during AI Concierge consultation."}
                       <button
                         type="button"
                         onClick={() => setDrawerMode("project_brief")}
-                        className="w-full justify-between inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#087CFF]/25 to-[#00C8FF]/15 border border-[#00C8FF]/45 hover:border-[#00C8FF] text-[11px] font-semibold text-white cursor-pointer transition-all"
+                        className="w-full justify-between inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#4E85BF]/25 to-[#89AACC]/15 border border-[#89AACC]/45 hover:border-[#89AACC] text-[11px] font-semibold text-white cursor-pointer transition-all"
                       >
                         <span className="inline-flex items-center gap-2">
-                          <Briefcase className="w-3.5 h-3.5 text-[#00C8FF]" />
+                          <Briefcase className="w-3.5 h-3.5 text-[#89AACC]" />
                           Open Guided Project Brief
                         </span>
-                        <ArrowRight className="w-3.5 h-3.5 text-[#00C8FF]" />
+                        <ArrowRight className="w-3.5 h-3.5 text-[#89AACC]" />
                       </button>
                     ) : null}
 
@@ -739,13 +754,13 @@ ${leadForm.projectDescription || "Generated during AI Concierge consultation."}
                       <button
                         type="button"
                         onClick={() => setDrawerMode("human_handoff")}
-                        className="w-full justify-between inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.06] border border-white/20 hover:border-[#00C8FF]/50 text-[11px] font-semibold text-white cursor-pointer transition-all"
+                        className="w-full justify-between inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.06] border border-white/20 hover:border-[#89AACC]/50 text-[11px] font-semibold text-white cursor-pointer transition-all"
                       >
                         <span className="inline-flex items-center gap-2">
-                          <Headphones className="w-3.5 h-3.5 text-[#00C8FF]" />
+                          <Headphones className="w-3.5 h-3.5 text-[#89AACC]" />
                           Connect With Human Engineer
                         </span>
-                        <ArrowRight className="w-3.5 h-3.5 text-[#00C8FF]" />
+                        <ArrowRight className="w-3.5 h-3.5 text-[#89AACC]" />
                       </button>
                     ) : null}
 
@@ -801,30 +816,30 @@ ${leadForm.projectDescription || "Generated during AI Concierge consultation."}
 
               {loading ? (
                 <div className="flex items-center gap-2.5 pl-1 py-1">
-                  <span className="w-5 h-5 rounded-full bg-gradient-to-br from-[#087CFF] to-[#00C8FF] text-[#080D16] font-bold text-[9px] flex items-center justify-center">
+                  <span className="w-5 h-5 rounded-full accent-gradient text-[#0a0a0a] font-bold text-[9px] flex items-center justify-center">
                     K
                   </span>
-                  <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-[#0B1424] border border-white/10">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#00C8FF] animate-bounce [animation-delay:-0.25s]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#00C8FF] animate-bounce [animation-delay:-0.12s]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#00C8FF] animate-bounce" />
+                  <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-[#14161b] border border-white/10">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#89AACC] animate-bounce [animation-delay:-0.25s]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#89AACC] animate-bounce [animation-delay:-0.12s]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#89AACC] animate-bounce" />
                   </div>
                 </div>
               ) : null}
 
               {/* Guided Project Requirement & Human Handoff Collector */}
               {drawerMode !== "none" ? (
-                <div className="rounded-2xl bg-[#0B1424] border border-[#00C8FF]/40 p-4 space-y-3 text-xs">
+                <div className="rounded-2xl bg-[#14161b] border border-[#89AACC]/40 p-4 space-y-3 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-white flex items-center gap-1.5">
                       {drawerMode === "human_handoff" ? (
                         <>
-                          <Headphones className="w-3.5 h-3.5 text-[#00C8FF]" />
+                          <Headphones className="w-3.5 h-3.5 text-[#89AACC]" />
                           Human Handoff &amp; Summary
                         </>
                       ) : (
                         <>
-                          <Briefcase className="w-3.5 h-3.5 text-[#00C8FF]" />
+                          <Briefcase className="w-3.5 h-3.5 text-[#89AACC]" />
                           Guided Project Brief Builder
                         </>
                       )}
@@ -901,11 +916,11 @@ ${leadForm.projectDescription || "Generated during AI Concierge consultation."}
                           required
                           checked={leadForm.privacyConsent}
                           onChange={(e) => setLeadForm({ ...leadForm, privacyConsent: e.target.checked })}
-                          className="accent-[#00C8FF] mt-0.5"
+                          className="accent-[#89AACC] mt-0.5"
                         />
                         <span>
                           I consent to submitting this brief per{" "}
-                          <Link href="/privacy-policy/" className="text-[#00C8FF] underline">
+                          <Link href="/privacy-policy/" className="text-[#89AACC] underline">
                             Privacy Policy
                           </Link>{" "}
                           (indicative review only; not a binding quote).
@@ -916,7 +931,7 @@ ${leadForm.projectDescription || "Generated during AI Concierge consultation."}
                         <button
                           type="submit"
                           disabled={leadSubmitting}
-                          className="px-4 py-2 rounded-full bg-gradient-to-r from-[#087CFF] to-[#00C8FF] text-[#080D16] font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                          className="px-4 py-2 rounded-full accent-gradient text-[#0a0a0a] font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                         >
                           {leadSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                           Submit to Karvion
@@ -938,7 +953,7 @@ ${leadForm.projectDescription || "Generated during AI Concierge consultation."}
             </div>
 
             {/* Footer Controls + Live Follow-up Quick Replies */}
-            <div className="border-t border-white/10 bg-[#0B1424]/90 shrink-0">
+            <div className="border-t border-white/10 bg-[#14161b]/95 shrink-0">
               {messages.length > 0 && followUps.length > 0 && !loading && drawerMode === "none" ? (
                 <div className="px-3.5 pt-2.5 pb-1 flex items-center gap-1.5 overflow-x-auto">
                   {followUps.map((f) => (
@@ -946,7 +961,7 @@ ${leadForm.projectDescription || "Generated during AI Concierge consultation."}
                       key={f}
                       type="button"
                       onClick={() => void sendQuestion(f)}
-                      className="px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/12 hover:border-[#00C8FF]/60 hover:bg-[#087CFF]/15 text-[10.5px] text-[#C8D1DC] hover:text-white whitespace-nowrap cursor-pointer transition-colors"
+                      className="px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/12 hover:border-[#89AACC]/60 hover:bg-[#4E85BF]/15 text-[10.5px] text-neutral-300 hover:text-white whitespace-nowrap cursor-pointer transition-colors"
                     >
                       {f}
                     </button>
@@ -959,7 +974,7 @@ ${leadForm.projectDescription || "Generated during AI Concierge consultation."}
                   <button
                     type="button"
                     onClick={() => setDrawerMode(drawerMode === "project_brief" ? "none" : "project_brief")}
-                    className="px-2.5 py-1 rounded-full bg-[#087CFF]/15 border border-[#00C8FF]/35 text-[10px] text-[#00C8FF] whitespace-nowrap cursor-pointer"
+                    className="px-2.5 py-1 rounded-full bg-[#4E85BF]/15 border border-[#89AACC]/35 text-[10px] text-[#a8c6e5] whitespace-nowrap cursor-pointer"
                   >
                     + Project Brief
                   </button>
@@ -998,13 +1013,13 @@ ${leadForm.projectDescription || "Generated during AI Concierge consultation."}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder={`Message ${cfg.assistantName}...`}
-                  className="flex-1 bg-white/5 border border-white/15 focus:border-[#00C8FF] rounded-full px-4 py-2 text-xs text-white placeholder-neutral-500"
+                  className="flex-1 bg-white/5 border border-white/15 focus:border-[#89AACC] rounded-full px-4 py-2 text-xs text-white placeholder-neutral-500"
                 />
                 <button
                   type="submit"
                   disabled={loading || !input.trim()}
                   aria-label="Send message"
-                  className="w-9 h-9 rounded-full bg-gradient-to-r from-[#087CFF] to-[#00C8FF] text-[#080D16] flex items-center justify-center cursor-pointer disabled:opacity-45 shrink-0"
+                  className="w-9 h-9 rounded-full accent-gradient text-[#0a0a0a] flex items-center justify-center cursor-pointer disabled:opacity-45 shrink-0"
                 >
                   <Send className="w-3.5 h-3.5" />
                 </button>

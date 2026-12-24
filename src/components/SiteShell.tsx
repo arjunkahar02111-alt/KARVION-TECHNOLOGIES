@@ -164,6 +164,7 @@ export function SiteShell({
   const handleCookie = (choice: "all" | "essential") => {
     localStorage.setItem("karvion_cookie_consent", choice);
     setCookieChoice(choice);
+    window.dispatchEvent(new Event("karvion:cookie-consent"));
   };
 
   return (
@@ -739,8 +740,8 @@ function CommandPaletteModal({
               {query.trim().length >= 3 ? (
                 <div className="px-2 pt-1 pb-1.5">
                   {aiAnswer ? (
-                    <div className="rounded-2xl bg-[#0B1424]/90 border border-[#00C8FF]/35 p-3.5 text-xs space-y-2">
-                      <div className="font-mono-tech text-[10px] uppercase text-[#00C8FF] flex items-center gap-1.5">
+                    <div className="rounded-2xl bg-[#141414]/95 border border-[#89AACC]/35 p-3.5 text-xs space-y-2">
+                      <div className="font-mono-tech text-[10px] uppercase text-[#89AACC] flex items-center gap-1.5">
                         <Sparkles className="w-3 h-3" /> Karvion AI Answer
                       </div>
                       <p className="text-neutral-200 leading-relaxed">{aiAnswer.text}</p>
@@ -751,7 +752,7 @@ function CommandPaletteModal({
                               key={l.href + l.label}
                               type="button"
                               onClick={() => onNavigate(l.href)}
-                              className="px-2.5 py-1 rounded-full bg-[#087CFF]/20 border border-[#00C8FF]/35 text-[10px] text-[#00C8FF] hover:text-white cursor-pointer"
+                              className="px-2.5 py-1 rounded-full bg-[#4E85BF]/20 border border-[#89AACC]/35 text-[10px] text-[#a8c6e5] hover:text-white cursor-pointer"
                             >
                               {l.label} &rarr;
                             </button>
@@ -764,13 +765,13 @@ function CommandPaletteModal({
                       type="button"
                       disabled={aiBusy}
                       onClick={() => void askInlineAi()}
-                      className="w-full flex items-center justify-between px-4 py-2.5 rounded-2xl bg-[#087CFF]/15 border border-[#00C8FF]/30 hover:border-[#00C8FF] text-xs text-white cursor-pointer"
+                      className="w-full flex items-center justify-between px-4 py-2.5 rounded-2xl bg-[#4E85BF]/15 border border-[#89AACC]/30 hover:border-[#89AACC] text-xs text-white cursor-pointer"
                     >
                       <span className="inline-flex items-center gap-2">
-                        <Sparkles className="w-3.5 h-3.5 text-[#00C8FF]" />
+                        <Sparkles className="w-3.5 h-3.5 text-[#89AACC]" />
                         {aiBusy ? "Asking Karvion AI..." : `Ask Karvion AI: "${query.trim()}"`}
                       </span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#00C8FF]" />
+                      <ArrowRight className="w-3.5 h-3.5 text-[#89AACC]" />
                     </button>
                   )}
                 </div>

@@ -1,6 +1,6 @@
 export function AmbientBackdrop({ variant = "default" }: { variant?: "default" | "subtle" | "intense" }) {
-  const cyanAlpha = variant === "intense" ? 0.1 : variant === "subtle" ? 0.05 : 0.08;
-  const violetAlpha = variant === "intense" ? 0.09 : variant === "subtle" ? 0.04 : 0.07;
+  const primaryAlpha = variant === "intense" ? 0.1 : variant === "subtle" ? 0.05 : 0.08;
+  const secondaryAlpha = variant === "intense" ? 0.09 : variant === "subtle" ? 0.04 : 0.07;
 
   return (
     <div
@@ -9,8 +9,8 @@ export function AmbientBackdrop({ variant = "default" }: { variant?: "default" |
       style={{
         backgroundImage: [
           "linear-gradient(to bottom, rgba(10,10,10,0.3) 0%, transparent 25%, transparent 75%, rgba(10,10,10,0.3) 100%)",
-          `radial-gradient(440px circle at 10% 10%, rgba(6,182,212,${cyanAlpha}) 0%, rgba(137,170,204,${cyanAlpha * 0.5}) 45%, transparent 72%)`,
-          `radial-gradient(480px circle at 90% 90%, rgba(139,92,246,${violetAlpha}) 0%, rgba(78,133,191,${violetAlpha * 0.5}) 50%, transparent 72%)`,
+          `radial-gradient(440px circle at 10% 10%, rgba(137,170,204,${primaryAlpha}) 0%, rgba(78,133,191,${primaryAlpha * 0.45}) 45%, transparent 72%)`,
+          `radial-gradient(480px circle at 90% 90%, rgba(78,133,191,${secondaryAlpha}) 0%, rgba(137,170,204,${secondaryAlpha * 0.4}) 50%, transparent 72%)`,
           "linear-gradient(to right, rgba(137, 170, 204, 0.022) 1px, transparent 1px)",
           "linear-gradient(to bottom, rgba(137, 170, 204, 0.022) 1px, transparent 1px)",
         ].join(", "),
@@ -27,8 +27,8 @@ export function AmbientBackdrop({ variant = "default" }: { variant?: "default" |
             fill="none"
           >
             <circle cx="120" cy="120" r="108" stroke="currentColor" strokeWidth="0.75" strokeDasharray="4 10" />
-            <circle cx="120" cy="120" r="76" stroke="rgba(139,92,246,0.7)" strokeWidth="0.75" strokeDasharray="18 14" />
-            <circle cx="120" cy="12" r="2.5" fill="#06b6d4" />
+            <circle cx="120" cy="120" r="76" stroke="rgba(78,133,191,0.55)" strokeWidth="0.75" strokeDasharray="18 14" />
+            <circle cx="120" cy="12" r="2.5" fill="#89AACC" />
           </svg>
         </>
       ) : null}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ExternalLink, Globe, Mail, Shield, Terminal } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Building2, ExternalLink, Globe, Mail, Shield } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { COMPANY_ABOUT, COMPANY_IDENTITY, FOUNDER_PROFILE } from "@/data/company";
 import { getAllProducts, getAllProjects, getSiteConfig } from "@/lib/db";
@@ -89,7 +89,7 @@ export default async function ArjunKaharFounderPage() {
               </figure>
               <div className="flex-1 space-y-2">
                 <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC] flex items-center gap-2">
-                  <Terminal className="w-3.5 h-3.5" /> Executive &amp; Engineering Leadership
+                  <Building2 className="w-3.5 h-3.5" /> Executive &amp; Engineering Leadership
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-display italic text-white">
                   {FOUNDER_PROFILE.name}

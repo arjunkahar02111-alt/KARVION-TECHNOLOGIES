@@ -146,10 +146,10 @@ ${form.notes || "None specified."}
   return (
     <div className="space-y-8">
       {/* AI Solution Architect Auto-Builder */}
-      <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-[#00C8FF]/25 bg-gradient-to-br from-[#0B1424]/85 to-[#080D16] space-y-4">
+      <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-[#89AACC]/25 bg-gradient-to-br from-[#141414]/95 to-[#0a0a0a] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#00C8FF] flex items-center gap-1.5">
+            <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC] flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
               AI Solution Architect
             </div>
@@ -164,13 +164,13 @@ ${form.notes || "None specified."}
             value={aiIdea}
             onChange={(e) => setAiIdea(e.target.value)}
             placeholder="Example: Multi-tenant SaaS portal with Telegram bot alerts, Stripe billing webhooks, and hardened Ubuntu VPS deployment..."
-            className="flex-1 bg-black/40 border border-white/15 focus:border-[#00C8FF] rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-white placeholder-neutral-500"
+            className="flex-1 bg-black/40 border border-white/15 focus:border-[#89AACC] rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-white placeholder-neutral-500"
           />
           <button
             type="button"
             disabled={aiLoading || aiIdea.trim().length < 10}
             onClick={() => void generateWithAi()}
-            className="px-5 py-3 rounded-2xl bg-gradient-to-r from-[#087CFF] to-[#00C8FF] text-[#080D16] font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45 shrink-0"
+            className="px-5 py-3 rounded-2xl accent-gradient text-[#0a0a0a] font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45 shrink-0"
           >
             {aiLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             Generate AI Brief
@@ -182,7 +182,7 @@ ${form.notes || "None specified."}
             <p className="text-neutral-200 leading-relaxed">{aiArchNote.summary}</p>
             {aiArchNote.checklist.length > 0 ? (
               <div>
-                <div className="font-mono-tech text-[#00C8FF] text-[10px] uppercase mb-1">
+                <div className="font-mono-tech text-[#89AACC] text-[10px] uppercase mb-1">
                   Recommended Security &amp; Architecture Controls
                 </div>
                 <ul className="list-disc pl-4 space-y-1 text-neutral-300">
@@ -198,7 +198,7 @@ ${form.notes || "None specified."}
                   <Link
                     key={s.href + s.label}
                     href={s.href}
-                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#087CFF]/20 border border-[#00C8FF]/35 text-[11px] text-[#00C8FF] hover:text-white"
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#4E85BF]/20 border border-[#89AACC]/35 text-[11px] text-[#a8c6e5] hover:text-white"
                   >
                     {s.label} <ArrowRight className="w-3 h-3" />
                   </Link>

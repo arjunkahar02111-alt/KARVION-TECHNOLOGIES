@@ -850,6 +850,8 @@ export const VPS_CLOUD_SKILLS = [
   { name: "Encrypted Off-Site Backups", category: "Disaster Recovery", level: 90, detail: "Automated pg_dump + Restic snapshots to off-site object storage with restore verification drills." },
   { name: "Monitoring, Logs & Alerting", category: "Observability", level: 88, detail: "CPU/RAM/disk thresholds, uptime probing, log rotation, and instant incident alerts." },
   { name: "GitHub Actions CI/CD", category: "Automation", level: 88, detail: "Automated typecheck, build, image tagging, and zero-downtime VPS deployment workflows." },
+  { name: "PostgreSQL & Redis Isolation", category: "Private Data Plane", level: 92, detail: "Strict loopback or private Docker bridge binding so database engines remain unreachable externally." },
+  { name: "Zero-Downtime Rollouts & Health Probes", category: "Release Resilience", level: 90, detail: "Pre-cutover HTTP health verification, Nginx upstream reloads, and retained rollback image tags." },
 ];
 
 export const BLOG_CATEGORIES = [

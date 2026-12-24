@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { contactHref } from "@/lib/links";
 import {
@@ -109,6 +110,8 @@ const VPS_MODES = [
 ];
 
 export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChecker?: boolean }) {
+  const pathname = usePathname() || "/";
+  const onHubPage = pathname.startsWith("/vps-cloud");
   const [modeId, setModeId] = useState("management");
   const active = VPS_MODES.find((m) => m.id === modeId) || VPS_MODES[0];
 
@@ -150,12 +153,14 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
             >
               VPS Management Service
             </Link>
-            <Link
-              href="/vps-cloud/"
-              className="interactive-press px-4 py-2.5 rounded-full liquid-glass text-xs text-[#89AACC] hover:text-white"
-            >
-              Full VPS &amp; Cloud Hub →
-            </Link>
+            {!onHubPage ? (
+              <Link
+                href="/vps-cloud/"
+                className="interactive-press px-4 py-2.5 rounded-full liquid-glass text-xs text-[#89AACC] hover:text-white"
+              >
+                Full VPS &amp; Cloud Hub →
+              </Link>
+            ) : null}
           </div>
         </div>
 

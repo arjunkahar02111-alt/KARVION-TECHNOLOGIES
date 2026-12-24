@@ -40,10 +40,10 @@ export function BlogArticleAiCompanion({
   };
 
   return (
-    <div className="liquid-glass rounded-3xl p-5 sm:p-6 border border-[#00C8FF]/25 bg-[#0B1424]/60 space-y-4">
+    <div className="liquid-glass rounded-3xl p-5 sm:p-6 border border-[#89AACC]/25 bg-[#141414]/80 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#00C8FF] flex items-center gap-1.5">
+          <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC] flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" />
             AI Technical Companion
           </div>
@@ -55,7 +55,7 @@ export function BlogArticleAiCompanion({
           type="button"
           disabled={loading}
           onClick={() => void queryArticle()}
-          className="px-4 py-2 rounded-full bg-gradient-to-r from-[#087CFF] to-[#00C8FF] text-[#080D16] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          className="px-4 py-2 rounded-full accent-gradient text-[#0a0a0a] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
         >
           {loading && !question ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
           {tldr ? "Refresh TL;DR" : "Generate AI Summary"}
@@ -92,14 +92,14 @@ export function BlogArticleAiCompanion({
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask a follow-up technical question about this guide..."
-          className="flex-1 bg-black/40 border border-white/15 focus:border-[#00C8FF] rounded-full px-4 py-2 text-xs text-white placeholder-neutral-500"
+          className="flex-1 bg-black/40 border border-white/15 focus:border-[#89AACC] rounded-full px-4 py-2 text-xs text-white placeholder-neutral-500"
         />
         <button
           type="submit"
           disabled={loading || !question.trim()}
-          className="px-4 py-2 rounded-full bg-white/10 border border-white/20 hover:border-[#00C8FF]/60 text-xs text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-45"
+          className="px-4 py-2 rounded-full bg-white/10 border border-white/20 hover:border-[#89AACC]/60 text-xs text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-45"
         >
-          {loading && question ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5 text-[#00C8FF]" />}
+          {loading && question ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5 text-[#89AACC]" />}
           Ask
         </button>
       </form>

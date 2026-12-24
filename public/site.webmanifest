@@ -4,8 +4,8 @@
   "description": "Engineering secure, intelligent, and scalable digital solutions across custom software, AI, APIs, cybersecurity, and managed VPS infrastructure.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#080D16",
-  "theme_color": "#087CFF",
+  "background_color": "#0A0A0A",
+  "theme_color": "#4E85BF",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",

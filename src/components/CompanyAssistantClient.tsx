@@ -96,7 +96,7 @@ export function CompanyAssistantClient({ faqs }: { faqs: FaqItem[] }) {
   return (
     <div className="space-y-6">
       <div className="p-4 rounded-2xl bg-[#89AACC]/10 border border-[#89AACC]/25 text-xs text-neutral-200 flex items-center gap-2.5">
-        <Shield className="w-4 h-4 text-[#00C8FF] shrink-0" />
+        <Shield className="w-4 h-4 text-[#89AACC] shrink-0" />
         <span>
           AI Grounded Concierge: Answers using verified Karvion services, projects, technical guides, and FAQs—never fabricating quotes or unverified claims.
         </span>
@@ -116,10 +116,10 @@ export function CompanyAssistantClient({ faqs }: { faqs: FaqItem[] }) {
                 {m.role === "assistant" && (
                   <div className="flex items-center justify-between gap-2 text-[10px] font-mono-tech uppercase text-[#89AACC]">
                     <span className="inline-flex items-center gap-1.5">
-                      <Bot className="w-3.5 h-3.5 text-[#00C8FF]" /> Karvion AI Concierge
+                      <Bot className="w-3.5 h-3.5 text-[#89AACC]" /> Karvion AI Concierge
                     </span>
                     {m.providerUsed === "gemini" ? (
-                      <span className="inline-flex items-center gap-1 text-[#00C8FF]">
+                      <span className="inline-flex items-center gap-1 text-[#a8c6e5]">
                         <Sparkles className="w-3 h-3" /> Gemini
                       </span>
                     ) : null}
@@ -143,7 +143,7 @@ export function CompanyAssistantClient({ faqs }: { faqs: FaqItem[] }) {
             </div>
           ))}
           {loading ? (
-            <div className="flex items-center gap-2 text-xs font-mono-tech text-[#00C8FF]">
+            <div className="flex items-center gap-2 text-xs font-mono-tech text-[#89AACC]">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
               Analyzing Karvion knowledge base...
             </div>
