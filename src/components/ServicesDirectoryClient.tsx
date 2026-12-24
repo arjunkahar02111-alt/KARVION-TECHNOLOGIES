@@ -62,15 +62,15 @@ export function ServicesDirectoryClient({
   return (
     <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-10 space-y-10">
       {/* Filter Bar, Search & Actions */}
-      <div className="liquid-glass rounded-3xl p-5 sm:p-6 border border-white/10 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex flex-wrap gap-2">
+      <div className="liquid-glass rounded-3xl p-4 sm:p-5 border border-white/10 space-y-3.5">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+          <div className="flex flex-wrap xl:flex-nowrap items-center gap-1.5">
             {DIVISION_CATEGORIES.map((cat) => (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => setCategory(cat.id)}
-                className={`px-4 py-2 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                className={`px-3.5 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                   category === cat.id
                     ? "bg-white text-black font-semibold"
                     : "bg-white/5 border border-white/10 text-neutral-300 hover:text-white hover:border-[#89AACC]/50"
@@ -81,11 +81,11 @@ export function ServicesDirectoryClient({
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setShowCompare((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium border cursor-pointer transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium border whitespace-nowrap cursor-pointer transition-colors ${
                 showCompare
                   ? "accent-gradient text-black font-semibold border-transparent"
                   : "bg-white/5 border-white/15 text-[#89AACC] hover:text-white"
@@ -96,7 +96,7 @@ export function ServicesDirectoryClient({
             </button>
             <Link
               href="/company-profile/"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/5 border border-white/15 text-xs text-neutral-200 hover:text-white hover:border-[#89AACC]/50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/5 border border-white/15 text-xs text-neutral-200 hover:text-white hover:border-[#89AACC]/50 whitespace-nowrap"
             >
               <FileText className="w-3.5 h-3.5 text-[#89AACC]" /> Company Profile Brief
             </Link>

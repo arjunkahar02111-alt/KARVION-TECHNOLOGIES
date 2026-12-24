@@ -47,10 +47,10 @@ export const POPUP_CTA_PRESETS: Array<{ label: string; url: string }> = [
 ];
 
 export const KARVION_COLOR_PRESETS = {
-  midnightBlack: "#080D16",
-  deepNavy: "#0B1424",
-  electricBlue: "#087CFF",
-  cyan: "#00C8FF",
+  midnightBlack: "#0A0A0A",
+  deepNavy: "#14161B",
+  electricBlue: "#4E85BF",
+  cyan: "#89AACC",
   metallicSilver: "#C8D1DC",
   pureWhite: "#FFFFFF",
 } as const;

@@ -662,9 +662,9 @@ export function AdminDashboardClient() {
             </div>
 
             {aiOpsStats ? (
-              <div className="liquid-glass rounded-3xl p-6 border border-[#00C8FF]/20 flex flex-wrap items-center justify-between gap-4">
+              <div className="liquid-glass rounded-3xl p-6 border border-[#89AACC]/25 flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <div className="text-xs font-mono-tech uppercase tracking-wider text-[#00C8FF] flex items-center gap-1.5">
+                  <div className="text-xs font-mono-tech uppercase tracking-wider text-[#89AACC] flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5" />
                     Site-Wide Gemini AI Gateway (24h Telemetry)
                   </div>
@@ -684,7 +684,7 @@ export function AdminDashboardClient() {
                   </div>
                   <div>
                     <span className="text-neutral-400">Gemini Calls: </span>
-                    <strong className="text-[#00C8FF]">{aiOpsStats.usage.gemini24h}</strong>
+                    <strong className="text-[#89AACC]">{aiOpsStats.usage.gemini24h}</strong>
                   </div>
                   <div>
                     <span className="text-neutral-400">Tokens: </span>
@@ -1375,7 +1375,7 @@ export function AdminDashboardClient() {
                                       setAiDrafting(false);
                                     }
                                   }}
-                                  className="px-3 py-1 rounded-full bg-[#087CFF]/20 border border-[#00C8FF]/40 text-[11px] text-[#00C8FF] hover:text-white inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                                  className="px-3 py-1 rounded-full bg-[#4E85BF]/20 border border-[#89AACC]/40 text-[11px] text-[#a8c6e5] hover:text-white inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
                                 >
                                   <Sparkles className="w-3 h-3" />
                                   {aiDrafting ? "Drafting..." : "Draft Reply With AI"}
@@ -2001,7 +2001,7 @@ export function AdminDashboardClient() {
                       setAiDrafting(false);
                     }
                   }}
-                  className="px-3 py-1.5 rounded-full bg-[#087CFF]/20 border border-[#00C8FF]/40 text-xs text-[#00C8FF] hover:text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-full bg-[#4E85BF]/20 border border-[#89AACC]/40 text-xs text-[#a8c6e5] hover:text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   {aiDrafting ? "Drafting..." : "AI Draft Title, SEO & Outline"}

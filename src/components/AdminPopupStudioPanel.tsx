@@ -438,7 +438,7 @@ export function AdminPopupStudioPanel({
       <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="text-xs font-mono-tech uppercase tracking-wider text-[#00C8FF] flex items-center gap-1.5">
+            <div className="text-xs font-mono-tech uppercase tracking-wider text-[#89AACC] flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5" />
               KARVION SMART POPUP STUDIO
             </div>
@@ -465,7 +465,7 @@ export function AdminPopupStudioPanel({
                 setEditorTab("content");
                 setEditorOpen(true);
               }}
-              className="px-5 py-2 rounded-full bg-gradient-to-r from-[#087CFF] to-[#00C8FF] text-[#080D16] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer shadow-lg"
+              className="px-5 py-2 rounded-full bg-gradient-to-r from-[#4E85BF] to-[#89AACC] text-[#0A0A0A] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer shadow-lg"
             >
               <Plus className="w-3.5 h-3.5" />
               Create Blank Popup
@@ -485,9 +485,9 @@ export function AdminPopupStudioPanel({
                 setEditorTab("content");
                 setEditorOpen(true);
               }}
-              className="px-3 py-1.5 rounded-full bg-[#0B1424] border border-white/15 hover:border-[#00C8FF]/60 text-xs text-neutral-200 hover:text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="px-3 py-1.5 rounded-full bg-[#14161B] border border-white/15 hover:border-[#89AACC]/60 text-xs text-neutral-200 hover:text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
-              <Sparkles className="w-3 h-3 text-[#00C8FF]" />
+              <Sparkles className="w-3 h-3 text-[#89AACC]" />
               {starter.label}
             </button>
           ))}
@@ -497,11 +497,11 @@ export function AdminPopupStudioPanel({
       {/* KPI Metrics & Lightweight SVG Trend Chart */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         {[
-          { label: "Active Campaigns", value: analytics?.activeCampaigns ?? 0, tone: "text-[#00C8FF]" },
+          { label: "Active Campaigns", value: analytics?.activeCampaigns ?? 0, tone: "text-[#89AACC]" },
           { label: "Total Impressions", value: analytics?.totalImpressions ?? 0, tone: "text-white" },
           { label: "Unique Visitors", value: analytics?.uniqueVisitors ?? 0, tone: "text-[#C8D1DC]" },
           { label: "CTA Clicks", value: analytics?.totalClicks ?? 0, tone: "text-emerald-300" },
-          { label: "Overall CTR", value: `${analytics?.overallCtrPct ?? 0}%`, tone: "text-[#087CFF]" },
+          { label: "Overall CTR", value: `${analytics?.overallCtrPct ?? 0}%`, tone: "text-[#4E85BF]" },
         ].map((kpi) => (
           <div key={kpi.label} className="liquid-glass rounded-2xl p-4 border border-white/10">
             <div className="text-[11px] font-mono-tech text-neutral-400">{kpi.label}</div>
@@ -545,8 +545,8 @@ export function AdminPopupStudioPanel({
                 return (
                   <div key={d.date} className="flex flex-col items-center gap-1 min-w-[36px] flex-1" title={`${d.date}: ${d.impressions} impressions, ${d.clicks} clicks`}>
                     <div className="flex items-end gap-1 h-[76px]">
-                      <div style={{ height: `${impH}px` }} className="w-2.5 rounded-t bg-[#087CFF]/65" />
-                      <div style={{ height: `${clkH}px` }} className="w-2.5 rounded-t bg-[#00C8FF]" />
+                      <div style={{ height: `${impH}px` }} className="w-2.5 rounded-t bg-[#4E85BF]/65" />
+                      <div style={{ height: `${clkH}px` }} className="w-2.5 rounded-t bg-[#89AACC]" />
                     </div>
                     <span className="text-[9px] font-mono-tech text-neutral-500">{d.date.slice(5)}</span>
                   </div>
@@ -559,13 +559,13 @@ export function AdminPopupStudioPanel({
 
       {/* Visual Builder + Live Preview Split Workspace */}
       {editorOpen ? (
-        <div className="liquid-glass-strong rounded-3xl border border-[#00C8FF]/30 bg-[#080D16] overflow-hidden shadow-2xl">
-          <div className="px-6 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 bg-[#0B1424]/70">
+        <div className="liquid-glass-strong rounded-3xl border border-[#89AACC]/30 bg-[#0A0A0A] overflow-hidden shadow-2xl">
+          <div className="px-6 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 bg-[#14161B]/70">
             <div className="flex items-center gap-2.5">
               <span className="text-sm font-semibold text-white">
                 {campaigns.some((c) => c.id === draft.id) ? `Editing: ${draft.name}` : "New Popup Campaign"}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono-tech bg-[#087CFF]/20 text-[#00C8FF] border border-[#00C8FF]/40">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono-tech bg-[#4E85BF]/20 text-[#89AACC] border border-[#89AACC]/40">
                 {draft.status}
               </span>
             </div>
@@ -582,7 +582,7 @@ export function AdminPopupStudioPanel({
                 type="button"
                 disabled={saving}
                 onClick={() => void handleSaveCampaign("Published")}
-                className="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#087CFF] to-[#00C8FF] text-[#080D16] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#4E85BF] to-[#89AACC] text-[#0A0A0A] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
                 Publish Live
@@ -617,7 +617,7 @@ export function AdminPopupStudioPanel({
                       onClick={() => setEditorTab(t.id)}
                       className={`px-3 py-1.5 rounded-full text-xs inline-flex items-center gap-1.5 border cursor-pointer ${
                         editorTab === t.id
-                          ? "bg-[#087CFF]/20 text-white border-[#00C8FF]/60"
+                          ? "bg-[#4E85BF]/20 text-white border-[#89AACC]/60"
                           : "bg-white/5 text-neutral-400 border-white/10 hover:text-white"
                       }`}
                     >
@@ -654,7 +654,7 @@ export function AdminPopupStudioPanel({
                             enableNewsletterCapture: nextLayout === "newsletter" ? true : draft.enableNewsletterCapture,
                           });
                         }}
-                        className="w-full bg-[#0B1424] border border-white/15 rounded-xl px-3 py-2 text-white"
+                        className="w-full bg-[#14161B] border border-white/15 rounded-xl px-3 py-2 text-white"
                       >
                         {POPUP_LAYOUT_OPTIONS.map((opt) => (
                           <option key={opt.id} value={opt.id}>
@@ -732,7 +732,7 @@ export function AdminPopupStudioPanel({
                       type="checkbox"
                       checked={draft.enableNewsletterCapture}
                       onChange={(e) => setDraft({ ...draft, enableNewsletterCapture: e.target.checked })}
-                      className="accent-[#00C8FF]"
+                      className="accent-[#89AACC]"
                     />
                     Include Interactive Email Subscription Form (connects to Karvion instant alerts)
                   </label>
@@ -807,7 +807,7 @@ export function AdminPopupStudioPanel({
                           onClick={() => setMediaSlotPicker(slot)}
                           className={`px-3 py-1 rounded-full font-mono-tech border cursor-pointer ${
                             mediaSlotPicker === slot
-                              ? "bg-[#087CFF]/20 text-white border-[#00C8FF]"
+                              ? "bg-[#4E85BF]/20 text-white border-[#89AACC]"
                               : "bg-white/5 text-neutral-400 border-white/10"
                           }`}
                         >
@@ -832,10 +832,10 @@ export function AdminPopupStudioPanel({
                       }
                     }}
                     className={`rounded-2xl border-2 border-dashed p-5 text-center transition-colors ${
-                      dragActive ? "border-[#00C8FF] bg-[#00C8FF]/10" : "border-white/15 bg-white/[0.02]"
+                      dragActive ? "border-[#89AACC] bg-[#89AACC]/10" : "border-white/15 bg-white/[0.02]"
                     }`}
                   >
-                    <UploadCloud className="w-7 h-7 text-[#00C8FF] mx-auto mb-2" />
+                    <UploadCloud className="w-7 h-7 text-[#89AACC] mx-auto mb-2" />
                     <div className="font-medium text-white">
                       Drag &amp; drop images here, or browse from your computer
                     </div>
@@ -861,7 +861,7 @@ export function AdminPopupStudioPanel({
                       onClick={() => fileInputRef.current?.click()}
                       className="mt-3 px-4 py-2 rounded-full bg-white/10 border border-white/20 text-white hover:bg-white/15 inline-flex items-center gap-1.5 cursor-pointer"
                     >
-                      {uploadingBatch ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5 text-[#00C8FF]" />}
+                      {uploadingBatch ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5 text-[#89AACC]" />}
                       Browse &amp; Upload Images
                     </button>
                   </div>
@@ -919,7 +919,7 @@ export function AdminPopupStudioPanel({
                         onChange={(e) =>
                           setDraft({ ...draft, media: { ...draft.media, aspectRatio: e.target.value as PopupAspectRatio } })
                         }
-                        className="w-full bg-[#0B1424] border border-white/15 rounded-xl px-2.5 py-2 text-white"
+                        className="w-full bg-[#14161B] border border-white/15 rounded-xl px-2.5 py-2 text-white"
                       >
                         <option value="16:9">16:9 Widescreen</option>
                         <option value="4:3">4:3 Standard</option>
@@ -939,7 +939,7 @@ export function AdminPopupStudioPanel({
                             media: { ...draft.media, imagePosition: e.target.value as PopupCampaign["media"]["imagePosition"] },
                           })
                         }
-                        className="w-full bg-[#0B1424] border border-white/15 rounded-xl px-2.5 py-2 text-white"
+                        className="w-full bg-[#14161B] border border-white/15 rounded-xl px-2.5 py-2 text-white"
                       >
                         <option value="top">Top Hero</option>
                         <option value="left">Left Column</option>
@@ -959,7 +959,7 @@ export function AdminPopupStudioPanel({
                             media: { ...draft.media, imageFit: e.target.value as "cover" | "contain" },
                           })
                         }
-                        className="w-full bg-[#0B1424] border border-white/15 rounded-xl px-2.5 py-2 text-white"
+                        className="w-full bg-[#14161B] border border-white/15 rounded-xl px-2.5 py-2 text-white"
                       >
                         <option value="cover">Cover (Fill)</option>
                         <option value="contain">Contain (Full)</option>
@@ -977,7 +977,7 @@ export function AdminPopupStudioPanel({
                         onChange={(e) =>
                           setDraft({ ...draft, media: { ...draft.media, overlayOpacity: Number(e.target.value) } })
                         }
-                        className="w-full accent-[#00C8FF] mt-2"
+                        className="w-full accent-[#89AACC] mt-2"
                       />
                     </div>
                   </div>
@@ -994,7 +994,7 @@ export function AdminPopupStudioPanel({
 
                   {/* Persistent Uploaded Library */}
                   <div className="space-y-2">
-                    <div className="font-mono-tech text-[#00C8FF] uppercase tracking-wider text-[11px]">
+                    <div className="font-mono-tech text-[#89AACC] uppercase tracking-wider text-[11px]">
                       Your Uploaded Popup Images ({uploadedMedia.length})
                     </div>
                     {uploadedMedia.length === 0 ? (
@@ -1010,7 +1010,7 @@ export function AdminPopupStudioPanel({
                             <div
                               key={asset.id}
                               className={`group relative rounded-xl overflow-hidden border bg-black/50 ${
-                                selected ? "border-[#00C8FF] ring-1 ring-[#00C8FF]" : "border-white/10"
+                                selected ? "border-[#89AACC] ring-1 ring-[#89AACC]" : "border-white/10"
                               }`}
                             >
                               <button
@@ -1066,8 +1066,8 @@ export function AdminPopupStudioPanel({
                                 },
                               })
                             }
-                            className={`rounded-xl overflow-hidden border bg-[#0B1424] text-left cursor-pointer ${
-                              selected ? "border-[#00C8FF]" : "border-white/10 hover:border-white/30"
+                            className={`rounded-xl overflow-hidden border bg-[#14161B] text-left cursor-pointer ${
+                              selected ? "border-[#89AACC]" : "border-white/10 hover:border-white/30"
                             }`}
                           >
                             <div className="aspect-video bg-black/40">
@@ -1105,7 +1105,7 @@ export function AdminPopupStudioPanel({
                           },
                         })
                       }
-                      className="px-3 py-1 rounded-full bg-[#087CFF]/20 border border-[#00C8FF]/50 text-white cursor-pointer"
+                      className="px-3 py-1 rounded-full bg-[#4E85BF]/20 border border-[#89AACC]/50 text-white cursor-pointer"
                     >
                       Karvion Electric Cyan
                     </button>
@@ -1121,7 +1121,7 @@ export function AdminPopupStudioPanel({
                             textColor: "#FFFFFF",
                             accentColor: "#89AACC",
                             buttonColor: "#C8D1DC",
-                            buttonTextColor: "#080D16",
+                            buttonTextColor: "#0A0A0A",
                           },
                         })
                       }
@@ -1168,7 +1168,7 @@ export function AdminPopupStudioPanel({
                         onChange={(e) =>
                           setDraft({ ...draft, style: { ...draft.style, headingSize: e.target.value as "md" | "lg" | "xl" } })
                         }
-                        className="w-full bg-[#0B1424] border border-white/15 rounded-xl px-2.5 py-2 text-white"
+                        className="w-full bg-[#14161B] border border-white/15 rounded-xl px-2.5 py-2 text-white"
                       >
                         <option value="md">Medium</option>
                         <option value="lg">Large</option>
@@ -1183,7 +1183,7 @@ export function AdminPopupStudioPanel({
                         onChange={(e) =>
                           setDraft({ ...draft, style: { ...draft.style, headingWeight: e.target.value as "600" | "700" | "800" } })
                         }
-                        className="w-full bg-[#0B1424] border border-white/15 rounded-xl px-2.5 py-2 text-white"
+                        className="w-full bg-[#14161B] border border-white/15 rounded-xl px-2.5 py-2 text-white"
                       >
                         <option value="600">Semibold (600)</option>
                         <option value="700">Bold (700)</option>
@@ -1198,7 +1198,7 @@ export function AdminPopupStudioPanel({
                         onChange={(e) =>
                           setDraft({ ...draft, style: { ...draft.style, textAlign: e.target.value as "left" | "center" } })
                         }
-                        className="w-full bg-[#0B1424] border border-white/15 rounded-xl px-2.5 py-2 text-white"
+                        className="w-full bg-[#14161B] border border-white/15 rounded-xl px-2.5 py-2 text-white"
                       >
                         <option value="left">Left</option>
                         <option value="center">Center</option>
@@ -1215,7 +1215,7 @@ export function AdminPopupStudioPanel({
                             style: { ...draft.style, textPosition: e.target.value as PopupCampaign["style"]["textPosition"] },
                           })
                         }
-                        className="w-full bg-[#0B1424] border border-white/15 rounded-xl px-2.5 py-2 text-white"
+                        className="w-full bg-[#14161B] border border-white/15 rounded-xl px-2.5 py-2 text-white"
                       >
                         <option value="left">Left Column</option>
                         <option value="right">Right Column</option>
@@ -1239,7 +1239,7 @@ export function AdminPopupStudioPanel({
                         onChange={(e) =>
                           setDraft({ ...draft, style: { ...draft.style, borderRadiusPx: Number(e.target.value) } })
                         }
-                        className="w-full accent-[#00C8FF]"
+                        className="w-full accent-[#89AACC]"
                       />
                     </div>
                     <div>
@@ -1254,7 +1254,7 @@ export function AdminPopupStudioPanel({
                         onChange={(e) =>
                           setDraft({ ...draft, style: { ...draft.style, paddingPx: Number(e.target.value) } })
                         }
-                        className="w-full accent-[#00C8FF]"
+                        className="w-full accent-[#89AACC]"
                       />
                     </div>
                     <div>
@@ -1269,7 +1269,7 @@ export function AdminPopupStudioPanel({
                         onChange={(e) =>
                           setDraft({ ...draft, style: { ...draft.style, sectionGapPx: Number(e.target.value) } })
                         }
-                        className="w-full accent-[#00C8FF]"
+                        className="w-full accent-[#89AACC]"
                       />
                     </div>
                   </div>
@@ -1291,7 +1291,7 @@ export function AdminPopupStudioPanel({
                             targeting: { ...draft.targeting, visitorType: e.target.value as PopupCampaign["targeting"]["visitorType"] },
                           })
                         }
-                        className="w-full bg-[#0B1424] border border-white/15 rounded-xl px-3 py-2 text-white"
+                        className="w-full bg-[#14161B] border border-white/15 rounded-xl px-3 py-2 text-white"
                       >
                         <option value="all">All Visitors</option>
                         <option value="first_time">First-Time Visitors Only</option>
@@ -1309,7 +1309,7 @@ export function AdminPopupStudioPanel({
                             targeting: { ...draft.targeting, triggerType: e.target.value as PopupCampaign["targeting"]["triggerType"] },
                           })
                         }
-                        className="w-full bg-[#0B1424] border border-white/15 rounded-xl px-3 py-2 text-white"
+                        className="w-full bg-[#14161B] border border-white/15 rounded-xl px-3 py-2 text-white"
                       >
                         <option value="delay">Time Delay</option>
                         <option value="scroll">Scroll Percentage</option>
@@ -1356,7 +1356,7 @@ export function AdminPopupStudioPanel({
                             type="checkbox"
                             checked={draft.targeting.devices.includes(dev)}
                             onChange={() => toggleDeviceTarget(dev)}
-                            className="accent-[#00C8FF]"
+                            className="accent-[#89AACC]"
                           />
                           <span className="capitalize">{dev}</span>
                         </label>
@@ -1414,7 +1414,7 @@ export function AdminPopupStudioPanel({
                             },
                           })
                         }
-                        className="w-full bg-[#0B1424] border border-white/15 rounded-xl px-3 py-2 text-white"
+                        className="w-full bg-[#14161B] border border-white/15 rounded-xl px-3 py-2 text-white"
                       >
                         <option value="once_session">Once Per Session</option>
                         <option value="once_days">Once Every N Days</option>
@@ -1481,7 +1481,7 @@ export function AdminPopupStudioPanel({
                           setDraft({ ...draft, animation: e.target.value as PopupAnimationPreset });
                           setAnimationReplayKey((k) => k + 1);
                         }}
-                        className="w-full bg-[#0B1424] border border-white/15 rounded-xl px-3 py-2 text-white"
+                        className="w-full bg-[#14161B] border border-white/15 rounded-xl px-3 py-2 text-white"
                       >
                         {POPUP_ANIMATION_OPTIONS.map((anim) => (
                           <option key={anim.id} value={anim.id}>
@@ -1501,7 +1501,7 @@ export function AdminPopupStudioPanel({
                         step={20}
                         value={draft.animationDurationMs}
                         onChange={(e) => setDraft({ ...draft, animationDurationMs: Number(e.target.value) })}
-                        className="w-full accent-[#00C8FF] mt-2"
+                        className="w-full accent-[#89AACC] mt-2"
                       />
                     </div>
                     <div>
@@ -1516,7 +1516,7 @@ export function AdminPopupStudioPanel({
                           });
                           setAnimationReplayKey((k) => k + 1);
                         }}
-                        className="w-full bg-[#0B1424] border border-white/15 rounded-xl px-3 py-2 text-white"
+                        className="w-full bg-[#14161B] border border-white/15 rounded-xl px-3 py-2 text-white"
                       >
                         <option value="subtle">Subtle</option>
                         <option value="balanced">Balanced</option>
@@ -1531,7 +1531,7 @@ export function AdminPopupStudioPanel({
             {/* RIGHT: Real-Time Responsive Preview Canvas */}
             <div className="xl:col-span-6 p-6 bg-[#050810] flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs font-mono-tech text-[#00C8FF]">
+                <div className="flex items-center gap-1.5 text-xs font-mono-tech text-[#89AACC]">
                   <Eye className="w-4 h-4" />
                   Live Interactive Preview
                 </div>
@@ -1549,7 +1549,7 @@ export function AdminPopupStudioPanel({
                         onClick={() => setPreviewViewport(vp.id)}
                         className={`px-2.5 py-1 rounded-full text-[11px] inline-flex items-center gap-1 border cursor-pointer ${
                           previewViewport === vp.id
-                            ? "bg-[#087CFF]/25 text-white border-[#00C8FF]"
+                            ? "bg-[#4E85BF]/25 text-white border-[#89AACC]"
                             : "bg-white/5 text-neutral-400 border-white/10"
                         }`}
                       >
@@ -1581,9 +1581,9 @@ export function AdminPopupStudioPanel({
                 <div
                   className={`transition-all duration-200 w-full ${
                     previewViewport === "mobile"
-                      ? "max-w-[385px] border-2 border-white/15 rounded-3xl p-2 bg-[#080D16]"
+                      ? "max-w-[385px] border-2 border-white/15 rounded-3xl p-2 bg-[#0A0A0A]"
                       : previewViewport === "tablet"
-                        ? "max-w-[660px] border border-white/15 rounded-2xl p-2 bg-[#080D16]"
+                        ? "max-w-[660px] border border-white/15 rounded-2xl p-2 bg-[#0A0A0A]"
                         : "max-w-full"
                   }`}
                 >
@@ -1644,7 +1644,7 @@ export function AdminPopupStudioPanel({
                 onClick={() => setStatusFilter(st)}
                 className={`px-3 py-1 rounded-full text-[11px] font-mono-tech border cursor-pointer ${
                   statusFilter === st
-                    ? "bg-[#087CFF]/20 text-white border-[#00C8FF]"
+                    ? "bg-[#4E85BF]/20 text-white border-[#89AACC]"
                     : "bg-white/5 text-neutral-400 border-white/10 hover:text-white"
                 }`}
               >
@@ -1673,7 +1673,7 @@ export function AdminPopupStudioPanel({
               return (
                 <div
                   key={c.id}
-                  className="rounded-2xl bg-[#0B1424]/70 border border-white/10 p-4 flex flex-wrap items-center justify-between gap-4"
+                  className="rounded-2xl bg-[#14161B]/70 border border-white/10 p-4 flex flex-wrap items-center justify-between gap-4"
                 >
                   <div className="flex items-start gap-3.5 min-w-0 flex-1">
                     {c.media.desktopImageUrl ? (
@@ -1695,7 +1695,7 @@ export function AdminPopupStudioPanel({
                             runtime === "live"
                               ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
                               : runtime === "scheduled"
-                                ? "bg-[#00C8FF]/15 text-[#00C8FF] border-[#00C8FF]/30"
+                                ? "bg-[#89AACC]/15 text-[#89AACC] border-[#89AACC]/30"
                                 : "bg-white/5 text-neutral-400 border-white/15"
                           }`}
                         >
@@ -1740,7 +1740,7 @@ export function AdminPopupStudioPanel({
                         setEditorTab("content");
                         setEditorOpen(true);
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/15 text-xs text-white hover:border-[#00C8FF] inline-flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/15 text-xs text-white hover:border-[#89AACC] inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Edit3 className="w-3.5 h-3.5" /> Edit
                     </button>

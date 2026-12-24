@@ -436,11 +436,11 @@ export function AdminAnnouncementsPanel({
           onClick={() => setSubView("campaigns")}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
             subView === "campaigns"
-              ? "bg-[#087CFF]/20 text-white border-[#00C8FF]/50"
+              ? "bg-[#4E85BF]/20 text-white border-[#89AACC]/50"
               : "bg-white/[0.03] text-neutral-400 border-white/10 hover:text-white"
           }`}
         >
-          <Megaphone className="w-3.5 h-3.5 text-[#00C8FF]" />
+          <Megaphone className="w-3.5 h-3.5 text-[#89AACC]" />
           Campaign Manager ({announcements.length})
         </button>
 
@@ -449,11 +449,11 @@ export function AdminAnnouncementsPanel({
           onClick={() => setSubView("analytics")}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
             subView === "analytics"
-              ? "bg-[#087CFF]/20 text-white border-[#00C8FF]/50"
+              ? "bg-[#4E85BF]/20 text-white border-[#89AACC]/50"
               : "bg-white/[0.03] text-neutral-400 border-white/10 hover:text-white"
           }`}
         >
-          <BarChart3 className="w-3.5 h-3.5 text-[#00C8FF]" />
+          <BarChart3 className="w-3.5 h-3.5 text-[#89AACC]" />
           Campaign Analytics &amp; Conversions
         </button>
       </div>
@@ -482,11 +482,11 @@ export function AdminAnnouncementsPanel({
           </div>
 
           {/* Live Preview Panel */}
-          <div className="liquid-glass rounded-3xl p-6 border border-[#087CFF]/30 space-y-4">
+          <div className="liquid-glass rounded-3xl p-6 border border-[#4E85BF]/30 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-semibold text-white flex items-center gap-2">
-                  <Eye className="w-4 h-4 text-[#00C8FF]" />
+                  <Eye className="w-4 h-4 text-[#89AACC]" />
                   Live Homepage Hero Preview
                 </h2>
                 <p className="text-xs text-neutral-400 mt-0.5">
@@ -520,7 +520,7 @@ export function AdminAnnouncementsPanel({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-semibold text-white flex items-center gap-2">
-                  <Megaphone className="w-4 h-4 text-[#00C8FF]" />
+                  <Megaphone className="w-4 h-4 text-[#89AACC]" />
                   {form.id ? "Edit Announcement Campaign" : "Create Smart Announcement Campaign"}
                 </h2>
                 <p className="text-xs text-neutral-400 mt-0.5">
@@ -641,7 +641,7 @@ export function AdminAnnouncementsPanel({
                         selected
                           ? level === "Critical"
                             ? "bg-amber-500/15 border-amber-400/55 text-white"
-                            : "bg-[#087CFF]/20 border-[#00C8FF]/55 text-white"
+                            : "bg-[#4E85BF]/20 border-[#89AACC]/55 text-white"
                           : "bg-white/[0.03] border-white/10 text-neutral-300 hover:border-white/25"
                       }`}
                     >
@@ -766,10 +766,10 @@ export function AdminAnnouncementsPanel({
                   type="checkbox"
                   checked={form.countdownEnabled}
                   onChange={(e) => setForm({ ...form, countdownEnabled: e.target.checked })}
-                  className="accent-[#00C8FF]"
+                  className="accent-[#89AACC]"
                 />
                 <span className="inline-flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-[#00C8FF]" />
+                  <Clock className="w-3.5 h-3.5 text-[#89AACC]" />
                   Show Live Countdown Timer (requires expiration time)
                 </span>
               </label>
@@ -804,7 +804,7 @@ export function AdminAnnouncementsPanel({
                   max={form.priorityLevel === "Critical" ? 100 : form.priorityLevel === "High" ? 94 : 69}
                   value={form.priority}
                   onChange={(e) => setForm({ ...form, priority: Number(e.target.value) })}
-                  className="w-full accent-[#00C8FF] cursor-pointer"
+                  className="w-full accent-[#89AACC] cursor-pointer"
                 />
               </div>
 
@@ -851,7 +851,7 @@ export function AdminAnnouncementsPanel({
                   type="checkbox"
                   checked={form.isActive}
                   onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                  className="accent-[#00C8FF]"
+                  className="accent-[#89AACC]"
                 />
                 <span>Active (visible within schedule)</span>
               </label>
@@ -861,12 +861,12 @@ export function AdminAnnouncementsPanel({
                   type="checkbox"
                   checked={form.notifySubscribers}
                   onChange={(e) => setForm({ ...form, notifySubscribers: e.target.checked })}
-                  className="accent-[#00C8FF]"
+                  className="accent-[#89AACC]"
                 />
                 <span>Email confirmed subscribers on publish</span>
               </label>
 
-              <span className="text-[11px] font-mono-tech text-[#00C8FF]">
+              <span className="text-[11px] font-mono-tech text-[#89AACC]">
                 Continuous moving ticker &amp; luminous border active · Visitor cross/dismiss disabled
               </span>
             </div>
@@ -876,7 +876,7 @@ export function AdminAnnouncementsPanel({
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#087CFF] to-[#00C8FF] text-[#080D16] font-semibold text-xs cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#4E85BF] to-[#89AACC] text-[#0A0A0A] font-semibold text-xs cursor-pointer disabled:opacity-50"
               >
                 <Plus className="w-3.5 h-3.5" />
                 {saving ? "Publishing..." : form.id ? "Save & Sync Live" : "Publish Instantly"}
@@ -918,7 +918,7 @@ export function AdminAnnouncementsPanel({
                     onClick={() => setFilterStatus(f.id)}
                     className={`px-3 py-1 rounded-full text-[11px] font-mono-tech border transition-colors cursor-pointer ${
                       filterStatus === f.id
-                        ? "bg-[#087CFF]/20 text-white border-[#00C8FF]/50"
+                        ? "bg-[#4E85BF]/20 text-white border-[#89AACC]/50"
                         : "bg-white/[0.03] text-neutral-400 border-white/10 hover:text-white"
                     }`}
                   >
@@ -957,18 +957,18 @@ export function AdminAnnouncementsPanel({
                               tier === "Critical"
                                 ? "bg-amber-500/15 text-amber-300 border-amber-500/35"
                                 : tier === "High"
-                                  ? "bg-[#087CFF]/20 text-[#00C8FF] border-[#00C8FF]/40"
+                                  ? "bg-[#4E85BF]/20 text-[#89AACC] border-[#89AACC]/40"
                                   : "bg-white/5 text-neutral-300 border-white/15"
                             }`}
                           >
                             {tier} ({item.priority})
                           </span>
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-mono-tech text-[#C8D1DC]">
-                            {IconComp ? <IconComp className="w-3 h-3 text-[#00C8FF]" /> : null}
+                            {IconComp ? <IconComp className="w-3 h-3 text-[#89AACC]" /> : null}
                             {item.category}
                           </span>
                           {item.countdownEnabled && item.expiresAt ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-mono-tech text-[#00C8FF]">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-mono-tech text-[#89AACC]">
                               <Clock className="w-3 h-3" /> Countdown
                             </span>
                           ) : null}
@@ -1065,7 +1065,7 @@ export function AdminAnnouncementsPanel({
                         <button
                           type="button"
                           onClick={() => loadForEdit(item)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/15 text-xs text-white hover:border-[#00C8FF]/50 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/15 text-xs text-white hover:border-[#89AACC]/50 cursor-pointer"
                         >
                           <Edit3 className="w-3.5 h-3.5" /> Edit
                         </button>

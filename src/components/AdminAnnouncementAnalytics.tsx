@@ -54,7 +54,7 @@ export function AdminAnnouncementAnalytics() {
       <div className="liquid-glass rounded-3xl p-5 border border-white/10 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-semibold text-white flex items-center gap-2">
-            <BarChart3 className="w-4 h-4 text-[#00C8FF]" />
+            <BarChart3 className="w-4 h-4 text-[#89AACC]" />
             Campaign Performance &amp; Conversion Analytics
           </h2>
           <p className="text-xs text-neutral-400 mt-0.5">
@@ -77,7 +77,7 @@ export function AdminAnnouncementAnalytics() {
               onClick={() => setRange(r.id)}
               className={`px-3 py-1.5 rounded-full text-[11px] font-mono-tech border transition-colors cursor-pointer ${
                 range === r.id
-                  ? "bg-[#087CFF]/25 text-white border-[#00C8FF]/50"
+                  ? "bg-[#4E85BF]/25 text-white border-[#89AACC]/50"
                   : "bg-white/[0.03] text-neutral-400 border-white/10 hover:text-white"
               }`}
             >
@@ -112,7 +112,7 @@ export function AdminAnnouncementAnalytics() {
             value: data?.uniqueImpressions ?? 0,
             sub: "Distinct daily visitors",
             icon: Users,
-            accent: "text-[#00C8FF]",
+            accent: "text-[#a8c6e5]",
           },
           {
             label: "CTA Clicks & CTR",
@@ -141,7 +141,7 @@ export function AdminAnnouncementAnalytics() {
             <div key={card.label} className="liquid-glass rounded-2xl p-4 border border-white/10">
               <div className="flex items-center justify-between text-xs text-neutral-400">
                 <span>{card.label}</span>
-                <Icon className="w-3.5 h-3.5 text-[#00C8FF]" />
+                <Icon className="w-3.5 h-3.5 text-[#89AACC]" />
               </div>
               <div className={`text-2xl font-semibold tabular-nums mt-2 ${card.accent}`}>
                 {card.value}
@@ -169,7 +169,7 @@ export function AdminAnnouncementAnalytics() {
                 <div key={dev.device} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="inline-flex items-center gap-2 font-medium text-white">
-                      <Icon className="w-3.5 h-3.5 text-[#00C8FF]" />
+                      <Icon className="w-3.5 h-3.5 text-[#89AACC]" />
                       {dev.device}
                     </span>
                     <span className="font-mono-tech text-neutral-300 tabular-nums">
@@ -178,7 +178,7 @@ export function AdminAnnouncementAnalytics() {
                   </div>
                   <div className="h-2 rounded-full bg-white/5 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#087CFF] to-[#00C8FF]"
+                      className="h-full rounded-full bg-gradient-to-r from-[#4E85BF] to-[#89AACC]"
                       style={{ width: `${Math.max(dev.impressions > 0 ? 4 : 0, sharePct)}%` }}
                     />
                   </div>
@@ -193,10 +193,10 @@ export function AdminAnnouncementAnalytics() {
             <h3 className="text-base font-semibold text-white">14-Day Announcement Engagement</h3>
             <div className="flex items-center gap-3 text-[11px] font-mono-tech text-neutral-400">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-[#087CFF]" /> Impressions
+                <span className="w-2.5 h-2.5 rounded-sm bg-[#4E85BF]" /> Impressions
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-[#00C8FF]" /> CTA Clicks
+                <span className="w-2.5 h-2.5 rounded-sm bg-[#89AACC]" /> CTA Clicks
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-sm bg-emerald-400" /> Conversions
@@ -217,11 +217,11 @@ export function AdminAnnouncementAnalytics() {
                 >
                   <div className="flex items-end gap-0.5 h-28 w-full justify-center">
                     <div
-                      className="w-1.5 rounded-t bg-[#087CFF]/85"
+                      className="w-1.5 rounded-t bg-[#4E85BF]/85"
                       style={{ height: `${Math.max(day.impressions > 0 ? 6 : 2, impH)}%` }}
                     />
                     <div
-                      className="w-1.5 rounded-t bg-[#00C8FF]/90"
+                      className="w-1.5 rounded-t bg-[#89AACC]/90"
                       style={{ height: `${Math.max(day.clicks > 0 ? 6 : 2, clkH)}%` }}
                     />
                     <div
@@ -277,7 +277,7 @@ export function AdminAnnouncementAnalytics() {
                           c.priorityLevel === "Critical"
                             ? "bg-amber-500/15 text-amber-300 border-amber-500/35"
                             : c.priorityLevel === "High"
-                              ? "bg-[#087CFF]/20 text-[#00C8FF] border-[#00C8FF]/40"
+                              ? "bg-[#4E85BF]/20 text-[#a8c6e5] border-[#89AACC]/40"
                               : "bg-white/5 text-neutral-300 border-white/15"
                         }`}
                       >
@@ -290,7 +290,7 @@ export function AdminAnnouncementAnalytics() {
                     <td className="py-3 px-3 text-right font-mono-tech tabular-nums text-white">
                       {c.totalImpressions}
                     </td>
-                    <td className="py-3 px-3 text-right font-mono-tech tabular-nums text-[#00C8FF]">
+                    <td className="py-3 px-3 text-right font-mono-tech tabular-nums text-[#a8c6e5]">
                       {c.uniqueImpressions}
                     </td>
                     <td className="py-3 px-3 text-right font-mono-tech tabular-nums text-white">

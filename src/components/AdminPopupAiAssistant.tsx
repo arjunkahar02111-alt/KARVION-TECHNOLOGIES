@@ -146,11 +146,11 @@ export function AdminPopupAiAssistant({
   };
 
   return (
-    <div className="liquid-glass rounded-3xl border border-[#00C8FF]/25 bg-gradient-to-br from-[#0B1424]/90 to-[#080D16] overflow-hidden">
+    <div className="liquid-glass rounded-3xl border border-[#89AACC]/25 bg-gradient-to-br from-[#14161B]/90 to-[#0A0A0A] overflow-hidden">
       <div className="px-6 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-white/10">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[#087CFF]/20 border border-[#00C8FF]/40 flex items-center justify-center">
-            <Bot className="w-4 h-4 text-[#00C8FF]" />
+          <div className="w-8 h-8 rounded-xl bg-[#4E85BF]/20 border border-[#89AACC]/40 flex items-center justify-center">
+            <Bot className="w-4 h-4 text-[#89AACC]" />
           </div>
           <div>
             <div className="text-sm font-semibold text-white">KARVION AI Campaign &amp; Design Assistant</div>
@@ -165,7 +165,7 @@ export function AdminPopupAiAssistant({
             className={`px-3 py-1 rounded-full text-[11px] font-mono-tech border ${
               geminiStatus?.configured
                 ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
-                : "bg-[#087CFF]/15 text-[#00C8FF] border-[#00C8FF]/30"
+                : "bg-[#4E85BF]/15 text-[#89AACC] border-[#89AACC]/30"
             }`}
           >
             {geminiStatus?.configured
@@ -178,7 +178,7 @@ export function AdminPopupAiAssistant({
             onClick={() => setShowKeyForm((v) => !v)}
             className="px-3 py-1 rounded-full bg-white/5 border border-white/15 text-[11px] text-neutral-200 hover:text-white inline-flex items-center gap-1 cursor-pointer"
           >
-            <KeyRound className="w-3 h-3 text-[#00C8FF]" />
+            <KeyRound className="w-3 h-3 text-[#89AACC]" />
             {geminiStatus?.configured ? "Key Settings" : "Connect Gemini API Key"}
           </button>
 
@@ -197,7 +197,7 @@ export function AdminPopupAiAssistant({
       {showKeyForm ? (
         <form onSubmit={handleSaveKey} className="px-6 py-4 bg-black/40 border-b border-white/10 space-y-2.5 text-xs">
           <div className="text-neutral-300">
-            Store your Google Gemini API key encrypted server-side (AES-256-GCM in admin vault). It is never exposed in client code. You can also set <code className="text-[#00C8FF]">GEMINI_API_KEY</code> in Vercel environment variables.
+            Store your Google Gemini API key encrypted server-side (AES-256-GCM in admin vault). It is never exposed in client code. You can also set <code className="text-[#89AACC]">GEMINI_API_KEY</code> in Vercel environment variables.
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <input
@@ -212,7 +212,7 @@ export function AdminPopupAiAssistant({
             <button
               type="submit"
               disabled={savingKey}
-              className="px-4 py-2 rounded-full bg-gradient-to-r from-[#087CFF] to-[#00C8FF] text-[#080D16] font-semibold inline-flex items-center gap-1 cursor-pointer"
+              className="px-4 py-2 rounded-full bg-gradient-to-r from-[#4E85BF] to-[#89AACC] text-[#0A0A0A] font-semibold inline-flex items-center gap-1 cursor-pointer"
             >
               {savingKey ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
               Save Encrypted Key
@@ -235,7 +235,7 @@ export function AdminPopupAiAssistant({
           {/* AI Design Assistant Natural-Language Generator */}
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono-tech text-[#00C8FF] uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+              <span className="font-mono-tech text-[#89AACC] uppercase tracking-wider text-[11px] flex items-center gap-1.5">
                 <Wand2 className="w-3.5 h-3.5" />
                 AI Design Assistant — Describe Your Popup Experience
               </span>
@@ -263,7 +263,7 @@ export function AdminPopupAiAssistant({
                 value={designPrompt}
                 onChange={(e) => setDesignPrompt(e.target.value)}
                 placeholder="Describe colors, layout, topic, audience, or CTA goal..."
-                className="flex-1 bg-black/40 border border-white/15 focus:border-[#00C8FF] rounded-2xl px-4 py-2.5 text-white"
+                className="flex-1 bg-black/40 border border-white/15 focus:border-[#89AACC] rounded-2xl px-4 py-2.5 text-white"
               />
               <button
                 type="button"
@@ -281,7 +281,7 @@ export function AdminPopupAiAssistant({
                     onStatusMessage("AI Design Blueprint applied directly to Live Preview!");
                   }
                 }}
-                className="px-5 py-3 rounded-2xl bg-gradient-to-r from-[#087CFF] to-[#00C8FF] text-[#080D16] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
+                className="px-5 py-3 rounded-2xl bg-gradient-to-r from-[#4E85BF] to-[#89AACC] text-[#0A0A0A] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
               >
                 {busyAction === "generateDesign" ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -294,8 +294,8 @@ export function AdminPopupAiAssistant({
           </div>
 
           {lastBlueprintNote ? (
-            <div className="rounded-2xl bg-white/[0.04] border border-[#00C8FF]/25 p-3.5 space-y-1">
-              <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-tech text-[#00C8FF]">
+            <div className="rounded-2xl bg-white/[0.04] border border-[#89AACC]/25 p-3.5 space-y-1">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-tech text-[#89AACC]">
                 <span>Engine: {lastBlueprintNote.provider}</span>
                 <span>· Recommended Media: {lastBlueprintNote.dimensions}</span>
               </div>
@@ -312,7 +312,7 @@ export function AdminPopupAiAssistant({
               aria-label="AI rewrite tone"
               value={tone}
               onChange={(e) => setTone(e.target.value as "professional" | "friendly" | "corporate")}
-              className="bg-[#0B1424] border border-white/15 rounded-full px-3 py-1.5 text-white"
+              className="bg-[#14161B] border border-white/15 rounded-full px-3 py-1.5 text-white"
             >
               <option value="professional">Tone: Professional</option>
               <option value="friendly">Tone: Friendly</option>
@@ -337,9 +337,9 @@ export function AdminPopupAiAssistant({
                   onStatusMessage(`Rewrote popup copy in ${tone} tone.`);
                 }
               }}
-              className="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 hover:border-[#00C8FF]/60 text-white inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 hover:border-[#89AACC]/60 text-white inline-flex items-center gap-1.5 cursor-pointer"
             >
-              {busyAction === "rewriteTone" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Wand2 className="w-3.5 h-3.5 text-[#00C8FF]" />}
+              {busyAction === "rewriteTone" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Wand2 className="w-3.5 h-3.5 text-[#89AACC]" />}
               Rewrite Current Copy
             </button>
 
@@ -350,9 +350,9 @@ export function AdminPopupAiAssistant({
                 const data = await callAi("suggestCopy", { topic: designPrompt || draft.heading });
                 if (data) setCopyResult(data);
               }}
-              className="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 hover:border-[#00C8FF]/60 text-white inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 hover:border-[#89AACC]/60 text-white inline-flex items-center gap-1.5 cursor-pointer"
             >
-              {busyAction === "suggestCopy" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5 text-[#00C8FF]" />}
+              {busyAction === "suggestCopy" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5 text-[#89AACC]" />}
               Suggest Headlines &amp; CTAs
             </button>
 
@@ -365,9 +365,9 @@ export function AdminPopupAiAssistant({
                 });
                 if (data) setAudienceResult(data);
               }}
-              className="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 hover:border-[#00C8FF]/60 text-white inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 hover:border-[#89AACC]/60 text-white inline-flex items-center gap-1.5 cursor-pointer"
             >
-              {busyAction === "suggestAudience" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Target className="w-3.5 h-3.5 text-[#00C8FF]" />}
+              {busyAction === "suggestAudience" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Target className="w-3.5 h-3.5 text-[#89AACC]" />}
               Suggest Layout, Dimensions &amp; Audience
             </button>
 
@@ -378,9 +378,9 @@ export function AdminPopupAiAssistant({
                 const data = await callAi("analyzePerformance", { campaignId: draft.id || undefined });
                 if (data) setPerfResult(data);
               }}
-              className="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 hover:border-[#00C8FF]/60 text-white inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 hover:border-[#89AACC]/60 text-white inline-flex items-center gap-1.5 cursor-pointer"
             >
-              {busyAction === "analyzePerformance" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Activity className="w-3.5 h-3.5 text-[#00C8FF]" />}
+              {busyAction === "analyzePerformance" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Activity className="w-3.5 h-3.5 text-[#89AACC]" />}
               Analyze Performance
             </button>
           </div>
@@ -397,7 +397,7 @@ export function AdminPopupAiAssistant({
                     key={h}
                     type="button"
                     onClick={() => onApplyPatch({ heading: h }, true)}
-                    className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 hover:border-[#00C8FF] text-left text-white cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 hover:border-[#89AACC] text-left text-white cursor-pointer"
                   >
                     &ldquo;{h}&rdquo;
                   </button>
@@ -409,7 +409,7 @@ export function AdminPopupAiAssistant({
                     key={c.label + c.url}
                     type="button"
                     onClick={() => onApplyPatch({ primaryCtaLabel: c.label, primaryCtaUrl: c.url }, true)}
-                    className="px-3 py-1 rounded-full bg-[#087CFF]/20 border border-[#00C8FF]/40 text-[#00C8FF] hover:text-white cursor-pointer"
+                    className="px-3 py-1 rounded-full bg-[#4E85BF]/20 border border-[#89AACC]/40 text-[#89AACC] hover:text-white cursor-pointer"
                   >
                     {c.label} &rarr; {c.url}
                   </button>
@@ -430,7 +430,7 @@ export function AdminPopupAiAssistant({
           {audienceResult ? (
             <div className="rounded-2xl bg-black/40 border border-white/10 p-4 flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-1 max-w-2xl">
-                <div className="font-mono-tech text-[#00C8FF] text-[11px] flex items-center gap-1.5">
+                <div className="font-mono-tech text-[#89AACC] text-[11px] flex items-center gap-1.5">
                   <Layers className="w-3.5 h-3.5" />
                   Layout: {audienceResult.layout} · Image: {audienceResult.recommendedDimensions} · Audience: {audienceResult.visitorType} · Trigger: {audienceResult.triggerType}
                 </div>
@@ -454,7 +454,7 @@ export function AdminPopupAiAssistant({
                     true
                   )
                 }
-                className="px-4 py-2 rounded-full bg-[#087CFF] text-white font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-full bg-[#4E85BF] text-white font-semibold cursor-pointer"
               >
                 Apply Layout &amp; Targeting
               </button>

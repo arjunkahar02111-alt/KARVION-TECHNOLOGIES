@@ -312,11 +312,11 @@ function buildDeterministicDesignBlueprint(prompt: string): AiDesignBlueprintRes
       overlayOpacity: 25,
     },
     style: {
-      bgColor: "#080D16",
-      surfaceColor: isBlue ? "#09172E" : "#0B1424",
+      bgColor: "#0A0A0A",
+      surfaceColor: isBlue ? "#161B22" : "#14161B",
       textColor: "#FFFFFF",
-      accentColor: "#00C8FF",
-      buttonColor: "#087CFF",
+      accentColor: "#89AACC",
+      buttonColor: "#4E85BF",
       buttonTextColor: "#FFFFFF",
       headingSize: "lg",
       headingWeight: "700",
@@ -334,7 +334,7 @@ function buildDeterministicDesignBlueprint(prompt: string): AiDesignBlueprintRes
     campaignPatch: sanitizeCampaignPatch(base as unknown as Record<string, unknown>, base),
     recommendedDimensions: isToast ? "800x450px (16:9 WebP)" : "960x720px (4:3 WebP)",
     rationale:
-      "Paired a midnight-navy and electric-cyan palette with two-column visual framing, clear benefit hierarchy, and first-party service routing.",
+      "Paired a dark-obsidian and steel-blue palette with two-column visual framing, clear benefit hierarchy, and first-party service routing.",
   };
 }
 
@@ -348,7 +348,7 @@ Valid layouts: welcome, image_promo, full_width, product_launch, special_offer, 
 Valid animations: smooth_fade, scale_in, slide_up, slide_side, soft_blur, 3d_entrance, minimal_zoom, none.
 Valid relative URLs on karviontechnologies.in: /services/, /services/ai-development/, /services/penetration-testing/, /services/api-development/, /products/karvion-ai-studio/, /vps-cloud/, /blog/, /contact/.
 Available existing images: /images/blog/llm-gateway-security-cover.jpg, /images/blog/ai-rag-pipeline-cover.jpg, /images/blog/security-architecture-cover.jpg, /images/blog/cloud-vps-cluster-cover.jpg, /images/blog/api-automation-cover.jpg.
-Brand palette: #080D16 (Midnight Black), #0B1424 (Deep Navy), #087CFF (Electric Blue), #00C8FF (Cyan), #C8D1DC (Silver), #FFFFFF (White).
+Brand palette: #0A0A0A (Obsidian Black), #14161B (Slate Dark), #4E85BF (Deep Steel Blue), #89AACC (Steel Blue), #C8D1DC (Silver), #FFFFFF (White).
 Never invent fake customer counts, reviews, or unsafe HTML.
 Return STRICT JSON:
 {
@@ -367,7 +367,7 @@ Return STRICT JSON:
     "secondaryCtaLabel": "...",
     "secondaryCtaUrl": "/...",
     "enableNewsletterCapture": false,
-    "style": { "bgColor": "#080D16", "surfaceColor": "#0B1424", "textColor": "#FFFFFF", "accentColor": "#00C8FF", "buttonColor": "#087CFF", "buttonTextColor": "#FFFFFF", "textAlign": "left" },
+    "style": { "bgColor": "#0A0A0A", "surfaceColor": "#14161B", "textColor": "#FFFFFF", "accentColor": "#89AACC", "buttonColor": "#4E85BF", "buttonTextColor": "#FFFFFF", "textAlign": "left" },
     "media": { "desktopImageUrl": "/images/blog/...", "imageAlt": "...", "aspectRatio": "4:3", "imagePosition": "right" },
     "targeting": { "visitorType": "all", "triggerType": "delay", "delaySeconds": 4, "scrollPercent": 35 }
   },
@@ -624,7 +624,7 @@ Return STRICT JSON:
       recs.push("Test Mobile vs Desktop previews in the Live Preview panel to verify visual hierarchy and accessible CTA visibility.");
     } else {
       if (focus.ctrPct < 3) {
-        recs.push(`Current CTR is ${focus.ctrPct}%—sharpen the main headline around a clear outcome and use high-contrast Electric Blue (#087CFF) button styling.`);
+        recs.push(`Current CTR is ${focus.ctrPct}%—sharpen the main headline around a clear outcome and use high-contrast Steel Blue (#4E85BF) button styling.`);
       } else {
         recs.push(`Strong engagement at ${focus.ctrPct}% CTR—consider testing a dedicated variant on high-intent service pages.`);
       }

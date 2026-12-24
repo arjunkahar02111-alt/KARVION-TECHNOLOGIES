@@ -236,7 +236,7 @@ export function AdminAiControlPanel({
   if (loading && !overview) {
     return (
       <div className="liquid-glass rounded-3xl p-8 border border-white/10 text-xs text-neutral-400 font-mono-tech flex items-center gap-2">
-        <Loader2 className="w-4 h-4 animate-spin text-[#00C8FF]" />
+        <Loader2 className="w-4 h-4 animate-spin text-[#89AACC]" />
         Loading KARVION AI Control Center &amp; Knowledge Base...
       </div>
     );
@@ -245,9 +245,9 @@ export function AdminAiControlPanel({
   return (
     <div className="space-y-6">
       {/* Studio Banner */}
-      <div className="liquid-glass rounded-3xl p-6 border border-[#00C8FF]/25 bg-gradient-to-br from-[#0B1424]/90 to-[#080D16] flex flex-wrap items-center justify-between gap-4">
+      <div className="liquid-glass rounded-3xl p-6 border border-[#89AACC]/25 bg-gradient-to-br from-[#14161B]/90 to-[#0A0A0A] flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="text-xs font-mono-tech uppercase tracking-wider text-[#00C8FF] flex items-center gap-1.5">
+          <div className="text-xs font-mono-tech uppercase tracking-wider text-[#89AACC] flex items-center gap-1.5">
             <Bot className="w-4 h-4" />
             KARVION AI CONTROL CENTER &amp; KNOWLEDGE CENTER
           </div>
@@ -299,7 +299,7 @@ export function AdminAiControlPanel({
               onClick={() => setSubTab(t.id)}
               className={`px-4 py-2 rounded-full text-xs inline-flex items-center gap-1.5 border cursor-pointer ${
                 subTab === t.id
-                  ? "bg-[#087CFF]/25 text-white border-[#00C8FF]"
+                  ? "bg-[#4E85BF]/25 text-white border-[#89AACC]"
                   : "bg-white/5 text-neutral-300 border-white/10 hover:text-white"
               }`}
             >
@@ -316,11 +316,11 @@ export function AdminAiControlPanel({
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             {[
               { label: "Total Conversations", value: overview.totalConversations, tone: "text-white" },
-              { label: "Active (30m)", value: overview.activeConversations, tone: "text-[#00C8FF]" },
+              { label: "Active (30m)", value: overview.activeConversations, tone: "text-[#89AACC]" },
               { label: "Avg Response (ms)", value: `${overview.avgLatencyMs} ms`, tone: "text-[#C8D1DC]" },
               { label: "24h AI Requests", value: overview.requests24h, tone: "text-white" },
               { label: "Est. 24h Cost", value: `$${overview.estimatedCostUsd}`, tone: "text-emerald-300" },
-              { label: "Gemini Calls (24h)", value: overview.geminiCalls24h, tone: "text-[#087CFF]" },
+              { label: "Gemini Calls (24h)", value: overview.geminiCalls24h, tone: "text-[#4E85BF]" },
               { label: "Failed Requests", value: overview.failedRequests24h, tone: overview.failedRequests24h > 0 ? "text-red-400" : "text-neutral-400" },
               { label: "Unanswered", value: overview.unansweredCount, tone: overview.unansweredCount > 0 ? "text-amber-300" : "text-emerald-300" },
               { label: "Leads Generated", value: overview.leadsGenerated, tone: "text-emerald-300" },
@@ -335,7 +335,7 @@ export function AdminAiControlPanel({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">
-              <div className="text-xs font-mono-tech text-[#00C8FF] uppercase">Detected Visitor Intents</div>
+              <div className="text-xs font-mono-tech text-[#89AACC] uppercase">Detected Visitor Intents</div>
               {overview.topIntents.length === 0 ? (
                 <p className="text-xs text-neutral-400">No conversations logged yet.</p>
               ) : (
@@ -343,7 +343,7 @@ export function AdminAiControlPanel({
                   {overview.topIntents.map((item) => (
                     <div key={item.intent} className="flex justify-between py-1.5 border-b border-white/5">
                       <span className="font-mono-tech text-neutral-200">{item.intent}</span>
-                      <span className="text-[#00C8FF] font-semibold">{item.count}</span>
+                      <span className="text-[#89AACC] font-semibold">{item.count}</span>
                     </div>
                   ))}
                 </div>
@@ -351,7 +351,7 @@ export function AdminAiControlPanel({
             </div>
 
             <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">
-              <div className="text-xs font-mono-tech text-[#00C8FF] uppercase">Popular Visitor Questions</div>
+              <div className="text-xs font-mono-tech text-[#89AACC] uppercase">Popular Visitor Questions</div>
               {overview.popularQuestions.length === 0 ? (
                 <p className="text-xs text-neutral-400">No questions recorded yet.</p>
               ) : (
@@ -376,7 +376,7 @@ export function AdminAiControlPanel({
             {/* Add / Edit Entry */}
             <form onSubmit={handleSaveKbEntry} className="lg:col-span-7 liquid-glass rounded-3xl p-6 border border-white/10 space-y-3 text-xs">
               <div className="text-sm font-semibold text-white flex items-center gap-2">
-                <Plus className="w-4 h-4 text-[#00C8FF]" />
+                <Plus className="w-4 h-4 text-[#89AACC]" />
                 {kbForm.id ? "Edit Knowledge Entry" : "Add Verified Knowledge Entry"}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -384,7 +384,7 @@ export function AdminAiControlPanel({
                   aria-label="Knowledge category"
                   value={kbForm.category}
                   onChange={(e) => setKbForm({ ...kbForm, category: e.target.value as AiKnowledgeCategory })}
-                  className="bg-[#0B1424] border border-white/15 rounded-xl px-3 py-2 text-white"
+                  className="bg-[#14161B] border border-white/15 rounded-xl px-3 py-2 text-white"
                 >
                   {KB_CATEGORIES.map((c) => (
                     <option key={c} value={c}>{c}</option>
@@ -423,14 +423,14 @@ export function AdminAiControlPanel({
                   aria-label="Entry status"
                   value={kbForm.status}
                   onChange={(e) => setKbForm({ ...kbForm, status: e.target.value as "Active" | "Inactive" })}
-                  className="bg-[#0B1424] border border-white/15 rounded-xl px-3 py-2 text-white"
+                  className="bg-[#14161B] border border-white/15 rounded-xl px-3 py-2 text-white"
                 >
                   <option value="Active">Active (Indexed)</option>
                   <option value="Inactive">Inactive</option>
                 </select>
               </div>
               <div className="flex gap-2">
-                <button type="submit" disabled={saving} className="px-4 py-2 rounded-full bg-gradient-to-r from-[#087CFF] to-[#00C8FF] text-[#080D16] font-semibold cursor-pointer">
+                <button type="submit" disabled={saving} className="px-4 py-2 rounded-full bg-gradient-to-r from-[#4E85BF] to-[#89AACC] text-[#0A0A0A] font-semibold cursor-pointer">
                   {kbForm.id ? "Update Entry" : "Save Knowledge Entry"}
                 </button>
                 {kbForm.id ? (
@@ -451,14 +451,14 @@ export function AdminAiControlPanel({
             <div className="lg:col-span-5 space-y-4 text-xs">
               <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">
                 <div className="text-sm font-semibold text-white flex items-center gap-2">
-                  <UploadCloud className="w-4 h-4 text-[#00C8FF]" />
+                  <UploadCloud className="w-4 h-4 text-[#89AACC]" />
                   Upload Knowledge Document (PDF, TXT, MD)
                 </div>
                 <p className="text-neutral-400">
                   Safely extracts &amp; normalizes text server-side for review before indexing into RAG.
                 </p>
                 <label className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 text-white hover:bg-white/15 cursor-pointer">
-                  <FileText className="w-3.5 h-3.5 text-[#00C8FF]" />
+                  <FileText className="w-3.5 h-3.5 text-[#89AACC]" />
                   Choose Document (.pdf, .txt, .md)
                   <input
                     type="file"
@@ -478,7 +478,7 @@ export function AdminAiControlPanel({
                       <div key={doc.id} className="rounded-xl bg-black/40 border border-white/10 p-3 space-y-1.5">
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-medium text-white truncate">{doc.fileName}</span>
-                          <span className="text-[10px] font-mono-tech text-[#00C8FF]">{doc.status}</span>
+                          <span className="text-[10px] font-mono-tech text-[#89AACC]">{doc.status}</span>
                         </div>
                         <p className="text-[11px] text-neutral-400 line-clamp-2">{doc.extractedText}</p>
                         <div className="flex gap-2 pt-1">
@@ -530,7 +530,7 @@ export function AdminAiControlPanel({
                       const j = await res.json().catch(() => null);
                       if (res.ok && j?.ok) setRagPreviewResults(j.data.previewMatches || []);
                     }}
-                    className="px-3.5 py-1.5 rounded-full bg-[#087CFF] text-white font-semibold cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-full bg-[#4E85BF] text-white font-semibold cursor-pointer"
                   >
                     Preview
                   </button>
@@ -539,7 +539,7 @@ export function AdminAiControlPanel({
                   <div className="space-y-1.5 pt-1">
                     {ragPreviewResults.map((s) => (
                       <div key={s.id} className="text-[11px] bg-black/40 border border-white/10 rounded-xl px-3 py-1.5">
-                        <span className="text-[#00C8FF] font-mono-tech">[{s.type}]</span>{" "}
+                        <span className="text-[#89AACC] font-mono-tech">[{s.type}]</span>{" "}
                         <strong className="text-white">{s.title}</strong>{" "}
                         <span className="text-neutral-400">({s.url})</span>
                       </div>
@@ -561,7 +561,7 @@ export function AdminAiControlPanel({
                     onClick={() => setKbFilterCat(cat)}
                     className={`px-3 py-1 rounded-full font-mono-tech border cursor-pointer ${
                       kbFilterCat === cat
-                        ? "bg-[#087CFF]/20 text-white border-[#00C8FF]"
+                        ? "bg-[#4E85BF]/20 text-white border-[#89AACC]"
                         : "bg-white/5 text-neutral-400 border-white/10"
                     }`}
                   >
@@ -583,7 +583,7 @@ export function AdminAiControlPanel({
 
             <div className="space-y-2.5">
               {filteredKbEntries.map((entry) => (
-                <div key={entry.id} className="rounded-2xl bg-[#0B1424]/70 border border-white/10 p-4 flex flex-wrap justify-between gap-3">
+                <div key={entry.id} className="rounded-2xl bg-[#14161B]/70 border border-white/10 p-4 flex flex-wrap justify-between gap-3">
                   <div className="space-y-1 max-w-3xl">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-semibold text-white">{entry.title}</span>
@@ -679,7 +679,7 @@ export function AdminAiControlPanel({
                         });
                         setSubTab("knowledge");
                       }}
-                      className="px-3 py-1.5 rounded-full bg-[#087CFF] text-white font-semibold cursor-pointer"
+                      className="px-3 py-1.5 rounded-full bg-[#4E85BF] text-white font-semibold cursor-pointer"
                     >
                       Add to Knowledge Base
                     </button>
@@ -691,7 +691,7 @@ export function AdminAiControlPanel({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-5 liquid-glass rounded-3xl p-5 border border-white/10 space-y-3 max-h-[540px] overflow-y-auto">
-              <div className="font-mono-tech text-[#00C8FF] uppercase text-[11px]">
+              <div className="font-mono-tech text-[#89AACC] uppercase text-[11px]">
                 Recent Visitor Sessions
               </div>
               {conversations.length === 0 ? (
@@ -702,7 +702,7 @@ export function AdminAiControlPanel({
                     key={c.id}
                     className={`rounded-2xl p-3.5 border transition-colors ${
                       selectedConvId === c.id
-                        ? "bg-[#087CFF]/15 border-[#00C8FF]"
+                        ? "bg-[#4E85BF]/15 border-[#89AACC]"
                         : "bg-white/[0.03] border-white/10 hover:border-white/25"
                     }`}
                   >
@@ -741,7 +741,7 @@ export function AdminAiControlPanel({
             </div>
 
             <div className="lg:col-span-7 liquid-glass rounded-3xl p-5 border border-white/10 space-y-3 max-h-[540px] overflow-y-auto">
-              <div className="font-mono-tech text-[#00C8FF] uppercase text-[11px]">
+              <div className="font-mono-tech text-[#89AACC] uppercase text-[11px]">
                 Transcript &amp; Verified Sources Used
               </div>
               {convMessages.length === 0 ? (
@@ -753,7 +753,7 @@ export function AdminAiControlPanel({
                     className={`rounded-2xl p-3.5 border space-y-1.5 ${
                       m.role === "user"
                         ? "bg-white/5 border-white/15"
-                        : "bg-[#0B1424] border-[#00C8FF]/25"
+                        : "bg-[#14161B] border-[#89AACC]/25"
                     }`}
                   >
                     <div className="flex items-center justify-between text-[10px] font-mono-tech text-[#89AACC]">
@@ -808,10 +808,10 @@ export function AdminAiControlPanel({
                 setSavingKey(false);
               }
             }}
-            className="liquid-glass rounded-3xl p-6 border border-[#00C8FF]/25 space-y-3"
+            className="liquid-glass rounded-3xl p-6 border border-[#89AACC]/25 space-y-3"
           >
             <div className="text-sm font-semibold text-white flex items-center gap-2">
-              <KeyRound className="w-4 h-4 text-[#00C8FF]" />
+              <KeyRound className="w-4 h-4 text-[#89AACC]" />
               Google Gemini API Key (AES-256-GCM Server Vault)
             </div>
             <div className="flex flex-wrap gap-2">
@@ -826,7 +826,7 @@ export function AdminAiControlPanel({
               <button
                 type="submit"
                 disabled={savingKey || !apiKeyInput.trim()}
-                className="px-5 py-2 rounded-full bg-gradient-to-r from-[#087CFF] to-[#00C8FF] text-[#080D16] font-semibold cursor-pointer disabled:opacity-50"
+                className="px-5 py-2 rounded-full bg-gradient-to-r from-[#4E85BF] to-[#89AACC] text-[#0A0A0A] font-semibold cursor-pointer disabled:opacity-50"
               >
                 {savingKey ? "Encrypting..." : "Save Encrypted Key"}
               </button>
@@ -836,7 +836,7 @@ export function AdminAiControlPanel({
           {/* Main Concierge Settings Form */}
           <form onSubmit={handleSaveConfig} className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-5">
             <div className="text-sm font-semibold text-white flex items-center gap-2">
-              <Settings className="w-4 h-4 text-[#00C8FF]" />
+              <Settings className="w-4 h-4 text-[#89AACC]" />
               Model, Behavior, Rate Limits &amp; Appearance
             </div>
 
@@ -846,7 +846,7 @@ export function AdminAiControlPanel({
                   type="checkbox"
                   checked={config.enabled}
                   onChange={(e) => setConfig({ ...config, enabled: e.target.checked })}
-                  className="accent-[#00C8FF]"
+                  className="accent-[#89AACC]"
                 />
                 <span>Enable KARVION AI Concierge on Public Site</span>
               </label>
@@ -864,7 +864,7 @@ export function AdminAiControlPanel({
                   type="checkbox"
                   checked={config.storeConversations}
                   onChange={(e) => setConfig({ ...config, storeConversations: e.target.checked })}
-                  className="accent-[#00C8FF]"
+                  className="accent-[#89AACC]"
                 />
                 <span>Store Session History (With Retention Expiry)</span>
               </label>
@@ -885,7 +885,7 @@ export function AdminAiControlPanel({
                   aria-label="Primary Gemini model"
                   value={config.model}
                   onChange={(e) => setConfig({ ...config, model: e.target.value as AiConciergeConfig["model"] })}
-                  className="w-full bg-[#0B1424] border border-white/15 rounded-xl px-3 py-2 text-white"
+                  className="w-full bg-[#14161B] border border-white/15 rounded-xl px-3 py-2 text-white"
                 >
                   <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended Fast)</option>
                   <option value="gemini-2.5-pro">gemini-2.5-pro (Deep Reasoning)</option>
@@ -898,7 +898,7 @@ export function AdminAiControlPanel({
                   aria-label="Assistant personality"
                   value={config.personality}
                   onChange={(e) => setConfig({ ...config, personality: e.target.value as AiConciergeConfig["personality"] })}
-                  className="w-full bg-[#0B1424] border border-white/15 rounded-xl px-3 py-2 text-white"
+                  className="w-full bg-[#14161B] border border-white/15 rounded-xl px-3 py-2 text-white"
                 >
                   <option value="executive">Executive Enterprise</option>
                   <option value="friendly">Friendly Concierge</option>
@@ -943,7 +943,7 @@ export function AdminAiControlPanel({
                   step={0.05}
                   value={config.temperature}
                   onChange={(e) => setConfig({ ...config, temperature: Number(e.target.value) })}
-                  className="w-full accent-[#00C8FF] mt-2"
+                  className="w-full accent-[#89AACC] mt-2"
                 />
               </div>
               <div>
@@ -990,7 +990,7 @@ export function AdminAiControlPanel({
                   onChange={(e) =>
                     setConfig({ ...config, launcherPosition: e.target.value as "bottom-right" | "bottom-left" })
                   }
-                  className="w-full bg-[#0B1424] border border-white/15 rounded-xl px-3 py-2 text-white"
+                  className="w-full bg-[#14161B] border border-white/15 rounded-xl px-3 py-2 text-white"
                 >
                   <option value="bottom-right">Bottom Right</option>
                   <option value="bottom-left">Bottom Left</option>
@@ -1004,7 +1004,7 @@ export function AdminAiControlPanel({
                   onChange={(e) =>
                     setConfig({ ...config, launcherSize: e.target.value as "compact" | "standard" | "large" })
                   }
-                  className="w-full bg-[#0B1424] border border-white/15 rounded-xl px-3 py-2 text-white"
+                  className="w-full bg-[#14161B] border border-white/15 rounded-xl px-3 py-2 text-white"
                 >
                   <option value="compact">Compact</option>
                   <option value="standard">Standard</option>
@@ -1038,7 +1038,7 @@ export function AdminAiControlPanel({
             <button
               type="submit"
               disabled={saving}
-              className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#087CFF] to-[#00C8FF] text-[#080D16] font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#4E85BF] to-[#89AACC] text-[#0A0A0A] font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
               Save AI Concierge Configuration
@@ -1058,7 +1058,7 @@ export function AdminAiControlPanel({
               href="/api/admin/ai-concierge/?export=csv"
               className="px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-white hover:bg-white/15 inline-flex items-center gap-1.5"
             >
-              <Download className="w-3.5 h-3.5 text-[#00C8FF]" /> Export CSV
+              <Download className="w-3.5 h-3.5 text-[#89AACC]" /> Export CSV
             </a>
           </div>
           {leads.length === 0 ? (
@@ -1066,10 +1066,10 @@ export function AdminAiControlPanel({
           ) : (
             <div className="space-y-2.5">
               {leads.map((l) => (
-                <div key={String(l.id)} className="rounded-2xl bg-[#0B1424]/70 border border-white/10 p-4 flex flex-wrap justify-between gap-3">
+                <div key={String(l.id)} className="rounded-2xl bg-[#14161B]/70 border border-white/10 p-4 flex flex-wrap justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono-tech text-[#00C8FF]">{String(l.reference_code)}</span>
+                      <span className="font-mono-tech text-[#89AACC]">{String(l.reference_code)}</span>
                       <span className="font-semibold text-white">{String(l.project_title)}</span>
                       <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-mono-tech">
                         {String(l.status)}

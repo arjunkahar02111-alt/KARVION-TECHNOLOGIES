@@ -103,7 +103,7 @@ export function ToolAiAdvisorBox({
 
           <Link
             href={result.recommendedHref}
-            className="inline-flex items-center gap-1.5 text-[#00C8FF] hover:underline font-mono-tech text-[11px]"
+            className="inline-flex items-center gap-1.5 text-[#89AACC] hover:underline font-mono-tech text-[11px]"
           >
             Need engineering help implementing these fixes? Explore our services <ArrowRight className="w-3 h-3" />
           </Link>
