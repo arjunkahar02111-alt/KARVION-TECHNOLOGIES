@@ -40,6 +40,9 @@ function isStaticOrApiPath(pathname: string): boolean {
 
 export function middleware(req: NextRequest) {
   const url = req.nextUrl;
+  if (url.pathname === "/ads.txt") {
+    return NextResponse.next();
+  }
   const hostHeader = (req.headers.get("host") || "").split(":")[0].toLowerCase();
   const forwardedProto = (req.headers.get("x-forwarded-proto") || "").split(",")[0].trim().toLowerCase();
 
@@ -93,6 +96,6 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|favicon.*\\.png|favicon\\.svg|apple-touch-icon\\.png|android-chrome.*\\.png|site\\.webmanifest|images/).*)",
+    "/((?!_next/static|_next/image|ads\\.txt|favicon\\.ico|favicon.*\\.png|favicon\\.svg|apple-touch-icon\\.png|android-chrome.*\\.png|site\\.webmanifest|images/).*)",
   ],
 };

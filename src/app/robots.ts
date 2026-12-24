@@ -12,6 +12,14 @@ export default function robots(): MetadataRoute.Robots {
         disallow: PRIVATE_DISALLOW,
       },
       {
+        userAgent: "Mediapartners-Google",
+        allow: "/",
+      },
+      {
+        userAgent: "Google-adstxt",
+        allow: "/",
+      },
+      {
         userAgent: "Bingbot",
         allow: "/",
         disallow: PRIVATE_DISALLOW,
