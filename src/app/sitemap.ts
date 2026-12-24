@@ -11,7 +11,7 @@ import { canonicalUrl } from "@/lib/seo";
 
 export const revalidate = 3600;
 
-const CATALOG_LAST_MODIFIED = new Date("2026-12-24T06:30:00.000Z");
+const CATALOG_LAST_MODIFIED = new Date("2026-12-24T07:00:00.000Z");
 
 function resolveLastMod(iso?: string): Date {
   if (!iso) return CATALOG_LAST_MODIFIED;

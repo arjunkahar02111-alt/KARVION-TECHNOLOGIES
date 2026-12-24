@@ -46,13 +46,16 @@ export default function HowWeWorkPage() {
           ))}
         </div>
 
-        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h2 className="text-2xl font-display italic text-white">Standard Production Handover Deliverables</h2>
             <Link href="/pricing/" className="text-xs font-mono-tech text-[#89AACC] hover:underline">
               View Engagement Models →
             </Link>
           </div>
+          <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
+            Every engagement follows strict milestone acceptance criteria so stakeholders can verify functionality, security controls, database integrity, and deployment readiness before final release. Rather than opaque black-box delivery, our teams document architecture decisions, configuration variables, and rollback instructions cleanly alongside production source code.
+          </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {HANDOVER_ARTIFACTS.map((item) => (
               <div key={item} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex items-start gap-2.5 text-xs sm:text-sm text-neutral-200">
@@ -60,6 +63,26 @@ export default function HowWeWorkPage() {
                 <span>{item}</span>
               </div>
             ))}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            <div className="p-4 rounded-2xl bg-white/[0.025] border border-white/10 space-y-1.5">
+              <h3 className="text-sm font-semibold text-white">Async &amp; Scheduled Reviews</h3>
+              <p className="text-xs text-neutral-400 leading-relaxed">
+                Structured progress updates, staging preview links, and scheduled architecture checkpoints aligned across global time zones.
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-white/[0.025] border border-white/10 space-y-1.5">
+              <h3 className="text-sm font-semibold text-white">Automated Quality Gates</h3>
+              <p className="text-xs text-neutral-400 leading-relaxed">
+                Strict TypeScript checks, schema validation tests, API endpoint probes, and security header checks before staging promotion.
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-white/[0.025] border border-white/10 space-y-1.5">
+              <h3 className="text-sm font-semibold text-white">Post-Launch Continuity</h3>
+              <p className="text-xs text-neutral-400 leading-relaxed">
+                Optional monthly retainers for dependency patching, Linux VPS monitoring, encrypted backup drills, and roadmap expansion.
+              </p>
+            </div>
           </div>
         </section>
 

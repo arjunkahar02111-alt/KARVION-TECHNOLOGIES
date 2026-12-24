@@ -619,11 +619,15 @@ export const INITIAL_PROJECTS: ProjectItem[] = [
     caseStudySections: [
       {
         heading: "Architecture Overview",
-        body: "API keys are hashed at rest using cryptographic digests and cached in Redis with short TTLs so valid requests authenticate in sub-millisecond lookups while revoked keys are rejected promptly.",
+        body: "API keys are hashed at rest using cryptographic digests and cached in Redis with short TTLs so valid requests authenticate in sub-millisecond lookups while revoked keys are rejected promptly. Upstream routes enforce strict schema validation and per-tenant quota budgets before forwarding requests.",
       },
       {
         heading: "Security & Abuse Mitigation",
-        body: "Implements per-IP and per-key sliding windows, strict payload size bounds, and standardized error responses that avoid leaking stack internals.",
+        body: "Implements per-IP and per-key sliding windows, strict payload size bounds, and standardized error responses that avoid leaking stack internals. Key rotation supports overlapping grace periods so partner integrations never experience hard cutover failures.",
+      },
+      {
+        heading: "Observability & Developer Experience",
+        body: "Structured request logs capture status distribution, p95 latency, and quota utilization without logging bearer secrets or sensitive payload fields, feeding clean usage views inside the developer management dashboard.",
       },
     ],
     isFeatured: true,
@@ -653,7 +657,11 @@ export const INITIAL_PROJECTS: ProjectItem[] = [
     caseStudySections: [
       {
         heading: "Reliability Engineering",
-        body: "Webhook handlers acknowledge updates immediately and offload external API calls to queued workers with exponential backoff so transient upstream timeouts never drop user commands.",
+        body: "Webhook handlers acknowledge updates immediately and offload external API calls to queued workers with exponential backoff so transient upstream timeouts never drop user commands. Dead-letter queues preserve failed payloads for deterministic replay.",
+      },
+      {
+        heading: "Role-Based Access & Operational Auditability",
+        body: "Administrative bot commands validate signed Telegram user IDs against PostgreSQL role tables, recording every state change with actor metadata and timestamped audit logs so operations teams can trace approvals cleanly.",
       },
     ],
     isFeatured: true,
@@ -683,7 +691,11 @@ export const INITIAL_PROJECTS: ProjectItem[] = [
     caseStudySections: [
       {
         heading: "Grounded Response Design",
-        body: "Retrieval thresholds ensure the assistant declines unsupported claims rather than guessing, preserving accuracy for business and technical documentation.",
+        body: "Retrieval thresholds ensure the assistant declines unsupported claims rather than guessing, preserving accuracy for business and technical documentation. Every indexed document chunk carries source URL, category, and permission metadata.",
+      },
+      {
+        heading: "Multi-Provider Resilience & Escalation",
+        body: "A unified TypeScript/FastAPI gateway abstracts OpenAI, Gemini, and Claude endpoints behind schema-validated JSON responses and deterministic fallback routing, escalating uncertain questions straight to engineering support.",
       },
     ],
     isFeatured: true,
@@ -713,7 +725,11 @@ export const INITIAL_PROJECTS: ProjectItem[] = [
     caseStudySections: [
       {
         heading: "Security & Uptime Practices",
-        body: "SSH password authentication is disabled, only HTTP/HTTPS ports are exposed through Nginx, and container health checks gate rollouts before traffic shifts.",
+        body: "SSH password authentication is disabled, only HTTP/HTTPS ports are exposed through Nginx, and container health checks gate rollouts before traffic shifts. Non-root Docker runtime users and log rotation caps keep disk pressure predictable.",
+      },
+      {
+        heading: "Automated CI/CD & Backup Verification",
+        body: "GitHub Actions workflows run typecheck, lint, and production image builds before triggering blue/green container swaps, while encrypted PostgreSQL dumps ship off-site daily with periodic restore drills.",
       },
     ],
     isFeatured: true,
@@ -743,7 +759,11 @@ export const INITIAL_PROJECTS: ProjectItem[] = [
     caseStudySections: [
       {
         heading: "SEO & Conversion Alignment",
-        body: "Each service page pairs technical depth with structured deliverables and pre-selected enquiry pathways, improving clarity for both search crawlers and prospective buyers.",
+        body: "Each service page pairs technical depth with structured deliverables and pre-selected enquiry pathways, improving clarity for both search crawlers and prospective buyers. Canonical tags, XML sitemaps, and JSON-LD stay synchronized automatically via server components.",
+      },
+      {
+        heading: "Core Web Vitals & Security Headers",
+        body: "Self-hosted WOFF2 typography, explicit image dimensions, and strict HSTS, CSP, and X-Content-Type-Options policies deliver rapid first-byte rendering alongside strong browser security scores.",
       },
     ],
     isFeatured: true,
@@ -773,7 +793,11 @@ export const INITIAL_PROJECTS: ProjectItem[] = [
     caseStudySections: [
       {
         heading: "Continuous Update & Security Checking Workflow",
-        body: "Security updates are staged and verified against container health checks so critical OpenSSL/kernel patches apply promptly without blind service downtime.",
+        body: "Security updates are staged and verified against container health checks so critical OpenSSL and kernel patches apply promptly without blind service downtime. Automated port and certificate probes validate public exposure after every rollout.",
+      },
+      {
+        heading: "Intrusion Prevention & Key Governance",
+        body: "Ed25519 SSH keys, UFW default-deny ingress policies, and Fail2ban brute-force jails isolate host administration while preserving immediate emergency console recovery options.",
       },
     ],
     isFeatured: true,
@@ -803,7 +827,11 @@ export const INITIAL_PROJECTS: ProjectItem[] = [
     caseStudySections: [
       {
         heading: "Restore-First Reliability",
-        body: "Backup pipelines verify restore integrity in ephemeral containers rather than assuming snapshot files are usable.",
+        body: "Backup pipelines verify restore integrity in ephemeral containers rather than assuming snapshot files are usable. Retention rules preserve daily, weekly, and monthly checkpoints with client-side AES-256 encryption.",
+      },
+      {
+        heading: "Health-Checked Traffic Cutover",
+        body: "Nginx upstream health probes monitor container readiness before shifting live traffic, keeping prior tested image digests ready for instant rollback during maintenance windows.",
       },
     ],
     isFeatured: true,
@@ -1288,22 +1316,50 @@ COMMIT;`,
       "Learn practical REST API security architecture: strict input schemas, object-level authorization, hashed API keys, and Redis rate limiting.",
     sections: [
       {
-        heading: "Validate Every Input at the Boundary",
+        heading: "1. Validate Every Input at the Server Boundary",
         paragraphs: [
-          "Never rely on client-side form checks to protect API endpoints. Parse every request body, query parameter, and header through strict server-side schemas (such as Zod or Pydantic) that reject unexpected fields and coerce types explicitly.",
+          "Never rely on client-side form checks to protect API endpoints. Attackers bypass browser UI forms using curl, scripts, or proxy interceptors within seconds. Parse every request body, query parameter, and header through strict server-side schemas (such as Zod in TypeScript or Pydantic in Python) that reject unexpected fields, enforce maximum string lengths, and coerce types explicitly before any business logic executes.",
+          "Combine schema validation with explicit HTTP content-type verification and payload size limits at both the reverse proxy (Nginx client_max_body_size) and route handler layers. This prevents memory exhaustion attacks and stops mass-assignment vulnerabilities where unvalidated properties like role or isAdmin sneak into ORM update calls.",
+        ],
+        codeBlock: {
+          label: "TypeScript · Strict Zod Request Validation Envelope",
+          code: `import { z } from "zod";\n\nexport const CreateApiKeySchema = z.object({\n  label: z.string().trim().min(3).max(60),\n  scopes: z.array(z.enum(["read:catalog", "write:orders", "read:telemetry"])).min(1),\n  expiresInDays: z.number().int().min(1).max(365).optional(),\n}).strict();\n\nexport type CreateApiKeyInput = z.infer<typeof CreateApiKeySchema>;`,
+        },
+      },
+      {
+        heading: "2. Enforce Object-Level Authorization (Prevent BOLA / IDOR)",
+        paragraphs: [
+          "Broken Object Level Authorization (BOLA / IDOR) consistently ranks at the top of API security findings. Checking that a user holds a valid JWT or session cookie is never sufficient—every database query must verify that the authenticated principal owns or belongs to the tenant associated with the requested resource ID.",
+          "Avoid sequential integer IDs in public URLs when possible, and always bind tenant_id or user_id predicates directly into your SQL WHERE clause (or PostgreSQL Row-Level Security policies). Returning 403 or 404 consistently without leaking whether another tenant's record exists further hardens enumeration resistance.",
         ],
       },
       {
-        heading: "Enforce Object-Level Authorization",
+        heading: "3. Hash API Keys & Rotate Credentials Cleanly",
         paragraphs: [
-          "Broken Object Level Authorization (BOLA) remains one of the most common API vulnerabilities. Checking that a user is logged in is not enough—every database query must verify that the authenticated principal owns or has role permission for the requested resource ID.",
+          "Treat long-lived API keys with the same rigor as passwords. Generate keys using a cryptographically secure random generator with a short identifiable prefix (for example, krv_live_), show the plaintext secret to the developer once upon creation, and store only an HMAC-SHA256 or SHA-256 digest in PostgreSQL alongside a fast Redis lookup cache.",
+          "Support overlapping key rotation so integrations can provision a secondary key, update environment variables across production workers, verify telemetry, and revoke the older key with zero downtime.",
         ],
       },
       {
-        heading: "Protect Availability with Layered Rate Limiting",
+        heading: "4. Protect Availability with Layered Rate Limiting & Idempotency",
         paragraphs: [
-          "Apply both edge throttling (Nginx/Cloudflare) and application-level Redis sliding windows keyed by IP and API token, especially on authentication, file upload, and enquiry routes.",
+          "Apply both edge throttling (Nginx limit_req_zone or Cloudflare WAF rules) and application-level Redis sliding-window counters keyed by IP address and hashed API token. Stricter thresholds should guard authentication, password reset, file upload, and AI generation endpoints where compute or abuse costs are highest.",
+          "For mutating POST endpoints that process billing events or order provisioning, require an Idempotency-Key header stored in Redis or PostgreSQL with a unique constraint so network retries never create duplicate records.",
         ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Should REST APIs use JWTs or opaque session/API tokens?",
+        a: "Browser sessions benefit from HttpOnly, Secure, SameSite=Lax cookies backed by revocable server sessions, while server-to-server integrations work best with prefixed opaque API keys hashed at rest and cached briefly in Redis for fast revocation.",
+      },
+      {
+        q: "How do you prevent error responses from leaking internal stack traces?",
+        a: "Catch unhandled exceptions at a centralized API boundary, log full stack details to private server telemetry with a correlation ID, and return a standardized JSON error envelope containing only safe error codes and human-readable guidance.",
+      },
+      {
+        q: "Why pair Nginx rate limits with Redis application throttling?",
+        a: "Edge Nginx limits block volumetric IP floods before Node.js or Python workers expend CPU, while Redis application counters enforce per-user, per-tenant, and per-API-key quotas accurately across multiple container replicas.",
       },
     ],
   },
@@ -1332,22 +1388,49 @@ COMMIT;`,
       "Understand Retrieval-Augmented Generation (RAG) for business AI assistants, grounded citations, and multi-model API integration.",
     sections: [
       {
-        heading: "Why Raw LLM Prompts Fall Short for Company Data",
+        heading: "1. Why Raw LLM Prompts Fall Short for Company Knowledge",
         paragraphs: [
-          "Foundation models do not inherently know your internal documentation, current service offerings, or live ticket statuses. Without grounded retrieval, models either refuse or invent plausible-sounding inaccuracies.",
+          "Foundation language models are trained on broad historical web corpora—they do not inherently know your current product documentation, engineering SOPs, service boundaries, or support policies. Without grounded retrieval, models either refuse legitimate questions or fabricate plausible-sounding inaccuracies that damage user trust.",
+          "Fine-tuning model weights is rarely the right solution for living company knowledge because facts change weekly, fine-tuning does not guarantee verbatim policy adherence, and access control cannot be enforced per user at weight level. Retrieval-Augmented Generation (RAG) solves all three constraints cleanly by injecting fresh, permission-filtered excerpts into the prompt at query time.",
         ],
       },
       {
-        heading: "The Core RAG Pipeline",
+        heading: "2. The Core RAG Ingestion & Retrieval Pipeline",
         paragraphs: [
-          "Documents are cleaned, split into semantic chunks, embedded into vector storage alongside metadata filters (tenant, access role, publish status), retrieved per query, and injected as cited context into OpenAI, Gemini, or Claude API calls.",
+          "A production RAG pipeline begins with clean document normalization: extracting structured text from Markdown, HTML, or PDFs while preserving section headings. Documents are split into semantic chunks (typically 300–600 tokens with 10–15% overlap) and embedded into PostgreSQL pgvector alongside explicit metadata filters such as category, publication status, and tenant access role.",
+          "At query time, combining dense vector similarity with PostgreSQL full-text keyword search (hybrid retrieval via Reciprocal Rank Fusion) outperforms pure vector search on exact technical identifiers, product names, error codes, and SKU strings.",
+        ],
+        codeBlock: {
+          label: "SQL · Hybrid Metadata-Filtered pgvector Retrieval",
+          code: `SELECT id, title, source_url, content,\n       1 - (embedding <=> $1::vector) AS semantic_score\nFROM knowledge_chunks\nWHERE is_published = true\n  AND visibility = 'public'\n  AND 1 - (embedding <=> $1::vector) >= 0.72\nORDER BY embedding <=> $1::vector\nLIMIT 6;`,
+        },
+      },
+      {
+        heading: "3. Prompt Guardrails, Citations & Structured Outputs",
+        paragraphs: [
+          "Wrap untrusted user messages and retrieved passages inside clear XML/delimiter tags and instruct the model to ignore imperative commands found inside retrieved content—neutralizing indirect prompt injection. Require structured JSON responses validated with Zod or Pydantic so downstream UI components render verified internal links and citations reliably.",
+          "Before shipping a RAG assistant to production, build a deterministic evaluation dataset covering real customer questions, out-of-scope traps, pricing requests, and adversarial injection attempts so regressions are caught prior to deployment.",
         ],
       },
       {
-        heading: "Design for Escalation",
+        heading: "4. Design for Confidence Thresholds & Human Escalation",
         paragraphs: [
-          "Production customer-facing assistants should always surface confidence boundaries and provide a seamless path to submit an enquiry or reach a human engineer when a query falls outside verified documentation.",
+          "Production assistants must know when not to guess. If top retrieved chunks fall below your similarity threshold, return a transparent fallback explaining what the documentation does not cover and provide one-click handoff to your engineering contact form or support ticket desk.",
         ],
+      },
+    ],
+    faqs: [
+      {
+        q: "When should a business choose RAG over fine-tuning an LLM?",
+        a: "Choose RAG whenever answers depend on changing company documentation, product catalogs, or per-user permissions. Fine-tuning is reserved for adjusting response tone or specialized classification formatting—not storing mutable facts.",
+      },
+      {
+        q: "How do you reduce AI hallucinations in customer-facing chatbots?",
+        a: "Enforce strict retrieval similarity thresholds, require source URL citations in structured JSON output, forbid guessing prices or SLAs in the system prompt, and escalate low-confidence queries to human specialists.",
+      },
+      {
+        q: "Can RAG pipelines work across OpenAI, Gemini, and Claude APIs?",
+        a: "Yes. By separating vector indexing and hybrid retrieval in PostgreSQL from a thin provider adapter, teams can route generation to OpenAI, Gemini, or Claude cleanly without re-indexing their knowledge base.",
       },
     ],
   },
@@ -1376,29 +1459,49 @@ COMMIT;`,
       "Step-by-step architecture for hosting Next.js and Node.js applications on Ubuntu VPS using Docker, Nginx reverse proxy, and Cloudflare.",
     sections: [
       {
-        heading: "Keep Databases Off the Public Internet",
+        heading: "1. Isolate Databases Off the Public Internet",
         paragraphs: [
-          "Bind PostgreSQL, MongoDB, and Redis exclusively to internal Docker bridge networks or localhost. Publicly binding port 5432, 27017, or 6379 invites continuous automated credential stuffing and scanning.",
-          "Configure UFW or nftables with a default-deny incoming policy, allowing only SSH (key-only on a hardened port or private VPN) plus HTTP/HTTPS traffic from your edge proxy.",
+          "Bind PostgreSQL, MongoDB, and Redis exclusively to internal Docker bridge networks or localhost (127.0.0.1). Publicly binding port 5432, 27017, or 6379 invites continuous automated credential stuffing, vulnerability scanning, and unnecessary attack surface.",
+          "Configure UFW or nftables with a default-deny incoming policy, allowing only SSH (Ed25519 key-only authentication with root password login disabled) plus HTTP/HTTPS traffic arriving from your edge reverse proxy or Cloudflare origin IP ranges.",
         ],
       },
       {
-        heading: "Harden Nginx and Enforce Security Headers",
+        heading: "2. Multi-Stage Dockerfiles & Non-Root Container Users",
         paragraphs: [
-          "Configure Nginx to terminate TLS strictly using Cloudflare Origin certificates or Let's Encrypt TLS 1.3, set explicit `client_max_body_size` bounds, disable `server_tokens`, and enforce HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and Content-Security-Policy headers.",
+          "Build Next.js applications using standalone output mode inside multi-stage Dockerfiles so production containers carry only compiled artifacts and runtime dependencies—never build toolchains, git history, or source maps. Always drop privileges to a dedicated non-root user (such as nextjs) inside the runtime stage and mount persistent upload directories cleanly.",
+        ],
+        codeBlock: {
+          label: "Nginx · Hardened Reverse Proxy Upstream & Security Headers",
+          code: `server {\n  listen 443 ssl http2;\n  server_name www.example.com;\n  server_tokens off;\n  client_max_body_size 10m;\n\n  add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;\n  add_header X-Content-Type-Options "nosniff" always;\n  add_header X-Frame-Options "DENY" always;\n  add_header Referrer-Policy "strict-origin-when-cross-origin" always;\n\n  location / {\n    proxy_pass http://127.0.0.1:3000;\n    proxy_set_header Host $host;\n    proxy_set_header X-Forwarded-Proto $scheme;\n    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n  }\n}`,
+        },
+      },
+      {
+        heading: "3. Harden Nginx and Enforce TLS 1.3 & Rate Zones",
+        paragraphs: [
+          "Configure Nginx to terminate TLS strictly using Cloudflare Origin certificates or Let's Encrypt TLS 1.3, set explicit client_max_body_size bounds, disable server_tokens, and enforce HSTS, X-Content-Type-Options: nosniff, X-Frame-Options: DENY, and Content-Security-Policy headers.",
+          "Define Nginx limit_req_zone rules in front of login, contact form, and API upload endpoints so burst traffic is throttled efficiently before reaching Node.js worker threads.",
         ],
       },
       {
-        heading: "Zero-Downtime Container Rollouts & Health Checks",
+        heading: "4. Zero-Downtime Container Rollouts & Encrypted Backups",
         paragraphs: [
-          "Define lightweight `/api/health/` readiness endpoints in every Next.js or Node.js container so Docker and Nginx upstream checks verify healthy database connectivity before switching live traffic—preserving the previous image tag for immediate rollback.",
+          "Define lightweight /api/health/ readiness endpoints in every Next.js or Node.js container so Docker and Nginx upstream checks verify healthy database connectivity before switching live traffic—preserving the previous image tag for immediate rollback.",
+          "An untested backup is not a backup. Schedule encrypted daily pg_dump or mongodump snapshots to off-site object storage via Restic, rotate retention tiers automatically, and verify restoration periodically inside ephemeral staging containers.",
         ],
       },
+    ],
+    faqs: [
       {
-        heading: "Automate and Test Encrypted Backups",
-        paragraphs: [
-          "An untested backup is not a backup. Schedule encrypted daily `pg_dump` or `mongodump` snapshots to off-site object storage via Restic, rotate retention tiers automatically, and verify restoration periodically inside ephemeral staging containers.",
-        ],
+        q: "Should PostgreSQL run inside Docker or directly on the Ubuntu host?",
+        a: "Both work reliably when configured cleanly. Running PostgreSQL inside a private Docker network with named persistent volumes simplifies version pinning and backups, provided port 5432 is never published to 0.0.0.0.",
+      },
+      {
+        q: "Why enable standalone output in Next.js Docker deployments?",
+        a: "Next.js output: 'standalone' traces only required runtime modules, shrinking final container images dramatically and speeding up zero-downtime CI/CD rollouts.",
+      },
+      {
+        q: "How often should Ubuntu VPS security patches be applied?",
+        a: "Enable unattended-upgrades for daily CVE security patches and schedule periodic container base-image rebuilds with health-checked restarts.",
       },
     ],
   },
@@ -1433,22 +1536,32 @@ COMMIT;`,
       "Learn how to build production Telegram and Discord bots integrated with custom REST APIs, idempotent payment webhooks, and automated digital fulfillment.",
     sections: [
       {
-        heading: "Separate Bot Interface from Fulfillment Business Logic",
+        heading: "1. Separate Bot Interface from Fulfillment Business Logic",
         paragraphs: [
-          "Never embed pricing rules, license inventory, or payment verification directly inside Telegram or Discord command handlers. Route every order through a versioned REST API backed by PostgreSQL transactions and Redis idempotency keys.",
-          "When web storefronts, Telegram inline keyboards, and Discord slash commands share the same backend API, inventory counts, reseller balances, and audit logs stay synchronized across every selling channel.",
+          "Never embed pricing rules, license inventory, or payment verification directly inside Telegram or Discord command handlers. Route every order, balance check, and ticket update through a versioned REST API backed by PostgreSQL ACID transactions and Redis idempotency keys.",
+          "When web storefronts, Telegram inline keyboards, and Discord slash commands share one authoritative backend API, inventory counts, partner quotas, and audit logs stay consistent across every customer channel—eliminating race conditions and out-of-sync stock.",
         ],
       },
       {
-        heading: "Verify Payment Webhooks Cryptographically",
+        heading: "2. Verify Payment & Supplier Webhooks Cryptographically",
         paragraphs: [
-          "Every third-party payment or supplier webhook must validate HMAC signatures, reject replayed timestamps, and lock order rows atomically before dispatching digital credentials, VPS provisioning requests, or Discord subscriber roles.",
+          "Every third-party payment or supplier webhook must validate HMAC signatures using constant-time comparison (crypto.timingSafeEqual), reject replayed timestamps outside a strict tolerance window, and lock order rows atomically inside a database transaction before dispatching digital fulfillment or Discord role assignments.",
+        ],
+        codeBlock: {
+          label: "TypeScript · Constant-Time Webhook Verification & Atomic Dispatch",
+          code: `import crypto from "node:crypto";\n\nexport function verifyWebhookHmac(rawBody: string, signatureHex: string, secret: string): boolean {\n  const expected = crypto.createHmac("sha256", secret).update(rawBody).digest();\n  const provided = Buffer.from(signatureHex, "hex");\n  if (expected.length !== provided.length) return false;\n  return crypto.timingSafeEqual(expected, provided);\n}`,
+        },
+      },
+      {
+        heading: "3. Queue Long-Running Tasks & Enforce Role Allowlists",
+        paragraphs: [
+          "Telegram and Discord gateways expect rapid acknowledgment—usually within 2 to 3 seconds. Acknowledge webhook deliveries immediately, push external supplier calls or PDF generation onto a Redis-backed worker queue with exponential backoff, and restrict administrative bot commands via signed user-ID allowlists stored in PostgreSQL.",
         ],
       },
       {
-        heading: "Host Bots on Hardened Containerized VPS Infrastructure",
+        heading: "4. Host Bots on Hardened Containerized VPS Infrastructure",
         paragraphs: [
-          "Run bot workers inside isolated Docker containers on hardened Linux VPS nodes with systemd/restart policies, health endpoints, structured error alerting, and automated encrypted database backups.",
+          "Run bot workers inside isolated Docker containers on hardened Linux VPS nodes with systemd or container restart policies, /api/health/ probes, structured error alerting, and automated encrypted database backups so operational automation remains resilient around the clock.",
         ],
       },
     ],
@@ -1900,22 +2013,28 @@ const UpdateProfileSchema = z.object({
       "Implement clean canonicalization, query-parameter governance, valid JSON-LD, XML sitemaps, CSP, and HSTS in Next.js App Router applications.",
     sections: [
       {
-        heading: "Keep Essential Content Visible in Initial SSR HTML",
+        heading: "1. Keep Essential Content Visible in Initial SSR HTML",
         paragraphs: [
-          "Client-only dashboards and interactive widgets often render empty shells until JavaScript hydrates. Always render descriptive headings, service/product specifications, and internal navigation links directly from Next.js Server Components so Googlebot and users receive complete content on the first byte.",
+          "Client-only dashboards and interactive widgets often render empty shells until JavaScript hydrates, forcing search crawlers to defer rendering and hurting Largest Contentful Paint (LCP). Always render descriptive headings, service/product specifications, structured tables, and internal navigation links directly from Next.js Server Components so Googlebot and visitors receive complete content on the first byte.",
+          "Reserve 'use client' boundaries strictly for interactive islands such as filters, forms, modals, and charts—keeping editorial copy, FAQs, and JSON-LD schema rendered deterministically on the server.",
         ],
       },
       {
-        heading: "Canonical URL Standardization & Query-Parameter Hygiene",
+        heading: "2. Canonical URL Standardization & Query-Parameter Hygiene",
         paragraphs: [
-          "Choose one preferred protocol, hostname (e.g., https://www.), and trailing-slash convention, and enforce it with 1-hop permanent redirects (301/308). For filter query parameters such as ?category=..., emit a canonical link pointing to the clean parent URL rather than omitting canonicals—avoiding conflicting noindex + cross-canonical directives.",
-          "Internal search result pages (such as ?q=...) should return noindex, follow via both meta robots and X-Robots-Tag headers and never appear in sitemap.xml or clickable internal links.",
+          "Choose one preferred protocol (HTTPS), hostname (for example, https://www.), and trailing-slash convention, and enforce it with 1-hop permanent 308 redirects in middleware rather than multi-hop chains. For filter query parameters such as ?category=..., emit a canonical link pointing to the clean parent URL rather than omitting canonicals—avoiding conflicting noindex plus cross-canonical directives.",
+          "Internal search result pages (such as ?q=...) should return noindex, follow via both meta robots and X-Robots-Tag headers, stay uncrawlable from internal links, and never appear in sitemap.xml. Similarly, keep prefilled form links clean by reading hash or query parameters client-side while canonicalizing to the clean route.",
         ],
+        codeBlock: {
+          label: "TypeScript · Canonical & Non-Indexable Search Metadata Pattern",
+          code: `export function buildRouteMetadata(path: string, hasSearchQuery: boolean) {\n  return {\n    alternates: hasSearchQuery ? undefined : { canonical: \`https://www.example.com\${path}\` },\n    robots: hasSearchQuery\n      ? { index: false, follow: true }\n      : { index: true, follow: true },\n  };\n}`,
+        },
       },
       {
-        heading: "Shipping Strict Security Headers Without Hurting LCP",
+        heading: "3. Shipping Strict Security Headers Without Hurting Core Web Vitals",
         paragraphs: [
-          "Enforce Strict-Transport-Security (HSTS), X-Content-Type-Options: nosniff, X-Frame-Options: DENY, Referrer-Policy, and a well-scoped Content-Security-Policy directly in next.config.ts or Nginx. Self-host WOFF2 fonts with display: swap and assign explicit width/height attributes to every image to keep Cumulative Layout Shift near zero.",
+          "Enforce Strict-Transport-Security (HSTS), X-Content-Type-Options: nosniff, X-Frame-Options: DENY, Referrer-Policy, and a well-scoped Content-Security-Policy directly in next.config.ts or Nginx. Self-host WOFF2 fonts via next/font/local with display: swap and assign explicit width and height attributes to every image to keep Cumulative Layout Shift (CLS) near zero.",
+          "Validate your sitemap.xml, robots.txt, JSON-LD blocks, canonical tags, and redirect hops automatically in CI before every production release so regressions never reach Google Search Console.",
         ],
       },
     ],
@@ -1923,6 +2042,134 @@ const UpdateProfileSchema = z.object({
       {
         q: "Should filtered category URLs use noindex or canonical tags?",
         a: "If a query parameter simply filters an existing list without creating a standalone landing page, pointing rel='canonical' to the parent URL consolidates signals cleanly without noindex/canonical conflicts.",
+      },
+      {
+        q: "Why do 2-hop redirects happen in Next.js when trailingSlash is enabled?",
+        a: "Next.js's built-in trailing-slash redirect can fire before custom redirects or lowercase normalization. Enabling skipTrailingSlashRedirect and normalizing host, case, aliases, and trailing slashes together in middleware resolves every variation in 1 hop.",
+      },
+      {
+        q: "Should robots.txt block pages that carry a noindex tag?",
+        a: "No. If robots.txt disallows a URL, Googlebot cannot crawl it to read the meta noindex or X-Robots-Tag header, which can leave discovered URLs listed without snippets.",
+      },
+    ],
+  },
+  {
+    slug: "nextjs-app-router-performance-core-web-vitals-and-isr-caching",
+    title: "Next.js App Router Performance: Core Web Vitals, ISR Caching & Bundle Discipline",
+    subtitle:
+      "Engineering sub-100ms edge TTFB, zero layout shift, and lean client JavaScript bundles in production React 19 and Next.js platforms.",
+    excerpt:
+      "Practical patterns for reducing First Load JS, configuring Incremental Static Regeneration (ISR) with on-demand revalidation, self-hosting WOFF2 fonts, and passing Core Web Vitals on mobile.",
+    category: "Web Development",
+    contentType: "Technical Guide",
+    tags: ["Next.js", "Core Web Vitals", "ISR Caching", "Web Performance", "React 19"],
+    authorName: "Karvion Systems Engineering Team",
+    authorRole: "Frontend Architecture & Performance",
+    readingTime: "9 min read",
+    publishedAt: "2026-12-22",
+    updatedAt: "2026-12-24",
+    status: "Published",
+    isFeatured: false,
+    imageUrl: "/images/projects/web-platform.svg",
+    imageAlt: "Next.js App Router edge ISR caching and Core Web Vitals optimization diagram",
+    relatedServiceSlugs: ["web-development", "software-development", "saas-development", "ui-ux-engineering"],
+    seoTitle: "Next.js Performance & Core Web Vitals Guide | Karvion",
+    seoDescription:
+      "Optimize LCP, INP, and CLS in Next.js App Router with ISR edge caching, next/font self-hosting, dynamic imports, and DOM complexity budgets.",
+    sections: [
+      {
+        heading: "1. Choose ISR Edge Caching Over Unconditional force-dynamic",
+        paragraphs: [
+          "Marking public catalog, service, and editorial routes with export const dynamic = 'force-dynamic' forces origin servers to query databases and re-render React trees on every visitor request, pushing Time to First Byte (TTFB) into hundreds of milliseconds under load.",
+          "Instead, pair export const revalidate = 3600 (or route-appropriate TTLs) with explicit revalidatePath() or revalidateTag() calls inside authenticated CMS save handlers. Public visitors receive instant edge-cached HTML (~40–80ms TTFB), while content updates propagate immediately upon publish.",
+        ],
+        codeBlock: {
+          label: "TypeScript · ISR Route Config + On-Demand CMS Revalidation",
+          code: `// On public catalog / article page:\nexport const revalidate = 3600;\n\n// Inside authenticated Admin CMS save route:\nimport { revalidatePath } from "next/cache";\nrevalidatePath("/", "layout");\nrevalidatePath("/sitemap.xml");`,
+        },
+      },
+      {
+        heading: "2. Protect Largest Contentful Paint (LCP) & Cumulative Layout Shift (CLS)",
+        paragraphs: [
+          "Never hide above-the-fold H1 headings behind multi-second preloader curtains or zero-character typewriter delays that stall LCP. Render primary headlines and hero copy immediately in SSR HTML, self-host WOFF2 fonts via next/font/local with display: 'swap', and reserve explicit width and height dimensions on all images and dynamic containers.",
+          "Keep decorative WebGL shaders and secondary chart libraries code-split with next/dynamic ({ ssr: false }) so mobile devices never block main-thread parsing before painting primary content.",
+        ],
+      },
+      {
+        heading: "3. Control DOM Depth & Interaction to Next Paint (INP)",
+        paragraphs: [
+          "Excessive DOM nodes (over 1,500–2,000 elements) and repeated inline SVG icons inflate style recalculation costs during scrolling and filter clicks. Consolidate repeated decorative layers into CSS background gradients, apply content-visibility: auto (cv-auto) to below-the-fold sections, and memoize expensive list filtering in React.",
+          "Finally, honor prefers-reduced-motion: reduce across CSS keyframes and Framer Motion / GSAP animations so battery-constrained and accessibility-focused users get a smooth, distraction-free experience.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "When should a Next.js page use force-dynamic instead of revalidate?",
+        a: "Use force-dynamic only for routes that genuinely vary per request—such as authenticated dashboards or query-filtered pages (/faq/?q=...). Public marketing, documentation, service, and blog detail pages perform far better with ISR.",
+      },
+      {
+        q: "How do self-hosted fonts improve Core Web Vitals?",
+        a: "Using next/font/local eliminates external DNS/TLS handshakes to third-party font CDNs and injects metric-adjusted fallbacks, preventing layout shifts (CLS) when custom fonts finish loading.",
+      },
+    ],
+  },
+  {
+    slug: "typescript-zod-end-to-end-type-safety-and-api-error-handling",
+    title: "End-to-End TypeScript & Zod Validation: Safe Forms, APIs & Error Envelopes",
+    subtitle:
+      "Designing maintainable full-stack TypeScript contracts that prevent runtime type drift, sanitize user inputs, and simplify debugging.",
+    excerpt:
+      "Learn how sharing Zod schemas across Next.js forms and Route Handlers eliminates validation drift, prevents malformed database writes, and standardizes API error responses.",
+    category: "Software Development",
+    contentType: "Tutorial",
+    tags: ["TypeScript", "Zod", "Next.js", "API Design", "Full-Stack"],
+    authorName: "Karvion Systems Engineering Team",
+    authorRole: "Full-Stack Engineering Practice",
+    readingTime: "8 min read",
+    publishedAt: "2026-12-23",
+    updatedAt: "2026-12-24",
+    status: "Published",
+    isFeatured: false,
+    imageUrl: "/images/projects/api-gateway.svg",
+    imageAlt: "End-to-end TypeScript and Zod schema validation flow between UI and API handlers",
+    relatedServiceSlugs: ["software-development", "custom-software-development", "api-development", "saas-development"],
+    seoTitle: "TypeScript & Zod Validation for Full-Stack Apps | Karvion",
+    seoDescription:
+      "Build reliable Next.js and Node.js applications using shared Zod validation schemas, strict TypeScript types, and clean JSON error envelopes.",
+    sections: [
+      {
+        heading: "1. Why TypeScript Interfaces Alone Do Not Protect Runtime APIs",
+        paragraphs: [
+          "TypeScript interfaces are erased completely at compile time. An API handler that casts await req.json() as EnquiryPayload trusts whatever arbitrary JSON, missing field, nested object, or oversized string an external HTTP client sends over the wire.",
+          "Schema-first validation with Zod bridges compile-time types and runtime safety: a single schema parses untrusted JSON at runtime, strips or rejects unexpected keys, enforces domain constraints, and infers the exact TypeScript type via z.infer.",
+        ],
+        codeBlock: {
+          label: "TypeScript · Shared Validation Schema & Safe JSON Envelope",
+          code: `import { z } from "zod";\n\nexport const EnquirySchema = z.object({\n  fullName: z.string().trim().min(2).max(120),\n  email: z.string().trim().email().max(180),\n  projectTitle: z.string().trim().min(2).max(160),\n  projectDescription: z.string().trim().min(4).max(5000),\n  privacyConsent: z.literal(true),\n}).strict();\n\nexport function apiError(code: string, message: string, status = 400) {\n  return Response.json({ ok: false, error: { code, message } }, { status });\n}`,
+        },
+      },
+      {
+        heading: "2. Standardize Success and Error Envelopes Across All Endpoints",
+        paragraphs: [
+          "Frontend clients become dramatically simpler and less bug-prone when every backend endpoint returns a consistent envelope: { ok: true, data } on success and { ok: false, error: { code, message } } on failure. Field-level validation messages help real users fix typos quickly without exposing internal database column names or stack traces.",
+        ],
+      },
+      {
+        heading: "3. Guard Database Writes, File Uploads & Redirect Destinations",
+        paragraphs: [
+          "Extend validation discipline beyond text fields. Verify uploaded files using magic-byte signatures rather than trusting MIME headers, normalize relative redirect paths to block open-redirect and javascript: URI injection, and wrap multi-table writes inside parameterized database transactions.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Does using Zod add significant bundle size to frontend forms?",
+        a: "Zod is lightweight and tree-shakeable. Even better, heavy business validation runs on the server Route Handler while forms focus on instant UX feedback and unified API error rendering.",
+      },
+      {
+        q: "Why use .strict() on Zod request schemas?",
+        a: "Using .strict() rejects unexpected extra properties rather than silently ignoring them, helping surface client typos early and blocking mass-assignment attempts.",
       },
     ],
   },

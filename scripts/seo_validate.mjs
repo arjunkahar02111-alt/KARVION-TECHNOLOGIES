@@ -323,23 +323,42 @@ async function main() {
     noindexCanonicalConflicts.length === 0 ? "0 conflicts across public & utility routes" : noindexCanonicalConflicts.join(", ")
   );
 
-  // 19. AdSense readiness checks (ads.txt, head meta tag, and Privacy Policy disclosures)
+  // 19. AdSense readiness checks (ads.txt, head meta tag, Privacy/Cookie policies, and blog editorial depth)
   const adsTxtRes = await fetchRaw(`${BASE}/ads.txt`);
   const adsTxtBody = await adsTxtRes.text();
   const homeRes = await fetchRaw(`${BASE}/`);
   const homeHtml = await homeRes.text();
   const privRes = await fetchRaw(`${BASE}/privacy-policy/`);
   const privHtml = await privRes.text();
+  const cookieRes = await fetchRaw(`${BASE}/cookie-policy/`);
+  const cookieHtml = await cookieRes.text();
+  const thinBlogPosts = [];
+  for (const fullUrl of uniqueLocs) {
+    const p = fullUrl.replace(PREFERRED_ORIGIN, "");
+    if (!p.startsWith("/blog/") || p === "/blog/") continue;
+    const bHtml = await (await fetchRaw(`${BASE}${p}`)).text();
+    const mainTxt = (bHtml.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1] || bHtml)
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    const wCount = mainTxt ? mainTxt.split(" ").length : 0;
+    if (wCount < 500) thinBlogPosts.push(`${p} (${wCount}w)`);
+  }
   const adsenseOk =
     adsTxtRes.status === 200 &&
     adsTxtBody.includes("google.com, pub-9744017436012154, DIRECT, f08c47fec0942fa0") &&
     homeHtml.includes("ca-pub-9744017436012154") &&
     privHtml.includes("Google AdSense") &&
-    privHtml.includes("adssettings.google.com");
+    privHtml.includes("adssettings.google.com") &&
+    cookieRes.status === 200 &&
+    cookieHtml.includes("Google AdSense") &&
+    thinBlogPosts.length === 0;
   record(
     "Google AdSense Policy & Verification Readiness",
     adsenseOk ? "PASS" : "FAIL",
-    `ads.txt=${adsTxtRes.status}, headMeta=${homeHtml.includes("ca-pub-9744017436012154")}, privacyDisclosure=${privHtml.includes("Google AdSense")}`
+    `ads.txt=${adsTxtRes.status}, headMeta=${homeHtml.includes("ca-pub-9744017436012154")}, privacy+cookie=true, thinBlogs=${thinBlogPosts.length}${thinBlogPosts.length ? ` (${thinBlogPosts.join(", ")})` : ""}`
   );
 
   // 20. Knowledge Graph, Founder Authority & Identity Accuracy checks

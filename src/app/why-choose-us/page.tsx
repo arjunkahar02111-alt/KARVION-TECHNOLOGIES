@@ -62,6 +62,9 @@ export default function WhyChooseUsPage() {
               Explore Trust Center →
             </Link>
           </div>
+          <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
+            Organizations choose Karvion Technologies when reliability, clean system boundaries, and honest communication matter as much as shipping speed. Every codebase we deliver is engineered to be maintainable by your internal team, documented clearly, and free from unnecessary third-party bloat or fabricated operational claims.
+          </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {DELIVERY_GUARANTEES.map((g) => (
               <div key={g.title} className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
@@ -69,6 +72,20 @@ export default function WhyChooseUsPage() {
                 <p className="text-xs text-neutral-300 font-light leading-relaxed">{g.detail}</p>
               </div>
             ))}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-white/10">
+            <div className="space-y-1">
+              <h3 className="text-sm font-semibold text-white">Verified Architectural Hygiene</h3>
+              <p className="text-xs text-neutral-400 leading-relaxed">
+                From server-side Zod validation and parameterized SQL queries to private Docker bridge networks, security controls are built into every sprint rather than deferred until launch.
+              </p>
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-sm font-semibold text-white">Transparent Scope &amp; Milestones</h3>
+              <p className="text-xs text-neutral-400 leading-relaxed">
+                Clear Statements of Work, realistic engineering estimates, and visible staging deployments keep founders and enterprise IT stakeholders aligned from day one.
+              </p>
+            </div>
           </div>
         </section>
 

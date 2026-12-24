@@ -1374,7 +1374,7 @@ function syncCatalogDefaults(db: DatabaseSync) {
     );
   }
 
-  const CATALOG_REVISION_TS = "2026-12-21T09:10:00.000Z";
+  const CATALOG_REVISION_TS = "2026-12-24T07:00:00.000Z";
 
   const insSvc = db.prepare(
     `INSERT INTO services (slug, division_slug, title, is_published, is_featured, data_json, updated_at)
@@ -1416,7 +1416,16 @@ function syncCatalogDefaults(db: DatabaseSync) {
   }
 
   const insProj = db.prepare(
-    `INSERT OR IGNORE INTO projects (slug, title, category, is_featured, is_published, data_json, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO projects (slug, title, category, is_featured, is_published, data_json, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(slug) DO UPDATE SET
+       title = excluded.title,
+       category = excluded.category,
+       is_featured = excluded.is_featured,
+       is_published = excluded.is_published,
+       data_json = excluded.data_json,
+       updated_at = excluded.updated_at
+     WHERE projects.updated_at < excluded.updated_at`
   );
   for (const p of INITIAL_PROJECTS) {
     insProj.run(p.slug, p.title, p.category, p.isFeatured ? 1 : 0, p.isPublished ? 1 : 0, JSON.stringify(p), CATALOG_REVISION_TS);

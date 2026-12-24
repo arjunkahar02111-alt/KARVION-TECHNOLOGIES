@@ -91,6 +91,27 @@ export default function SecurityCenterPage() {
           ))}
         </div>
 
+        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+          <h2 className="text-2xl font-display italic text-white">Pre-Assessment Readiness &amp; Defensive Guides</h2>
+          <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
+            Effective application security combines automated regression checks with manual logic review. Before scheduling an authorized web or API assessment, engineering teams should prepare isolated staging accounts, map multi-tenant role boundaries, and verify HTTP response headers. Explore our detailed defensive engineering publications for step-by-step remediation patterns:
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <Link href="/blog/owasp-api-security-top-10-preventing-bola-ssrf-and-token-abuse/" className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/50 text-neutral-200">
+              <span className="block font-semibold text-white mb-1">OWASP API Top 10 Defense</span>
+              <span className="text-neutral-400">Preventing BOLA/IDOR, SSRF, and token abuse in modern REST APIs.</span>
+            </Link>
+            <Link href="/blog/zero-trust-webhook-verification-and-idempotent-payment-pipelines/" className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/50 text-neutral-200">
+              <span className="block font-semibold text-white mb-1">Zero-Trust Webhooks</span>
+              <span className="text-neutral-400">HMAC signature verification, replay protection, and atomic order ledgers.</span>
+            </Link>
+            <Link href="/blog/what-is-penetration-testing-authorized-security-guide/" className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/50 text-neutral-200">
+              <span className="block font-semibold text-white mb-1">Authorized Pentesting Guide</span>
+              <span className="text-neutral-400">How scope definition, RoE sign-off, and remediation re-testing work.</span>
+            </Link>
+          </div>
+        </section>
+
         <div className="liquid-glass-strong rounded-3xl p-8 border border-white/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
             <h2 className="text-2xl font-display italic text-white">Request an Authorized Security Assessment</h2>

@@ -58,7 +58,7 @@ export default async function ProductsPage() {
           ))}
         </div>
 
-        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-5">
           <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2">
             <Layers className="w-3.5 h-3.5" /> Live Utilities &amp; Custom Platform Engineering
           </div>
@@ -68,6 +68,26 @@ export default async function ProductsPage() {
           <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed max-w-3xl">
             While several Karvion platforms are in active Beta or R&amp;D stages, engineering teams can immediately use our free browser-native security and SEO utilities or engage Karvion Technologies to deploy tailored API gateways, RAG AI workflows, and infrastructure monitoring stacks for their own organization.
           </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
+              <h3 className="text-sm font-semibold text-white">Transparent Roadmap Statuses</h3>
+              <p className="text-xs text-neutral-400 leading-relaxed">
+                Each platform displays its exact stage (Beta, In Development, or Coming Soon) so technical evaluators never confuse upcoming modules with generally available releases.
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
+              <h3 className="text-sm font-semibold text-white">Modular API &amp; Cloud Readiness</h3>
+              <p className="text-xs text-neutral-400 leading-relaxed">
+                Built on TypeScript, Next.js, Python FastAPI, PostgreSQL, and Redis so components can deploy either in managed cloud environments or dedicated client VPS infrastructure.
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
+              <h3 className="text-sm font-semibold text-white">Custom Enterprise Licensing</h3>
+              <p className="text-xs text-neutral-400 leading-relaxed">
+                Organizations requiring dedicated single-tenant deployments, custom SSO, or API gateway extensions can request scoped custom builds directly through our engineering team.
+              </p>
+            </div>
+          </div>
           <div className="flex flex-wrap gap-3 pt-1 text-xs">
             <Link href="/free-tools/" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full accent-gradient text-black font-semibold">
               Open Free Dev Tools <ArrowRight className="w-3.5 h-3.5" />
