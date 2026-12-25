@@ -775,6 +775,33 @@ function buildDeterministicConciergeResponse(input: {
     };
   }
 
+  // 4B. Authorized Penetration Testing & Rules of Engagement
+  if (/\b(penetration testing|pentest|pentesting|rules of engagement|written authorization|roe|owasp audit|security assessment)\b/i.test(low)) {
+    const pentestSources = input.retrieved.filter(
+      (c) =>
+        c.url.includes("penetration-testing") ||
+        c.url.includes("security-center") ||
+        c.url.includes("cybersecurity")
+    );
+    return {
+      answer:
+        "Yes. **KARVION TECHNOLOGIES** provides authorized penetration testing engagements subject to documented written permission and an agreed testing scope.\n\nEvery engagement establishes:\n\n• **Written authorization** from the asset owner\n• **Defined testing targets** (web apps, APIs, infrastructure)\n• **Rules of engagement** (testing windows and rate limits)\n• **Agreed testing boundaries** and non-destructive safeguards\n• **Structured findings and reporting** with severity context\n• **Remediation recommendations** and verification guidance\n\nInterested in discussing an assessment? We can help you prepare a project brief.",
+      isUnanswered: false,
+      suggestedAction: "open_project_brief",
+      links: [
+        { label: "Penetration Testing Services", href: "/services/penetration-testing/" },
+        { label: "Security Knowledge Centre", href: "/security-center/" },
+        { label: "Start Security Enquiry", href: "/contact/" },
+      ],
+      followUps: [
+        "What is required for written authorization and Rules of Engagement?",
+        "Prepare a project brief",
+        "Talk to human team",
+      ],
+      includeSources: pentestSources.slice(0, 3),
+    };
+  }
+
   // 5. Verified RAG lookup (whole-word matched only, threshold >= 6)
   const relevant = input.retrieved.filter((c) => c.score >= 6);
   const best = relevant[0];
@@ -794,7 +821,7 @@ function buildDeterministicConciergeResponse(input: {
     };
   }
 
-  const cleanNarrative = trimAtSentenceBoundary(best.fullContent, 300);
+  const cleanNarrative = trimAtSentenceBoundary(best.fullContent, 320);
   const bullets: string[] = [];
   if (best.highlights && best.highlights.length > 0) {
     for (const h of best.highlights.slice(0, 3)) {
@@ -805,23 +832,16 @@ function buildDeterministicConciergeResponse(input: {
     bullets.push(`• **Core Stack:** ${best.stackTags.slice(0, 4).join(", ")}`);
   }
 
-  let introPrefix = `Here's what you should know about **${best.title}**:`;
-  if (best.type === "Service") {
-    introPrefix = `Great area to explore — here's how our team delivers **${best.title}**:`;
-  } else if (best.type === "Product") {
-    introPrefix = `**${best.title}** is built right inside our engineering ecosystem:`;
-  } else if (best.type === "FAQ") {
-    introPrefix = `Here is our direct answer regarding **${best.title}**:`;
-  }
+  const leadHeading = `**${best.title}** — ${cleanNarrative}`;
 
-  let closingLine = "Would you like me to open a quick Project Brief for this, or point you to the full technical page below?";
+  let closingLine = "You can review the verified technical page below or open a Project Brief to discuss scope.";
   if (input.intent === "project_planning") {
-    closingLine = "I've enabled the **Project Brief Builder** below — we can capture your target platform, stack, and timeline in under a minute.";
+    closingLine = "Open the **Project Brief** builder below to capture your platform, scope, and timeline for engineering review.";
   } else if (input.intent === "pricing_inquiry") {
-    closingLine = "Notice we never guess fixed numbers blindly — final quotes follow technical scope review, or you can test rough planning ranges in our Project Estimator.";
+    closingLine = "Final quotations follow a technical scope review rather than fixed guesses. You can also explore indicative planning ranges in the Project Estimator.";
   }
 
-  const answerParts = [introPrefix, cleanNarrative];
+  const answerParts = [leadHeading];
   if (bullets.length > 0) answerParts.push(bullets.join("\n"));
   answerParts.push(closingLine);
 
