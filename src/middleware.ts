@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getAdminPortalPath, INTERNAL_ADMIN_ROUTE } from "@/lib/admin-path";
 
 const CANONICAL_HOST = "www.karviontechnologies.in";
 const APEX_HOST = "karviontechnologies.in";
@@ -45,6 +46,57 @@ export function middleware(req: NextRequest) {
   }
   const hostHeader = (req.headers.get("host") || "").split(":")[0].toLowerCase();
   const forwardedProto = (req.headers.get("x-forwarded-proto") || "").split(",")[0].trim().toLowerCase();
+
+  const lowerRaw = url.pathname.toLowerCase();
+  const noTrailingRaw = lowerRaw === "/" ? "/" : lowerRaw.replace(/\/+$/, "");
+
+  // Block public user login/portal routes and predictable /admin/ route completely (404)
+  if (noTrailingRaw === "/api/portal" || noTrailingRaw.startsWith("/api/portal/")) {
+    return NextResponse.json(
+      { ok: false, error: { code: "NOT_FOUND", message: "User portal login is disabled." } },
+      { status: 404, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
+  if (
+    noTrailingRaw === "/portal" ||
+    noTrailingRaw.startsWith("/portal/") ||
+    noTrailingRaw === "/admin" ||
+    noTrailingRaw.startsWith("/admin/")
+  ) {
+    return NextResponse.rewrite(new URL("/__karvion_blocked_404__", req.url), { status: 404 });
+  }
+
+  // Custom Admin Gateway Routing (supports env ADMIN_PORTAL_PATH override)
+  const activeAdminPath = getAdminPortalPath();
+  const activeAdminNoTrailing = activeAdminPath.slice(0, -1);
+  const internalAdminNoTrailing = INTERNAL_ADMIN_ROUTE.slice(0, -1);
+
+  if (
+    activeAdminPath !== INTERNAL_ADMIN_ROUTE &&
+    (noTrailingRaw === internalAdminNoTrailing || noTrailingRaw.startsWith(`${internalAdminNoTrailing}/`))
+  ) {
+    return NextResponse.rewrite(new URL("/__karvion_blocked_404__", req.url), { status: 404 });
+  }
+
+  if (noTrailingRaw === activeAdminNoTrailing) {
+    const needsHostOrProto =
+      hostHeader === APEX_HOST || (hostHeader === CANONICAL_HOST && forwardedProto === "http");
+    if (needsHostOrProto || url.pathname !== activeAdminPath) {
+      const origin =
+        hostHeader === APEX_HOST || hostHeader === CANONICAL_HOST
+          ? `https://${CANONICAL_HOST}`
+          : url.origin;
+      return NextResponse.redirect(new URL(activeAdminPath + url.search, origin), 308);
+    }
+    const adminRes =
+      activeAdminPath === INTERNAL_ADMIN_ROUTE
+        ? NextResponse.next()
+        : NextResponse.rewrite(new URL(INTERNAL_ADMIN_ROUTE + url.search, req.url));
+    adminRes.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    adminRes.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
+    return adminRes;
+  }
 
   const skipPathNormalization = isStaticOrApiPath(url.pathname);
   const lowerPath = skipPathNormalization ? url.pathname : url.pathname.toLowerCase();

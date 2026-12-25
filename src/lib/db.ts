@@ -1131,7 +1131,7 @@ function syncCatalogDefaults(db: DatabaseSync) {
         category: "Business & Process",
         title: "Support Process, Privacy & Policies",
         content:
-          "Existing clients and ticket holders can raise or track requests at /support/ or log into /portal/. Official policies cover Privacy (/privacy-policy/), Terms (/terms/), Cookie Policy (/cookie-policy/), Refund Policy (/refund-policy/), and Service Agreement (/service-agreement/).",
+          "Existing clients and ticket holders can track enquiries at /track-enquiry/ or raise support requests at /support/. Official policies cover Privacy (/privacy-policy/), Terms (/terms/), Cookie Policy (/cookie-policy/), Refund Policy (/refund-policy/), and Service Agreement (/service-agreement/).",
         source: "Legal & Support Policy",
         sourceUrl: "/support/",
       },

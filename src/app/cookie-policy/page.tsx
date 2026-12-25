@@ -65,11 +65,11 @@ export default function CookiePolicyPage() {
           <section className="space-y-2">
             <h2 className="text-xl font-display italic text-white">4. Managing Cookies in Your Browser</h2>
             <p>
-              You can clear, block, or restrict cookies at any time through your web browser settings (Chrome, Edge, Firefox, Safari). Please note that blocking strictly necessary cookies may prevent authenticated login sessions on the{" "}
-              <Link href="/portal/" className="text-[#89AACC] underline hover:text-white">
-                Client Portal
-              </Link>{" "}
-              from remaining active. Review our full{" "}
+              You can clear, block, or restrict cookies at any time through your web browser settings (Chrome, Edge, Firefox, Safari). Please note that blocking strictly necessary cookies may limit security protections and session-based tools such as the{" "}
+              <Link href="/support/" className="text-[#89AACC] underline hover:text-white">
+                Support Center
+              </Link>
+              . Review our full{" "}
               <Link href="/privacy-policy/" className="text-[#89AACC] underline hover:text-white">
                 Privacy Policy
               </Link>{" "}

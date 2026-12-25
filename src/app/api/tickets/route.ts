@@ -3,6 +3,7 @@ import { z } from "zod";
 import { checkRateLimit, getClientIp } from "@/lib/auth";
 import { recordCrmActivity, upsertCustomerFromInteraction } from "@/lib/crm-db";
 import { createSupportTicket, getSiteConfig, lookupSupportTicket, replyToTicket } from "@/lib/db";
+import { getAdminPortalUrl } from "@/lib/admin-path";
 import { sendTemplatedEmail } from "@/lib/email";
 import { ensureMongoHydrated, syncCrmSnapshotToMongo, syncSupportTicketToMongo } from "@/lib/mongodb";
 
@@ -79,7 +80,7 @@ export async function POST(req: Request) {
       email: parsed.data.requesterEmail,
       category: parsed.data.category,
       subject: parsed.data.subject,
-      adminUrl: `${cfg.domain}/admin/`,
+      adminUrl: getAdminPortalUrl(cfg.domain),
     },
     { replyTo: parsed.data.requesterEmail }
   );
@@ -149,7 +150,7 @@ export async function PATCH(req: Request) {
       email: existing.ticket.requester_email,
       category: existing.ticket.category,
       subject: `Client Reply: ${existing.ticket.subject}`,
-      adminUrl: `${cfg.domain}/admin/`,
+      adminUrl: getAdminPortalUrl(cfg.domain),
     },
     { replyTo: existing.ticket.requester_email }
   );

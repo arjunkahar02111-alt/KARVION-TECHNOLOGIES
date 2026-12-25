@@ -23,7 +23,6 @@ jobs:
       - run: pnpm run build
       - name: Run E2E Smoke Verification
         env:
-          ENABLE_CLIENT_PORTAL: "true"
           SESSION_SECRET: "ci-verification-secret-only"
         run: |
           pnpm run start &
@@ -37,4 +36,5 @@ jobs:
           done
           pnpm run test:e2e
           node scripts/test_email_system.mjs
+          node scripts/test_karvion_ai.mjs
           pnpm run seo:validate

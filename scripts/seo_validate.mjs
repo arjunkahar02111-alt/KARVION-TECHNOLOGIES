@@ -311,11 +311,12 @@ async function main() {
     `status=${faqSearchRes.status}, canonical=${faqSearchCanon || "NONE"}, robots=${faqSearchRobots}, x-robots=${faqSearchXRobots}`
   );
 
-  const adminRes = await fetchRaw(`${BASE}/admin/`);
+  const customAdminPath = (process.env.ADMIN_PORTAL_PATH || "/kv-console-94x7/").trim();
+  const adminRes = await fetchRaw(`${BASE}${customAdminPath}`);
   const adminHtml = await adminRes.text();
   const adminCanon = extractAttr(adminHtml, /<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']*)["']/i);
   const adminRobots = extractAttr(adminHtml, /<meta[^>]*name=["']robots["'][^>]*content=["']([^"']*)["']/i).toLowerCase();
-  if (adminRobots.includes("noindex") && adminCanon) noindexCanonicalConflicts.push("/admin/");
+  if (adminRobots.includes("noindex") && adminCanon) noindexCanonicalConflicts.push(customAdminPath);
 
   record(
     "Noindex / Canonical Conflict Check",

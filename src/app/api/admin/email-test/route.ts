@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAdminSession, getClientIp, verifySameOrigin } from "@/lib/auth";
+import { getAdminPortalUrl } from "@/lib/admin-path";
 import { logAudit } from "@/lib/db";
 import { getSmtpStatus, inspectEmailDeliverabilityDns, sendTemplatedEmail } from "@/lib/email";
 
@@ -77,7 +78,7 @@ export async function POST(req: Request) {
       preferredChannel: "Email",
       projectDescription: "Automated admin notification template verification test.",
       submittedAt: nowIso,
-      adminUrl: "https://www.karviontechnologies.in/admin/",
+      adminUrl: getAdminPortalUrl("https://www.karviontechnologies.in"),
     },
     enquiry_status_update: {
       referenceCode: "KT-ENQ-TEST-0001",

@@ -83,14 +83,14 @@ export default function SupportPage() {
           <div className="liquid-glass rounded-2xl p-5 border border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-300">
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              Direct escalation email: <span className="text-white font-mono-tech">admin@karviontechnologies.in</span> · Active clients can also review deliverables inside the Client Portal.
+              Direct escalation email: <span className="text-white font-mono-tech">admin@karviontechnologies.in</span> · Existing clients can also check enquiry progress anytime.
             </span>
             <div className="flex flex-wrap gap-4">
               <Link href="/assistant/" className="text-[#89AACC] hover:underline font-mono-tech">
                 Ask Company Assistant →
               </Link>
-              <Link href="/portal/" className="text-[#89AACC] hover:underline font-mono-tech">
-                Open Client Portal →
+              <Link href="/track-enquiry/" className="text-[#89AACC] hover:underline font-mono-tech">
+                Track Enquiry Status →
               </Link>
             </div>
           </div>

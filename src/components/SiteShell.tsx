@@ -42,7 +42,13 @@ export function SiteShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const isAdminOrPortal = pathname?.startsWith("/admin") || pathname?.startsWith("/portal");
+  const [isAdminDom, setIsAdminDom] = useState(false);
+
+  useEffect(() => {
+    setIsAdminDom(Boolean(document.querySelector('[data-karvion-admin-root="1"]')));
+  }, [pathname]);
+
+  const isAdminSurface = Boolean(pathname?.startsWith("/kv-console-94x7")) || isAdminDom;
 
   const [scrollPct, setScrollPct] = useState(0);
   const [scrolled, setScrolled] = useState(false);
@@ -97,7 +103,7 @@ export function SiteShell({
   }, []);
 
   useEffect(() => {
-    if (isAdminOrPortal) return;
+    if (isAdminSurface) return;
     if (cookieChoice === "essential") return;
     const timer = window.setTimeout(() => {
       const device = window.innerWidth < 768 ? "Mobile" : window.innerWidth < 1024 ? "Tablet" : "Desktop";
@@ -113,9 +119,9 @@ export function SiteShell({
       }).catch(() => {});
     }, 1800);
     return () => window.clearTimeout(timer);
-  }, [pathname, cookieChoice, isAdminOrPortal]);
+  }, [pathname, cookieChoice, isAdminSurface]);
 
-  if (isAdminOrPortal) {
+  if (isAdminSurface) {
     return <>{children}</>;
   }
 
@@ -138,14 +144,6 @@ export function SiteShell({
             </a>
             .
           </p>
-          <div className="pt-2">
-            <Link
-              href="/admin/"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/5 border border-white/15 text-xs text-neutral-300 hover:text-white"
-            >
-              Operator Sign-In →
-            </Link>
-          </div>
         </div>
       </div>
     );
@@ -512,9 +510,6 @@ export function SiteShell({
                     Instagram
                   </a>
                 ) : null}
-                <Link href="/admin/" className="text-neutral-500 hover:text-neutral-200 transition-colors">
-                  Admin Console
-                </Link>
               </div>
             </div>
           </div>
@@ -606,7 +601,7 @@ export function SiteShell({
         />
 
         {/* Karvion Smart Popup Studio Runtime & Global AI Concierge */}
-        {!isAdminOrPortal ? (
+        {!isAdminSurface ? (
           <>
             <SmartPopupRuntime />
             <GlobalAiCopilot />

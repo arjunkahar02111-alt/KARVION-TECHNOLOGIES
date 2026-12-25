@@ -313,7 +313,7 @@ export async function authenticatePortalUser(email: string, password: string, ip
   if (!user) return { ok: false as const, reason: "Invalid client portal credentials." };
   if (user.role !== "CLIENT") {
     logAudit(user.id, "PORTAL_LOGIN_NON_CLIENT_BLOCKED", "User", user.id, { role: user.role }, ip);
-    return { ok: false as const, reason: "Administrator accounts must sign in through /admin/." };
+    return { ok: false as const, reason: "Administrator accounts must sign in through the private admin gateway." };
   }
   if (user.email_verified === 0) {
     return {

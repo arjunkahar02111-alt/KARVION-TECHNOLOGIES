@@ -160,10 +160,10 @@ export default async function TrustCenterPage() {
                 </div>
               </div>
               <Link
-                href="/portal/"
+                href="/track-enquiry/"
                 className="px-4 py-2 rounded-full bg-white/5 border border-white/15 text-xs text-white hover:border-[#89AACC]/60"
               >
-                Client Portal Login →
+                Track Enquiry Status →
               </Link>
             </div>
           </div>

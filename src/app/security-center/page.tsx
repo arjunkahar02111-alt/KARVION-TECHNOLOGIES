@@ -35,7 +35,7 @@ export default function SecurityCenterPage() {
       title: "Authentication & Session Hygiene",
       items: [
         "Hash passwords with Argon2id or bcrypt (cost >= 10)",
-        "Use HttpOnly, Secure, SameSite=Lax cookies for admin/portal sessions",
+        "Use HttpOnly, Secure, SameSite=Lax cookies for privileged administrative sessions",
         "Implement account lockouts and audit logs for failed login attempts",
         "Never expose SMTP, database, or API secrets in frontend JS bundles",
       ],

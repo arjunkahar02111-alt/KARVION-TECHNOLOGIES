@@ -3,6 +3,7 @@ import { z } from "zod";
 import { checkRateLimit, getClientIp, hashIp } from "@/lib/auth";
 import { createEnquiry, getDb, getSiteConfig, recordAnalyticsEvent } from "@/lib/db";
 import { recordCrmActivity, syncEnquiryToCrmEmail } from "@/lib/crm-db";
+import { getAdminPortalUrl } from "@/lib/admin-path";
 import { sendTemplatedEmail } from "@/lib/email";
 import { ensureMongoHydrated, syncCrmSnapshotToMongo } from "@/lib/mongodb";
 import { buildEnquiryTrackingUrl, generateEnquiryTrackingToken } from "@/lib/tracking";
@@ -200,7 +201,7 @@ export async function POST(req: Request) {
       preferredChannel: parsed.data.preferredChannel,
       projectDescription: enrichedDescription,
       submittedAt: created.createdAt,
-      adminUrl: `${cfg.domain.replace(/\/$/, "")}/admin/`,
+      adminUrl: getAdminPortalUrl(cfg.domain),
     },
     {
       replyTo: parsed.data.email,

@@ -2780,7 +2780,7 @@ export function AdminDashboardClient() {
                   className="rounded border-white/20"
                 />
                 <span>
-                  Enable Public Maintenance Mode <span className="text-neutral-400">(keeps /admin/ accessible)</span>
+                  Enable Public Maintenance Mode <span className="text-neutral-400">(keeps this private admin console accessible)</span>
                 </span>
               </label>
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAdminSession, verifySameOrigin } from "@/lib/auth";
+import { getAdminPortalUrl } from "@/lib/admin-path";
 import { previewEnterpriseEmail } from "@/lib/email";
 
 const SAMPLE_PRESETS: Record<string, Record<string, string>> = {
@@ -19,7 +20,7 @@ const SAMPLE_PRESETS: Record<string, Record<string, string>> = {
     projectDescription:
       "We require an authorized OWASP API Security Top 10 assessment and architecture review for our multi-tenant payment gateway prior to Q2 compliance sign-off.",
     submittedAt: "2026-12-25T05:00:00.000Z",
-    adminUrl: "https://www.karviontechnologies.in/admin/",
+    adminUrl: getAdminPortalUrl("https://www.karviontechnologies.in"),
   },
   enquiry_acknowledgement: {
     referenceCode: "KT-ENQ-2026-0042",
