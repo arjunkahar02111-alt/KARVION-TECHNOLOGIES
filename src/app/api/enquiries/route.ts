@@ -5,6 +5,7 @@ import { createEnquiry, getDb, getSiteConfig, recordAnalyticsEvent } from "@/lib
 import { recordCrmActivity, syncEnquiryToCrmEmail } from "@/lib/crm-db";
 import { sendTemplatedEmail } from "@/lib/email";
 import { ensureMongoHydrated, syncCrmSnapshotToMongo } from "@/lib/mongodb";
+import { buildEnquiryTrackingUrl, generateEnquiryTrackingToken } from "@/lib/tracking";
 
 const EnquirySchema = z.object({
   kind: z.string().min(2).max(40).default("Project"),
@@ -145,6 +146,13 @@ export async function POST(req: Request) {
   }
 
   const cfg = getSiteConfig();
+  const trackingToken = generateEnquiryTrackingToken({
+    enquiryId: created.id,
+    referenceCode: created.referenceCode,
+    email: parsed.data.email.toLowerCase(),
+  });
+  const trackingUrl = buildEnquiryTrackingUrl(cfg.domain, created.referenceCode, trackingToken);
+
   const tplKey =
     parsed.data.kind === "Quote"
       ? "quote_acknowledgement"
@@ -152,16 +160,27 @@ export async function POST(req: Request) {
         ? "consultation_acknowledgement"
         : "enquiry_acknowledgement";
 
-  const clientMailRes = await sendTemplatedEmail(tplKey, parsed.data.email, {
-    referenceCode: created.referenceCode,
-    fullName: parsed.data.fullName,
-    projectTitle: parsed.data.projectTitle,
-    requiredService: parsed.data.requiredService,
-    estimatedBudget: parsed.data.estimatedBudget || "Not specified",
-    preferredChannel: parsed.data.preferredChannel,
-  });
+  const clientMailRes = await sendTemplatedEmail(
+    tplKey,
+    parsed.data.email,
+    {
+      referenceCode: created.referenceCode,
+      fullName: parsed.data.fullName,
+      projectTitle: parsed.data.projectTitle,
+      requiredService: parsed.data.requiredService,
+      estimatedBudget: parsed.data.estimatedBudget || "",
+      preferredChannel: parsed.data.preferredChannel,
+      submittedAt: created.createdAt,
+      trackingUrl,
+    },
+    {
+      triggerEvent: "ENQUIRY_ACK",
+      referenceCode: created.referenceCode,
+      idempotencyKey: `enq-ack:${created.id}`,
+    }
+  );
 
-  const phoneFormatted = [parsed.data.phoneCountryCode, parsed.data.phoneNumber].filter(Boolean).join(" ").trim() || "Not provided";
+  const phoneFormatted = [parsed.data.phoneCountryCode, parsed.data.phoneNumber].filter(Boolean).join(" ").trim();
   const adminTargetEmail = (process.env.ADMIN_NOTIFICATION_EMAIL || cfg.officialEmail || "admin@karviontechnologies.in").trim();
 
   const adminMailRes = await sendTemplatedEmail(
@@ -170,19 +189,25 @@ export async function POST(req: Request) {
     {
       referenceCode: created.referenceCode,
       fullName: parsed.data.fullName,
-      organization: parsed.data.organizationName || "Individual",
+      organization: parsed.data.organizationName || "",
       clientType: parsed.data.clientType,
       email: parsed.data.email,
       phone: phoneFormatted,
       projectTitle: parsed.data.projectTitle,
       requiredService: parsed.data.requiredService,
-      estimatedBudget: parsed.data.estimatedBudget || "Not specified",
-      expectedTimeline: parsed.data.expectedTimeline || "Not specified",
+      estimatedBudget: parsed.data.estimatedBudget || "",
+      expectedTimeline: parsed.data.expectedTimeline || "",
       preferredChannel: parsed.data.preferredChannel,
       projectDescription: enrichedDescription,
+      submittedAt: created.createdAt,
       adminUrl: `${cfg.domain.replace(/\/$/, "")}/admin/`,
     },
-    { replyTo: parsed.data.email }
+    {
+      replyTo: parsed.data.email,
+      triggerEvent: "ENQUIRY_ADMIN_ALERT",
+      referenceCode: created.referenceCode,
+      idempotencyKey: `enq-admin:${created.id}`,
+    }
   );
 
   await syncCrmSnapshotToMongo();

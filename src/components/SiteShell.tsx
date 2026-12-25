@@ -459,6 +459,7 @@ export function SiteShell({
                   <li><Link href="/pricing/" className="hover:text-white transition-colors">Pricing &amp; Models</Link></li>
                   <li><Link href="/consultation/" className="hover:text-white transition-colors">Consultation</Link></li>
                   <li><Link href="/assistant/" className="hover:text-white transition-colors">Company Assistant</Link></li>
+                  <li><Link href="/track-enquiry/" className="hover:text-white transition-colors">Track Enquiry</Link></li>
                   <li><Link href="/support/" className="hover:text-white transition-colors">Support Center</Link></li>
                   <li><Link href="/security-center/" className="hover:text-white transition-colors">Security Center</Link></li>
                 </ul>

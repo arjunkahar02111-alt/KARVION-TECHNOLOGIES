@@ -781,6 +781,17 @@ function syncCatalogDefaults(db: DatabaseSync) {
     );
   `);
 
+  const emailLogCols = new Set(
+    (db.prepare("PRAGMA table_info(email_logs)").all() as Array<{ name: string }>).map((c) => c.name)
+  );
+  if (!emailLogCols.has("reference_code")) db.exec("ALTER TABLE email_logs ADD COLUMN reference_code TEXT;");
+  if (!emailLogCols.has("trigger_event")) db.exec("ALTER TABLE email_logs ADD COLUMN trigger_event TEXT;");
+  if (!emailLogCols.has("attempt_count")) db.exec("ALTER TABLE email_logs ADD COLUMN attempt_count INTEGER NOT NULL DEFAULT 1;");
+  if (!emailLogCols.has("failure_category")) db.exec("ALTER TABLE email_logs ADD COLUMN failure_category TEXT;");
+  if (!emailLogCols.has("message_id")) db.exec("ALTER TABLE email_logs ADD COLUMN message_id TEXT;");
+  if (!emailLogCols.has("idempotency_key")) db.exec("ALTER TABLE email_logs ADD COLUMN idempotency_key TEXT;");
+  db.exec("CREATE INDEX IF NOT EXISTS idx_email_logs_idemp ON email_logs(idempotency_key, created_at DESC);");
+
   const enqCols = new Set(
     (db.prepare("PRAGMA table_info(enquiries)").all() as Array<{ name: string }>).map((c) => c.name)
   );
@@ -2416,6 +2427,29 @@ export function updateEnquiryStatus(id: string, status: EnquiryStatus, followUpA
     new Date().toISOString(),
     id
   );
+}
+
+export function getEnquiryForTracking(referenceCode: string) {
+  const db = getDb();
+  return db
+    .prepare(
+      `SELECT id, reference_code, email, required_service, project_title, status, created_at, updated_at
+       FROM enquiries
+       WHERE upper(reference_code) = upper(?)
+       LIMIT 1`
+    )
+    .get(referenceCode.trim()) as
+    | {
+        id: string;
+        reference_code: string;
+        email: string;
+        required_service: string;
+        project_title: string;
+        status: string;
+        created_at: string;
+        updated_at: string;
+      }
+    | undefined;
 }
 
 export function deleteEnquiry(id: string) {

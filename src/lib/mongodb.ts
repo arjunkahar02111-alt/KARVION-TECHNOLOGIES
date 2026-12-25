@@ -782,7 +782,10 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
           }
 
           const upLog = db.prepare(
-            "INSERT OR IGNORE INTO email_logs (id, template_key, recipient_email, subject, status, detail, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+            `INSERT OR IGNORE INTO email_logs (
+              id, template_key, recipient_email, subject, status, detail,
+              reference_code, trigger_event, attempt_count, failure_category, message_id, idempotency_key, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
           );
           for (const l of emailLogs) {
             upLog.run(
@@ -792,6 +795,12 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
               String(l.subject),
               String(l.status),
               l.detail ? String(l.detail) : null,
+              l.reference_code ? String(l.reference_code) : null,
+              l.trigger_event ? String(l.trigger_event) : null,
+              typeof l.attempt_count === "number" ? l.attempt_count : 1,
+              l.failure_category ? String(l.failure_category) : null,
+              l.message_id ? String(l.message_id) : null,
+              l.idempotency_key ? String(l.idempotency_key) : null,
               String(l.created_at)
             );
           }

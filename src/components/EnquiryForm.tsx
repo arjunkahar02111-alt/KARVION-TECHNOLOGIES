@@ -404,8 +404,14 @@ export function EnquiryForm({
             Download Summary
           </button>
           <Link
-            href="/support/"
+            href="/track-enquiry/"
             className="interactive-press inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full accent-gradient text-black font-semibold text-xs"
+          >
+            Track Enquiry Status
+          </Link>
+          <Link
+            href="/support/"
+            className="interactive-press inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full liquid-glass text-xs font-semibold text-white hover:bg-white/10"
           >
             Support Center
           </Link>

@@ -1,4 +1,5 @@
-import { Mail, Clock, Globe } from "lucide-react";
+import Link from "next/link";
+import { Mail, Clock, Globe, ArrowRight } from "lucide-react";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { PageHeader } from "@/components/PageHeader";
 import { SERVICE_DIVISIONS } from "@/data/services";
@@ -93,6 +94,14 @@ export default function ContactPage() {
                   , serving individuals, startups, agencies, and enterprises globally.
                 </p>
               </div>
+            </div>
+            <div className="pt-2 border-t border-white/10">
+              <Link
+                href="/track-enquiry/"
+                className="inline-flex items-center gap-1.5 text-xs font-mono-tech text-[#89AACC] hover:text-white"
+              >
+                Already submitted? Track Enquiry Status <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
         </div>

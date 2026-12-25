@@ -5,6 +5,7 @@ import { listEnquiriesFiltered, recordCrmActivity, upsertCustomerFromInteraction
 import { addEnquiryNote, deleteEnquiry, getDb, getSiteConfig, logAudit, updateEnquiryStatus } from "@/lib/db";
 import { sendTemplatedEmail } from "@/lib/email";
 import { deleteEnquiriesFromMongo, ensureMongoHydrated, syncCrmSnapshotToMongo } from "@/lib/mongodb";
+import { buildEnquiryTrackingUrl, generateEnquiryTrackingToken } from "@/lib/tracking";
 import type { EnquiryStatus } from "@/lib/types";
 
 const BulkEnquiryPatchSchema = z.object({
@@ -144,6 +145,8 @@ export async function PATCH(req: Request) {
     : null;
 
   if (body.status) {
+    const previousStatus = String(enqRow.status || "");
+    const nextStatus = String(body.status);
     updateEnquiryStatus(body.id, body.status as EnquiryStatus, body.followUpAt ?? null);
     if (custId) {
       db.prepare("UPDATE customers SET status = ?, updated_at = ? WHERE id = ?").run(body.status, now, custId);
@@ -154,23 +157,43 @@ export async function PATCH(req: Request) {
       actorEmail: session.email,
       activityType: "STATUS_CHANGED",
       title: `Lead status changed to ${body.status}`,
-      detail: `Reference ${String(enqRow.reference_code)} (was ${String(enqRow.status)})`,
+      detail: `Reference ${String(enqRow.reference_code)} (was ${previousStatus})`,
     });
-    logAudit(session.userId, "ENQUIRY_STATUS_UPDATED", "Enquiry", body.id, { status: body.status }, ip);
+    logAudit(session.userId, "ENQUIRY_STATUS_UPDATED", "Enquiry", body.id, { status: body.status, previousStatus }, ip);
 
-    if (body.notifyClient === true && emailLower) {
+    if (body.notifyClient === true && emailLower && previousStatus !== nextStatus) {
       const cfg = getSiteConfig();
+      const refCode = String(enqRow.reference_code || "");
+      const trackingToken = generateEnquiryTrackingToken({
+        enquiryId: String(enqRow.id),
+        referenceCode: refCode,
+        email: emailLower,
+      });
+      const trackingUrl = buildEnquiryTrackingUrl(cfg.domain, refCode, trackingToken);
+      const tplKey =
+        nextStatus === "Additional Information Required"
+          ? "additional_info_request"
+          : "enquiry_status_update";
+
       await sendTemplatedEmail(
-        "lead_status_update",
+        tplKey,
         emailLower,
         {
           fullName: String(enqRow.full_name || "Client"),
-          referenceCode: String(enqRow.reference_code || ""),
-          projectTitle: String(enqRow.project_title || "Your Inquiry"),
-          status: String(body.status),
-          message: String(body.clientUpdateMessage || "Our team has updated your inquiry status."),
+          referenceCode: refCode,
+          requiredService: String(enqRow.required_service || ""),
+          projectTitle: String(enqRow.project_title || "Your Enquiry"),
+          status: nextStatus,
+          updatedAt: now,
+          trackingUrl,
+          message: String(body.clientUpdateMessage || ""),
         },
-        { replyTo: cfg.officialEmail }
+        {
+          replyTo: cfg.officialEmail,
+          triggerEvent: "ENQUIRY_STATUS_UPDATED",
+          referenceCode: refCode,
+          idempotencyKey: `enq-status:${String(enqRow.id)}:${nextStatus}`,
+        }
       );
     }
   }

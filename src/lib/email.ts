@@ -1,209 +1,24 @@
 import crypto from "node:crypto";
+import dns from "node:dns/promises";
 import nodemailer from "nodemailer";
 import { getDb, getSiteConfig } from "@/lib/db";
+import {
+  buildEnterpriseEmailHtml,
+  buildEnterpriseEmailText,
+  isValidEmailAddress,
+  safeString,
+  sanitizeHeaderValue,
+  sanitizeUrl,
+} from "@/lib/email-design";
+import { renderEnterpriseTemplate } from "@/lib/email-templates";
 
-function interpolate(template: string, vars: Record<string, string>): string {
-  return template.replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ?? "");
-}
-
-function escapeHtml(str: string): string {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-function buildCoolHtmlEmail(opts: {
-  templateKey: string;
-  subject: string;
-  textBody: string;
-  vars: Record<string, string>;
-  companyName: string;
-  officialEmail: string;
-  domain: string;
-}): string {
-  const { templateKey, subject, textBody, vars, companyName, officialEmail, domain } = opts;
-
-  const badge = vars.referenceCode || vars.ticketNumber || "";
-  const isAdminAlert = templateKey.endsWith("_admin_alert");
-  const isClientAck =
-    templateKey === "enquiry_acknowledgement" ||
-    templateKey === "quote_acknowledgement" ||
-    templateKey === "consultation_acknowledgement" ||
-    templateKey === "ticket_confirmation";
-  const eyebrow = isAdminAlert
-    ? "INTERNAL OPERATIONS ALERT"
-    : isClientAck
-      ? "SUBMISSION CONFIRMED · MESSAGE DELIVERED"
-      : "CLIENT COMMUNICATIONS";
-
-  let ctaLabel = "Explore Karvion Technologies";
-  let ctaUrl = domain;
-  if (templateKey === "newsletter_confirmation" && vars.confirmUrl) {
-    ctaLabel = "Confirm Subscription";
-    ctaUrl = vars.confirmUrl;
-  } else if (isAdminAlert && vars.adminUrl) {
-    ctaLabel = "Review in Admin Console";
-    ctaUrl = vars.adminUrl;
-  } else if (templateKey.startsWith("ticket_")) {
-    ctaLabel = "Open Support Center";
-    ctaUrl = `${domain.replace(/\/$/, "")}/support/`;
-  } else if (templateKey === "account_verification" && vars.verifyUrl) {
-    ctaLabel = "Verify Portal Account";
-    ctaUrl = vars.verifyUrl;
-  } else if (templateKey === "password_reset" && vars.resetUrl) {
-    ctaLabel = "Reset Password";
-    ctaUrl = vars.resetUrl;
-  } else if (templateKey === "portal_invitation" && vars.inviteUrl) {
-    ctaLabel = "Activate Client Portal";
-    ctaUrl = vars.inviteUrl;
-  } else if (isClientAck) {
-    ctaLabel = "Explore Our Services & Builds";
-    ctaUrl = `${domain.replace(/\/$/, "")}/services/`;
-  }
-
-  const detailEntries: Array<[string, string]> = [];
-  if (vars.referenceCode) detailEntries.push(["Reference ID", vars.referenceCode]);
-  if (vars.ticketNumber) detailEntries.push(["Ticket Number", vars.ticketNumber]);
-  if (vars.fullName) detailEntries.push(["Client Name", vars.fullName]);
-  if (vars.requesterName) detailEntries.push(["Requester", vars.requesterName]);
-  if (vars.organization) detailEntries.push(["Organization", vars.organization]);
-  if (vars.clientType) detailEntries.push(["Client Type", vars.clientType]);
-  if (vars.email) detailEntries.push(["Client Email", vars.email]);
-  if (vars.phone) detailEntries.push(["Phone", vars.phone]);
-  if (vars.requiredService) detailEntries.push(["Service Scope", vars.requiredService]);
-  if (vars.projectTitle) detailEntries.push(["Project Title", vars.projectTitle]);
-  if (vars.estimatedBudget) detailEntries.push(["Estimated Budget", vars.estimatedBudget]);
-  if (vars.expectedTimeline) detailEntries.push(["Expected Timeline", vars.expectedTimeline]);
-  if (vars.category) detailEntries.push(["Category", vars.category]);
-  if (vars.status) detailEntries.push(["Status", vars.status]);
-  if (vars.preferredChannel) detailEntries.push(["Preferred Channel", vars.preferredChannel]);
-
-  const paragraphsHtml = textBody
-    .split(/\n{2,}/)
-    .map((p) => p.trim())
-    .filter(Boolean)
-    .map(
-      (p) =>
-        `<p style="margin:0 0 15px 0;font-size:15px;line-height:1.72;color:#dce1ec;">${escapeHtml(p).replace(/\n/g, "<br/>")}</p>`
-    )
-    .join("");
-
-  const detailsRowsHtml =
-    detailEntries.length > 0
-      ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:22px 0;background:#0a0d14;border:1px solid #1f2738;border-radius:16px;overflow:hidden;">
-          ${detailEntries
-            .map(
-              ([k, v]) => `<tr>
-                <td style="padding:11px 16px;font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;letter-spacing:0.08em;color:#89aacc;border-bottom:1px solid #171d2b;width:38%;">${escapeHtml(k)}</td>
-                <td style="padding:11px 16px;font-size:13.5px;color:#f5f7fc;border-bottom:1px solid #171d2b;font-weight:500;">${escapeHtml(v)}</td>
-              </tr>`
-            )
-            .join("")}
-        </table>`
-      : "";
-
-  const nextStepsHtml = isClientAck
-    ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:22px 0 8px 0;background:linear-gradient(135deg,#0d1420,#0a0e16);border:1px solid #223249;border-radius:16px;overflow:hidden;">
-        <tr>
-          <td style="padding:16px 18px 10px 18px;font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;letter-spacing:0.12em;color:#89aacc;">
-            What Happens Next
-          </td>
-        </tr>
-        <tr>
-          <td style="padding:4px 18px 16px 18px;font-size:13px;line-height:1.65;color:#cbd5e1;">
-            <div style="margin-bottom:6px;"><strong style="color:#ffffff;">01 · Engineering Review:</strong> Our lead architects review your submission and reference ID.</div>
-            <div style="margin-bottom:6px;"><strong style="color:#ffffff;">02 · Scope &amp; Architecture:</strong> We prepare technical recommendations, milestones, and timeline options.</div>
-            <div><strong style="color:#ffffff;">03 · Direct Follow-Up:</strong> Expect a tailored response within 4–12 business hours (Mon–Sat · IST).</div>
-          </td>
-        </tr>
-      </table>`
-    : "";
-
-  const statusPillHtml = isClientAck
-    ? `<div style="display:inline-block;margin-bottom:16px;padding:6px 12px;border-radius:999px;background:#0f241d;border:1px solid #1e5b45;font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:0.06em;color:#6ee7b7;font-weight:600;">
-        &#10003; MESSAGE DELIVERED TO KARVION DESK
-      </div>`
-    : "";
-
-  const unsubscribeFooter =
-    templateKey === "newsletter_confirmation" && vars.unsubscribeUrl
-      ? `<div style="margin-top:10px;"><a href="${escapeHtml(vars.unsubscribeUrl)}" style="color:#89aacc;text-decoration:underline;">Unsubscribe anytime</a></div>`
-      : "";
-
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-  <title>${escapeHtml(subject)}</title>
-</head>
-<body style="margin:0;padding:0;background-color:#06080c;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#f5f7fb;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#06080c;padding:36px 16px;">
-    <tr>
-      <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#0f131c;border:1px solid #222a3a;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.72);">
-          <tr>
-            <td style="height:4px;background:linear-gradient(90deg,#89aacc,#38bdf8,#6366f1);"></td>
-          </tr>
-          <tr>
-            <td style="padding:28px 32px 22px 32px;border-bottom:1px solid #1a2130;background:linear-gradient(180deg,#131824,#0f131c);">
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-                <tr>
-                  <td>
-                    <div style="font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:0.16em;text-transform:uppercase;color:#89aacc;margin-bottom:6px;">
-                      // ${escapeHtml(eyebrow)}
-                    </div>
-                    <div style="font-size:22px;font-weight:700;letter-spacing:-0.02em;color:#ffffff;">
-                      ${escapeHtml(companyName)}
-                    </div>
-                  </td>
-                  ${
-                    badge
-                      ? `<td align="right" valign="middle">
-                          <span style="display:inline-block;padding:7px 14px;border-radius:999px;background:#142033;border:1px solid #2e4a70;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#b8d4f0;font-weight:600;">
-                            ${escapeHtml(badge)}
-                          </span>
-                        </td>`
-                      : ""
-                  }
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:30px 32px;">
-              ${statusPillHtml}
-              <h1 style="margin:0 0 18px 0;font-size:20px;line-height:1.35;color:#ffffff;font-weight:600;letter-spacing:-0.01em;">
-                ${escapeHtml(subject)}
-              </h1>
-              ${paragraphsHtml}
-              ${detailsRowsHtml}
-              ${nextStepsHtml}
-              <div style="padding-top:16px;">
-                <a href="${escapeHtml(ctaUrl)}" style="display:inline-block;padding:13px 26px;border-radius:999px;background:linear-gradient(90deg,#89aacc,#38bdf8);color:#06080c;font-size:13.5px;font-weight:700;text-decoration:none;letter-spacing:0.01em;">
-                  ${escapeHtml(ctaLabel)} &rarr;
-                </a>
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:22px 32px;background:#090c12;border-top:1px solid #1a2130;font-size:12px;line-height:1.65;color:#8a95aa;">
-              <strong style="color:#e2e8f0;">${escapeHtml(companyName)}</strong> &middot; Software Engineering, Cybersecurity &amp; AI Systems<br/>
-              <a href="${escapeHtml(domain)}" style="color:#89aacc;text-decoration:none;">${escapeHtml(domain)}</a> &middot;
-              <a href="mailto:${escapeHtml(officialEmail)}" style="color:#89aacc;text-decoration:none;">${escapeHtml(officialEmail)}</a>
-              ${unsubscribeFooter}
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>`;
-}
+export type EmailFailureCategory =
+  | "TEMPLATE_RENDER_ERROR"
+  | "INVALID_RECIPIENT"
+  | "AUTH_ERROR"
+  | "SMTP_CONNECTION_ERROR"
+  | "PROVIDER_REJECTION"
+  | "TRANSIENT_FAILURE";
 
 export interface RichBroadcastEmailPayload {
   eyebrow: string;
@@ -220,6 +35,127 @@ export interface RichBroadcastEmailPayload {
   secondaryLinks?: Array<{ label: string; url: string }>;
 }
 
+function classifySmtpFailure(err: unknown): {
+  category: EmailFailureCategory;
+  retryable: boolean;
+  safeMessage: string;
+} {
+  const msg = err instanceof Error ? err.message : String(err || "SMTP error");
+  const code =
+    typeof err === "object" && err !== null && "code" in err ? String((err as { code?: unknown }).code || "") : "";
+  const respCode =
+    typeof err === "object" && err !== null && "responseCode" in err
+      ? Number((err as { responseCode?: unknown }).responseCode || 0)
+      : 0;
+
+  const lower = msg.toLowerCase();
+  if (respCode === 535 || lower.includes("auth") || lower.includes("invalid login") || lower.includes("credentials")) {
+    return { category: "AUTH_ERROR", retryable: false, safeMessage: "SMTP authentication failed." };
+  }
+  if (respCode === 550 || respCode === 551 || respCode === 553 || lower.includes("recipient") || lower.includes("no recipients")) {
+    return { category: "INVALID_RECIPIENT", retryable: false, safeMessage: "Recipient address rejected or invalid." };
+  }
+  if (respCode >= 500 && respCode < 600) {
+    return { category: "PROVIDER_REJECTION", retryable: false, safeMessage: `Mail provider rejected message (${respCode}).` };
+  }
+  if (
+    code === "ETIMEDOUT" ||
+    code === "ECONNRESET" ||
+    code === "ECONNREFUSED" ||
+    code === "EAI_AGAIN" ||
+    code === "ESOCKET" ||
+    lower.includes("timeout") ||
+    lower.includes("socket")
+  ) {
+    return { category: "SMTP_CONNECTION_ERROR", retryable: true, safeMessage: `SMTP connection error (${code || "network"}).` };
+  }
+  if (respCode >= 400 && respCode < 500) {
+    return { category: "TRANSIENT_FAILURE", retryable: true, safeMessage: `Temporary SMTP failure (${respCode}).` };
+  }
+  return { category: "TRANSIENT_FAILURE", retryable: true, safeMessage: sanitizeHeaderValue(msg, 180) || "SMTP delivery failed." };
+}
+
+function recordEmailLog(entry: {
+  id?: string;
+  templateKey: string;
+  recipientEmail: string;
+  subject: string;
+  status: "SENT" | "FAILED" | "LOGGED_NO_SMTP" | "DEDUPLICATED";
+  detail: string;
+  referenceCode?: string | null;
+  triggerEvent?: string | null;
+  attemptCount?: number;
+  failureCategory?: EmailFailureCategory | null;
+  messageId?: string | null;
+  idempotencyKey?: string | null;
+}) {
+  try {
+    const db = getDb();
+    db.prepare(
+      `INSERT INTO email_logs (
+        id, template_key, recipient_email, subject, status, detail,
+        reference_code, trigger_event, attempt_count, failure_category, message_id, idempotency_key, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).run(
+      entry.id || crypto.randomUUID(),
+      sanitizeHeaderValue(entry.templateKey, 80),
+      sanitizeHeaderValue(entry.recipientEmail, 160),
+      sanitizeHeaderValue(entry.subject, 200),
+      entry.status,
+      sanitizeHeaderValue(entry.detail, 400),
+      entry.referenceCode ? sanitizeHeaderValue(entry.referenceCode, 80) : null,
+      entry.triggerEvent ? sanitizeHeaderValue(entry.triggerEvent, 80) : null,
+      entry.attemptCount ?? 1,
+      entry.failureCategory || null,
+      entry.messageId ? sanitizeHeaderValue(entry.messageId, 160) : null,
+      entry.idempotencyKey ? sanitizeHeaderValue(entry.idempotencyKey, 160) : null,
+      new Date().toISOString()
+    );
+  } catch {
+    // Logging must never crash outbound email dispatch
+  }
+}
+
+function hasRecentIdempotentSend(idempotencyKey: string, windowMs = 10 * 60 * 1000): boolean {
+  try {
+    const cutoff = new Date(Date.now() - windowMs).toISOString();
+    const row = getDb()
+      .prepare(
+        "SELECT id FROM email_logs WHERE idempotency_key = ? AND status IN ('SENT', 'LOGGED_NO_SMTP') AND created_at >= ? LIMIT 1"
+      )
+      .get(idempotencyKey, cutoff) as { id: string } | undefined;
+    return Boolean(row);
+  } catch {
+    return false;
+  }
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function resolveSmtpTransportConfig() {
+  const host = (process.env.SMTP_HOST || "").trim();
+  const user = (process.env.SMTP_USER || "").trim();
+  const pass = (process.env.SMTP_PASS || "").trim();
+  const port = Number(process.env.SMTP_PORT || 465);
+  const secure = process.env.SMTP_SECURE === "true" || port === 465;
+  const cfg = getSiteConfig();
+  const senderAddress = isValidEmailAddress(user) ? user : cfg.officialEmail;
+  const envFrom = sanitizeHeaderValue(process.env.EMAIL_FROM || "", 180);
+  const from = envFrom || `${sanitizeHeaderValue(cfg.companyName, 80)} <${senderAddress}>`;
+  return {
+    configured: Boolean(host && user && pass),
+    host,
+    port,
+    secure,
+    user,
+    pass,
+    from,
+    cfg,
+  };
+}
+
 export function buildRichBroadcastHtmlEmail(opts: {
   payload: RichBroadcastEmailPayload;
   companyName: string;
@@ -230,166 +166,47 @@ export function buildRichBroadcastHtmlEmail(opts: {
   preferencesUrl?: string;
 }): { html: string; text: string } {
   const { payload, companyName, officialEmail, domain, recipientName, unsubscribeUrl, preferencesUrl } = opts;
-  const cleanDomain = domain.replace(/\/$/, "");
-  const greeting = recipientName ? `Hi ${escapeHtml(recipientName)},` : "Hello,";
+  const cleanDomain = sanitizeUrl(domain, "https://www.karviontechnologies.in").replace(/\/+$/, "");
+  const greeting = recipientName ? `Dear ${safeString(recipientName, 80)},` : "Hello,";
 
-  const imageHtml = payload.imageUrl
-    ? `<div style="margin:0 0 22px 0;border-radius:16px;overflow:hidden;border:1px solid #222c3f;background:#080b11;">
-        <img src="${escapeHtml(payload.imageUrl)}" alt="${escapeHtml(payload.imageAlt || payload.title)}" width="556" style="display:block;width:100%;max-height:290px;object-fit:cover;border:0;" />
-      </div>`
-    : "";
-
-  const metaTagsHtml =
-    payload.metaTags && payload.metaTags.length > 0
-      ? `<div style="margin:0 0 14px 0;">
-          ${payload.metaTags
-            .map(
-              (tag) =>
-                `<span style="display:inline-block;margin:0 6px 6px 0;padding:4px 10px;border-radius:999px;background:#131b2b;border:1px solid #263856;font-size:10.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#9fc1e3;text-transform:uppercase;letter-spacing:0.06em;">${escapeHtml(tag)}</span>`
-            )
-            .join("")}
-        </div>`
-      : "";
-
-  const highlightsHtml =
-    payload.highlights && payload.highlights.length > 0
-      ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:20px 0;background:linear-gradient(135deg,#0d1421,#0a0e16);border:1px solid #213047;border-radius:16px;overflow:hidden;">
-          <tr>
-            <td style="padding:14px 18px 8px 18px;font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;letter-spacing:0.12em;color:#89aacc;">
-              Key Highlights
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:2px 18px 16px 18px;font-size:13.5px;line-height:1.68;color:#d6deec;">
-              ${payload.highlights
-                .map(
-                  (h) =>
-                    `<div style="margin-bottom:7px;"><span style="color:#34d399;font-weight:700;margin-right:6px;">&#10003;</span>${escapeHtml(h)}</div>`
-                )
-                .join("")}
-            </td>
-          </tr>
-        </table>`
-      : "";
-
-  const secondaryLinksHtml =
-    payload.secondaryLinks && payload.secondaryLinks.length > 0
-      ? `<div style="margin-top:18px;padding-top:14px;border-top:1px solid #1b2333;font-size:12px;color:#94a3b8;">
-          Explore more:
-          ${payload.secondaryLinks
-            .map(
-              (l) =>
-                `<a href="${escapeHtml(l.url)}" style="color:#89aacc;text-decoration:none;margin-left:10px;">${escapeHtml(l.label)} &rarr;</a>`
-            )
-            .join("")}
-        </div>`
-      : "";
-
-  const html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-  <title>${escapeHtml(payload.title)}</title>
-</head>
-<body style="margin:0;padding:0;background-color:#06080c;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#f5f7fb;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#06080c;padding:32px 14px;">
-    <tr>
-      <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#0f131c;border:1px solid #222a3a;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.75);">
-          <tr>
-            <td style="height:4px;background:linear-gradient(90deg,#89aacc,#38bdf8,#34d399);"></td>
-          </tr>
-          <tr>
-            <td style="padding:26px 32px 20px 32px;border-bottom:1px solid #1a2130;background:linear-gradient(180deg,#131926,#0f131c);">
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-                <tr>
-                  <td>
-                    <div style="font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:0.15em;text-transform:uppercase;color:#89aacc;margin-bottom:6px;">
-                      // ${escapeHtml(payload.eyebrow)}
-                    </div>
-                    <div style="font-size:21px;font-weight:700;letter-spacing:-0.02em;color:#ffffff;">
-                      ${escapeHtml(companyName)}
-                    </div>
-                  </td>
-                  ${
-                    payload.badge
-                      ? `<td align="right" valign="middle">
-                          <span style="display:inline-block;padding:6px 13px;border-radius:999px;background:#102520;border:1px solid #1e5b45;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:#6ee7b7;font-weight:600;text-transform:uppercase;">
-                            ${escapeHtml(payload.badge)}
-                          </span>
-                        </td>`
-                      : ""
-                  }
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:28px 32px;">
-              ${imageHtml}
-              ${metaTagsHtml}
-              <h1 style="margin:0 0 10px 0;font-size:23px;line-height:1.3;color:#ffffff;font-weight:700;letter-spacing:-0.015em;">
-                ${escapeHtml(payload.title)}
-              </h1>
-              ${
-                payload.subtitle
-                  ? `<p style="margin:0 0 16px 0;font-size:14.5px;line-height:1.55;color:#a8c6e5;font-weight:500;">${escapeHtml(payload.subtitle)}</p>`
-                  : ""
-              }
-              <p style="margin:0 0 14px 0;font-size:14.5px;line-height:1.7;color:#dce1ec;">${greeting}</p>
-              <p style="margin:0 0 16px 0;font-size:15px;line-height:1.72;color:#dce1ec;">${escapeHtml(payload.summary)}</p>
-              ${highlightsHtml}
-              <div style="padding-top:10px;">
-                <a href="${escapeHtml(payload.ctaUrl)}" style="display:inline-block;padding:13px 28px;border-radius:999px;background:linear-gradient(90deg,#89aacc,#38bdf8);color:#06080c;font-size:14px;font-weight:700;text-decoration:none;letter-spacing:0.01em;">
-                  ${escapeHtml(payload.ctaLabel)} &rarr;
-                </a>
-              </div>
-              ${secondaryLinksHtml}
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:22px 32px;background:#090c12;border-top:1px solid #1a2130;font-size:12px;line-height:1.7;color:#8a95aa;">
-              <strong style="color:#e2e8f0;">${escapeHtml(companyName)}</strong> &middot; Instant Engineering &amp; Website Updates<br/>
-              <a href="${escapeHtml(cleanDomain)}/" style="color:#89aacc;text-decoration:none;">${escapeHtml(cleanDomain)}/</a> &middot;
-              <a href="mailto:${escapeHtml(officialEmail)}" style="color:#89aacc;text-decoration:none;">${escapeHtml(officialEmail)}</a>
-              <div style="margin-top:8px;font-size:11.5px;color:#64748b;">
-                You received this email because you subscribed to notifications at Karvion Technologies.
-                ${
-                  preferencesUrl
-                    ? `<a href="${escapeHtml(preferencesUrl)}" style="color:#89aacc;text-decoration:underline;margin-left:6px;">Manage Preferences</a> &middot;`
-                    : ""
-                }
-                <a href="${escapeHtml(unsubscribeUrl)}" style="color:#89aacc;text-decoration:underline;margin-left:6px;">Unsubscribe</a>
-              </div>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>`;
-
-  const text = [
-    `${companyName} — ${payload.eyebrow}`,
-    payload.title,
-    payload.subtitle || "",
-    "",
+  const leadParagraphs = [
+    greeting,
+    ...(payload.subtitle ? [payload.subtitle] : []),
     payload.summary,
-    ...(payload.highlights && payload.highlights.length > 0
-      ? ["", "Key Highlights:", ...payload.highlights.map((h) => `- ${h}`)]
-      : []),
-    "",
-    `${payload.ctaLabel}: ${payload.ctaUrl}`,
-    "",
-    preferencesUrl ? `Manage preferences: ${preferencesUrl}` : "",
-    `Unsubscribe: ${unsubscribeUrl}`,
-  ]
-    .filter(Boolean)
-    .join("\n");
+  ].filter(Boolean);
 
-  return { html, text };
+  const spec = {
+    eyebrow: payload.eyebrow || "ENGINEERING UPDATE",
+    heading: payload.title,
+    subject: payload.title,
+    preheader: payload.subtitle || payload.summary.slice(0, 140),
+    leadParagraphs,
+    statusBadge: payload.badge ? { label: payload.badge, tone: "info" as const } : undefined,
+    bannerImageUrl: payload.imageUrl,
+    bannerImageAlt: payload.imageAlt || payload.title,
+    highlights: payload.highlights,
+    primaryCta: {
+      label: payload.ctaLabel || "Read Full Update",
+      url: sanitizeUrl(payload.ctaUrl, cleanDomain),
+    },
+    secondaryLink:
+      payload.secondaryLinks && payload.secondaryLinks[0]
+        ? {
+            label: payload.secondaryLinks[0].label,
+            url: sanitizeUrl(payload.secondaryLinks[0].url, cleanDomain),
+          }
+        : undefined,
+    unsubscribeUrl: sanitizeUrl(unsubscribeUrl, cleanDomain),
+    preferencesUrl: preferencesUrl ? sanitizeUrl(preferencesUrl, cleanDomain) : undefined,
+    companyName,
+    officialEmail,
+    domain: cleanDomain,
+  };
+
+  return {
+    html: buildEnterpriseEmailHtml(spec),
+    text: buildEnterpriseEmailText(spec),
+  };
 }
 
 export async function sendRichEmailBatch(
@@ -409,34 +226,24 @@ export async function sendRichEmailBatch(
   loggedOnly: boolean;
   errors: string[];
 }> {
-  const db = getDb();
-  const cfg = getSiteConfig();
-  const host = (process.env.SMTP_HOST || "").trim();
-  const user = (process.env.SMTP_USER || "").trim();
-  const pass = (process.env.SMTP_PASS || "").trim();
-  const port = Number(process.env.SMTP_PORT || 587);
-  const secure = process.env.SMTP_SECURE === "true" || port === 465;
-  const from = (process.env.EMAIL_FROM || "").trim() || `${cfg.companyName} <${user || cfg.officialEmail}>`;
-  const replyTo = cfg.officialEmail;
+  const smtp = resolveSmtpTransportConfig();
+  const safeSubject = sanitizeHeaderValue(subject, 200);
+  const replyTo = isValidEmailAddress(smtp.cfg.officialEmail) ? smtp.cfg.officialEmail.trim() : smtp.user;
 
   if (recipients.length === 0) {
     return { recipientCount: 0, sentCount: 0, failedCount: 0, loggedOnly: false, errors: [] };
   }
 
-  if (!host || !user || !pass) {
-    const insertLog = db.prepare(
-      "INSERT INTO email_logs (id, template_key, recipient_email, subject, status, detail, created_at) VALUES (?, ?, ?, ?, 'LOGGED_NO_SMTP', ?, ?)"
-    );
-    const now = new Date().toISOString();
+  if (!smtp.configured) {
     for (const r of recipients) {
-      insertLog.run(
-        crypto.randomUUID(),
+      recordEmailLog({
         templateKey,
-        r.email,
-        subject,
-        "SMTP_HOST/USER/PASS not configured; broadcast notification logged.",
-        now
-      );
+        recipientEmail: r.email,
+        subject: safeSubject,
+        status: "LOGGED_NO_SMTP",
+        detail: "SMTP_HOST/USER/PASS not configured; broadcast notification logged.",
+        triggerEvent: "BROADCAST_BATCH",
+      });
     }
     return {
       recipientCount: recipients.length,
@@ -451,70 +258,84 @@ export async function sendRichEmailBatch(
     pool: true,
     maxConnections: 3,
     maxMessages: 50,
-    host,
-    port,
-    secure,
-    auth: { user, pass },
+    host: smtp.host,
+    port: smtp.port,
+    secure: smtp.secure,
+    auth: { user: smtp.user, pass: smtp.pass },
     connectionTimeout: 10000,
     greetingTimeout: 10000,
     socketTimeout: 15000,
+    tls: { minVersion: "TLSv1.2" },
   });
 
   let sentCount = 0;
   let failedCount = 0;
   const errors: string[] = [];
-  const insertLog = db.prepare(
-    "INSERT INTO email_logs (id, template_key, recipient_email, subject, status, detail, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
-  );
 
   try {
     for (const r of recipients) {
+      if (!isValidEmailAddress(r.email)) {
+        failedCount += 1;
+        recordEmailLog({
+          templateKey,
+          recipientEmail: r.email,
+          subject: safeSubject,
+          status: "FAILED",
+          detail: "Invalid recipient email address.",
+          triggerEvent: "BROADCAST_BATCH",
+          failureCategory: "INVALID_RECIPIENT",
+        });
+        continue;
+      }
+
       const { html, text } = buildRichBroadcastHtmlEmail({
         payload,
-        companyName: cfg.companyName,
-        officialEmail: cfg.officialEmail,
-        domain: cfg.domain,
+        companyName: smtp.cfg.companyName,
+        officialEmail: smtp.cfg.officialEmail,
+        domain: smtp.cfg.domain,
         recipientName: r.name,
         unsubscribeUrl: r.unsubscribeUrl,
         preferencesUrl: r.preferencesUrl,
       });
 
+      const msgId = `<${crypto.randomUUID()}@karviontechnologies.in>`;
       try {
         const info = await transporter.sendMail({
-          from,
-          to: r.email,
+          from: smtp.from,
+          to: r.email.trim(),
           replyTo,
-          subject,
+          subject: safeSubject,
           text,
           html,
+          messageId: msgId,
           headers: {
-            "List-Unsubscribe": `<${r.unsubscribeUrl}>`,
+            "List-Unsubscribe": `<${sanitizeUrl(r.unsubscribeUrl, smtp.cfg.domain)}>`,
             "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
           },
         });
         sentCount += 1;
-        insertLog.run(
-          crypto.randomUUID(),
+        recordEmailLog({
           templateKey,
-          r.email,
-          subject,
-          "SENT",
-          info.messageId,
-          new Date().toISOString()
-        );
+          recipientEmail: r.email,
+          subject: safeSubject,
+          status: "SENT",
+          detail: info.response || info.messageId || "Delivered",
+          triggerEvent: "BROADCAST_BATCH",
+          messageId: info.messageId || msgId,
+        });
       } catch (err) {
         failedCount += 1;
-        const msg = err instanceof Error ? err.message : "SMTP send failed";
-        if (errors.length < 5) errors.push(`${r.email}: ${msg}`);
-        insertLog.run(
-          crypto.randomUUID(),
+        const classified = classifySmtpFailure(err);
+        if (errors.length < 5) errors.push(`${r.email}: ${classified.safeMessage}`);
+        recordEmailLog({
           templateKey,
-          r.email,
-          subject,
-          "FAILED",
-          msg,
-          new Date().toISOString()
-        );
+          recipientEmail: r.email,
+          subject: safeSubject,
+          status: "FAILED",
+          detail: classified.safeMessage,
+          triggerEvent: "BROADCAST_BATCH",
+          failureCategory: classified.category,
+        });
       }
     }
   } finally {
@@ -531,114 +352,322 @@ export async function sendRichEmailBatch(
 }
 
 export function getSmtpStatus() {
-  const host = (process.env.SMTP_HOST || "").trim();
-  const port = Number(process.env.SMTP_PORT || 587);
-  const secure = process.env.SMTP_SECURE === "true" || port === 465;
-  const user = (process.env.SMTP_USER || "").trim();
-  const pass = (process.env.SMTP_PASS || "").trim();
-  const cfg = getSiteConfig();
-  const configured = Boolean(host && user && pass);
-  const adminNotificationEmail = (process.env.ADMIN_NOTIFICATION_EMAIL || cfg.officialEmail || user).trim();
+  const smtp = resolveSmtpTransportConfig();
+  const adminNotificationEmail = (
+    process.env.ADMIN_NOTIFICATION_EMAIL ||
+    smtp.cfg.officialEmail ||
+    smtp.user
+  ).trim();
 
   return {
-    configured,
-    host: host || null,
-    port,
-    secure,
-    userMasked: user ? `${user.slice(0, 3)}***@${user.split("@")[1] || ""}` : null,
-    from: process.env.EMAIL_FROM || `${cfg.companyName} <${user || cfg.officialEmail}>`,
+    configured: smtp.configured,
+    host: smtp.host || null,
+    port: smtp.port,
+    secure: smtp.secure,
+    userMasked: smtp.user ? `${smtp.user.slice(0, 3)}***@${smtp.user.split("@")[1] || ""}` : null,
+    from: smtp.from,
     adminNotificationEmail,
+  };
+}
+
+export async function inspectEmailDeliverabilityDns(domainInput = "karviontechnologies.in") {
+  const cleanDomain = domainInput
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/^www\./, "")
+    .split("/")[0];
+
+  const [mxRes, txtRes, dmarcRes, dkimDefaultRes, dkimSecureserverRes] = await Promise.allSettled([
+    dns.resolveMx(cleanDomain),
+    dns.resolveTxt(cleanDomain),
+    dns.resolveTxt(`_dmarc.${cleanDomain}`),
+    dns.resolveTxt(`default._domainkey.${cleanDomain}`),
+    dns.resolveTxt(`secureserver._domainkey.${cleanDomain}`),
+  ]);
+
+  const mxRecords =
+    mxRes.status === "fulfilled"
+      ? mxRes.value.map((m) => `${m.exchange} (prio ${m.priority})`)
+      : [];
+  const txtRecords =
+    txtRes.status === "fulfilled" ? txtRes.value.map((parts) => parts.join("")) : [];
+  const spfRecord = txtRecords.find((t) => t.toLowerCase().startsWith("v=spf1")) || null;
+  const dmarcRecords =
+    dmarcRes.status === "fulfilled" ? dmarcRes.value.map((parts) => parts.join("")) : [];
+  const dmarcRecord = dmarcRecords.find((t) => t.toLowerCase().startsWith("v=dmarc1")) || null;
+
+  const dkimFound: string[] = [];
+  if (dkimDefaultRes.status === "fulfilled" && dkimDefaultRes.value.length > 0) {
+    dkimFound.push("default._domainkey");
+  }
+  if (dkimSecureserverRes.status === "fulfilled" && dkimSecureserverRes.value.length > 0) {
+    dkimFound.push("secureserver._domainkey");
+  }
+
+  const dnsReachable =
+    mxRes.status === "fulfilled" || txtRes.status === "fulfilled" || dmarcRes.status === "fulfilled";
+
+  return {
+    domain: cleanDomain,
+    dnsReachable,
+    mxRecords,
+    spf: {
+      present: Boolean(spfRecord),
+      record: spfRecord,
+    },
+    dmarc: {
+      present: Boolean(dmarcRecord),
+      record: dmarcRecord,
+    },
+    dkim: {
+      checkedSelectors: ["default._domainkey", "secureserver._domainkey"],
+      detectedSelectors: dkimFound,
+      note:
+        dkimFound.length > 0
+          ? "DKIM selector detected."
+          : "Verify your provider-specific DKIM selector (e.g., GoDaddy Workspace selector) in DNS.",
+    },
+  };
+}
+
+export function previewEnterpriseEmail(opts: {
+  templateKey: string;
+  variables: Record<string, unknown>;
+}) {
+  const cfg = getSiteConfig();
+  let dbOverride: { subject?: string; body?: string } | null = null;
+  try {
+    const row = getDb()
+      .prepare("SELECT subject, body FROM email_templates WHERE template_key = ?")
+      .get(opts.templateKey) as { subject: string; body: string } | undefined;
+    if (row) dbOverride = row;
+  } catch {
+    // preview works even if DB unavailable
+  }
+
+  const rendered = renderEnterpriseTemplate({
+    templateKey: opts.templateKey,
+    variables: opts.variables,
+    site: {
+      companyName: cfg.companyName,
+      officialEmail: cfg.officialEmail,
+      domain: cfg.domain,
+    },
+    dbOverride,
+  });
+
+  const htmlBytes = Buffer.byteLength(rendered.html, "utf8");
+  const containsRawJson = /\{\s*"[a-zA-Z0-9_]+"\s*:/.test(rendered.html) || /\{\s*"[a-zA-Z0-9_]+"\s*:/.test(rendered.text);
+  const unresolvedPlaceholders = [...rendered.html.matchAll(/\{\{\w+\}\}/g)].map((m) => m[0]);
+
+  return {
+    ...rendered,
+    htmlBytes,
+    gmailClipRisk: htmlBytes > 102000,
+    validation: {
+      passed: !containsRawJson && unresolvedPlaceholders.length === 0 && htmlBytes <= 102000,
+      containsRawJson,
+      unresolvedPlaceholders,
+      hasPlainTextAlternative: rendered.text.trim().length > 0,
+      hasLogoAltText: rendered.html.includes('alt="KARVION TECHNOLOGIES"'),
+      hasOutlookVmlFallback: rendered.html.includes("v:roundrect") || !rendered.html.includes("<a "),
+    },
   };
 }
 
 export async function sendTemplatedEmail(
   templateKey: string,
   recipientEmail: string,
-  variables: Record<string, string>,
-  options?: { replyTo?: string }
-) {
-  const db = getDb();
-  const tpl = db
-    .prepare("SELECT subject, body FROM email_templates WHERE template_key = ?")
-    .get(templateKey) as { subject: string; body: string } | undefined;
-
-  const cfg = getSiteConfig();
-  const subject = tpl ? interpolate(tpl.subject, variables) : variables.subject || `Notification — ${cfg.companyName}`;
-  let text = tpl ? interpolate(tpl.body, variables) : variables.message || JSON.stringify(variables, null, 2);
-  if (
-    templateKey === "enquiry_admin_alert" &&
-    variables.projectDescription &&
-    !text.includes(variables.projectDescription)
-  ) {
-    text = `${text}\n\nClient Message:\n${variables.projectDescription}`;
+  variables: Record<string, unknown>,
+  options?: {
+    replyTo?: string;
+    triggerEvent?: string;
+    idempotencyKey?: string;
+    referenceCode?: string;
   }
-
-  const host = (process.env.SMTP_HOST || "").trim();
-  const user = (process.env.SMTP_USER || "").trim();
-  const pass = (process.env.SMTP_PASS || "").trim();
-  const port = Number(process.env.SMTP_PORT || 587);
-  const secure = process.env.SMTP_SECURE === "true" || port === 465;
-
+) {
+  const smtp = resolveSmtpTransportConfig();
   const isAdminAlert = templateKey.endsWith("_admin_alert");
-  const targetEmail =
+  const rawTarget =
     isAdminAlert && process.env.ADMIN_NOTIFICATION_EMAIL?.trim()
       ? process.env.ADMIN_NOTIFICATION_EMAIL.trim()
       : recipientEmail;
 
-  const from = (process.env.EMAIL_FROM || "").trim() || `${cfg.companyName} <${user || cfg.officialEmail}>`;
-  const replyTo = options?.replyTo || cfg.officialEmail;
+  const targetEmail = sanitizeHeaderValue(rawTarget, 160);
+  const refCode = safeString(
+    options?.referenceCode || variables.referenceCode || variables.ticketNumber,
+    80
+  );
+  const triggerEvent = options?.triggerEvent || templateKey.toUpperCase();
 
-  const html = buildCoolHtmlEmail({
-    templateKey,
-    subject,
-    textBody: text,
-    vars: variables,
-    companyName: cfg.companyName,
-    officialEmail: cfg.officialEmail,
-    domain: cfg.domain,
-  });
+  let dbOverride: { subject?: string; body?: string } | null = null;
+  try {
+    const row = getDb()
+      .prepare("SELECT subject, body FROM email_templates WHERE template_key = ?")
+      .get(templateKey) as { subject: string; body: string } | undefined;
+    if (row) dbOverride = row;
+  } catch {
+    // non-fatal
+  }
 
-  if (!host || !user || !pass) {
-    db.prepare(
-      "INSERT INTO email_logs (id, template_key, recipient_email, subject, status, detail, created_at) VALUES (?, ?, ?, ?, 'LOGGED_NO_SMTP', ?, ?)"
-    ).run(
-      crypto.randomUUID(),
+  let rendered: ReturnType<typeof renderEnterpriseTemplate>;
+  try {
+    rendered = renderEnterpriseTemplate({
       templateKey,
-      targetEmail,
-      subject,
-      "SMTP_HOST/USER/PASS not configured in .env; message logged for inspection.",
-      new Date().toISOString()
-    );
+      variables,
+      site: {
+        companyName: smtp.cfg.companyName,
+        officialEmail: smtp.cfg.officialEmail,
+        domain: smtp.cfg.domain,
+      },
+      dbOverride,
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Template render failure";
+    recordEmailLog({
+      templateKey,
+      recipientEmail: targetEmail || "invalid",
+      subject: `Notification — ${smtp.cfg.companyName}`,
+      status: "FAILED",
+      detail: msg,
+      referenceCode: refCode || null,
+      triggerEvent,
+      failureCategory: "TEMPLATE_RENDER_ERROR",
+    });
+    return { sent: false, error: "Template render failed.", failureCategory: "TEMPLATE_RENDER_ERROR", recipient: targetEmail };
+  }
+
+  if (!isValidEmailAddress(targetEmail)) {
+    recordEmailLog({
+      templateKey,
+      recipientEmail: targetEmail || "missing",
+      subject: rendered.subject,
+      status: "FAILED",
+      detail: "Invalid recipient email address.",
+      referenceCode: refCode || null,
+      triggerEvent,
+      failureCategory: "INVALID_RECIPIENT",
+    });
+    return { sent: false, error: "Invalid recipient email address.", failureCategory: "INVALID_RECIPIENT", recipient: targetEmail };
+  }
+
+  const idempotencyKey =
+    options?.idempotencyKey ||
+    (refCode ? `${templateKey}:${targetEmail.toLowerCase()}:${refCode}:${safeString(variables.status, 40)}` : "");
+  if (idempotencyKey && hasRecentIdempotentSend(idempotencyKey)) {
+    recordEmailLog({
+      templateKey,
+      recipientEmail: targetEmail,
+      subject: rendered.subject,
+      status: "DEDUPLICATED",
+      detail: "Skipped duplicate notification within idempotency window.",
+      referenceCode: refCode || null,
+      triggerEvent,
+      idempotencyKey,
+    });
+    return { sent: true, deduplicated: true, recipient: targetEmail };
+  }
+
+  const replyToCandidate = options?.replyTo ? sanitizeHeaderValue(options.replyTo, 160) : smtp.cfg.officialEmail;
+  const replyTo = isValidEmailAddress(replyToCandidate) ? replyToCandidate : smtp.cfg.officialEmail;
+
+  if (!smtp.configured) {
+    recordEmailLog({
+      templateKey,
+      recipientEmail: targetEmail,
+      subject: rendered.subject,
+      status: "LOGGED_NO_SMTP",
+      detail: "SMTP_HOST/USER/PASS not configured in .env; enterprise message logged for inspection.",
+      referenceCode: refCode || null,
+      triggerEvent,
+      idempotencyKey: idempotencyKey || null,
+    });
     return { sent: false, logged: true, recipient: targetEmail };
   }
 
-  try {
+  const maxAttempts = 3;
+  const messageId = `<${crypto.randomUUID()}@karviontechnologies.in>`;
+  let lastError: ReturnType<typeof classifySmtpFailure> | null = null;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const transporter = nodemailer.createTransport({
-      host,
-      port,
-      secure,
-      auth: { user, pass },
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.secure,
+      auth: { user: smtp.user, pass: smtp.pass },
       connectionTimeout: 8000,
       greetingTimeout: 8000,
       socketTimeout: 10000,
+      tls: { minVersion: "TLSv1.2" },
     });
-    const info = await transporter.sendMail({
-      from,
-      to: targetEmail,
-      replyTo,
-      subject,
-      text,
-      html,
-    });
-    db.prepare(
-      "INSERT INTO email_logs (id, template_key, recipient_email, subject, status, detail, created_at) VALUES (?, ?, ?, ?, 'SENT', ?, ?)"
-    ).run(crypto.randomUUID(), templateKey, targetEmail, subject, info.messageId, new Date().toISOString());
-    return { sent: true, messageId: info.messageId, recipient: targetEmail };
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : "SMTP error";
-    db.prepare(
-      "INSERT INTO email_logs (id, template_key, recipient_email, subject, status, detail, created_at) VALUES (?, ?, ?, ?, 'FAILED', ?, ?)"
-    ).run(crypto.randomUUID(), templateKey, targetEmail, subject, msg, new Date().toISOString());
-    return { sent: false, error: msg, recipient: targetEmail };
+
+    try {
+      const headers: Record<string, string> = {
+        "X-Auto-Response-Suppress": "OOF, AutoReply",
+      };
+      if (refCode) {
+        headers["X-Entity-Ref-ID"] = sanitizeHeaderValue(refCode, 80);
+      }
+
+      const info = await transporter.sendMail({
+        from: smtp.from,
+        to: targetEmail,
+        replyTo,
+        subject: rendered.subject,
+        text: rendered.text,
+        html: rendered.html,
+        messageId,
+        headers,
+      });
+
+      recordEmailLog({
+        templateKey,
+        recipientEmail: targetEmail,
+        subject: rendered.subject,
+        status: "SENT",
+        detail: info.response || info.messageId || "Delivered",
+        referenceCode: refCode || null,
+        triggerEvent,
+        attemptCount: attempt,
+        messageId: info.messageId || messageId,
+        idempotencyKey: idempotencyKey || null,
+      });
+      return { sent: true, messageId: info.messageId || messageId, attemptCount: attempt, recipient: targetEmail };
+    } catch (err) {
+      lastError = classifySmtpFailure(err);
+      if (!lastError.retryable || attempt === maxAttempts) {
+        recordEmailLog({
+          templateKey,
+          recipientEmail: targetEmail,
+          subject: rendered.subject,
+          status: "FAILED",
+          detail: lastError.safeMessage,
+          referenceCode: refCode || null,
+          triggerEvent,
+          attemptCount: attempt,
+          failureCategory: lastError.category,
+          messageId,
+          idempotencyKey: idempotencyKey || null,
+        });
+        return {
+          sent: false,
+          error: lastError.safeMessage,
+          failureCategory: lastError.category,
+          attemptCount: attempt,
+          recipient: targetEmail,
+        };
+      }
+      await sleep(attempt * 450);
+    } finally {
+      transporter.close();
+    }
   }
+
+  return {
+    sent: false,
+    error: lastError?.safeMessage || "SMTP delivery failed.",
+    failureCategory: lastError?.category || "TRANSIENT_FAILURE",
+    recipient: targetEmail,
+  };
 }

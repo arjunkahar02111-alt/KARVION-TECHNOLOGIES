@@ -12,19 +12,24 @@ export const CRM_PIPELINE_STATUSES: EnquiryStatus[] = [
 
 export const ALL_ENQUIRY_STATUSES: EnquiryStatus[] = [
   "New",
-  "Contacted",
-  "In Discussion",
-  "Qualified",
-  "Converted",
-  "Not Interested",
-  "Closed",
+  "Received",
   "Under Review",
+  "Additional Information Required",
+  "Contacted",
+  "Discussion Required",
+  "In Discussion",
   "Discussion",
+  "Qualified",
+  "Proposal Prepared",
   "Proposal Sent",
   "Negotiation",
   "Approved",
+  "Converted",
+  "In Progress",
+  "Not Interested",
   "Rejected",
   "Completed",
+  "Closed",
 ];
 
 export const EMAIL_CATEGORIES: EmailCategory[] = [
@@ -113,12 +118,17 @@ export function getChronoGroup(iso: string): ChronoGroup {
 export function getStatusBadgeClass(status: string): string {
   switch (status) {
     case "New":
+    case "Received":
       return "bg-sky-500/15 text-sky-300 border-sky-500/35";
     case "Contacted":
     case "Under Review":
       return "bg-[#89AACC]/15 text-[#a8c6e5] border-[#89AACC]/35";
+    case "Additional Information Required":
+      return "bg-amber-500/20 text-amber-200 border-amber-500/45";
     case "In Discussion":
     case "Discussion":
+    case "Discussion Required":
+    case "Proposal Prepared":
     case "Proposal Sent":
     case "Negotiation":
       return "bg-amber-500/15 text-amber-300 border-amber-500/35";
@@ -126,6 +136,7 @@ export function getStatusBadgeClass(status: string): string {
       return "bg-violet-500/15 text-violet-300 border-violet-500/35";
     case "Converted":
     case "Approved":
+    case "In Progress":
     case "Completed":
       return "bg-emerald-500/15 text-emerald-300 border-emerald-500/35";
     case "Not Interested":

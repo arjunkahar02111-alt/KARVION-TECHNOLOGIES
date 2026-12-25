@@ -6,6 +6,7 @@ import { createEnquiry, getDb, getSiteConfig, recordAnalyticsEvent, updateAiConv
 import { recordCrmActivity, syncEnquiryToCrmEmail } from "@/lib/crm-db";
 import { sendTemplatedEmail } from "@/lib/email";
 import { ensureMongoHydrated, syncAiConciergeToMongo, syncCrmSnapshotToMongo } from "@/lib/mongodb";
+import { buildEnquiryTrackingUrl, generateEnquiryTrackingToken } from "@/lib/tracking";
 
 const AiLeadSchema = z.object({
   mode: z.enum(["project_brief", "human_handoff"]).default("project_brief"),
@@ -132,21 +133,58 @@ export async function POST(req: Request) {
   }
 
   const cfg = getSiteConfig();
+  const trackingToken = generateEnquiryTrackingToken({
+    enquiryId,
+    referenceCode,
+    email: parsed.data.email.toLowerCase(),
+  });
+  const trackingUrl = buildEnquiryTrackingUrl(cfg.domain, referenceCode, trackingToken);
+  const adminTargetEmail = (process.env.ADMIN_NOTIFICATION_EMAIL || cfg.officialEmail || "admin@karviontechnologies.in").trim();
+
   await Promise.all([
-    sendTemplatedEmail("enquiry_confirmation", parsed.data.email, {
-      fullName: parsed.data.fullName,
-      referenceCode,
-      serviceName: parsed.data.projectType,
-      projectTitle: parsed.data.projectName,
-    }),
-    sendTemplatedEmail("enquiry_admin_alert", cfg.officialEmail, {
-      fullName: parsed.data.fullName,
-      email: parsed.data.email,
-      referenceCode,
-      serviceName: parsed.data.projectType,
-      projectTitle: parsed.data.projectName,
-      projectDescription: fullDescription.slice(0, 400),
-    }),
+    sendTemplatedEmail(
+      "enquiry_acknowledgement",
+      parsed.data.email,
+      {
+        fullName: parsed.data.fullName,
+        referenceCode,
+        requiredService: parsed.data.projectType,
+        projectTitle: parsed.data.projectName,
+        preferredChannel: parsed.data.preferredChannel,
+        submittedAt: createdAt,
+        trackingUrl,
+      },
+      {
+        triggerEvent: "AI_CONCIERGE_ACK",
+        referenceCode,
+        idempotencyKey: `ai-ack:${enquiryId}`,
+      }
+    ),
+    sendTemplatedEmail(
+      "enquiry_admin_alert",
+      adminTargetEmail,
+      {
+        fullName: parsed.data.fullName,
+        email: parsed.data.email,
+        phone: parsed.data.phoneNumber || "",
+        clientType: "Website Visitor",
+        referenceCode,
+        requiredService: parsed.data.projectType,
+        projectTitle: parsed.data.projectName,
+        estimatedBudget: parsed.data.estimatedBudget,
+        expectedTimeline: parsed.data.expectedTimeline,
+        preferredChannel: parsed.data.preferredChannel,
+        projectDescription: fullDescription,
+        submittedAt: createdAt,
+        adminUrl: `${cfg.domain.replace(/\/$/, "")}/admin/`,
+      },
+      {
+        replyTo: parsed.data.email,
+        triggerEvent: "AI_CONCIERGE_ADMIN_ALERT",
+        referenceCode,
+        idempotencyKey: `ai-admin:${enquiryId}`,
+      }
+    ),
   ]).catch(() => {});
 
   await Promise.all([syncCrmSnapshotToMongo(), syncAiConciergeToMongo()]);

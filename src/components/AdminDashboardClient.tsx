@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import { AdminAnnouncementsPanel } from "@/components/AdminAnnouncementsPanel";
 import { AdminAiControlPanel } from "@/components/AdminAiControlPanel";
+import { AdminEmailPreviewPanel } from "@/components/AdminEmailPreviewPanel";
 import { AdminNewsletterPanel } from "@/components/AdminNewsletterPanel";
 import { AdminPopupStudioPanel } from "@/components/AdminPopupStudioPanel";
 import { AdminPortalEcosystemPanel } from "@/components/crm/AdminPortalEcosystemPanel";
@@ -176,7 +177,21 @@ export function AdminDashboardClient() {
   const [teamUsers, setTeamUsers] = useState<Array<{ id: string; email: string; full_name: string; role: string; is_active: number; totp_enabled: number; last_login_at: string | null }>>([]);
   const [newUser, setNewUser] = useState({ email: "", fullName: "", password: "", role: "EDITOR" });
   const [userFeedback, setUserFeedback] = useState("");
-  const [smtpStatus, setSmtpStatus] = useState<{ configured: boolean; host: string | null; port: number; userMasked: string | null; adminNotificationEmail: string } | null>(null);
+  const [smtpStatus, setSmtpStatus] = useState<{
+    configured: boolean;
+    host: string | null;
+    port: number;
+    userMasked: string | null;
+    adminNotificationEmail: string;
+    dnsAudit?: {
+      domain: string;
+      dnsReachable: boolean;
+      mxRecords: string[];
+      spf: { present: boolean; record: string | null };
+      dmarc: { present: boolean; record: string | null };
+      dkim: { checkedSelectors: string[]; detectedSelectors: string[]; note: string };
+    } | null;
+  } | null>(null);
   const [crmMail, setCrmMail] = useState<{
     inbox: {
       configured: boolean;
@@ -206,11 +221,10 @@ export function AdminDashboardClient() {
     recipientName: string;
     subject: string;
     message: string;
+    templateMode?: "crm_client_reply" | "additional_info_request" | "project_communication";
   } | null>(null);
   const [replySending, setReplySending] = useState(false);
   const [crmMailFeedback, setCrmMailFeedback] = useState("");
-  const [testEmailTo, setTestEmailTo] = useState("");
-  const [testEmailMsg, setTestEmailMsg] = useState("");
   const [pwdForm, setPwdForm] = useState({ currentPassword: "", newPassword: "", confirmPassword: "" });
   const [pwdFeedback, setPwdFeedback] = useState("");
   const [pwdSaving, setPwdSaving] = useState(false);
@@ -1380,6 +1394,28 @@ export function AdminDashboardClient() {
                                   <Sparkles className="w-3 h-3" />
                                   {aiDrafting ? "Drafting..." : "Draft Reply With AI"}
                                 </button>
+                              </div>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <label className="text-[11px] font-mono-tech uppercase text-neutral-400">
+                                  Template:
+                                </label>
+                                <select
+                                  value={replyComposer.templateMode || "crm_client_reply"}
+                                  onChange={(e) =>
+                                    setReplyComposer({
+                                      ...replyComposer,
+                                      templateMode: e.target.value as
+                                        | "crm_client_reply"
+                                        | "additional_info_request"
+                                        | "project_communication",
+                                    })
+                                  }
+                                  className="bg-[#121318] border border-white/20 rounded-xl px-3 py-1.5 text-xs text-white"
+                                >
+                                  <option value="crm_client_reply">Direct Engineering Reply</option>
+                                  <option value="additional_info_request">Additional Information Request</option>
+                                  <option value="project_communication">Project Communication Update</option>
+                                </select>
                               </div>
                               <input
                                 type="text"
@@ -3113,103 +3149,11 @@ export function AdminDashboardClient() {
               </div>
             </div>
 
-            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-lg font-semibold">Transactional Email &amp; Live SMTP Test</h2>
-                  <p className="text-xs text-neutral-400">
-                    All enquiry, support ticket, and newsletter emails dispatch with dark-obsidian HTML formatting.
-                  </p>
-                </div>
-                <span
-                  className={`px-3 py-1 rounded-full text-xs font-mono-tech ${
-                    smtpStatus?.configured
-                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                      : "bg-amber-500/15 text-amber-300 border border-amber-500/30"
-                  }`}
-                >
-                  {smtpStatus?.configured
-                    ? `SMTP Active (${smtpStatus.host}:${smtpStatus.port})`
-                    : "SMTP Not Set in .env"}
-                </span>
-              </div>
-
-              <div className="text-xs text-neutral-300 bg-black/40 p-3.5 rounded-2xl border border-white/10 space-y-1">
-                <div>
-                  Admin Alerts Destination:{" "}
-                  <span className="font-mono-tech text-[#89AACC]">
-                    {smtpStatus?.adminNotificationEmail || cms.config.officialEmail}
-                  </span>
-                </div>
-                {smtpStatus?.userMasked ? (
-                  <div>
-                    SMTP Auth User: <span className="font-mono-tech text-neutral-200">{smtpStatus.userMasked}</span>
-                  </div>
-                ) : (
-                  <div className="text-amber-300">
-                    Configure mail server settings and notification inbox in Vercel Environment Variables or .env to enable live delivery.
-                  </div>
-                )}
-              </div>
-
-              <form
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  setTestEmailMsg("");
-                  const res = await fetch("/api/admin/email-test/", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ toEmail: testEmailTo }),
-                  });
-                  const d = await res.json();
-                  if (!res.ok || !d.ok) {
-                    setTestEmailMsg(d.error?.message || "Test email failed.");
-                  } else if (d.data?.sent) {
-                    setTestEmailMsg(`HTML test email delivered to ${d.data.recipient}!`);
-                  } else if (d.data?.logged) {
-                    setTestEmailMsg("SMTP not configured in .env yet — email was logged to database.");
-                  } else {
-                    setTestEmailMsg(`SMTP error: ${d.data?.error || "Check credentials."}`);
-                  }
-                  loadAll();
-                }}
-                className="flex flex-wrap gap-2.5"
-              >
-                <input
-                  type="email"
-                  required
-                  value={testEmailTo}
-                  onChange={(e) => setTestEmailTo(e.target.value)}
-                  placeholder="Enter recipient email to test HTML delivery"
-                  className="flex-1 min-w-[240px] bg-white/5 border border-white/15 rounded-full px-4 py-2 text-xs text-white"
-                />
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer"
-                >
-                  Send Test HTML Email
-                </button>
-              </form>
-              {testEmailMsg ? <div className="text-xs text-[#89AACC]">{testEmailMsg}</div> : null}
-
-              <h3 className="text-sm font-semibold pt-2">Transactional Email Dispatch Log</h3>
-              <div className="space-y-2 text-xs max-h-64 overflow-y-auto">
-                {cms.emailLogs.length === 0 ? (
-                  <p className="text-neutral-400">No email events logged yet.</p>
-                ) : (
-                  cms.emailLogs.map((l) => (
-                    <div key={l.id} className="p-3 rounded-xl bg-white/[0.025] flex flex-wrap justify-between gap-2">
-                      <div>
-                        <span className="font-mono-tech text-[#89AACC] mr-2">[{l.status}]</span>
-                        <span className="text-white">{l.subject}</span>
-                        <span className="text-neutral-400 ml-2">→ {l.recipient_email}</span>
-                      </div>
-                      <span className="text-neutral-500">{l.created_at?.slice(0, 19).replace("T", " ")}</span>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
+            <AdminEmailPreviewPanel
+              smtpStatus={smtpStatus}
+              emailLogs={cms.emailLogs}
+              onReload={() => loadAll()}
+            />
           </div>
         )}
       </main>
