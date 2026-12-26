@@ -62,7 +62,7 @@ export default async function ArjunKaharFounderPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(founderFaqSchema) }}
       />
       <PageHeader
-        eyebrow="Founder & CEO Profile · India"
+        eyebrow="// FOUNDER & CEO PROFILE · INDIA"
         title="Arjun Kahar —"
         accentTitle="Founder & CEO"
         description="Founder & CEO of KARVION TECHNOLOGIES (karviontechnologies.in), leading software architecture, AI engineering, API infrastructure, and authorized cybersecurity initiatives from India."

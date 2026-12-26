@@ -12,7 +12,7 @@ export default function PrivacyPolicyPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="Legal & Privacy"
+        eyebrow="// LEGAL & PRIVACY"
         title="Privacy"
         accentTitle="policy"
         description="Effective Date: December 2026 · KARVION TECHNOLOGIES (https://www.karviontechnologies.in/)"

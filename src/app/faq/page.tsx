@@ -57,7 +57,7 @@ export default async function FaqPage({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       ) : null}
       <PageHeader
-        eyebrow="Searchable FAQ"
+        eyebrow="// SEARCHABLE FAQ"
         title="Frequently asked"
         accentTitle="questions"
         description="Search or filter answers covering services, project scoping, authorized security testing, and international engagements."

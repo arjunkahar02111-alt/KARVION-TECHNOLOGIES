@@ -11,6 +11,7 @@ import {
   Mail,
   Shield,
   ShieldCheck,
+  Sparkles,
   UserCheck,
 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
@@ -73,7 +74,7 @@ export default async function TrustCenterPage() {
       />
 
       <PageHeader
-        eyebrow="Trust Center & Credibility"
+        eyebrow="// TRUST CENTER & CREDIBILITY"
         title="Verified engineering"
         accentTitle="trust center"
         description="Transparent governance, defensive security practices, verified client feedback, and documented technical case studies."
@@ -359,8 +360,8 @@ export default async function TrustCenterPage() {
         <section className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-2xl sm:text-3xl font-semibold text-white flex items-center gap-2">
-                <Cpu className="w-5 h-5 text-[#93c5fd]" /> Architecture &amp; Project Case Studies
+              <h2 className="text-2xl sm:text-3xl font-display italic text-white flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-[#89AACC]" /> Architecture &amp; Project Case Studies
               </h2>
               <p className="text-xs text-neutral-400 mt-1">
                 Verified engineering builds, problem statements, implemented architectures, and technology stacks.

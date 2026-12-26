@@ -39,7 +39,7 @@ export default function SupportPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="Client Support"
+        eyebrow="// CLIENT SUPPORT"
         title="Support"
         accentTitle="center"
         description="Submit a technical, billing, API, or maintenance support ticket and track engineering responses."

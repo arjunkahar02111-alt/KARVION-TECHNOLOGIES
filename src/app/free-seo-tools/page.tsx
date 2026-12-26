@@ -39,7 +39,7 @@ export default function FreeSeoToolsPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="Free SEO Utilities"
+        eyebrow="// FREE SEO UTILITIES"
         title="Free SEO"
         accentTitle="tools"
         description="Practical, zero-cost technical SEO tools for generating metadata, validating sitemaps, building JSON-LD schema, and auditing HTML headings."

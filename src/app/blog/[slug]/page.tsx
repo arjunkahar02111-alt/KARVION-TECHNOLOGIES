@@ -116,7 +116,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       ) : null}
       <PageHeader
-        eyebrow={`${post.category} · ${post.contentType}`}
+        eyebrow={`// ${post.category.toUpperCase()} · ${post.contentType.toUpperCase()}`}
         title={post.title}
         description={post.subtitle}
         breadcrumbs={[

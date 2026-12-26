@@ -39,7 +39,7 @@ export default function FreeToolsPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="Karvion Free Tools"
+        eyebrow="// KARVION FREE TOOLS"
         title="Developer &"
         accentTitle="security utilities"
         description="Free, fast, zero-cost engineering tools processed locally in your browser."

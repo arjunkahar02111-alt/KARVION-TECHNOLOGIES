@@ -12,7 +12,7 @@ export default function TermsPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="Legal"
+        eyebrow="// LEGAL"
         title="Terms &"
         accentTitle="conditions"
         description="Effective Date: December 2026 · KARVION TECHNOLOGIES"

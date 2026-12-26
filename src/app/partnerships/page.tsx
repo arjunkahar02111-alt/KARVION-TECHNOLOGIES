@@ -20,7 +20,7 @@ export default function PartnershipsPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="Strategic Partnerships"
+        eyebrow="// STRATEGIC PARTNERSHIPS"
         title="Collaborate"
         accentTitle="globally"
         description="We partner with digital agencies, consultancies, and technology businesses seeking a reliable engineering and security partner."

@@ -44,7 +44,7 @@ export default async function ServicesDirectoryPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
       />
       <PageHeader
-        eyebrow="Complete Services Directory"
+        eyebrow="// COMPLETE SERVICES DIRECTORY"
         title="Technology"
         accentTitle="services"
         description="Fourteen specialized engineering and cybersecurity divisions built to take projects from scoping and architecture through hardened deployment."

@@ -18,7 +18,7 @@ export default function CaseStudiesPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="Technical Case Studies"
+        eyebrow="// TECHNICAL CASE STUDIES"
         title="Case"
         accentTitle="studies"
         description="In-depth architecture breakdowns showing how Karvion Technologies approaches security, scalability, and reliability."

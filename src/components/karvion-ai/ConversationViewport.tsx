@@ -80,7 +80,7 @@ export function ConversationViewport({
 
   const conversationSummary = messages
     .slice(-6)
-    .map((m) => `${m.role === "user" ? "Visitor" : "Assistant"}: ${m.text.slice(0, 220)}`)
+    .map((m) => `${m.role === "user" ? "Visitor" : "AI"}: ${m.text.slice(0, 220)}`)
     .join("\n");
 
   return (
@@ -90,7 +90,7 @@ export function ConversationViewport({
       role="log"
       aria-live="polite"
       aria-relevant="additions"
-      className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-5 bg-[#09090b]"
+      className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-5 bg-[#080D16]"
     >
       {messages.length === 0 ? (
         <WelcomeExperience

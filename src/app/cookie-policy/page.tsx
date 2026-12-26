@@ -12,7 +12,7 @@ export default function CookiePolicyPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="Privacy Controls"
+        eyebrow="// PRIVACY CONTROLS"
         title="Cookie"
         accentTitle="policy"
         description="Transparent information about essential security cookies, analytics preferences, and third-party advertising cookies."

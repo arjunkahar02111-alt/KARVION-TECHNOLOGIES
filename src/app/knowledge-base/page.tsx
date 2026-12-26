@@ -84,7 +84,7 @@ export default function KnowledgeBasePage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="Knowledge Base"
+        eyebrow="// KNOWLEDGE BASE"
         title="Client"
         accentTitle="knowledge base"
         description="Structured documentation on onboarding, authorized security testing, and ongoing technical support."

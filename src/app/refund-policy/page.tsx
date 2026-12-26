@@ -12,7 +12,7 @@ export default function RefundPolicyPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="Commercial Terms"
+        eyebrow="// COMMERCIAL TERMS"
         title="Refund &"
         accentTitle="cancellation"
         description="Milestone-based cancellation and refund principles for custom engineering, VPS hosting, and retainer services."

@@ -33,7 +33,7 @@ export default function WhyChooseUsPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="Working Principles"
+        eyebrow="// WORKING PRINCIPLES"
         title="Why choose"
         accentTitle="Karvion"
         description="Honest engineering execution focused on maintainability, security, and practical business outcomes."

@@ -22,7 +22,7 @@ export default function HowWeWorkPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="Delivery Methodology"
+        eyebrow="// DELIVERY METHODOLOGY"
         title="How we"
         accentTitle="work"
         description="A transparent, milestone-driven 7-step software and security delivery lifecycle."

@@ -46,7 +46,7 @@ export default function MissionVisionPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="Mission & Vision"
+        eyebrow="// MISSION & VISION"
         title="Purpose-driven"
         accentTitle="engineering"
         description="Building long-term international partnerships grounded in security, transparency, and reliable software craftsmanship."

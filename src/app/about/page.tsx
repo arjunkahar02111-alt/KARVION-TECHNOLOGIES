@@ -15,7 +15,7 @@ export default function AboutPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="About Karvion Technologies"
+        eyebrow="// ABOUT KARVION TECHNOLOGIES"
         title="Engineering secure,"
         accentTitle="intelligent systems"
         description={COMPANY_ABOUT.intro}

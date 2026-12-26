@@ -52,7 +52,7 @@ export default function ContactPage() {
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(contactSchema) }} />
       <PageHeader
-        eyebrow="Client Enquiry & Quotation"
+        eyebrow="// CLIENT ENQUIRY & QUOTATION"
         title="Start your"
         accentTitle="project"
         description="Submit your requirements below. Every enquiry receives a unique tracking reference and automatic confirmation."

@@ -15,7 +15,7 @@ export default function ProjectEstimatorPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="Indicative Cost Estimator"
+        eyebrow="// INDICATIVE COST ESTIMATOR"
         title="Smart scope"
         accentTitle="estimator"
         description="Estimate rough engineering scope ranges before requesting an official milestone quotation."

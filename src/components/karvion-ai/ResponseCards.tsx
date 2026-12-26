@@ -35,7 +35,7 @@ function renderInlineTokens(line: string, onNavigate?: () => void): React.ReactN
       return (
         <code
           key={idx}
-          className="px-1.5 py-0.5 rounded bg-[#151821] border border-white/10 font-mono-tech text-[11.5px] text-[#93c5fd]"
+          className="px-1.5 py-0.5 rounded bg-[#151D2B] border border-[#202B3B] font-mono-tech text-[11.5px] text-[#00C8FF]"
         >
           {part.slice(1, -1)}
         </code>
@@ -46,7 +46,7 @@ function renderInlineTokens(line: string, onNavigate?: () => void): React.ReactN
         <a
           key={idx}
           href="mailto:admin@karviontechnologies.in"
-          className="text-[#93c5fd] hover:underline font-medium"
+          className="text-[#00C8FF] hover:underline font-medium"
         >
           {part}
         </a>
@@ -59,7 +59,7 @@ function renderInlineTokens(line: string, onNavigate?: () => void): React.ReactN
           key={idx}
           href={pathOnly}
           onClick={onNavigate}
-          className="text-[#93c5fd] hover:underline font-mono-tech text-[12px] break-all"
+          className="text-[#00C8FF] hover:underline font-mono-tech text-[12px] break-all"
         >
           {part}
         </Link>
@@ -69,7 +69,7 @@ function renderInlineTokens(line: string, onNavigate?: () => void): React.ReactN
       return (
         <span
           key={idx}
-          className="inline-block px-2 py-0.5 rounded bg-[#151821] border border-white/10 font-mono-tech text-[11.5px] font-semibold text-[#93c5fd] whitespace-nowrap"
+          className="inline-block px-2 py-0.5 rounded bg-[#111827] border border-[#202B3B] font-mono-tech text-[11.5px] font-semibold text-[#00C8FF] whitespace-nowrap"
         >
           {part}
         </span>
@@ -83,10 +83,10 @@ function CodeBlock({ language, code }: { language?: string; code: string }) {
   const [copied, setCopied] = useState(false);
 
   return (
-    <div className="my-2.5 rounded-lg bg-[#09090b] border border-white/10 overflow-hidden">
-      <div className="flex items-center justify-between px-3 py-1.5 bg-[#111318] border-b border-white/10">
-        <span className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-wider text-neutral-400">
-          <Terminal className="w-3 h-3 text-[#93c5fd]" />
+    <div className="my-2.5 rounded-lg bg-[#080D16] border border-[#202B3B] overflow-hidden">
+      <div className="flex items-center justify-between px-3 py-1.5 bg-[#111827] border-b border-[#202B3B]">
+        <span className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-wider text-[#94A3B8]">
+          <Terminal className="w-3 h-3 text-[#00C8FF]" />
           {language || "code"}
         </span>
         <button
@@ -96,13 +96,13 @@ function CodeBlock({ language, code }: { language?: string; code: string }) {
             setCopied(true);
             setTimeout(() => setCopied(false), 1600);
           }}
-          className="inline-flex items-center gap-1 font-mono-tech text-[10px] text-neutral-300 hover:text-white cursor-pointer"
+          className="inline-flex items-center gap-1 font-mono-tech text-[10px] text-[#C8D1DC] hover:text-white cursor-pointer"
         >
-          {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+          {copied ? <Check className="w-3 h-3 text-[#16865B]" /> : <Copy className="w-3 h-3" />}
           {copied ? "COPIED" : "COPY"}
         </button>
       </div>
-      <pre className="p-3 overflow-x-auto font-mono-tech text-[11.5px] leading-[1.55] text-neutral-200">
+      <pre className="p-3 overflow-x-auto font-mono-tech text-[11.5px] leading-[1.55] text-[#C8D1DC]">
         <code>{code}</code>
       </pre>
     </div>
@@ -116,10 +116,11 @@ export function EditorialMarkdown({
   text: string;
   onNavigate?: () => void;
 }) {
+  // Split fenced code blocks cleanly first
   const segments = text.split(/(```[\s\S]*?```)/g);
 
   return (
-    <div className="space-y-2.5 text-[13.5px] leading-[1.65] text-neutral-300">
+    <div className="space-y-2.5 text-[13.5px] leading-[1.65] text-[#C8D1DC]">
       {segments.map((seg, sIdx) => {
         if (seg.startsWith("```") && seg.endsWith("```")) {
           const inner = seg.slice(3, -3);
@@ -146,7 +147,7 @@ export function EditorialMarkdown({
                     <li key={lIdx} className="flex items-start gap-2.5">
                       <span
                         aria-hidden="true"
-                        className="mt-[9px] w-1.5 h-1.5 rounded-full bg-[#60a5fa] shrink-0"
+                        className="mt-[9px] w-1.5 h-1.5 rounded-sm bg-[#087CFF] shrink-0"
                       />
                       <span className="flex-1 min-w-0 break-words">
                         {renderInlineTokens(cleaned, onNavigate)}
@@ -174,7 +175,7 @@ export function EditorialMarkdown({
                     <div key={lIdx} className="flex items-start gap-2.5 pl-0.5">
                       <span
                         aria-hidden="true"
-                        className="mt-[9px] w-1.5 h-1.5 rounded-full bg-[#60a5fa] shrink-0"
+                        className="mt-[9px] w-1.5 h-1.5 rounded-sm bg-[#087CFF] shrink-0"
                       />
                       <span className="flex-1 min-w-0 break-words">
                         {renderInlineTokens(cleaned, onNavigate)}
@@ -211,25 +212,25 @@ export function ServiceCard({
     <Link
       href={href}
       onClick={onNavigate}
-      className="group block p-3.5 rounded-xl bg-[#111318] border border-white/10 hover:border-white/25 transition-colors"
+      className="group block p-3.5 rounded-xl bg-[#0B1424] border border-[#202B3B] hover:border-[#087CFF] transition-colors"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#93c5fd]">
+          <div className="inline-flex items-center gap-1.5 font-mono-tech text-[9.5px] uppercase tracking-[0.14em] text-[#00C8FF]">
             <Cpu className="w-3 h-3" />
             <span>Service</span>
           </div>
-          <div className="text-[13px] font-semibold text-white group-hover:text-[#93c5fd] transition-colors">
+          <div className="text-[13px] font-semibold text-white group-hover:text-[#00C8FF] transition-colors">
             {title}
           </div>
           {description ? (
-            <p className="text-xs leading-relaxed text-neutral-400 line-clamp-2">{description}</p>
+            <p className="text-[11.5px] leading-[1.5] text-[#94A3B8] line-clamp-2">{description}</p>
           ) : null}
         </div>
-        <ArrowUpRight className="w-4 h-4 text-neutral-400 group-hover:text-white shrink-0 mt-0.5" />
+        <ArrowUpRight className="w-4 h-4 text-[#94A3B8] group-hover:text-[#00C8FF] shrink-0 mt-0.5" />
       </div>
-      <div className="mt-2.5 inline-flex items-center gap-1 text-xs font-medium text-[#93c5fd] group-hover:text-white">
-        <span>View details</span>
+      <div className="mt-2.5 inline-flex items-center gap-1 font-mono-tech text-[10px] uppercase tracking-wider text-[#087CFF] group-hover:text-[#00C8FF]">
+        <span>Learn more</span>
         <ArrowRight className="w-3 h-3" />
       </div>
     </Link>
@@ -248,23 +249,23 @@ export function TechnicalCapabilityCard({
   onNavigate?: () => void;
 }) {
   return (
-    <div className="p-3.5 rounded-xl bg-[#111318] border border-white/10 border-l-2 border-l-[#60a5fa] space-y-1.5">
+    <div className="p-3.5 rounded-xl bg-[#0B1424] border border-[#202B3B] border-l-2 border-l-[#087CFF] space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#93c5fd]">
+        <span className="inline-flex items-center gap-1.5 font-mono-tech text-[9.5px] uppercase tracking-[0.14em] text-[#00C8FF]">
           <ShieldCheck className="w-3.5 h-3.5" />
           Technical Scope
         </span>
         <Link
           href={href}
           onClick={onNavigate}
-          className="inline-flex items-center gap-1 text-xs text-[#93c5fd] hover:text-white"
+          className="inline-flex items-center gap-1 font-mono-tech text-[10px] text-[#087CFF] hover:text-[#00C8FF]"
         >
           <span>Details</span>
           <ArrowUpRight className="w-3 h-3" />
         </Link>
       </div>
       <div className="text-[12.5px] font-semibold text-white">{title}</div>
-      <p className="text-xs leading-relaxed text-neutral-400">{summary}</p>
+      <p className="text-[11.5px] leading-[1.55] text-[#94A3B8]">{summary}</p>
     </div>
   );
 }
@@ -280,21 +281,21 @@ export function SourceCard({
     <Link
       href={source.url}
       onClick={onNavigate}
-      className="group flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg bg-[#111318] border border-white/10 hover:border-white/25 transition-colors"
+      className="group flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg bg-[#080D16] border border-[#202B3B] hover:border-[#087CFF] transition-colors"
     >
       <div className="min-w-0">
-        <div className="flex items-center gap-1.5">
-          <FileText className="w-3 h-3 text-[#93c5fd] shrink-0" />
-          <span className="text-[10.5px] text-neutral-400">
-            {source.type}
+        <div className="flex items-center gap-2">
+          <FileText className="w-3 h-3 text-[#00C8FF] shrink-0" />
+          <span className="font-mono-tech text-[9px] uppercase tracking-[0.14em] text-[#94A3B8]">
+            SOURCE · {source.type}
           </span>
         </div>
-        <div className="text-xs font-medium text-neutral-200 group-hover:text-white truncate mt-0.5">
+        <div className="text-[12px] font-medium text-[#C8D1DC] group-hover:text-white truncate mt-0.5">
           {source.title}
         </div>
       </div>
-      <span className="inline-flex items-center gap-1 text-xs text-[#93c5fd] group-hover:text-white shrink-0">
-        Open <ArrowRight className="w-3 h-3" />
+      <span className="inline-flex items-center gap-1 font-mono-tech text-[10px] uppercase tracking-wider text-[#087CFF] group-hover:text-[#00C8FF] shrink-0">
+        OPEN <ArrowRight className="w-3 h-3" />
       </span>
     </Link>
   );
@@ -302,19 +303,19 @@ export function SourceCard({
 
 export function ContactCard({ onNavigate }: { onNavigate?: () => void }) {
   return (
-    <div className="p-3.5 rounded-xl bg-[#111318] border border-white/10 space-y-2.5">
-      <div className="text-xs font-medium text-[#93c5fd]">
-        Direct Contact
+    <div className="p-3.5 rounded-xl bg-[#0B1424] border border-[#202B3B] space-y-2.5">
+      <div className="font-mono-tech text-[9.5px] uppercase tracking-[0.14em] text-[#00C8FF]">
+        VERIFIED COMPANY CONTACT
       </div>
-      <div className="space-y-1.5 text-xs text-neutral-300">
+      <div className="space-y-1.5 text-[12px] text-[#C8D1DC]">
         <div className="flex items-center gap-2">
-          <Mail className="w-3.5 h-3.5 text-[#93c5fd] shrink-0" />
-          <a href="mailto:admin@karviontechnologies.in" className="text-white hover:text-[#93c5fd] font-mono-tech">
+          <Mail className="w-3.5 h-3.5 text-[#087CFF] shrink-0" />
+          <a href="mailto:admin@karviontechnologies.in" className="text-white hover:text-[#00C8FF] font-mono-tech">
             admin@karviontechnologies.in
           </a>
         </div>
-        <div className="flex items-center gap-2 text-neutral-400">
-          <Clock className="w-3.5 h-3.5 text-[#93c5fd] shrink-0" />
+        <div className="flex items-center gap-2 text-[#94A3B8]">
+          <Clock className="w-3.5 h-3.5 text-[#087CFF] shrink-0" />
           <span>Mon – Sat · 09:30 – 19:00 IST (UTC +5:30)</span>
         </div>
       </div>
@@ -322,16 +323,16 @@ export function ContactCard({ onNavigate }: { onNavigate?: () => void }) {
         <Link
           href="/contact/"
           onClick={onNavigate}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#09090b] border border-white/10 hover:border-white/25 text-xs text-white"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#151D2B] border border-[#202B3B] hover:border-[#087CFF] text-[11px] text-white"
         >
-          Contact Form <ArrowUpRight className="w-3 h-3 text-[#93c5fd]" />
+          Contact Form <ArrowUpRight className="w-3 h-3 text-[#00C8FF]" />
         </Link>
         <Link
           href="/track-enquiry/"
           onClick={onNavigate}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#09090b] border border-white/10 hover:border-white/25 text-xs text-neutral-300"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#151D2B] border border-[#202B3B] hover:border-[#087CFF] text-[11px] text-[#C8D1DC]"
         >
-          Track Enquiry <ArrowUpRight className="w-3 h-3 text-[#93c5fd]" />
+          Track Enquiry <ArrowUpRight className="w-3 h-3 text-[#00C8FF]" />
         </Link>
       </div>
     </div>
@@ -348,10 +349,10 @@ export function StatusCard({
   const [copied, setCopied] = useState(false);
 
   return (
-    <div className="p-3.5 rounded-xl bg-[#111318] border border-white/10 border-l-2 border-l-emerald-400 space-y-2">
+    <div className="p-3.5 rounded-xl bg-[#0B1424] border border-[#202B3B] border-l-2 border-l-[#16865B] space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-emerald-400">
-          Enquiry Reference Recorded
+        <span className="font-mono-tech text-[9.5px] uppercase tracking-[0.14em] text-[#16865B]">
+          ENQUIRY REFERENCE RECORDED
         </span>
         <button
           type="button"
@@ -360,19 +361,19 @@ export function StatusCard({
             setCopied(true);
             setTimeout(() => setCopied(false), 1600);
           }}
-          className="inline-flex items-center gap-1 text-xs text-neutral-300 hover:text-white cursor-pointer"
+          className="inline-flex items-center gap-1 font-mono-tech text-[10px] text-[#C8D1DC] hover:text-white cursor-pointer"
         >
-          {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-          {copied ? "Copied" : "Copy Ref"}
+          {copied ? <Check className="w-3 h-3 text-[#16865B]" /> : <Copy className="w-3 h-3" />}
+          {copied ? "COPIED" : "COPY REF"}
         </button>
       </div>
-      <div className="font-mono-tech text-sm font-semibold text-white tracking-wider">
+      <div className="font-mono-tech text-[13.5px] font-bold text-white tracking-wider">
         {referenceCode}
       </div>
       <Link
         href={`/track-enquiry/?ref=${encodeURIComponent(referenceCode)}`}
         onClick={onNavigate}
-        className="inline-flex items-center gap-1 text-xs text-[#93c5fd] hover:underline"
+        className="inline-flex items-center gap-1 font-mono-tech text-[10.5px] text-[#00C8FF] hover:underline"
       >
         Open Enquiry Status Tracker <ArrowRight className="w-3 h-3" />
       </Link>
@@ -396,20 +397,20 @@ export function ActionCard({
     <button
       type="button"
       onClick={onTrigger}
-      className="group w-full flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[#111318] border border-white/15 hover:border-white/30 text-left transition-colors cursor-pointer"
+      className="group w-full flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[#111827] border border-[#087CFF]/45 hover:border-[#087CFF] hover:bg-[#151D2B] text-left transition-colors cursor-pointer"
     >
       <div className="flex items-start gap-2.5 min-w-0">
         {isBrief ? (
-          <Briefcase className="w-4 h-4 text-[#93c5fd] shrink-0 mt-0.5" />
+          <Briefcase className="w-4 h-4 text-[#00C8FF] shrink-0 mt-0.5" />
         ) : (
-          <Headphones className="w-4 h-4 text-[#93c5fd] shrink-0 mt-0.5" />
+          <Headphones className="w-4 h-4 text-[#00C8FF] shrink-0 mt-0.5" />
         )}
         <div className="min-w-0">
           <div className="text-[12.5px] font-semibold text-white">{label}</div>
-          <div className="text-xs text-neutral-400 truncate">{subtitle}</div>
+          <div className="text-[11px] text-[#94A3B8] truncate">{subtitle}</div>
         </div>
       </div>
-      <ArrowRight className="w-4 h-4 text-neutral-400 group-hover:text-white shrink-0" />
+      <ArrowRight className="w-4 h-4 text-[#087CFF] group-hover:text-[#00C8FF] group-hover:translate-x-0.5 transition-all shrink-0" />
     </button>
   );
 }
@@ -429,10 +430,10 @@ export function ResponseLinksRow({
           key={`${l.href}-${l.label}`}
           href={l.href}
           onClick={onNavigate}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#111318] border border-white/10 hover:border-white/25 text-xs text-neutral-200 hover:text-white transition-colors"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#111827] border border-[#202B3B] hover:border-[#087CFF] text-[11px] font-medium text-[#C8D1DC] hover:text-white transition-colors"
         >
           <span>{l.label}</span>
-          <ArrowUpRight className="w-3 h-3 text-[#93c5fd]" />
+          <ArrowUpRight className="w-3 h-3 text-[#00C8FF]" />
         </Link>
       ))}
     </div>

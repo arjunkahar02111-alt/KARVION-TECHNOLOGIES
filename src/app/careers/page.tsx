@@ -37,7 +37,7 @@ export default function CareersPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="Careers & Talent"
+        eyebrow="// CAREERS & TALENT"
         title="Build with"
         accentTitle="Karvion"
         description="We welcome inquiries from disciplined full-stack developers, security researchers, AI engineers, and DevOps specialists."

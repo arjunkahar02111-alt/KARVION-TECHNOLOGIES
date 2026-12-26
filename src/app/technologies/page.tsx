@@ -15,7 +15,7 @@ export default function TechnologiesPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="Technology Matrix"
+        eyebrow="// TECHNOLOGY MATRIX"
         title="Modern"
         accentTitle="technologies"
         description="Languages, frameworks, databases, AI ecosystems, VPS/cloud infrastructure, and security tooling selected to match each project's requirements."

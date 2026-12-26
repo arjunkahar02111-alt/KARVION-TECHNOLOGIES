@@ -18,7 +18,7 @@ export default function SolutionsPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="Solutions For Every Need"
+        eyebrow="// SOLUTIONS FOR EVERY NEED"
         title="Start with your"
         accentTitle="requirement"
         description="Not sure which technical category fits best? Select the business or infrastructure goal closest to your need."

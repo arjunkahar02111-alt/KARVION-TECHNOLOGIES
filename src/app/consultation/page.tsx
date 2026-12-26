@@ -22,7 +22,7 @@ export default function ConsultationPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="Technical Consultation"
+        eyebrow="// TECHNICAL CONSULTATION"
         title="Schedule a"
         accentTitle="consultation"
         description="Discuss software architecture, stack selection, cloud migration, or authorized security testing directly with our engineering team."
