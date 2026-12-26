@@ -57,7 +57,7 @@ export default async function FaqPage({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       ) : null}
       <PageHeader
-        eyebrow="// SEARCHABLE FAQ"
+        eyebrow="Searchable FAQ"
         title="Frequently asked"
         accentTitle="questions"
         description="Search or filter answers covering services, project scoping, authorized security testing, and international engagements."
@@ -72,7 +72,7 @@ export default async function FaqPage({
 
         <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-display italic text-white">Need Interactive Service Guidance?</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-white">Need Interactive Service Guidance?</h2>
             <p className="text-xs text-neutral-300 mt-1">
               Ask our Company Assistant for grounded answers on architecture, database engineering, VPS ops, or project scoping.
             </p>

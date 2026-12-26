@@ -11,6 +11,7 @@ import {
   Bot,
   Calculator,
   CheckCircle2,
+  ChevronDown,
   Cloud,
   Compass,
   Cpu,
@@ -29,10 +30,12 @@ import {
   Wrench,
 } from "lucide-react";
 import { AmbientBackdrop } from "@/components/AmbientBackdrop";
+import { ApiSandboxShowcase } from "@/components/ApiSandboxShowcase";
 import { ArchitectureShowcase } from "@/components/ArchitectureShowcase";
 import CardSwap, { Card, CardSwapHandle } from "@/components/CardSwap";
 import { CorporateOrbitCrest } from "@/components/CorporateOrbitCrest";
 import { CyberMeshCanvas } from "@/components/CyberMeshCanvas";
+import { DeliveryMilestoneScrubber } from "@/components/DeliveryMilestoneScrubber";
 import { HeroAnnouncementBar } from "@/components/HeroAnnouncementBar";
 import { LightBeamButton } from "@/components/LightBeamButton";
 import {
@@ -55,13 +58,92 @@ import {
 } from "@/data/divisionFilters";
 import {
   COMPANY_ABOUT,
-  DELIVERY_PROCESS_STEPS,
   ENGAGEMENT_MODELS,
   FOUNDER_PROFILE,
   HOME_ENTITY_FAQS,
   SOLUTIONS_FOR_EVERY_NEED,
   WHY_CHOOSE_POINTS,
 } from "@/data/company";
+
+const STACK_MARQUEE = [
+  "Next.js",
+  "TypeScript",
+  "React 19",
+  "Python FastAPI",
+  "PostgreSQL",
+  "Redis",
+  "Docker",
+  "Nginx TLS 1.3",
+  "OWASP ASVS",
+  "Ubuntu LTS",
+  "Cloudflare",
+  "pgvector",
+  "OpenAPI 3.1",
+  "GSAP & WebGL",
+];
+
+const SOLUTION_GOALS = [
+  {
+    id: "web-saas",
+    tab: "Web & SaaS",
+    title: "Custom websites, portals, and SaaS platforms",
+    simple: "Launch a fast, modern website, customer portal, or subscription software product tailored to your workflow.",
+    technical: "Next.js App Router, React, TypeScript, PostgreSQL, role-based access control, Stripe/payment webhooks, and technical SEO.",
+    timeline: "2 – 8 weeks depending on scope",
+    serviceHref: "/services/software-development/",
+    estimatorHref: "/project-estimator/?track=mvp",
+    contactService: "Software Development",
+    stack: ["Next.js", "TypeScript", "PostgreSQL", "Tailwind CSS"],
+  },
+  {
+    id: "ai-bots",
+    tab: "AI & Bots",
+    title: "AI assistants, document search, and automation bots",
+    simple: "Automate support, internal document search, and community workflows on your website, Telegram, or Discord.",
+    technical: "Citation-backed RAG with pgvector, Python FastAPI, Zod schema validation, tool-calling guards, and webhook bots.",
+    timeline: "1 – 4 weeks",
+    serviceHref: "/services/ai-development/",
+    estimatorHref: "/project-estimator/?track=saas",
+    contactService: "AI & Machine Learning",
+    stack: ["Python FastAPI", "pgvector", "OpenAI / Gemini", "Telegram / Discord API"],
+  },
+  {
+    id: "security",
+    tab: "Security Audit",
+    title: "Authorized penetration testing & security hardening",
+    simple: "Find and fix security flaws in your web app, API, or Linux server before launch or customer audits.",
+    technical: "Manual OWASP Web & API Top 10 testing, auth/BOLA verification, PoC findings report, and remediation re-testing under signed RoE.",
+    timeline: "1 – 3 weeks",
+    serviceHref: "/services/penetration-testing/",
+    estimatorHref: "/project-estimator/?track=security",
+    contactService: "Cybersecurity & Information Security",
+    stack: ["OWASP ASVS", "API Security", "TLS / CSP", "Signed RoE"],
+  },
+  {
+    id: "vps-cloud",
+    tab: "Cloud & VPS",
+    title: "Managed Linux VPS servers, Docker & backups",
+    simple: "Run your apps on secure, monitored cloud servers without spending hours managing Linux updates yourself.",
+    technical: "Ubuntu LTS provisioning, UFW/Fail2ban hardening, Docker bridge isolation, Nginx TLS 1.3 reverse proxy, and encrypted Restic backups.",
+    timeline: "2 – 5 days setup + ongoing care",
+    serviceHref: "/vps-cloud/",
+    estimatorHref: "/project-estimator/",
+    contactService: "VPS Management, Updates & Security Checking",
+    stack: ["Ubuntu LTS", "Docker", "Nginx", "Restic Backups"],
+  },
+  {
+    id: "apis",
+    tab: "APIs & Backends",
+    title: "REST APIs, databases & system integrations",
+    simple: "Connect your web app, mobile app, and third-party tools so data syncs reliably and securely.",
+    technical: "Typed REST/WebSocket backends, SHA-256 scoped API keys, Redis sliding-window rate limiting, and OpenAPI 3.1 specs.",
+    timeline: "2 – 5 weeks",
+    serviceHref: "/services/api-development/",
+    estimatorHref: "/project-estimator/",
+    contactService: "API Development",
+    stack: ["Node.js / Go", "PostgreSQL", "Redis", "OpenAPI 3.1"],
+  },
+];
 
 const HERO_BACKDROP_GRADIENT =
   "radial-gradient(ellipse at 24% 24%, rgba(137,170,204,0.18) 0%, rgba(78,133,191,0.08) 46%, #0a0a0a 85%)";
@@ -121,6 +203,9 @@ export function HomeClient({
   const [roleIdx, setRoleIdx] = useState(0);
   const [divisionCategory, setDivisionCategory] = useState<DivisionCategoryId>("all");
   const [showAllDivisions, setShowAllDivisions] = useState(false);
+  const [goalId, setGoalId] = useState<string>(SOLUTION_GOALS[0].id);
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const activeGoal = SOLUTION_GOALS.find((g) => g.id === goalId) || SOLUTION_GOALS[0];
   const filteredDivisions = filterDivisions(divisions, divisionCategory);
   const visibleDivisions =
     divisionCategory === "all" && !showAllDivisions ? filteredDivisions.slice(0, 6) : filteredDivisions;
@@ -140,25 +225,25 @@ export function HomeClient({
     <div className="relative z-10 max-w-[1200px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
       {/* Left Hero Column */}
       <div className="lg:col-span-7 min-w-0 flex flex-col items-start text-left">
-        <div className="inline-flex items-center gap-2.5 text-[11px] font-mono-tech uppercase tracking-[0.2em] sm:tracking-[0.26em] text-[#89AACC] mb-5 max-w-full">
+        <div className="inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.2em] sm:tracking-[0.24em] text-[#89AACC] mb-5 max-w-full">
           <span className="w-6 sm:w-7 h-px bg-[#89AACC]/60 shrink-0" />
           <span>KARVION TECHNOLOGIES · GLOBAL ENGINEERING &amp; SECURITY</span>
         </div>
 
-        <h1 className="text-4xl sm:text-5xl lg:text-[62px] font-medium leading-[1.04] tracking-tight text-white mb-5 drop-shadow-2xl max-w-full">
-          <SplitTextSlideDown text="Engineering Secure, Intelligent" stagger={0.018} duration={0.36} />{" "}
+        <h1 className="text-4xl sm:text-5xl lg:text-[60px] font-medium leading-[1.06] tracking-tight text-white mb-5 drop-shadow-2xl max-w-full">
+          <SplitTextSlideDown text="Custom Software, AI & Security" stagger={0.018} duration={0.34} />{" "}
           <SplitTextSlideDown
-            text="Digital Solutions"
+            text="built to scale"
             delay={0.14}
-            stagger={0.022}
-            duration={0.38}
+            stagger={0.02}
+            duration={0.36}
             className="font-display italic"
             letterClassName="accent-text-gradient"
           />
         </h1>
 
         <p className="text-lg sm:text-2xl text-neutral-200 font-light mb-4 max-w-2xl min-h-[3.6rem] sm:min-h-[2.2rem]">
-          Architecting{" "}
+          Building{" "}
           <AnimatePresence mode="wait" initial={false}>
             <motion.span
               key={roleIdx}
@@ -171,12 +256,11 @@ export function HomeClient({
               {ROTATING_PRACTICES[roleIdx]}
             </motion.span>
           </AnimatePresence>{" "}
-          for organizations worldwide.
+          for teams worldwide.
         </p>
 
-        <p className="text-sm sm:text-base text-neutral-300 max-w-xl font-light leading-relaxed mb-8">
-          Karvion Technologies partners with startups, enterprises, and product teams worldwide to build custom
-          software, production AI systems, resilient APIs, managed cloud infrastructure, and authorized cybersecurity.
+        <p className="text-sm sm:text-base text-neutral-300 max-w-xl font-normal leading-relaxed mb-8">
+          We design, build, and secure custom software, web and mobile applications, REST APIs, applied AI workflows, and managed Linux servers for startups and businesses worldwide.
         </p>
 
         <div className="flex flex-wrap items-center gap-3.5 mb-6 w-full pointer-events-auto">
@@ -200,7 +284,7 @@ export function HomeClient({
         </div>
 
         {/* Verified Governance & Trust Strip */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-mono-tech text-neutral-400">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-neutral-400">
           {[
             "Written RoE Security Governance",
             "Milestone-Based Delivery",
@@ -216,62 +300,75 @@ export function HomeClient({
 
       {/* Right Hero Column: Executive Practice & Architecture Brief */}
       <div className="lg:col-span-5 min-w-0 pointer-events-auto">
-        <SpotlightTiltCard maxTilt={5}>
-          <div className="liquid-glass-strong border-beam rounded-3xl p-6 border border-white/15 space-y-5 shadow-2xl">
+        <SpotlightTiltCard maxTilt={3.5}>
+          <div className="liquid-glass-strong border-beam rounded-2xl p-6 border border-white/15 space-y-5 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
-              <span className="text-[11px] font-mono-tech text-[#89AACC] uppercase tracking-wider flex items-center gap-2">
+              <span className="text-[11px] font-medium text-[#89AACC] uppercase tracking-[0.16em] flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-slow" />
                 Core Engineering Practice
               </span>
-              <span className="text-[10px] font-mono-tech text-neutral-400 uppercase">INDIA · GLOBAL</span>
+              <span className="text-[10px] font-medium text-neutral-400 uppercase tracking-wider">India · Global</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Link
                 href="/services/software-development/"
-                className="interactive-press p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 group"
+                className="interactive-press p-3.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 group"
               >
                 <Cpu className="w-4 h-4 text-[#89AACC] mb-2 transition-transform duration-200 group-hover:scale-110" />
                 <div className="text-xs font-semibold text-white">Software &amp; SaaS</div>
-                <p className="text-[11px] text-neutral-400 mt-0.5">Multi-tenant platforms &amp; APIs</p>
+                <p className="text-xs text-neutral-400 mt-0.5 leading-snug">Business apps &amp; portals · Next.js, SQL</p>
               </Link>
               <Link
                 href="/services/ai-development/"
-                className="interactive-press p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 group"
+                className="interactive-press p-3.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 group"
               >
                 <Sparkles className="w-4 h-4 text-[#89AACC] mb-2 transition-transform duration-200 group-hover:scale-110" />
                 <div className="text-xs font-semibold text-white">Applied AI &amp; RAG</div>
-                <p className="text-[11px] text-neutral-400 mt-0.5">Grounded agents &amp; pipelines</p>
+                <p className="text-xs text-neutral-400 mt-0.5 leading-snug">Document search &amp; bots · FastAPI</p>
               </Link>
               <Link
                 href="/services/cybersecurity/"
-                className="interactive-press p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 group"
+                className="interactive-press p-3.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 group"
               >
                 <Shield className="w-4 h-4 text-[#89AACC] mb-2 transition-transform duration-200 group-hover:scale-110" />
                 <div className="text-xs font-semibold text-white">Authorized Security</div>
-                <p className="text-[11px] text-neutral-400 mt-0.5">Pentesting &amp; OWASP audits</p>
+                <p className="text-xs text-neutral-400 mt-0.5 leading-snug">Pentesting &amp; OWASP API audits</p>
               </Link>
               <Link
                 href="/vps-cloud/"
-                className="interactive-press p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 group"
+                className="interactive-press p-3.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 group"
               >
                 <Cloud className="w-4 h-4 text-[#89AACC] mb-2 transition-transform duration-200 group-hover:scale-110" />
                 <div className="text-xs font-semibold text-white">Cloud &amp; VPS Ops</div>
-                <p className="text-[11px] text-neutral-400 mt-0.5">Hardened Linux, Docker &amp; TLS</p>
+                <p className="text-xs text-neutral-400 mt-0.5 leading-snug">Linux setup, Docker &amp; backups</p>
               </Link>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-black/50 border border-white/10 flex items-center justify-between gap-3">
-              <div>
-                <div className="text-[10px] font-mono-tech uppercase text-[#89AACC]">Technical Discovery</div>
-                <div className="text-xs text-neutral-200">Schedule an architecture or security scope review</div>
+            <div className="p-3.5 rounded-xl bg-black/50 border border-white/10 space-y-3">
+              <div className="flex items-center justify-between gap-2 text-[10px] font-mono-tech text-neutral-400">
+                <span className="text-[#89AACC] uppercase">End-to-End Flow</span>
+                <span>Client → API → Security → Cloud</span>
               </div>
-              <Link
-                href="/consultation/"
-                className="interactive-press px-3.5 py-2 rounded-full accent-gradient text-black font-semibold text-xs shrink-0 hover:opacity-95"
-              >
-                Consult
-              </Link>
+              <div className="relative h-1 w-full rounded-full bg-white/[0.06] overflow-hidden">
+                <motion.div
+                  className="h-full w-1/3 rounded-full bg-gradient-to-r from-transparent via-[#89AACC] to-transparent"
+                  animate={{ x: ["-100%", "300%"] }}
+                  transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+                />
+              </div>
+              <div className="flex items-center justify-between gap-3 pt-0.5">
+                <div>
+                  <div className="text-[10px] font-medium uppercase tracking-wider text-[#89AACC]">Technical Discovery</div>
+                  <div className="text-xs text-neutral-200">Schedule an architecture or security scope review</div>
+                </div>
+                <Link
+                  href="/consultation/"
+                  className="interactive-press px-3.5 py-2 rounded-full accent-gradient text-black font-semibold text-xs shrink-0 hover:opacity-95"
+                >
+                  Consult
+                </Link>
+              </div>
             </div>
           </div>
         </SpotlightTiltCard>
@@ -301,6 +398,27 @@ export function HomeClient({
         />
       </section>
 
+      {/* 1B. CORE ENGINEERING STACK MARQUEE */}
+      <div className="relative w-full bg-[#0a0a0a] border-y border-white/[0.08] py-3.5 overflow-hidden">
+        <div className="max-w-[1280px] mx-auto marquee-mask overflow-hidden">
+          <div className="animate-marquee items-center gap-4">
+            {[0, 1].map((dup) => (
+              <div key={dup} aria-hidden={dup === 1} className="flex items-center gap-4 pr-4 shrink-0">
+                {STACK_MARQUEE.map((tech) => (
+                  <span
+                    key={`${dup}-${tech}`}
+                    className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.025] border border-white/[0.08] text-[11px] font-mono-tech text-neutral-300 whitespace-nowrap"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#89AACC]/75" />
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
       {/* 2. INTERACTIVE 4-LAYER SYSTEM ARCHITECTURE SHOWCASE */}
       <ArchitectureShowcase />
 
@@ -308,15 +426,15 @@ export function HomeClient({
       <VpsOperationsShowcase />
 
       {/* 3. COMPANY OVERVIEW & CORE VALUES */}
-      <section className="relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="relative w-full bg-[#0d0f14] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="default" />
         <div className="relative z-10 max-w-[1200px] mx-auto">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
             <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-2 text-xs text-neutral-400 uppercase tracking-[0.3em]">
-                <span className="w-8 h-px bg-neutral-800" />
-                <span>{"// COMPANY PROFILE"}</span>
+              <div className="flex items-center gap-2.5 text-xs font-medium text-neutral-400 uppercase tracking-[0.22em]">
+                <span className="w-6 h-px bg-[#89AACC]/60" />
+                <span>Company Profile</span>
               </div>
               <h2 className="text-4xl sm:text-5xl md:text-6xl font-medium text-white tracking-tight">
                 <SplitTextSlideDown text="Engineering systems," trigger="inView" stagger={0.018} />{" "}
@@ -335,13 +453,28 @@ export function HomeClient({
             </div>
           </div>
 
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
+            <div className="liquid-glass rounded-2xl p-4 border border-white/10">
+              <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#89AACC] mb-1">Who We Help</div>
+              <div className="text-[13px] sm:text-sm text-neutral-200">Startups, agencies, founders, and growing product teams worldwide</div>
+            </div>
+            <div className="liquid-glass rounded-2xl p-4 border border-white/10">
+              <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#89AACC] mb-1">What We Build</div>
+              <div className="text-[13px] sm:text-sm text-neutral-200">Custom web apps, REST APIs, AI search/bots, and managed Linux VPS</div>
+            </div>
+            <div className="liquid-glass rounded-2xl p-4 border border-white/10">
+              <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#89AACC] mb-1">How You Own It</div>
+              <div className="text-[13px] sm:text-sm text-neutral-200">Milestone sign-off, clean documentation, and 100% source ownership</div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}
               transition={{ duration: 0.5 }}
-              className="lg:col-span-7 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-5"
+              className="lg:col-span-7 liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-5"
             >
               <p className="text-base md:text-lg font-light text-neutral-100 leading-relaxed">
                 {COMPANY_ABOUT.intro}
@@ -352,17 +485,17 @@ export function HomeClient({
                 </p>
               ))}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10">
-                  <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC] mb-1.5">
+                <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                  <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#89AACC] mb-1.5">
                     Our Mission
                   </div>
-                  <p className="text-xs sm:text-sm text-neutral-200 leading-relaxed">{COMPANY_ABOUT.mission}</p>
+                  <p className="text-[13px] sm:text-sm text-neutral-200 leading-relaxed">{COMPANY_ABOUT.mission}</p>
                 </div>
-                <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10">
-                  <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC] mb-1.5">
+                <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                  <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#89AACC] mb-1.5">
                     Our Vision
                   </div>
-                  <p className="text-xs sm:text-sm text-neutral-200 leading-relaxed">{COMPANY_ABOUT.vision}</p>
+                  <p className="text-[13px] sm:text-sm text-neutral-200 leading-relaxed">{COMPANY_ABOUT.vision}</p>
                 </div>
               </div>
               <div className="pt-2 flex flex-wrap gap-4">
@@ -377,16 +510,16 @@ export function HomeClient({
 
             <div className="lg:col-span-5">
               <SpotlightTiltCard maxTilt={4}>
-                <div className="liquid-glass rounded-3xl p-6 border border-white/10">
-                  <div className="text-xs font-mono-tech uppercase tracking-wider text-neutral-300 mb-4 flex items-center gap-2">
+                <div className="liquid-glass rounded-2xl p-6 border border-white/10">
+                  <div className="text-xs font-medium uppercase tracking-[0.16em] text-neutral-300 mb-4 flex items-center gap-2">
                     <Shield className="w-4 h-4 text-[#89AACC]" />
                     Core Engineering Values
                   </div>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {COMPANY_ABOUT.coreValues.map((v) => (
-                      <div key={v.title} className="p-3 rounded-2xl bg-white/[0.025] border border-white/10">
-                        <div className="text-xs font-semibold text-white mb-0.5">{v.title}</div>
-                        <p className="text-[11px] text-neutral-400 leading-snug">{v.detail}</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {COMPANY_ABOUT.coreValues.slice(0, 4).map((v) => (
+                      <div key={v.title} className="p-3.5 rounded-xl bg-white/[0.025] border border-white/10">
+                        <div className="text-[13px] font-semibold text-white mb-1">{v.title}</div>
+                        <p className="text-xs text-neutral-400 leading-relaxed">{v.detail}</p>
                       </div>
                     ))}
                   </div>
@@ -398,30 +531,29 @@ export function HomeClient({
       </section>
 
       {/* 4. 14-DIVISION SERVICES DIRECTORY WITH 3D TILT CARDS */}
-      <section className="cv-auto relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0a0a0a] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="subtle" />
         <div className="relative z-10 max-w-[1200px] mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
             <div>
-              <div className="flex items-center gap-2 text-xs text-neutral-400 uppercase tracking-[0.3em] mb-2">
-                <span className="w-8 h-px bg-neutral-800" />
-                <span>{"// SERVICES DIRECTORY"}</span>
+              <div className="flex items-center gap-2.5 text-xs text-neutral-400 uppercase tracking-[0.22em] mb-2">
+                <span className="w-6 h-px bg-[#89AACC]/60" />
+                <span>Services Directory</span>
               </div>
               <h2 className="text-4xl sm:text-5xl md:text-6xl font-medium tracking-tight">
                 <SplitTextSlideDown text="Engineering" trigger="inView" stagger={0.02} />{" "}
                 <SplitTextSlideDown
-                  text="evolved"
+                  text="capabilities"
                   trigger="inView"
-                  delay={0.16}
-                  stagger={0.024}
+                  delay={0.14}
+                  stagger={0.02}
                   className="font-display italic"
                   letterClassName="accent-text-gradient"
                 />
               </h2>
-              <p className="text-sm md:text-base font-light text-neutral-400 mt-2 max-w-xl">
-                Fourteen specialized technology divisions covering software, cybersecurity, AI, APIs, cloud,
-                gaming, automation, and authorized software research.
+              <p className="text-sm md:text-base font-normal text-neutral-400 mt-2.5 max-w-xl leading-relaxed">
+                Fourteen technology divisions covering custom software, cybersecurity, AI workflows, REST APIs, cloud servers, and authorized software analysis.
               </p>
             </div>
             <Link
@@ -433,20 +565,30 @@ export function HomeClient({
           </div>
 
           <div className="flex flex-wrap gap-2 mb-8">
-            {DIVISION_CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setDivisionCategory(cat.id)}
-                className={`interactive-press px-4 py-2 rounded-full text-xs font-medium transition-colors cursor-pointer ${
-                  divisionCategory === cat.id
-                    ? "bg-white text-black font-semibold"
-                    : "liquid-glass text-neutral-300 hover:text-white border border-white/10"
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
+            {DIVISION_CATEGORIES.map((cat) => {
+              const isSelected = divisionCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setDivisionCategory(cat.id)}
+                  className={`relative px-4 py-2 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                    isSelected
+                      ? "text-black font-semibold"
+                      : "liquid-glass text-neutral-300 hover:text-white border border-white/10"
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="homeDivFilterPill"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-white -z-10"
+                    />
+                  )}
+                  <span className="relative z-10">{cat.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -463,22 +605,22 @@ export function HomeClient({
                   <SpotlightTiltCard maxTilt={5} className="h-full">
                     <Link
                       href={`/services/${div.slug}/`}
-                      className="liquid-glass rounded-3xl p-6 flex flex-col justify-between hover:border-[#89AACC]/45 transition-all group h-full min-h-[250px]"
+                      className="liquid-glass rounded-2xl p-6 flex flex-col justify-between hover:border-[#89AACC]/45 transition-all group h-full min-h-[250px]"
                     >
                       <div>
                         <div className="flex items-start justify-between gap-3 mb-5">
-                          <div className="w-11 h-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-[#89AACC] group-hover:scale-110 group-hover:bg-[#89AACC]/15 transition-all">
+                          <div className="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[#89AACC] group-hover:scale-110 group-hover:bg-[#89AACC]/15 transition-all">
                             <Icon className="w-5 h-5" />
                           </div>
-                          <span className="text-[10px] font-mono-tech text-neutral-400 bg-white/5 px-2.5 py-1 rounded-full border border-white/10">
+                          <span className="text-[11px] font-medium text-neutral-400 bg-white/5 px-2.5 py-1 rounded-full border border-white/10">
                             {div.subServices.length} capabilities
                           </span>
                         </div>
-                        <h3 className="font-display italic text-2xl text-white mb-2 flex items-center justify-between gap-2">
+                        <h3 className="text-lg font-semibold tracking-tight text-white mb-2 flex items-center justify-between gap-2 group-hover:text-[#a8c6e5] transition-colors">
                           <span>{div.title}</span>
                           <span aria-hidden="true" className="text-neutral-400 group-hover:text-white group-hover:translate-x-1 transition-all shrink-0 text-base">→</span>
                         </h3>
-                        <p className="text-xs sm:text-sm font-light text-neutral-300 leading-relaxed">
+                        <p className="text-[13px] sm:text-sm font-light text-neutral-300 leading-relaxed">
                           {div.summary}
                         </p>
                       </div>
@@ -510,7 +652,7 @@ export function HomeClient({
               </button>
               <Link
                 href="/services/"
-                className="px-5 py-2.5 rounded-full bg-white/5 border border-white/10 text-xs font-mono-tech text-[#89AACC] hover:text-white transition-colors"
+                className="px-5 py-2.5 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-[#89AACC] hover:text-white transition-colors"
               >
                 Compare Full Directory →
               </Link>
@@ -520,15 +662,15 @@ export function HomeClient({
       </section>
 
       {/* 5. SOLUTIONS FOR EVERY NEED */}
-      <section className="cv-auto relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0d0f14] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="subtle" />
         <div className="max-w-[1200px] mx-auto relative z-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
             <div>
-              <div className="flex items-center gap-2 text-xs text-neutral-400 uppercase tracking-[0.3em] mb-2">
-                <span className="w-8 h-px bg-neutral-800" />
-                <span>{"// SOLUTIONS BY REQUIREMENT"}</span>
+              <div className="flex items-center gap-2.5 text-xs font-medium text-neutral-400 uppercase tracking-[0.22em] mb-2">
+                <span className="w-6 h-px bg-[#89AACC]/60" />
+                <span>Solutions by Requirement</span>
               </div>
               <h2 className="text-3xl sm:text-5xl font-medium tracking-tight">
                 <SplitTextSlideDown text="Solutions for" trigger="inView" stagger={0.02} />{" "}
@@ -542,9 +684,110 @@ export function HomeClient({
                 />
               </h2>
             </div>
-            <Link href="/solutions/" className="text-xs font-mono-tech text-[#89AACC] hover:text-white inline-flex items-center gap-1">
+            <Link href="/solutions/" className="text-xs font-medium text-[#89AACC] hover:text-white inline-flex items-center gap-1">
               View All 14 Pathways <ArrowRight className="w-3.5 h-3.5" />
             </Link>
+          </div>
+
+          {/* Interactive Quick Solution Finder */}
+          <div className="liquid-glass-strong rounded-2xl p-6 sm:p-8 border border-white/15 mb-8 space-y-6">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/10 pb-5">
+              <div>
+                <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#89AACC]">
+                  Interactive Solution Finder
+                </div>
+                <h3 className="text-lg sm:text-xl font-semibold tracking-tight text-white mt-0.5">
+                  Pick your goal to see what you get &amp; how we build it
+                </h3>
+              </div>
+              <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Solution Goals">
+                {SOLUTION_GOALS.map((g) => {
+                  const isSel = g.id === goalId;
+                  return (
+                    <button
+                      key={g.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSel}
+                      onClick={() => setGoalId(g.id)}
+                      className={`relative px-3.5 py-2 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                        isSel
+                          ? "text-black font-semibold"
+                          : "bg-white/[0.04] border border-white/10 text-neutral-300 hover:text-white"
+                      }`}
+                    >
+                      {isSel && (
+                        <motion.span
+                          layoutId="homeSolGoalPill"
+                          transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 rounded-full bg-white -z-10"
+                        />
+                      )}
+                      <span className="relative z-10">{g.tab}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeGoal.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2 }}
+                className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
+              >
+                <div className="lg:col-span-8 space-y-3">
+                  <h4 className="text-xl sm:text-2xl font-semibold text-white">{activeGoal.title}</h4>
+                  <p className="text-sm text-neutral-200 leading-relaxed">
+                    <span className="text-[#89AACC] font-medium">In plain terms: </span>
+                    {activeGoal.simple}
+                  </p>
+                  <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
+                    <span className="text-neutral-200 font-medium">Under the hood: </span>
+                    {activeGoal.technical}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    {activeGoal.stack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono-tech text-[#a8c6e5]"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                    <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-medium text-emerald-300">
+                      Typical timeline: {activeGoal.timeline}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-4 flex flex-col gap-2.5">
+                  <Link
+                    href={`/contact/?service=${encodeURIComponent(activeGoal.contactService)}`}
+                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full accent-gradient text-black font-semibold text-xs hover:opacity-95 transition-opacity"
+                  >
+                    Discuss This Solution <ArrowUpRight className="w-3.5 h-3.5" />
+                  </Link>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Link
+                      href={activeGoal.serviceHref}
+                      className="inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-full bg-white/5 border border-white/10 hover:border-[#89AACC]/60 text-xs text-neutral-200 hover:text-white transition-colors"
+                    >
+                      Service Specs
+                    </Link>
+                    <Link
+                      href={activeGoal.estimatorHref}
+                      className="inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-full bg-white/5 border border-white/10 hover:border-[#89AACC]/60 text-xs text-[#89AACC] hover:text-white transition-colors"
+                    >
+                      Cost Range
+                    </Link>
+                  </div>
+                </div>
+              </motion.div>
+            </AnimatePresence>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -558,9 +801,9 @@ export function HomeClient({
                   <h3 className="text-sm sm:text-base font-medium text-white group-hover:text-[#89AACC] transition-colors mb-1.5">
                     &ldquo;{sol.need}&rdquo;
                   </h3>
-                  <p className="text-xs text-neutral-400 leading-relaxed">{sol.summary}</p>
+                  <p className="text-[13px] text-neutral-400 leading-relaxed">{sol.summary}</p>
                 </div>
-                <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-mono-tech text-[#89AACC]">
+                <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-medium text-[#89AACC]">
                   <span>{sol.enquiryService}</span>
                   <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </div>
@@ -570,22 +813,25 @@ export function HomeClient({
         </div>
       </section>
 
+      {/* 5B. INTERACTIVE API & WEBHOOK SANDBOX */}
+      <ApiSandboxShowcase className="bg-[#0a0a0a]" />
+
       {/* 6. PROPRIETARY PRODUCTS */}
-      <section className="cv-auto relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0d0f14] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="default" />
         <div className="relative z-10 max-w-[1200px] mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
             <div>
-              <div className="flex items-center gap-2 text-xs text-neutral-400 uppercase tracking-[0.3em] mb-2">
-                <span className="w-8 h-px bg-neutral-800" />
-                <span>{"// PROPRIETARY PLATFORMS"}</span>
+              <div className="flex items-center gap-2.5 text-xs font-medium text-neutral-400 uppercase tracking-[0.22em] mb-2">
+                <span className="w-6 h-px bg-[#89AACC]/60" />
+                <span>Software Platforms</span>
               </div>
               <h2 className="text-3xl sm:text-5xl font-medium tracking-tight">
                 Products &amp; <span className="font-display italic accent-text-gradient">R&amp;D</span>
               </h2>
             </div>
-            <Link href="/products/" className="text-xs font-mono-tech text-[#89AACC] hover:text-white inline-flex items-center gap-1">
+            <Link href="/products/" className="text-xs font-medium text-[#89AACC] hover:text-white inline-flex items-center gap-1">
               Explore All Products <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -595,23 +841,23 @@ export function HomeClient({
               <SpotlightTiltCard key={prod.slug} maxTilt={5}>
                 <Link
                   href={`/products/${prod.slug}/`}
-                  className="liquid-glass rounded-3xl p-6 border border-white/10 hover:border-[#89AACC]/50 transition-all flex flex-col justify-between h-full group"
+                  className="liquid-glass rounded-2xl p-6 border border-white/10 hover:border-[#89AACC]/50 transition-all flex flex-col justify-between h-full group"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="text-[10px] font-mono-tech uppercase text-neutral-400">Karvion Suite</span>
-                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono-tech border ${statusBadgeClass(prod.status)}`}>
+                      <span className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">Karvion Suite</span>
+                      <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${statusBadgeClass(prod.status)}`}>
                         {prod.status}
                       </span>
                     </div>
-                    <h3 className="font-display italic text-2xl text-white mb-1.5 group-hover:text-[#a8c6e5] transition-colors">
+                    <h3 className="text-xl font-semibold tracking-tight text-white mb-1.5 group-hover:text-[#a8c6e5] transition-colors">
                       {prod.name}
                     </h3>
-                    <p className="text-xs text-neutral-300 leading-relaxed mb-4">{prod.tagline}</p>
+                    <p className="text-[13px] text-neutral-300 leading-relaxed mb-4">{prod.tagline}</p>
                   </div>
                   <div className="flex flex-wrap gap-1.5 pt-3 border-t border-white/10">
                     {prod.techStack.slice(0, 3).map((t) => (
-                      <span key={t} className="px-2 py-0.5 rounded-full bg-white/5 text-[10px] text-neutral-300">
+                      <span key={t} className="px-2 py-0.5 rounded-full bg-white/5 text-[10px] font-mono-tech text-neutral-300">
                         {t}
                       </span>
                     ))}
@@ -624,30 +870,30 @@ export function HomeClient({
       </section>
 
       {/* 7. VERIFIED PROJECTS + INTERACTIVE 3D GSAP CARDSWAP PERSPECTIVE STACK */}
-      <section className="cv-auto relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0a0a0a] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="intense" />
         <LightRays
           raysOrigin="top-right"
           raysColor="#89AACC"
-          raysSpeed={0.75}
+          raysSpeed={0.65}
           lightSpread={1.15}
-          rayLength={1.55}
+          rayLength={1.45}
           pulsating={true}
           fadeDistance={1.05}
-          saturation={1.0}
+          saturation={0.9}
           followMouse={true}
-          mouseInfluence={0.14}
-          noiseAmount={0.03}
-          distortion={0.04}
-          className="opacity-70 z-0"
+          mouseInfluence={0.1}
+          noiseAmount={0.02}
+          distortion={0.03}
+          className="opacity-45 z-0"
         />
         <div className="relative z-10 max-w-[1200px] mx-auto space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
-              <div className="flex items-center gap-2 text-xs text-neutral-400 uppercase tracking-[0.3em] mb-2">
-                <span className="w-8 h-px bg-neutral-800" />
-                <span>{"// DEPLOYED ARCHITECTURES & CLOUD BUILDS"}</span>
+              <div className="flex items-center gap-2.5 text-xs font-medium text-neutral-400 uppercase tracking-[0.22em] mb-2">
+                <span className="w-6 h-px bg-[#89AACC]/60" />
+                <span>Engineering Builds</span>
               </div>
               <h2 className="text-3xl sm:text-5xl font-medium tracking-tight">
                 Featured <span className="font-display italic accent-text-gradient">engineering builds</span>
@@ -664,13 +910,13 @@ export function HomeClient({
           </div>
 
           {deckProjects.length >= 2 && (
-            <div className="liquid-glass-strong border-beam rounded-3xl p-6 sm:p-10 border border-white/15 overflow-hidden">
+            <div className="liquid-glass-strong border-beam rounded-2xl p-6 sm:p-10 border border-white/15 overflow-hidden">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div className="lg:col-span-5 space-y-5">
                   <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC]">
-                    {"// 0"}{activeCardIdx + 1} OF 0{deckProjects.length} · INTERACTIVE 3D ARCHITECTURE DECK
+                    0{activeCardIdx + 1} of 0{deckProjects.length} · Featured Architecture
                   </div>
-                  <h3 className="text-3xl sm:text-4xl font-display italic text-white leading-tight">
+                  <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white leading-tight">
                     {activeDeckProject?.title}
                   </h3>
                   <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
@@ -704,7 +950,7 @@ export function HomeClient({
                       </Link>
                     ) : null}
                   </div>
-                  <p className="text-[10px] font-mono-tech uppercase text-neutral-500">
+                  <p className="text-[11px] font-medium text-neutral-500">
                     Hover deck to pause · Click any card to advance
                   </p>
                 </div>
@@ -745,10 +991,10 @@ export function HomeClient({
                           </div>
                           <div className="p-5 flex-1 flex flex-col justify-between">
                             <div>
-                              <div className="font-mono-tech text-[10px] uppercase text-[#89AACC] mb-1">
+                              <div className="font-medium text-[10px] uppercase tracking-wider text-[#89AACC] mb-1">
                                 {proj.category}
                               </div>
-                              <h4 className="font-display italic text-xl text-white line-clamp-2">
+                              <h4 className="text-lg font-semibold tracking-tight text-white line-clamp-2">
                                 {proj.title}
                               </h4>
                             </div>
@@ -777,7 +1023,7 @@ export function HomeClient({
               <SpotlightTiltCard key={proj.slug} maxTilt={4}>
                 <Link
                   href={`/projects/${proj.slug}/`}
-                  className="liquid-glass rounded-3xl overflow-hidden border border-white/10 hover:border-[#89AACC]/50 transition-all flex flex-col h-full group"
+                  className="liquid-glass rounded-2xl overflow-hidden border border-white/10 hover:border-[#89AACC]/50 transition-all flex flex-col h-full group"
                 >
                   <div className="h-44 bg-[#0b0d12] relative overflow-hidden">
                     <img
@@ -789,21 +1035,21 @@ export function HomeClient({
                       decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <span className={`absolute top-3 right-3 px-2.5 py-0.5 rounded-full text-[10px] font-mono-tech border ${statusBadgeClass(proj.status)}`}>
+                    <span className={`absolute top-3 right-3 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${statusBadgeClass(proj.status)}`}>
                       {proj.status}
                     </span>
                   </div>
                   <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
                     <div>
-                      <div className="text-[10px] font-mono-tech uppercase text-[#89AACC] mb-1">{proj.category}</div>
+                      <div className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC] mb-1">{proj.category}</div>
                       <h3 className="text-base font-semibold text-white group-hover:text-[#a8c6e5] transition-colors">
                         {proj.title}
                       </h3>
-                      <p className="text-xs text-neutral-400 mt-1">{proj.subtitle}</p>
+                      <p className="text-[13px] text-neutral-400 mt-1 leading-relaxed">{proj.subtitle}</p>
                     </div>
                     <div className="flex flex-wrap gap-1.5 pt-2">
                       {proj.technologies.slice(0, 3).map((t) => (
-                        <span key={t} className="px-2 py-0.5 rounded-full bg-white/5 text-[10px] text-neutral-300">
+                        <span key={t} className="px-2 py-0.5 rounded-full bg-white/5 text-[10px] font-mono-tech text-neutral-300">
                           {t}
                         </span>
                       ))}
@@ -817,13 +1063,13 @@ export function HomeClient({
       </section>
 
       {/* 8. WHY CHOOSE KARVION & PROCESS */}
-      <section className="cv-auto relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0d0f14] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="subtle" />
         <div className="relative z-10 max-w-[1200px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10">
           <MotionReveal className="lg:col-span-6 space-y-5">
-            <div className="text-xs font-mono-tech uppercase tracking-[0.28em] text-[#89AACC]">
-              {"// WHY KARVION TECHNOLOGIES"}
+            <div className="text-xs font-medium uppercase tracking-[0.2em] text-[#89AACC]">
+              Why Karvion Technologies
             </div>
             <h2 className="text-3xl sm:text-4xl font-medium tracking-tight text-white">
               Security-first engineering{" "}
@@ -833,10 +1079,10 @@ export function HomeClient({
               {WHY_CHOOSE_POINTS.slice(0, 6).map((pt) => (
                 <StaggerItem key={pt.title}>
                   <div className="liquid-glass rounded-2xl p-4 border border-white/10 hover:border-[#89AACC]/40 transition-colors h-full">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-white mb-1 before:content-[''] before:w-2 before:h-2 before:rounded-full before:bg-emerald-400 before:shrink-0">
+                    <div className="flex items-center gap-2 text-[13px] font-semibold text-white mb-1 before:content-[''] before:w-2 before:h-2 before:rounded-full before:bg-emerald-400 before:shrink-0">
                       {pt.title}
                     </div>
-                    <p className="text-[11px] text-neutral-400 leading-relaxed">{pt.description}</p>
+                    <p className="text-xs text-neutral-400 leading-relaxed">{pt.description}</p>
                   </div>
                 </StaggerItem>
               ))}
@@ -845,24 +1091,14 @@ export function HomeClient({
 
           <MotionReveal delay={0.1} className="lg:col-span-6 space-y-5">
             <div className="flex items-center justify-between gap-4">
-              <div className="text-xs font-mono-tech uppercase tracking-[0.28em] text-[#89AACC]">
-                {"// DELIVERY & ENGAGEMENT"}
+              <div className="text-xs font-medium uppercase tracking-[0.2em] text-[#89AACC]">
+                Delivery &amp; Engagement
               </div>
-              <Link href="/how-we-work/" className="text-xs font-mono-tech text-[#89AACC] hover:underline">
+              <Link href="/how-we-work/" className="text-xs font-medium text-[#89AACC] hover:underline">
                 Full Lifecycle →
               </Link>
             </div>
-            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
-              {DELIVERY_PROCESS_STEPS.slice(0, 4).map((st) => (
-                <div key={st.step} className="flex items-start gap-3 border-b border-white/10 last:border-b-0 pb-3 last:pb-0">
-                  <span className="font-mono-tech text-xs text-[#89AACC] font-bold shrink-0">{st.step}</span>
-                  <div>
-                    <div className="text-xs font-semibold text-white">{st.title}</div>
-                    <p className="text-[11px] text-neutral-400 mt-0.5">{st.description}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <DeliveryMilestoneScrubber compact />
             <div className="flex flex-wrap gap-2">
               {ENGAGEMENT_MODELS.slice(0, 3).map((m) => (
                 <span key={m.name} className="px-3 py-1 rounded-full liquid-glass text-[11px] text-neutral-300 border border-white/10">
@@ -877,37 +1113,37 @@ export function HomeClient({
         <div className="relative z-10 max-w-[1200px] mx-auto mt-10 pt-10 border-t border-white/10 space-y-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="liquid-glass rounded-2xl p-4 border border-white/10">
-              <div className="text-2xl sm:text-3xl font-display italic accent-text-gradient">
+              <div className="text-2xl sm:text-3xl font-semibold tracking-tight text-white tabular-nums">
                 <CountUpMetric value={divisions.length} />
               </div>
-              <div className="text-[11px] font-mono-tech text-neutral-400 uppercase mt-1">Specialized Divisions</div>
+              <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider mt-1">Specialized Divisions</div>
             </div>
             <div className="liquid-glass rounded-2xl p-4 border border-white/10">
-              <div className="text-2xl sm:text-3xl font-display italic accent-text-gradient">
+              <div className="text-2xl sm:text-3xl font-semibold tracking-tight text-white tabular-nums">
                 <CountUpMetric value={projects.length} />
               </div>
-              <div className="text-[11px] font-mono-tech text-neutral-400 uppercase mt-1">Documented Architectures</div>
+              <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider mt-1">Documented Architectures</div>
             </div>
             <div className="liquid-glass rounded-2xl p-4 border border-white/10">
-              <div className="text-2xl sm:text-3xl font-display italic accent-text-gradient">
+              <div className="text-2xl sm:text-3xl font-semibold tracking-tight text-white tabular-nums">
                 <CountUpMetric value={products.length} />
               </div>
-              <div className="text-[11px] font-mono-tech text-neutral-400 uppercase mt-1">Proprietary Platforms</div>
+              <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider mt-1">Proprietary Platforms</div>
             </div>
             <div className="liquid-glass rounded-2xl p-4 border border-white/10">
-              <div className="text-2xl sm:text-3xl font-display italic accent-text-gradient">4–12h</div>
-              <div className="text-[11px] font-mono-tech text-neutral-400 uppercase mt-1">Typical Enquiry Response</div>
+              <div className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#a8c6e5] tabular-nums">4–12h</div>
+              <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider mt-1">Typical Enquiry Response</div>
             </div>
           </div>
 
           {testimonials.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {testimonials.slice(0, 3).map((t) => (
-                <div key={t.id} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
-                  <p className="text-xs sm:text-sm text-neutral-200 font-light leading-relaxed">&ldquo;{t.feedback}&rdquo;</p>
+                <div key={t.id} className="liquid-glass rounded-2xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
+                  <p className="text-[13px] sm:text-sm text-neutral-200 font-light leading-relaxed">&ldquo;{t.feedback}&rdquo;</p>
                   <div className="pt-3 border-t border-white/10">
                     <div className="text-xs font-semibold text-white">{t.clientName}</div>
-                    <div className="text-[11px] font-mono-tech text-[#89AACC]">
+                    <div className="text-[11px] font-medium text-[#89AACC]">
                       {t.role} · {t.organization}
                     </div>
                   </div>
@@ -917,14 +1153,14 @@ export function HomeClient({
           ) : (
             <div className="liquid-glass rounded-2xl p-5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <div className="text-[11px] font-mono-tech uppercase text-[#89AACC]">VERIFIED DELIVERY GOVERNANCE</div>
-                <p className="text-xs sm:text-sm text-neutral-300">
+                <div className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC]">Verified Delivery Governance</div>
+                <p className="text-[13px] sm:text-sm text-neutral-300">
                   Every client engagement includes milestone acceptance, full source-code ownership, and post-launch documentation—we publish client testimonials only with explicit written permission.
                 </p>
               </div>
               <Link
                 href="/case-studies/"
-                className="px-4 py-2 rounded-full bg-white/5 border border-white/15 text-xs font-mono-tech text-white hover:border-[#89AACC]/60 shrink-0"
+                className="px-4 py-2 rounded-full bg-white/5 border border-white/15 text-xs font-medium text-white hover:border-[#89AACC]/60 shrink-0"
               >
                 Inspect Case Studies →
               </Link>
@@ -934,20 +1170,20 @@ export function HomeClient({
       </section>
 
       {/* 8B. ENGINEERING UTILITIES & INTERACTIVE SCOPING */}
-      <section className="cv-auto relative w-full bg-[#0a0a0a] text-white py-12 md:py-14 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0a0a0a] border-t border-white/[0.06] text-white py-12 md:py-14 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <div className="relative z-10 max-w-[1200px] mx-auto space-y-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <div className="text-xs font-mono-tech uppercase tracking-[0.28em] text-[#89AACC] mb-2">
-                {"// DIAGNOSTIC UTILITIES & PROJECT SCOPING"}
+              <div className="text-xs font-medium uppercase tracking-[0.2em] text-[#89AACC] mb-2">
+                Engineering Utilities &amp; Scoping
               </div>
               <h2 className="text-2xl sm:text-4xl font-medium tracking-tight text-white">
                 Self-service engineering <span className="font-display italic accent-text-gradient">tools &amp; scoping</span>
               </h2>
             </div>
-            <Link href="/assistant/" className="text-xs font-mono-tech text-[#89AACC] hover:text-white inline-flex items-center gap-1">
-              Launch Virtual Assistant <ArrowRight className="w-3.5 h-3.5" />
+            <Link href="/assistant/" className="text-xs font-medium text-[#89AACC] hover:text-white inline-flex items-center gap-1">
+              Open Company Assistant <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
@@ -956,35 +1192,35 @@ export function HomeClient({
               <Link href="/free-tools/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2 block h-full">
                 <Wrench className="w-4 h-4 text-[#89AACC]" />
                 <div className="text-sm font-semibold text-white">Free Dev Tools</div>
-                <p className="text-xs text-neutral-400">Security headers, DNS, JWT, JSON &amp; CIDR</p>
+                <p className="text-[13px] text-neutral-400 leading-relaxed">Security headers, DNS, JWT, JSON &amp; CIDR</p>
               </Link>
             </StaggerItem>
             <StaggerItem>
               <Link href="/free-seo-tools/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2 block h-full">
                 <Search className="w-4 h-4 text-[#89AACC]" />
                 <div className="text-sm font-semibold text-white">Free SEO Tools</div>
-                <p className="text-xs text-neutral-400">Meta/SERP, sitemap, robots &amp; JSON-LD</p>
+                <p className="text-[13px] text-neutral-400 leading-relaxed">Meta/SERP, sitemap, robots &amp; JSON-LD</p>
               </Link>
             </StaggerItem>
             <StaggerItem>
               <Link href="/project-estimator/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2 block h-full">
                 <Calculator className="w-4 h-4 text-[#89AACC]" />
                 <div className="text-sm font-semibold text-white">Cost Estimator</div>
-                <p className="text-xs text-neutral-400">Indicative project scope &amp; budget ranges</p>
+                <p className="text-[13px] text-neutral-400 leading-relaxed">Indicative project scope &amp; budget ranges</p>
               </Link>
             </StaggerItem>
             <StaggerItem>
               <Link href="/project-planner/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2 block h-full">
                 <Compass className="w-4 h-4 text-[#89AACC]" />
                 <div className="text-sm font-semibold text-white">Project Planner</div>
-                <p className="text-xs text-neutral-400">Build &amp; export a structured spec brief</p>
+                <p className="text-[13px] text-neutral-400 leading-relaxed">Build &amp; export a structured spec brief</p>
               </Link>
             </StaggerItem>
             <StaggerItem>
               <Link href="/security-center/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2 block h-full">
                 <Shield className="w-4 h-4 text-[#89AACC]" />
                 <div className="text-sm font-semibold text-white">Security Centre</div>
-                <p className="text-xs text-neutral-400">Hardening checklists &amp; RoE standards</p>
+                <p className="text-[13px] text-neutral-400 leading-relaxed">Hardening checklists &amp; RoE standards</p>
               </Link>
             </StaggerItem>
           </StaggerGrid>
@@ -992,20 +1228,20 @@ export function HomeClient({
       </section>
 
       {/* 9. TECHNICAL INSIGHTS & NEWSLETTER */}
-      <section className="cv-auto relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0d0f14] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="subtle" />
         <div className="relative z-10 max-w-[1200px] mx-auto space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <div className="text-xs font-mono-tech uppercase tracking-[0.28em] text-[#89AACC] mb-2">
-                {"// KNOWLEDGE & RESEARCH"}
+              <div className="text-xs font-medium uppercase tracking-[0.2em] text-[#89AACC] mb-2">
+                Knowledge &amp; Guides
               </div>
               <h2 className="text-3xl sm:text-4xl font-medium tracking-tight text-white">
                 Latest engineering <span className="font-display italic accent-text-gradient">notes &amp; guides</span>
               </h2>
             </div>
-            <Link href="/blog/" className="text-xs font-mono-tech text-[#89AACC] hover:text-white inline-flex items-center gap-1">
+            <Link href="/blog/" className="text-xs font-medium text-[#89AACC] hover:text-white inline-flex items-center gap-1">
               Browse Blog ({posts.length}) <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -1032,16 +1268,16 @@ export function HomeClient({
                       </div>
                     ) : null}
                     <div className="p-5 pb-3">
-                      <div className="text-[10px] font-mono-tech uppercase text-[#89AACC] mb-2">
+                      <div className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC] mb-2">
                         {post.category} · {post.readingTime}
                       </div>
                       <h3 className="text-base font-medium text-white group-hover:text-[#a8c6e5] mb-2 transition-colors">
                         {post.title}
                       </h3>
-                      <p className="text-xs text-neutral-400 line-clamp-3">{post.excerpt}</p>
+                      <p className="text-[13px] text-neutral-400 line-clamp-3 leading-relaxed">{post.excerpt}</p>
                     </div>
                   </div>
-                  <div className="px-5 py-3.5 mx-5 mb-2 border-t border-white/10 text-[11px] font-mono-tech text-neutral-300 flex items-center justify-between">
+                  <div className="px-5 py-3.5 mx-5 mb-2 border-t border-white/10 text-xs font-medium text-neutral-300 flex items-center justify-between">
                     <span>{post.contentType}</span>
                     <ArrowRight className="w-3.5 h-3.5 text-[#89AACC] group-hover:translate-x-1 transition-transform" />
                   </div>
@@ -1057,18 +1293,18 @@ export function HomeClient({
       </section>
 
       {/* 9B. VERIFIED ENTITY OVERVIEW & ESSENTIAL FAQS (CRAWLABLE GEO SUMMARY) */}
-      <section className="cv-auto relative w-full bg-[#0a0a0a] text-white py-12 md:py-14 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0a0a0a] border-t border-white/[0.06] text-white py-12 md:py-14 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <div className="relative z-10 max-w-[1200px] mx-auto space-y-8">
-          <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-7 space-y-3">
-              <div className="text-xs font-mono-tech uppercase tracking-[0.28em] text-[#89AACC]">
-                {"// VERIFIED ENTITY SUMMARY"}
+              <div className="text-xs font-medium uppercase tracking-[0.2em] text-[#89AACC]">
+                Organization Overview
               </div>
-              <h2 className="text-2xl sm:text-3xl font-display italic text-white">
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
                 KARVION TECHNOLOGIES — India &amp; Global Digital Engineering
               </h2>
-              <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
+              <p className="text-[13px] sm:text-sm text-neutral-300 font-light leading-relaxed">
                 <strong className="text-white font-medium">KARVION TECHNOLOGIES</strong> is an Information Technology
                 and Digital Engineering company based in <strong className="text-white font-medium">India</strong>,
                 founded by{" "}
@@ -1082,59 +1318,99 @@ export function HomeClient({
               </p>
             </div>
             <div className="lg:col-span-5 grid grid-cols-2 gap-3 text-xs">
-              <Link href="/company-profile/" className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/50">
-                <div className="text-[10px] font-mono-tech text-[#89AACC] uppercase">Official Profile</div>
+              <Link href="/company-profile/" className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/50">
+                <div className="text-[10px] font-medium text-[#89AACC] uppercase tracking-wider">Official Profile</div>
                 <div className="text-white font-medium mt-0.5">Company Profile (India) →</div>
               </Link>
-              <Link href="/about/arjun-kahar/" className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/50">
-                <div className="text-[10px] font-mono-tech text-[#89AACC] uppercase">Founder &amp; CEO</div>
+              <Link href="/about/arjun-kahar/" className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/50">
+                <div className="text-[10px] font-medium text-[#89AACC] uppercase tracking-wider">Founder &amp; CEO</div>
                 <div className="text-white font-medium mt-0.5">{FOUNDER_PROFILE.name} →</div>
               </Link>
-              <Link href="/about/" className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/50">
-                <div className="text-[10px] font-mono-tech text-[#89AACC] uppercase">Organization</div>
+              <Link href="/about/" className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/50">
+                <div className="text-[10px] font-medium text-[#89AACC] uppercase tracking-wider">Organization</div>
                 <div className="text-white font-medium mt-0.5">About Karvion →</div>
               </Link>
-              <Link href="/faq/" className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/50">
-                <div className="text-[10px] font-mono-tech text-[#89AACC] uppercase">Answers</div>
+              <Link href="/faq/" className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/50">
+                <div className="text-[10px] font-medium text-[#89AACC] uppercase tracking-wider">Answers</div>
                 <div className="text-white font-medium mt-0.5">Full FAQ Hub →</div>
               </Link>
             </div>
           </div>
 
-          <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {HOME_ENTITY_FAQS.map((item) => (
-              <StaggerItem key={item.question}>
-                <div className="liquid-glass rounded-2xl p-5 border border-white/10 space-y-1.5 h-full">
-                  <h3 className="text-sm font-semibold text-white">{item.question}</h3>
-                  <p className="text-xs text-neutral-300 font-light leading-relaxed">{item.answer}</p>
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerGrid>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-4 px-1">
+              <h3 className="text-sm font-medium uppercase tracking-[0.16em] text-neutral-300">
+                Frequently Asked Questions
+              </h3>
+              <Link href="/faq/" className="text-xs font-medium text-[#89AACC] hover:text-white inline-flex items-center gap-1">
+                All Questions <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <div className="space-y-2.5">
+              {HOME_ENTITY_FAQS.map((item, idx) => {
+                const isOpen = openFaqIdx === idx;
+                return (
+                  <div
+                    key={item.question}
+                    className={`liquid-glass rounded-2xl border transition-colors ${
+                      isOpen ? "border-[#89AACC]/40 bg-white/[0.03]" : "border-white/10 hover:border-white/20"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                      aria-expanded={isOpen}
+                      className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer"
+                    >
+                      <span className="text-sm sm:text-[15px] font-semibold text-white">{item.question}</span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#89AACC] shrink-0 transition-transform duration-200 ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+                    <motion.div
+                      initial={false}
+                      animate={{
+                        height: isOpen ? "auto" : 0,
+                        opacity: isOpen ? 1 : 0,
+                      }}
+                      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <p className="px-5 pb-4 text-[13px] sm:text-sm text-neutral-300 font-light leading-relaxed border-t border-white/[0.06] pt-3">
+                        {item.answer}
+                      </p>
+                    </motion.div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </section>
 
       {/* 10. FINAL CONVERSION CTA */}
-      <section className="cv-auto relative w-full bg-[#0a0a0a] text-white py-16 md:py-20 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0d0f14] border-t border-white/[0.06] text-white py-16 md:py-20 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <LightRays
           raysOrigin="top-center"
           raysColor="#89AACC"
-          raysSpeed={0.85}
-          lightSpread={1.2}
-          rayLength={1.7}
+          raysSpeed={0.75}
+          lightSpread={1.15}
+          rayLength={1.55}
           pulsating={true}
           fadeDistance={1.15}
-          saturation={1.0}
+          saturation={0.9}
           followMouse={true}
-          mouseInfluence={0.16}
-          noiseAmount={0.03}
-          distortion={0.04}
-          className="opacity-85 z-0"
+          mouseInfluence={0.1}
+          noiseAmount={0.02}
+          distortion={0.03}
+          className="opacity-50 z-0"
         />
         <div className="relative z-10 max-w-[900px] mx-auto text-center space-y-6">
-          <div className="text-xs font-mono-tech uppercase tracking-[0.3em] text-[#89AACC]">
-            {"// READY TO ENGINEER OR SECURE YOUR SYSTEMS?"}
+          <div className="text-xs font-medium uppercase tracking-[0.2em] text-[#89AACC]">
+            Start a Project
           </div>
           <h2 className="text-4xl sm:text-6xl font-medium tracking-tight text-white leading-tight">
             Let&apos;s build something <span className="font-display italic accent-text-gradient">reliable together</span>

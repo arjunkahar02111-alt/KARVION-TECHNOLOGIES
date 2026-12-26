@@ -190,7 +190,7 @@ export function BlogDirectoryClient({
                     </span>
                     <span>{post.readingTime}</span>
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-display italic text-white group-hover:text-[#89AACC] transition-colors mb-2">
+                  <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-white group-hover:text-[#89AACC] transition-colors mb-2">
                     {post.title}
                   </h2>
                   <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">

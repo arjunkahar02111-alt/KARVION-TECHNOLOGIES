@@ -153,7 +153,7 @@ ${form.notes || "None specified."}
               <Sparkles className="w-3.5 h-3.5" />
               AI Solution Architect
             </div>
-            <h2 className="text-lg sm:text-xl font-display italic text-white mt-0.5">
+            <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-white mt-0.5">
               Describe what you want to build—AI drafts the architecture &amp; pre-fills your project brief
             </h2>
           </div>
@@ -274,7 +274,7 @@ ${form.notes || "None specified."}
       <div className="lg:col-span-5 space-y-5">
         <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-display italic text-white">Generated Project Brief</h2>
+            <h2 className="text-lg font-semibold tracking-tight text-white">Generated Project Brief</h2>
             <button type="button" onClick={downloadBrief} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass text-xs text-[#89AACC] cursor-pointer">
               <Download className="w-3.5 h-3.5" /> Download .MD
             </button>

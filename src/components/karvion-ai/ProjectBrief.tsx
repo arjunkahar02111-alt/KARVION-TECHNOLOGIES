@@ -167,14 +167,14 @@ ${form.projectDescription}
   return (
     <section
       aria-label="Guided Project Brief Builder"
-      className="rounded-xl bg-[#0B1424] border border-[#087CFF]/45 p-4 space-y-4"
+      className="rounded-xl bg-[#14171f] border border-white/15 p-4 space-y-4"
     >
-      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#202B3B]">
+      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
         <div className="flex items-center gap-2 min-w-0">
-          <Briefcase className="w-4 h-4 text-[#00C8FF] shrink-0" />
+          <Briefcase className="w-4 h-4 text-[#89AACC] shrink-0" />
           <div className="min-w-0">
-            <div className="font-mono-tech text-[9.5px] uppercase tracking-[0.14em] text-[#00C8FF]">
-              STEP {step} OF 5 · PROJECT INTAKE
+            <div className="font-mono-tech text-[9.5px] uppercase tracking-[0.14em] text-[#89AACC]">
+              Step {step} of 5 · Project Brief
             </div>
             <h3 className="text-[13.5px] font-semibold text-white truncate">
               {step === 1
@@ -193,7 +193,7 @@ ${form.projectDescription}
           type="button"
           onClick={onClose}
           aria-label="Close project brief builder"
-          className="p-1.5 rounded-lg bg-[#151D2B] border border-[#202B3B] text-[#94A3B8] hover:text-white cursor-pointer"
+          className="p-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-neutral-400 hover:text-white cursor-pointer"
         >
           <X className="w-3.5 h-3.5" />
         </button>
@@ -205,7 +205,7 @@ ${form.projectDescription}
           <div
             key={n}
             className={`h-1 rounded-full transition-colors ${
-              n <= step ? "bg-[#087CFF]" : "bg-[#202B3B]"
+              n <= step ? "bg-[#89AACC]" : "bg-white/10"
             }`}
           />
         ))}
@@ -232,8 +232,8 @@ ${form.projectDescription}
                   onClick={() => setForm((p) => ({ ...p, projectType: cat }))}
                   className={`text-left px-3 py-2.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer min-h-[42px] ${
                     selected
-                      ? "bg-[#087CFF]/20 border-[#087CFF] text-white"
-                      : "bg-[#111827] border-[#202B3B] text-[#C8D1DC] hover:border-[#087CFF]/60"
+                      ? "bg-[#89AACC]/15 border-[#89AACC] text-white"
+                      : "bg-[#0d0f14] border-white/10 text-neutral-300 hover:border-[#89AACC]/60"
                   }`}
                 >
                   {cat}
@@ -245,7 +245,7 @@ ${form.projectDescription}
             <button
               type="button"
               onClick={() => goToStep(2)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#087CFF] hover:bg-[#1989FF] text-white text-xs font-semibold cursor-pointer min-h-[40px]"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white hover:bg-neutral-200 text-black text-xs font-semibold cursor-pointer min-h-[40px]"
             >
               Continue <ArrowRight className="w-3.5 h-3.5" />
             </button>
@@ -256,7 +256,7 @@ ${form.projectDescription}
       {step === 2 ? (
         <div className="space-y-2.5">
           <div>
-            <label htmlFor="pb-title" className="block font-mono-tech text-[10px] uppercase text-[#94A3B8] mb-1">
+            <label htmlFor="pb-title" className="block font-mono-tech text-[10px] uppercase text-neutral-400 mb-1">
               Project Title *
             </label>
             <input
@@ -266,11 +266,11 @@ ${form.projectDescription}
               value={form.projectName}
               onChange={(e) => setForm((p) => ({ ...p, projectName: e.target.value }))}
               placeholder="e.g. Zero-Trust Customer Portal & API"
-              className="w-full min-h-[40px] bg-[#111827] border border-[#202B3B] focus:border-[#087CFF] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+              className="w-full min-h-[40px] bg-[#0d0f14] border border-white/10 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
             />
           </div>
           <div>
-            <label htmlFor="pb-desc" className="block font-mono-tech text-[10px] uppercase text-[#94A3B8] mb-1">
+            <label htmlFor="pb-desc" className="block font-mono-tech text-[10px] uppercase text-neutral-400 mb-1">
               Project Description &amp; Main Requirements *
             </label>
             <textarea
@@ -280,12 +280,12 @@ ${form.projectDescription}
               value={form.projectDescription}
               onChange={(e) => setForm((p) => ({ ...p, projectDescription: e.target.value }))}
               placeholder="Key features, security goals, integrations, or target milestones..."
-              className="w-full bg-[#111827] border border-[#202B3B] focus:border-[#087CFF] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+              className="w-full bg-[#0d0f14] border border-white/10 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
-              <label htmlFor="pb-platform" className="block font-mono-tech text-[10px] uppercase text-[#94A3B8] mb-1">
+              <label htmlFor="pb-platform" className="block font-mono-tech text-[10px] uppercase text-neutral-400 mb-1">
                 Target Platform
               </label>
               <input
@@ -294,11 +294,11 @@ ${form.projectDescription}
                 value={form.targetPlatform}
                 onChange={(e) => setForm((p) => ({ ...p, targetPlatform: e.target.value }))}
                 placeholder="Web, API, Mobile, Linux VPS"
-                className="w-full min-h-[40px] bg-[#111827] border border-[#202B3B] focus:border-[#087CFF] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+                className="w-full min-h-[40px] bg-[#0d0f14] border border-white/10 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
               />
             </div>
             <div>
-              <label htmlFor="pb-timeline" className="block font-mono-tech text-[10px] uppercase text-[#94A3B8] mb-1">
+              <label htmlFor="pb-timeline" className="block font-mono-tech text-[10px] uppercase text-neutral-400 mb-1">
                 Timeline (Optional)
               </label>
               <input
@@ -307,7 +307,7 @@ ${form.projectDescription}
                 value={form.expectedTimeline}
                 onChange={(e) => setForm((p) => ({ ...p, expectedTimeline: e.target.value }))}
                 placeholder="e.g. 4–8 weeks"
-                className="w-full min-h-[40px] bg-[#111827] border border-[#202B3B] focus:border-[#087CFF] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+                className="w-full min-h-[40px] bg-[#0d0f14] border border-white/10 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
               />
             </div>
           </div>
@@ -315,14 +315,14 @@ ${form.projectDescription}
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-[#151D2B] border border-[#202B3B] text-xs text-[#C8D1DC] hover:text-white cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-neutral-300 hover:text-white cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Back
             </button>
             <button
               type="button"
               onClick={() => goToStep(3)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#087CFF] hover:bg-[#1989FF] text-white text-xs font-semibold cursor-pointer min-h-[40px]"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white hover:bg-neutral-200 text-black text-xs font-semibold cursor-pointer min-h-[40px]"
             >
               Continue <ArrowRight className="w-3.5 h-3.5" />
             </button>
@@ -334,7 +334,7 @@ ${form.projectDescription}
         <div className="space-y-2.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
-              <label htmlFor="pb-name" className="block font-mono-tech text-[10px] uppercase text-[#94A3B8] mb-1">
+              <label htmlFor="pb-name" className="block font-mono-tech text-[10px] uppercase text-neutral-400 mb-1">
                 Full Name *
               </label>
               <input
@@ -344,11 +344,11 @@ ${form.projectDescription}
                 value={form.fullName}
                 onChange={(e) => setForm((p) => ({ ...p, fullName: e.target.value }))}
                 placeholder="Your full name"
-                className="w-full min-h-[40px] bg-[#111827] border border-[#202B3B] focus:border-[#087CFF] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+                className="w-full min-h-[40px] bg-[#0d0f14] border border-white/10 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
               />
             </div>
             <div>
-              <label htmlFor="pb-email" className="block font-mono-tech text-[10px] uppercase text-[#94A3B8] mb-1">
+              <label htmlFor="pb-email" className="block font-mono-tech text-[10px] uppercase text-neutral-400 mb-1">
                 Business Email *
               </label>
               <input
@@ -358,14 +358,14 @@ ${form.projectDescription}
                 value={form.email}
                 onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
                 placeholder="you@company.com"
-                className="w-full min-h-[40px] bg-[#111827] border border-[#202B3B] focus:border-[#087CFF] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+                className="w-full min-h-[40px] bg-[#0d0f14] border border-white/10 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
-              <label htmlFor="pb-phone" className="block font-mono-tech text-[10px] uppercase text-[#94A3B8] mb-1">
+              <label htmlFor="pb-phone" className="block font-mono-tech text-[10px] uppercase text-neutral-400 mb-1">
                 Phone (Optional)
               </label>
               <input
@@ -374,11 +374,11 @@ ${form.projectDescription}
                 value={form.phoneNumber}
                 onChange={(e) => setForm((p) => ({ ...p, phoneNumber: e.target.value }))}
                 placeholder="+91 ..."
-                className="w-full min-h-[40px] bg-[#111827] border border-[#202B3B] focus:border-[#087CFF] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+                className="w-full min-h-[40px] bg-[#0d0f14] border border-white/10 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
               />
             </div>
             <div>
-              <label htmlFor="pb-channel" className="block font-mono-tech text-[10px] uppercase text-[#94A3B8] mb-1">
+              <label htmlFor="pb-channel" className="block font-mono-tech text-[10px] uppercase text-neutral-400 mb-1">
                 Preferred Channel
               </label>
               <select
@@ -390,7 +390,7 @@ ${form.projectDescription}
                     preferredChannel: e.target.value as ProjectBriefFormData["preferredChannel"],
                   }))
                 }
-                className="w-full min-h-[40px] bg-[#111827] border border-[#202B3B] rounded-lg px-3 py-2 text-xs text-white"
+                className="w-full min-h-[40px] bg-[#0d0f14] border border-white/10 rounded-lg px-3 py-2 text-xs text-white"
               >
                 <option value="Email">Email</option>
                 <option value="Phone">Phone</option>
@@ -400,16 +400,16 @@ ${form.projectDescription}
             </div>
           </div>
 
-          <label className="flex items-start gap-2 text-[11px] text-[#C8D1DC] cursor-pointer pt-1">
+          <label className="flex items-start gap-2 text-[11px] text-neutral-300 cursor-pointer pt-1">
             <input
               type="checkbox"
               checked={form.privacyConsent}
               onChange={(e) => setForm((p) => ({ ...p, privacyConsent: e.target.checked }))}
-              className="mt-0.5 accent-[#087CFF]"
+              className="mt-0.5 accent-[#89AACC]"
             />
             <span>
               I consent to KARVION TECHNOLOGIES processing this brief per the{" "}
-              <Link href="/privacy-policy/" onClick={onNavigate} className="text-[#00C8FF] underline">
+              <Link href="/privacy-policy/" onClick={onNavigate} className="text-[#89AACC] underline">
                 Privacy Policy
               </Link>{" "}
               (scope review only; not a binding quote).
@@ -420,14 +420,14 @@ ${form.projectDescription}
             <button
               type="button"
               onClick={() => setStep(2)}
-              className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-[#151D2B] border border-[#202B3B] text-xs text-[#C8D1DC] hover:text-white cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-neutral-300 hover:text-white cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Back
             </button>
             <button
               type="button"
               onClick={() => goToStep(4)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#087CFF] hover:bg-[#1989FF] text-white text-xs font-semibold cursor-pointer min-h-[40px]"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white hover:bg-neutral-200 text-black text-xs font-semibold cursor-pointer min-h-[40px]"
             >
               Review Summary <ArrowRight className="w-3.5 h-3.5" />
             </button>
@@ -437,26 +437,26 @@ ${form.projectDescription}
 
       {step === 4 ? (
         <div className="space-y-3">
-          <div className="p-3 rounded-lg bg-[#080D16] border border-[#202B3B] space-y-1.5 text-xs">
+          <div className="p-3 rounded-lg bg-[#0d0f14] border border-white/10 space-y-1.5 text-xs">
             <div>
-              <span className="text-[#94A3B8]">Category:</span>{" "}
+              <span className="text-neutral-400">Category:</span>{" "}
               <span className="text-white font-medium">{form.projectType}</span>
             </div>
             <div>
-              <span className="text-[#94A3B8]">Project Title:</span>{" "}
+              <span className="text-neutral-400">Project Title:</span>{" "}
               <span className="text-white font-medium">{form.projectName}</span>
             </div>
             <div>
-              <span className="text-[#94A3B8]">Platform:</span>{" "}
-              <span className="text-[#C8D1DC]">{form.targetPlatform || "Web / API"}</span>
+              <span className="text-neutral-400">Platform:</span>{" "}
+              <span className="text-neutral-300">{form.targetPlatform || "Web / API"}</span>
             </div>
             <div>
-              <span className="text-[#94A3B8]">Contact:</span>{" "}
-              <span className="text-[#C8D1DC]">
+              <span className="text-neutral-400">Contact:</span>{" "}
+              <span className="text-neutral-300">
                 {form.fullName} · {form.email} ({form.preferredChannel})
               </span>
             </div>
-            <div className="pt-1 border-t border-[#202B3B] text-[#C8D1DC] whitespace-pre-wrap">
+            <div className="pt-1 border-t border-white/10 text-neutral-300 whitespace-pre-wrap">
               {form.projectDescription}
             </div>
           </div>
@@ -465,7 +465,7 @@ ${form.projectDescription}
             <button
               type="button"
               onClick={() => setStep(3)}
-              className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-[#151D2B] border border-[#202B3B] text-xs text-[#C8D1DC] hover:text-white cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-neutral-300 hover:text-white cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Edit
             </button>
@@ -473,7 +473,7 @@ ${form.projectDescription}
               <button
                 type="button"
                 onClick={exportMarkdown}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-[#151D2B] border border-[#202B3B] text-xs text-[#C8D1DC] hover:text-white cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-neutral-300 hover:text-white cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" /> .MD
               </button>
@@ -481,7 +481,7 @@ ${form.projectDescription}
                 type="button"
                 disabled={submitting}
                 onClick={() => void handleSubmit()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#087CFF] hover:bg-[#1989FF] text-white text-xs font-semibold cursor-pointer disabled:opacity-50 min-h-[40px]"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white hover:bg-neutral-200 text-black text-xs font-semibold cursor-pointer disabled:opacity-50 min-h-[40px]"
               >
                 {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                 Submit Brief
@@ -512,20 +512,20 @@ ${form.projectDescription}
               </button>
             </div>
             <div className="font-mono-tech text-sm font-bold text-white tracking-wider">{result.ref}</div>
-            <p className="text-xs text-[#C8D1DC] leading-relaxed">{result.message}</p>
+            <p className="text-xs text-neutral-300 leading-relaxed">{result.message}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href={`/track-enquiry/?ref=${encodeURIComponent(result.ref)}`}
               onClick={onNavigate}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#087CFF] text-white text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white text-black text-xs font-semibold"
             >
               Track Enquiry Status <ArrowRight className="w-3.5 h-3.5" />
             </Link>
             <button
               type="button"
               onClick={exportMarkdown}
-              className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-[#151D2B] border border-[#202B3B] text-xs text-[#C8D1DC] hover:text-white cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-neutral-300 hover:text-white cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" /> Download .MD
             </button>

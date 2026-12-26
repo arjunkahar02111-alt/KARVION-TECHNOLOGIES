@@ -178,7 +178,7 @@ export function CyberMeshCanvas({ theme = "cyber-mesh" }: { theme?: CanvasThemeI
         }
       }
 
-      // 3. Calm drifting geometric constellation with hairline links
+      // 3. Calm drifting geometric constellation with hairline links & cursor-reactive node halos
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
         if (!reduceMotion) {
@@ -201,10 +201,22 @@ export function CyberMeshCanvas({ theme = "cyber-mesh" }: { theme?: CanvasThemeI
             ctx.stroke();
             ctx.globalAlpha = 1;
 
-            if (!reduceMotion && pulses.length < 5 && Math.random() < 0.0016) {
-              pulses.push({ a: i, b: j, t: 0, speed: 0.01 + Math.random() * 0.012 });
+            if (!reduceMotion && pulses.length < 6 && Math.random() < 0.002) {
+              pulses.push({ a: i, b: j, t: 0, speed: 0.011 + Math.random() * 0.012 });
             }
           }
+        }
+
+        const cursorDist = mouse.x > -1000 ? Math.hypot(mouse.x - n.x, mouse.y - n.y) : 9999;
+        if (cursorDist < 150) {
+          const prox = 1 - cursorDist / 150;
+          ctx.beginPath();
+          ctx.strokeStyle = pal.gridHighlight;
+          ctx.globalAlpha = prox * 0.45;
+          ctx.lineWidth = 1;
+          ctx.arc(n.x, n.y, n.r + 4 + prox * 4, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
         }
 
         ctx.beginPath();
@@ -213,7 +225,7 @@ export function CyberMeshCanvas({ theme = "cyber-mesh" }: { theme?: CanvasThemeI
         ctx.fill();
       }
 
-      // 4. Minimal single-point signal pulses along active edges
+      // 4. Minimal single-point signal pulses with soft arrival halo
       for (let pIdx = pulses.length - 1; pIdx >= 0; pIdx--) {
         const pk = pulses[pIdx];
         const a = nodes[pk.a];
@@ -226,8 +238,12 @@ export function CyberMeshCanvas({ theme = "cyber-mesh" }: { theme?: CanvasThemeI
         const px = a.x + (b.x - a.x) * pk.t;
         const py = a.y + (b.y - a.y) * pk.t;
         ctx.beginPath();
+        ctx.fillStyle = pal.glowA;
+        ctx.arc(px, py, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
         ctx.fillStyle = pal.pulse;
-        ctx.arc(px, py, 1.75, 0, Math.PI * 2);
+        ctx.arc(px, py, 1.8, 0, Math.PI * 2);
         ctx.fill();
       }
 

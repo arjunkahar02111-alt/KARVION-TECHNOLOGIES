@@ -15,7 +15,7 @@ export default function ResourcesPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// DEVELOPER RESOURCES"
+        eyebrow="Developer Resources"
         title="Free code &"
         accentTitle="templates"
         description="Reusable infrastructure configs, starter snippets, and security checklists with clear open licensing."
@@ -28,7 +28,7 @@ export default function ResourcesPage() {
         <ResourcesClient />
 
         <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
-          <h2 className="text-2xl font-display italic text-white">Production Adoption &amp; Security Notes</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-white">Production Adoption &amp; Security Notes</h2>
           <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
             Every template in the Karvion Technologies resource library is designed as a clean starting baseline for production Ubuntu VPS, Docker Compose, Nginx TLS, and Next.js deployments. Before applying any snippet to a live cluster, verify domain names, upstream container ports, environment secrets, and firewall policies against your target environment.
           </p>

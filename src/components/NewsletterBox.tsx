@@ -72,14 +72,14 @@ export function NewsletterBox() {
         <div className="max-w-xl">
           <div className="text-xs font-mono-tech uppercase tracking-wider text-[#89AACC] mb-1.5 flex items-center gap-1.5">
             <BellRing className="w-3.5 h-3.5" />
-            Instant Engineering &amp; Release Alerts
+            Engineering &amp; Release Updates
           </div>
-          <h3 className="text-xl sm:text-2xl font-display italic text-white mb-1.5">
-            Get notified immediately on new blogs &amp; website updates
+          <h3 className="text-lg sm:text-xl font-semibold tracking-tight text-white mb-1.5">
+            Get notified on new guides and platform releases
           </h3>
           <p className="text-xs text-neutral-400 leading-relaxed">
-            Receive rich technical breakdowns, security advisories, and platform updates straight to your inbox.
-            Double opt-in verified—one-click preference control anytime.
+            Receive practical technical guides, security checklists, and release notes by email.
+            Double opt-in verified with one-click preference control anytime.
           </p>
           <div className="flex flex-wrap items-center gap-2 mt-4" role="group" aria-label="Notification topics">
             {TOPIC_OPTIONS.map((option) => {

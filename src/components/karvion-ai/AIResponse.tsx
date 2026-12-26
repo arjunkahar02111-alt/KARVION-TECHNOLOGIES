@@ -91,30 +91,21 @@ export function AIResponse({
       className="space-y-3"
       aria-label={`${assistantName} response`}
     >
-      {/* Editorial AI Masthead Row */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <KarvionBrandEmblem size={24} state="complete" active={false} reducedMotion={reducedMotion} />
-          <span className="font-mono-tech text-[10.5px] font-semibold tracking-[0.12em] uppercase text-white">
-            {assistantName}
-          </span>
-          {message.intent ? (
-            <span className="px-1.5 py-0.5 rounded bg-[#111827] border border-[#202B3B] font-mono-tech text-[9px] uppercase tracking-wider text-[#94A3B8]">
-              {message.intent.replace(/_/g, " ")}
-            </span>
-          ) : null}
-        </div>
+      <div className="flex items-center gap-2">
+        <KarvionBrandEmblem size={22} state="complete" active={false} reducedMotion={reducedMotion} />
+        <span className="text-[12.5px] font-semibold tracking-tight text-white">
+          {assistantName}
+        </span>
       </div>
 
-      {/* Main Editorial Content (left architectural rule, not a generic rounded box) */}
-      <div className="pl-3.5 border-l border-[#202B3B] space-y-3">
+      <div className="pl-3.5 border-l border-white/10 space-y-3">
         <EditorialMarkdown text={displayedText} onNavigate={onNavigate} />
 
         {isLong ? (
           <button
             type="button"
             onClick={() => setExpandedText((v) => !v)}
-            className="inline-flex items-center gap-1 font-mono-tech text-[10.5px] uppercase tracking-wider text-[#00C8FF] hover:text-white cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#89AACC] hover:text-white cursor-pointer"
           >
             {expandedText ? (
               <>
@@ -134,9 +125,9 @@ export function AIResponse({
             type="button"
             disabled={loading}
             onClick={() => onRetry(message.retryPrompt!)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#151D2B] border border-[#087CFF]/50 hover:border-[#087CFF] text-xs font-medium text-white cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.05] border border-[#89AACC]/45 hover:border-[#89AACC] text-xs font-medium text-white cursor-pointer disabled:opacity-50"
           >
-            <RotateCw className="w-3.5 h-3.5 text-[#00C8FF]" />
+            <RotateCw className="w-3.5 h-3.5 text-[#89AACC]" />
             Retry Request
           </button>
         ) : null}
@@ -163,7 +154,7 @@ export function AIResponse({
         {showContactCard ? <ContactCard onNavigate={onNavigate} /> : null}
 
         {relevantSources.length > 0 ? (
-          <div className="space-y-1.5 pt-0.5">
+          <div className="flex flex-wrap gap-1.5 pt-0.5">
             {relevantSources.map((src) => (
               <SourceCard key={src.id} source={src} onNavigate={onNavigate} />
             ))}
@@ -179,17 +170,17 @@ export function AIResponse({
             mode="project_brief"
             label={
               /security|pentest/i.test(message.text)
-                ? "DISCUSS A SECURITY ASSESSMENT"
-                : "OPEN GUIDED PROJECT BRIEF"
+                ? "Discuss a security assessment"
+                : "Start a project brief"
             }
-            subtitle="Prepare a 5-step technical brief for KARVION engineering review"
+            subtitle="Prepare a structured 5-step brief for our engineers"
             onTrigger={onOpenProjectBrief}
           />
         ) : message.suggestedAction === "offer_human_handoff" && !showContactCard ? (
           <ActionCard
             mode="human_support"
-            label="CONNECT WITH OUR TEAM"
-            subtitle="View verified channels or submit context for direct follow-up"
+            label="Connect with our team"
+            subtitle="Reach out via email or share your context directly"
             onTrigger={onOpenHumanSupport}
           />
         ) : null}

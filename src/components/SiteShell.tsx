@@ -8,7 +8,9 @@ import {
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
+  Check,
   Command,
+  Copy,
   Linkedin,
   Mail,
   Menu,
@@ -135,7 +137,7 @@ export function SiteShell({
           <div className="text-[11px] font-mono-tech uppercase tracking-widest text-[#89AACC]">
             SCHEDULED MAINTENANCE
           </div>
-          <h1 className="text-3xl font-display italic text-white">{config.companyName}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-white">{config.companyName}</h1>
           <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
             Our public web platform is undergoing scheduled maintenance and security updates. Active clients and
             urgent enquiries can reach our engineering team directly at{" "}
@@ -216,20 +218,20 @@ export function SiteShell({
             baseColor={scrolled ? "rgba(20, 20, 20, 0.95)" : "rgba(20, 20, 20, 0.85)"}
             pillColor="transparent"
             pillTextColor="#a3a3a3"
-            hoverCircleColor="rgba(137, 170, 204, 0.2)"
+            hoverCircleColor="rgba(137, 170, 204, 0.16)"
             hoveredPillTextColor="#ffffff"
             rightSlot={
               <>
                 <button
                   type="button"
                   onClick={() => setCmdOpen(true)}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-mono-tech text-neutral-300 hover:text-white bg-[#141414]/90 backdrop-blur-xl border border-white/15 transition-colors cursor-pointer"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium text-neutral-300 hover:text-white bg-[#141414]/90 backdrop-blur-xl border border-white/15 transition-colors cursor-pointer"
                   aria-label="Global Search (Ctrl+K)"
                   title="Search site (Ctrl+K)"
                 >
                   <Search className="w-3.5 h-3.5 text-[#89AACC]" />
-                  <span className="hidden xl:inline">Search</span>
-                  <kbd className="text-[10px] text-neutral-500 hidden xl:inline">Ctrl+K</kbd>
+                  <span className="hidden 2xl:inline">Search</span>
+                  <kbd className="text-[10px] font-mono-tech text-neutral-500 hidden 2xl:inline">Ctrl+K</kbd>
                 </button>
 
                 {config.socialLinks.linkedin ? (
@@ -245,7 +247,7 @@ export function SiteShell({
                 ) : null}
 
                 <div className="relative group shrink-0">
-                  <span className="absolute -inset-[2px] rounded-full accent-gradient opacity-0 group-hover:opacity-100 transition-opacity blur-[1px] animate-gradient-shift pointer-events-none" />
+                  <span className="absolute -inset-[1.5px] rounded-full accent-gradient opacity-0 group-hover:opacity-70 transition-opacity blur-[1px] animate-gradient-shift pointer-events-none" />
                   <Link
                     href="/contact/"
                     className="relative inline-flex items-center gap-1.5 text-xs font-semibold rounded-full px-3.5 py-1.5 bg-white text-black hover:bg-[#141414] hover:text-white border border-white/15 transition-colors"
@@ -337,13 +339,13 @@ export function SiteShell({
         <footer className="relative w-full bg-[#0a0a0a] text-white border-t border-white/10 pt-12 pb-14 overflow-hidden">
           <AmbientBackdrop variant="subtle" />
           <div className="relative z-10 max-w-[1200px] mx-auto px-6 md:px-10 mb-12">
-            <div className="rounded-2xl bg-white/[0.025] border border-white/10 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400">
-              <span className="text-neutral-200">KARVION TECHNOLOGIES · INDIA</span>
-              <span className="hidden sm:inline text-neutral-700">/</span>
-              <span>Global Engineering &amp; Delivery</span>
-              <span className="hidden sm:inline text-neutral-700">/</span>
-              <span>Signed RoE Security Governance</span>
-              <span className="hidden sm:inline text-neutral-700">/</span>
+            <div className="rounded-2xl bg-white/[0.025] border border-white/10 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs font-medium text-neutral-400">
+              <span className="text-neutral-200">KARVION TECHNOLOGIES · India</span>
+              <span className="hidden sm:inline text-neutral-700">·</span>
+              <span>Global Software &amp; Cloud Delivery</span>
+              <span className="hidden sm:inline text-neutral-700">·</span>
+              <span>Written RoE Security Governance</span>
+              <span className="hidden sm:inline text-neutral-700">·</span>
               <span>Full Source &amp; IP Handover</span>
             </div>
           </div>
@@ -373,8 +375,7 @@ export function SiteShell({
                   </div>
                 </div>
                 <p className="text-xs sm:text-sm text-neutral-400 font-light leading-relaxed max-w-sm">
-                  KARVION TECHNOLOGIES (India) — Engineering secure, intelligent, and scalable digital solutions for
-                  individuals, startups, businesses, and enterprises worldwide via{" "}
+                  Custom software, applied AI, REST APIs, managed Linux infrastructure, and authorized cybersecurity—delivered worldwide from India via{" "}
                   <Link href="/company-profile/" className="text-[#89AACC] hover:underline">
                     karviontechnologies.in
                   </Link>
@@ -581,6 +582,7 @@ export function SiteShell({
         {/* Global Search / Command Palette Modal */}
         <CommandPaletteModal
           open={cmdOpen}
+          officialEmail={config.officialEmail}
           onClose={() => setCmdOpen(false)}
           onOpenTerminal={() => setTermOpen(true)}
           onNavigate={(href) => {
@@ -614,17 +616,21 @@ export function SiteShell({
 
 function CommandPaletteModal({
   open,
+  officialEmail,
   onClose,
   onOpenTerminal,
   onNavigate,
 }: {
   open: boolean;
+  officialEmail: string;
   onClose: () => void;
   onOpenTerminal: () => void;
   onNavigate: (href: string) => void;
 }) {
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [emailCopied, setEmailCopied] = useState(false);
   const [aiAnswer, setAiAnswer] = useState<{ text: string; links: Array<{ label: string; href: string }> } | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -633,18 +639,21 @@ function CommandPaletteModal({
     if (!open) return;
     setQuery("");
     setHits([]);
+    setActiveIdx(0);
+    setEmailCopied(false);
     setAiAnswer(null);
     setTimeout(() => inputRef.current?.focus(), 40);
   }, [open]);
 
   const askInlineAi = async () => {
-    if (query.trim().length < 2 || aiBusy) return;
+    const cleanQ = query.replace(/^>\s*/, "").trim();
+    if (cleanQ.length < 2 || aiBusy) return;
     setAiBusy(true);
     try {
       const res = await fetch("/api/ai/chat/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: query.trim(), pagePath: "/" }),
+        body: JSON.stringify({ question: cleanQ, pagePath: "/" }),
       });
       const json = await res.json().catch(() => null);
       if (res.ok && json?.ok && json.data?.answer) {
@@ -656,12 +665,13 @@ function CommandPaletteModal({
   };
 
   useEffect(() => {
-    if (!open || query.trim().length < 2) {
+    const trimmed = query.trim();
+    if (!open || trimmed.startsWith(">") || trimmed.length < 2) {
       setHits([]);
       return;
     }
     const timer = setTimeout(() => {
-      fetch(`/api/search/?q=${encodeURIComponent(query.trim())}`)
+      fetch(`/api/search/?q=${encodeURIComponent(trimmed)}`)
         .then((r) => r.json())
         .then((d) => {
           if (d.ok && Array.isArray(d.data)) setHits(d.data);
@@ -671,8 +681,18 @@ function CommandPaletteModal({
     return () => clearTimeout(timer);
   }, [query, open]);
 
-  const quickLinks: SearchHit[] = [
-    { type: "Action", title: "Start a Project / Request Quote", subtitle: "Open the project enquiry system", href: "/contact/" },
+  type CommandItem = SearchHit & { actionId?: "terminal" | "copy-email" };
+
+  const commandActions: CommandItem[] = [
+    { type: "Command", title: "Start a Project / Request Quote", subtitle: "Open the structured scoping & quote form", href: "/contact/" },
+    { type: "Command", title: "Estimate Project Cost", subtitle: "Calculate an indicative budget & timeline range", href: "/project-estimator/" },
+    { type: "Command", title: "Run Security Header & TLS Check", subtitle: "Inspect HTTP headers & TLS config live", href: "/free-tools/?tool=security-headers" },
+    { type: "Command", title: "Open KARVION_OS CLI", subtitle: "Launch the interactive terminal explorer", href: "#terminal", actionId: "terminal" },
+    { type: "Command", title: emailCopied ? `Copied ${officialEmail}` : `Copy ${officialEmail}`, subtitle: "Copy official engineering inbox to clipboard", href: "#copy-email", actionId: "copy-email" },
+    { type: "Command", title: "Ask Karvion Assistant", subtitle: "Dedicated company AI support & doc search", href: "/assistant/" },
+  ];
+
+  const quickLinks: CommandItem[] = [
     { type: "Page", title: "All 14 Service Divisions", subtitle: "/services/", href: "/services/" },
     { type: "Page", title: "VPS & Cloud Operations Hub", subtitle: "/vps-cloud/", href: "/vps-cloud/" },
     { type: "Page", title: "Solutions for Every Need", subtitle: "/solutions/", href: "/solutions/" },
@@ -680,24 +700,60 @@ function CommandPaletteModal({
     { type: "Page", title: "Cybersecurity & Pentesting", subtitle: "/services/cybersecurity/", href: "/services/cybersecurity/" },
     { type: "Page", title: "AI & LLM Engineering", subtitle: "/services/ai-development/", href: "/services/ai-development/" },
     { type: "Page", title: "Free Dev & Security Tools", subtitle: "/free-tools/", href: "/free-tools/" },
-    { type: "Tool", title: "Security Headers & TLS Checker", subtitle: "/free-tools/?tool=security-headers", href: "/free-tools/?tool=security-headers" },
     { type: "Tool", title: "JWT Token Decoder (Local)", subtitle: "/free-tools/?tool=jwt", href: "/free-tools/?tool=jwt" },
     { type: "Tool", title: "IP Subnet / CIDR Calculator", subtitle: "/free-tools/?tool=subnet", href: "/free-tools/?tool=subnet" },
     { type: "Tool", title: "SEO Meta & SERP Preview", subtitle: "/free-seo-tools/?tool=meta", href: "/free-seo-tools/?tool=meta" },
     { type: "Tool", title: "JSON-LD Schema Generator", subtitle: "/free-seo-tools/?tool=schema", href: "/free-seo-tools/?tool=schema" },
-    { type: "Tool", title: "Smart Project Cost Estimator", subtitle: "/project-estimator/", href: "/project-estimator/" },
   ];
 
-  const qLower = query.trim().toLowerCase();
-  const matchingTools =
-    qLower.length >= 2
+  const rawTrimmed = query.trim();
+  const isCommandMode = rawTrimmed.startsWith(">");
+  const filterTerm = (isCommandMode ? rawTrimmed.slice(1) : rawTrimmed).trim().toLowerCase();
+
+  const matchingCommands = isCommandMode
+    ? commandActions.filter(
+        (c) =>
+          !filterTerm ||
+          c.title.toLowerCase().includes(filterTerm) ||
+          c.subtitle.toLowerCase().includes(filterTerm)
+      )
+    : filterTerm.length >= 2
+    ? commandActions.filter(
+        (c) => c.title.toLowerCase().includes(filterTerm) || c.subtitle.toLowerCase().includes(filterTerm)
+      )
+    : [];
+
+  const matchingTools: CommandItem[] =
+    !isCommandMode && filterTerm.length >= 2
       ? quickLinks.filter(
           (item) =>
             item.type === "Tool" &&
-            (item.title.toLowerCase().includes(qLower) || item.subtitle.toLowerCase().includes(qLower))
+            (item.title.toLowerCase().includes(filterTerm) || item.subtitle.toLowerCase().includes(filterTerm))
         )
       : [];
-  const items = qLower.length >= 2 ? [...matchingTools, ...hits] : quickLinks.slice(0, 8);
+
+  const items: CommandItem[] = isCommandMode
+    ? matchingCommands
+    : filterTerm.length >= 2
+    ? [...matchingCommands, ...matchingTools, ...hits]
+    : [...commandActions.slice(0, 4), ...quickLinks.slice(0, 4)];
+
+  const safeIdx = items.length > 0 ? Math.min(activeIdx, items.length - 1) : 0;
+
+  const executeItem = (item: CommandItem) => {
+    if (item.actionId === "terminal") {
+      onClose();
+      onOpenTerminal();
+      return;
+    }
+    if (item.actionId === "copy-email") {
+      navigator.clipboard?.writeText(officialEmail).catch(() => {});
+      setEmailCopied(true);
+      setTimeout(() => setEmailCopied(false), 1800);
+      return;
+    }
+    onNavigate(item.href);
+  };
 
   return (
     <AnimatePresence>
@@ -711,7 +767,7 @@ function CommandPaletteModal({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
           onClick={onClose}
-          className="fixed inset-0 z-[80] flex items-start justify-center pt-20 px-4 bg-black/80 backdrop-blur-md"
+          className="fixed inset-0 z-[80] flex items-start justify-center pt-16 sm:pt-20 px-4 bg-black/80 backdrop-blur-md"
         >
           <motion.div
             initial={{ opacity: 0, y: -12, scale: 0.97 }}
@@ -719,41 +775,65 @@ function CommandPaletteModal({
             exit={{ opacity: 0, y: -8, scale: 0.97 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="liquid-glass-strong w-full max-w-xl rounded-3xl border border-white/20 shadow-2xl overflow-hidden text-white"
+            className="liquid-glass-strong w-full max-w-xl rounded-2xl border border-white/20 shadow-2xl overflow-hidden text-white"
           >
-            <div className="flex items-center gap-3 px-5 py-4 border-b border-white/10">
+            <div className="flex items-center gap-3 px-5 py-3.5 border-b border-white/10">
               <Search className="w-4 h-4 text-[#89AACC] shrink-0" />
               <h2 id="cmd-palette-title" className="sr-only">
-                Global Search and Quick Navigation
+                Global Search and Command Palette
               </h2>
               <input
                 ref={inputRef}
                 type="text"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && items.length > 0) onNavigate(items[0].href);
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setActiveIdx(0);
                 }}
-                placeholder="Search services, products, case studies, FAQs, or articles..."
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    if (items.length > 0) setActiveIdx((i) => (i + 1) % items.length);
+                  } else if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    if (items.length > 0) setActiveIdx((i) => (i - 1 + items.length) % items.length);
+                  } else if (e.key === "Enter" && items.length > 0) {
+                    e.preventDefault();
+                    executeItem(items[safeIdx]);
+                  }
+                }}
+                placeholder="Search pages or type > for quick commands..."
                 className="flex-1 bg-transparent outline-none text-sm text-white placeholder-neutral-500"
               />
+              {query.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("> ");
+                    inputRef.current?.focus();
+                  }}
+                  className="hidden sm:inline-flex px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-mono-tech text-neutral-400 hover:text-white cursor-pointer"
+                >
+                  &gt; Commands
+                </button>
+              ) : null}
               <button
                 type="button"
                 onClick={onClose}
                 className="p-1.5 rounded-full bg-white/5 hover:bg-white/15 text-neutral-300 cursor-pointer"
-                aria-label="Close search"
+                aria-label="Close command palette"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="max-h-96 overflow-y-auto p-2 space-y-1.5">
-              {query.trim().length >= 3 ? (
-                <div className="px-2 pt-1 pb-1.5">
+            <div className="max-h-96 overflow-y-auto p-2 space-y-1">
+              {!isCommandMode && rawTrimmed.length >= 3 ? (
+                <div className="px-1.5 pt-1 pb-1.5">
                   {aiAnswer ? (
-                    <div className="rounded-2xl bg-[#141414]/95 border border-[#89AACC]/35 p-3.5 text-xs space-y-2">
-                      <div className="font-mono-tech text-[10px] uppercase text-[#89AACC] flex items-center gap-1.5">
-                        <Sparkles className="w-3 h-3" /> Karvion AI Answer
+                    <div className="rounded-xl bg-[#141414]/95 border border-[#89AACC]/35 p-3.5 text-xs space-y-2">
+                      <div className="font-medium text-[11px] uppercase tracking-wider text-[#89AACC] flex items-center gap-1.5">
+                        <Sparkles className="w-3 h-3" /> Assistant Summary
                       </div>
                       <p className="text-neutral-200 leading-relaxed">{aiAnswer.text}</p>
                       {aiAnswer.links.length > 0 ? (
@@ -763,7 +843,7 @@ function CommandPaletteModal({
                               key={l.href + l.label}
                               type="button"
                               onClick={() => onNavigate(l.href)}
-                              className="px-2.5 py-1 rounded-full bg-[#4E85BF]/20 border border-[#89AACC]/35 text-[10px] text-[#a8c6e5] hover:text-white cursor-pointer"
+                              className="px-2.5 py-1 rounded-full bg-[#4E85BF]/20 border border-[#89AACC]/35 text-[11px] text-[#a8c6e5] hover:text-white cursor-pointer"
                             >
                               {l.label} &rarr;
                             </button>
@@ -776,11 +856,11 @@ function CommandPaletteModal({
                       type="button"
                       disabled={aiBusy}
                       onClick={() => void askInlineAi()}
-                      className="w-full flex items-center justify-between px-4 py-2.5 rounded-2xl bg-[#4E85BF]/15 border border-[#89AACC]/30 hover:border-[#89AACC] text-xs text-white cursor-pointer"
+                      className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#4E85BF]/15 border border-[#89AACC]/30 hover:border-[#89AACC] text-xs text-white cursor-pointer"
                     >
                       <span className="inline-flex items-center gap-2">
                         <Sparkles className="w-3.5 h-3.5 text-[#89AACC]" />
-                        {aiBusy ? "Asking Karvion AI..." : `Ask Karvion AI: "${query.trim()}"`}
+                        {aiBusy ? "Checking documentation..." : `Ask Karvion Assistant: "${rawTrimmed}"`}
                       </span>
                       <ArrowRight className="w-3.5 h-3.5 text-[#89AACC]" />
                     </button>
@@ -789,47 +869,64 @@ function CommandPaletteModal({
               ) : null}
 
               {items.length === 0 ? (
-                <div className="py-8 text-center text-xs font-mono-tech text-neutral-400">
-                  No matching pages found. Try &ldquo;cybersecurity&rdquo;, &ldquo;vps&rdquo;, or &ldquo;ai&rdquo;.
+                <div className="py-8 text-center text-xs text-neutral-400">
+                  No matching commands or pages found. Try &ldquo;cybersecurity&rdquo;, &ldquo;vps&rdquo;, or type &ldquo;&gt;&rdquo;.
                 </div>
               ) : (
-                items.map((item, idx) => (
-                  <button
-                    key={`${item.href}-${idx}`}
-                    type="button"
-                    onClick={() => onNavigate(item.href)}
-                    className="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl hover:bg-white/10 transition-colors text-left cursor-pointer group"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[#89AACC] shrink-0">
-                        {item.type === "Service" ? (
-                          <Shield className="w-4 h-4" />
-                        ) : (
-                          <Sparkles className="w-4 h-4" />
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs sm:text-sm text-white truncate">{item.title}</div>
-                        <div className="text-[10px] font-mono-tech text-neutral-400 truncate">
-                          {item.type.toUpperCase()} · {item.subtitle}
+                items.map((item, idx) => {
+                  const isHighlighted = idx === safeIdx;
+                  return (
+                    <button
+                      key={`${item.href}-${item.title}-${idx}`}
+                      type="button"
+                      onMouseEnter={() => setActiveIdx(idx)}
+                      onClick={() => executeItem(item)}
+                      className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border transition-colors text-left cursor-pointer ${
+                        isHighlighted
+                          ? "bg-white/[0.08] border-[#89AACC]/45"
+                          : "border-transparent hover:bg-white/[0.04]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-[#89AACC] shrink-0">
+                          {item.actionId === "terminal" ? (
+                            <Terminal className="w-4 h-4" />
+                          ) : item.actionId === "copy-email" ? (
+                            emailCopied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />
+                          ) : item.type === "Service" ? (
+                            <Shield className="w-4 h-4" />
+                          ) : item.type === "Command" ? (
+                            <Command className="w-4 h-4" />
+                          ) : (
+                            <Sparkles className="w-4 h-4" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-xs sm:text-sm font-medium text-white truncate">{item.title}</div>
+                          <div className="text-[11px] text-neutral-400 truncate">
+                            <span className="text-[#89AACC]">{item.type}</span> · {item.subtitle}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                    <ArrowRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-white shrink-0" />
-                  </button>
-                ))
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-mono-tech text-neutral-400 shrink-0">
+                        {isHighlighted ? <span className="hidden sm:inline text-[#89AACC]">↵</span> : null}
+                        <ArrowRight className={`w-3.5 h-3.5 ${isHighlighted ? "text-white" : "text-neutral-500"}`} />
+                      </span>
+                    </button>
+                  );
+                })
               )}
             </div>
 
-            <div className="px-5 py-2.5 border-t border-white/10 bg-black/40 flex items-center justify-between text-[10px] font-mono-tech text-neutral-400">
-              <span>Enter to open · Esc to close</span>
+            <div className="px-4 py-2.5 border-t border-white/10 bg-black/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-400">
+              <span>↑↓ Navigate · ↵ Open · Type &gt; for commands · Esc Close</span>
               <button
                 type="button"
                 onClick={() => {
                   onClose();
                   onOpenTerminal();
                 }}
-                className="text-[#89AACC] hover:underline cursor-pointer"
+                className="text-[#89AACC] font-medium hover:underline cursor-pointer"
               >
                 Open KARVION_OS CLI
               </button>

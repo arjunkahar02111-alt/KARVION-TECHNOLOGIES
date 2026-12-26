@@ -43,7 +43,7 @@ export default async function InsightsPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// INDUSTRY & TECHNICAL INSIGHTS"
+        eyebrow="Industry & Technical Insights"
         title="Insights &"
         accentTitle="research"
         description="Curated architecture notes, security practices, and engineering research."
@@ -78,7 +78,7 @@ export default async function InsightsPage() {
             {RESEARCH_THEMES.map((item) => (
               <div key={item.area} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
                 <div>
-                  <h2 className="text-lg font-display italic text-white mb-2">{item.area}</h2>
+                  <h2 className="text-lg font-semibold tracking-tight text-white mb-2">{item.area}</h2>
                   <p className="text-xs text-neutral-300 font-light leading-relaxed">{item.note}</p>
                 </div>
                 <Link href={item.href} className="inline-flex items-center gap-1 text-xs font-mono-tech text-[#89AACC] hover:underline">
@@ -90,7 +90,7 @@ export default async function InsightsPage() {
         </section>
 
         <section className="space-y-4">
-          <h2 className="text-2xl font-display italic text-white">Engineering Notes &amp; Security Briefings</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-white">Engineering Notes &amp; Security Briefings</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {posts.map((p) => (
               <Link key={p.slug} href={`/blog/${p.slug}/`} className="liquid-glass rounded-3xl overflow-hidden border border-white/10 hover:border-white/25 transition-all group flex flex-col">
@@ -109,7 +109,7 @@ export default async function InsightsPage() {
                 ) : null}
                 <div className="p-6">
                   <div className="text-[11px] font-mono-tech text-[#89AACC] mb-2">{p.category} · {p.contentType}</div>
-                  <h3 className="text-xl font-display italic text-white mb-2 group-hover:text-[#89AACC] transition-colors">{p.title}</h3>
+                  <h3 className="text-xl font-semibold tracking-tight text-white mb-2 group-hover:text-[#89AACC] transition-colors">{p.title}</h3>
                   <p className="text-xs text-neutral-300 leading-relaxed">{p.excerpt}</p>
                 </div>
               </Link>

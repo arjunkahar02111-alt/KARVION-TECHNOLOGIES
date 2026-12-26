@@ -157,7 +157,7 @@ export function FreeSeoToolsClient() {
 
         {tab === "robots" && (
           <div className="space-y-4">
-            <h2 className="text-xl font-display italic text-white">Robots.txt Generator</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-white">Robots.txt Generator</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-3">
                 <input type="text" aria-label="Sitemap URL" value={sitemapUrl} onChange={(e) => setSitemapUrl(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
@@ -170,7 +170,7 @@ export function FreeSeoToolsClient() {
 
         {tab === "sitemap" && (
           <div className="space-y-4">
-            <h2 className="text-xl font-display italic text-white">XML Sitemap Validator</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-white">XML Sitemap Validator</h2>
             <textarea rows={6} aria-label="Sitemap XML input" value={xmlIn} onChange={(e) => setXmlIn(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs font-mono-tech text-white" />
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10">URLs Found: <strong className="text-[#89AACC]">{locs.length}</strong></div>
@@ -182,7 +182,7 @@ export function FreeSeoToolsClient() {
 
         {tab === "schema" && (
           <div className="space-y-4">
-            <h2 className="text-xl font-display italic text-white">JSON-LD Structured Data Generator</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-white">JSON-LD Structured Data Generator</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <select aria-label="Schema type" value={schemaType} onChange={(e) => setSchemaType(e.target.value as "Organization" | "Service" | "Article")} className="bg-[#141414] border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
                 <option value="Organization">Organization</option>

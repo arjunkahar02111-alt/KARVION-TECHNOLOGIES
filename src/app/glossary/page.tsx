@@ -101,7 +101,7 @@ export default function GlossaryPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// TECHNICAL GLOSSARY & TOPIC CLUSTERS"
+        eyebrow="Technical Glossary & Topic Clusters"
         title="Engineering"
         accentTitle="glossary"
         description="Concise, factually accurate engineering definitions linking core software, database, AI, cloud, and security concepts to Karvion Technologies guides and services."
@@ -116,7 +116,7 @@ export default function GlossaryPage() {
             <article key={t.term} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between">
               <div>
                 <div className="text-[10px] font-mono-tech uppercase text-[#89AACC] mb-1.5">{t.category}</div>
-                <h2 className="text-xl font-display italic text-white mb-2">{t.term}</h2>
+                <h2 className="text-xl font-semibold tracking-tight text-white mb-2">{t.term}</h2>
                 <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed mb-4">{t.definition}</p>
               </div>
               <Link href={t.href} className="text-xs font-mono-tech text-[#89AACC] hover:underline inline-flex items-center gap-1">
@@ -131,7 +131,7 @@ export default function GlossaryPage() {
             <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2">
               <BookOpen className="w-3.5 h-3.5" /> Deeper Engineering Reference
             </div>
-            <h2 className="text-xl font-display italic text-white">Explore Full Technical Articles &amp; Guides</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-white">Explore Full Technical Articles &amp; Guides</h2>
             <p className="text-xs text-neutral-300 max-w-2xl">
               Read hands-on architecture blueprints, PostgreSQL optimization tutorials, and HTTP security header guides in our Engineering Blog.
             </p>

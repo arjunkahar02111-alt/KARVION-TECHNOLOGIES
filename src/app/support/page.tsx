@@ -39,7 +39,7 @@ export default function SupportPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// CLIENT SUPPORT"
+        eyebrow="Client Support"
         title="Support"
         accentTitle="center"
         description="Submit a technical, billing, API, or maintenance support ticket and track engineering responses."
@@ -57,7 +57,7 @@ export default function SupportPage() {
               <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2 mb-1">
                 <LifeBuoy className="w-3.5 h-3.5" /> Support Triage &amp; Workflows
               </div>
-              <h2 className="text-2xl sm:text-3xl font-display italic text-white">
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
                 How Engineering Support Requests Are Handled
               </h2>
             </div>
@@ -70,7 +70,7 @@ export default function SupportPage() {
             {SUPPORT_CHANNELS.map((ch) => (
               <div key={ch.title} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
-                  <h3 className="text-lg font-display italic text-white">{ch.title}</h3>
+                  <h3 className="text-lg font-semibold tracking-tight text-white">{ch.title}</h3>
                   <p className="text-xs text-neutral-300 font-light leading-relaxed">{ch.detail}</p>
                 </div>
                 <Link href={ch.href} className="inline-flex items-center gap-1 text-xs font-mono-tech text-[#89AACC] hover:underline">

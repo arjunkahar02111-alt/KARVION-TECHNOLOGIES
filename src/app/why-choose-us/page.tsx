@@ -33,7 +33,7 @@ export default function WhyChooseUsPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// WORKING PRINCIPLES"
+        eyebrow="Working Principles"
         title="Why choose"
         accentTitle="Karvion"
         description="Honest engineering execution focused on maintainability, security, and practical business outcomes."
@@ -55,7 +55,7 @@ export default function WhyChooseUsPage() {
 
         <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h2 className="text-2xl font-display italic text-white flex items-center gap-2">
+            <h2 className="text-2xl font-semibold tracking-tight text-white flex items-center gap-2">
               <Shield className="w-5 h-5 text-[#89AACC]" /> Client Governance Commitments
             </h2>
             <Link href="/trust-center/" className="text-xs font-mono-tech text-[#89AACC] hover:underline">

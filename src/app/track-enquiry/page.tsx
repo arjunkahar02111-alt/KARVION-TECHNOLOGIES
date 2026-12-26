@@ -14,7 +14,7 @@ export default function TrackEnquiryPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// ENQUIRY STATUS TRACKER"
+        eyebrow="Enquiry Status Tracker"
         title="Track your"
         accentTitle="enquiry"
         description="Verify your reference number and submission email to inspect current review progress and next steps."

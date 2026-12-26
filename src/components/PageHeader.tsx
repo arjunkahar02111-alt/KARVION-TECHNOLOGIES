@@ -21,9 +21,10 @@ export function PageHeader({
 }) {
   const pageTitle = accentTitle ? `${title} ${accentTitle}` : title;
   const currentPath = breadcrumbs[breadcrumbs.length - 1]?.path || "/";
+  const cleanEyebrow = eyebrow.replace(/^\/\/\s*/, "").trim();
 
   return (
-    <section className="relative w-full bg-[#0a0a0a] text-white pt-32 pb-14 px-6 md:px-12 border-b border-white/10 overflow-hidden">
+    <section className="relative w-full bg-[#0a0a0a] text-white pt-28 sm:pt-32 pb-12 px-6 md:px-12 border-b border-white/10 overflow-hidden">
       <AmbientBackdrop variant="subtle" />
       {!omitStructuredData ? (
         <script
@@ -56,28 +57,28 @@ export function PageHeader({
           ))}
         </nav>
 
-        <div className="flex items-center gap-2 text-xs text-neutral-400 uppercase tracking-[0.3em] mb-3">
-          <span className="w-8 h-px bg-neutral-800" />
-          <span>{eyebrow}</span>
+        <div className="flex items-center gap-2.5 text-xs font-medium text-[#89AACC] uppercase tracking-[0.18em] mb-3.5">
+          <span className="w-6 h-px bg-[#89AACC]/60" />
+          <span>{cleanEyebrow}</span>
         </div>
 
-        <h1 className="text-4xl sm:text-5xl md:text-6xl font-medium tracking-tight text-white mb-4">
-          <SplitTextSlideDown text={title} stagger={0.018} duration={0.36} />
+        <h1 className="text-4xl sm:text-5xl md:text-6xl font-medium tracking-tight text-white mb-4 leading-[1.08]">
+          <SplitTextSlideDown text={title} stagger={0.016} duration={0.32} />
           {accentTitle ? (
             <>
               {" "}
               <SplitTextSlideDown
                 text={accentTitle}
-                delay={0.14}
-                stagger={0.02}
-                duration={0.38}
+                delay={0.12}
+                stagger={0.018}
+                duration={0.34}
                 className="font-display italic"
                 letterClassName="accent-text-gradient"
               />
             </>
           ) : null}
         </h1>
-        <p className="text-sm sm:text-base text-neutral-300 font-light max-w-2xl leading-relaxed">
+        <p className="text-sm sm:text-base text-neutral-300 font-normal max-w-2xl leading-relaxed">
           {description}
         </p>
       </div>

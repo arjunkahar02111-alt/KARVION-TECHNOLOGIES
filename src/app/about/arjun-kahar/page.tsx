@@ -62,7 +62,7 @@ export default async function ArjunKaharFounderPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(founderFaqSchema) }}
       />
       <PageHeader
-        eyebrow="// FOUNDER & CEO PROFILE · INDIA"
+        eyebrow="Founder & CEO Profile · India"
         title="Arjun Kahar —"
         accentTitle="Founder & CEO"
         description="Founder & CEO of KARVION TECHNOLOGIES (karviontechnologies.in), leading software architecture, AI engineering, API infrastructure, and authorized cybersecurity initiatives from India."
@@ -91,7 +91,7 @@ export default async function ArjunKaharFounderPage() {
                 <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC] flex items-center gap-2">
                   <Building2 className="w-3.5 h-3.5" /> Executive &amp; Engineering Leadership
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-display italic text-white">
+                <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
                   {FOUNDER_PROFILE.name}
                 </h2>
                 <p className="text-xs sm:text-sm text-neutral-300">
@@ -271,7 +271,7 @@ export default async function ArjunKaharFounderPage() {
         {/* Core Technical Expertise */}
         <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-6">
           <div>
-            <h2 className="text-2xl font-display italic text-white">Core Technical Focus &amp; Engineering Leadership</h2>
+            <h2 className="text-2xl font-semibold tracking-tight text-white">Core Technical Focus &amp; Engineering Leadership</h2>
             <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed max-w-3xl mt-1.5">
               Technical work spans full-stack web architecture, AI/LLM pipelines, API gateways, Linux cloud operations,
               and authorized defensive security reviews.
@@ -316,7 +316,7 @@ export default async function ArjunKaharFounderPage() {
         <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-2xl font-display italic text-white">
+              <h2 className="text-2xl font-semibold tracking-tight text-white">
                 Engineering Briefings &amp; Technical Standards
               </h2>
               <p className="text-xs text-neutral-400 mt-1">
@@ -381,7 +381,7 @@ export default async function ArjunKaharFounderPage() {
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-2xl font-display italic text-white">
+              <h2 className="text-2xl font-semibold tracking-tight text-white">
                 Technical Projects &amp; Platforms at KARVION TECHNOLOGIES
               </h2>
               <p className="text-xs text-neutral-400 mt-1">
@@ -423,7 +423,7 @@ export default async function ArjunKaharFounderPage() {
 
         {/* Founder Verification FAQ */}
         <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
-          <h2 className="text-2xl font-display italic text-white">Founder Verification FAQ</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-white">Founder Verification FAQ</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {founderFaqs.map((item) => (
               <div key={item.q} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">

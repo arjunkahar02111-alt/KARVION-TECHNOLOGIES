@@ -145,7 +145,7 @@ export default function IndustriesPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(industriesSchema) }}
       />
       <PageHeader
-        eyebrow="// INDUSTRIES WE SERVE"
+        eyebrow="Industries We Serve"
         title="Cross-industry"
         accentTitle="capabilities"
         description="Adapting software architecture, cybersecurity controls, and automation engineering to diverse global business sectors."
@@ -163,7 +163,7 @@ export default function IndustriesPage() {
         </div>
 
         <section className="space-y-4">
-          <h2 className="text-2xl sm:text-3xl font-display italic text-white">
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
             Core Architectural Foundations Across Sectors
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -174,7 +174,7 @@ export default function IndustriesPage() {
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>PRODUCTION STANDARD</span>
                   </div>
-                  <h3 className="text-lg font-display italic text-white">{pillar.title}</h3>
+                  <h3 className="text-lg font-semibold tracking-tight text-white">{pillar.title}</h3>
                   <p className="text-xs text-neutral-300 font-light leading-relaxed">{pillar.detail}</p>
                 </div>
                 <Link href={pillar.href} className="inline-flex items-center gap-1 text-xs font-mono-tech text-[#89AACC] hover:underline">
@@ -190,7 +190,7 @@ export default function IndustriesPage() {
             <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2 mb-1">
               <Layers className="w-3.5 h-3.5" /> Vertical Engineering Blueprints
             </div>
-            <h2 className="text-2xl sm:text-3xl font-display italic text-white">
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
               Reference Stacks &amp; Security Controls by Vertical
             </h2>
           </div>
@@ -223,7 +223,7 @@ export default function IndustriesPage() {
         </section>
 
         <section className="space-y-4">
-          <h2 className="text-2xl sm:text-3xl font-display italic text-white">
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
             18 Global Sectors Supported
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -235,7 +235,7 @@ export default function IndustriesPage() {
               return (
                 <div key={ind.name} className="liquid-glass rounded-2xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
                   <div>
-                    <h3 className="text-lg font-display italic text-white mb-2">{ind.name}</h3>
+                    <h3 className="text-lg font-semibold tracking-tight text-white mb-2">{ind.name}</h3>
                     <p className="text-xs text-neutral-300 font-light leading-relaxed">{ind.focus}</p>
                   </div>
                   <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tech">
@@ -256,7 +256,7 @@ export default function IndustriesPage() {
         </section>
 
         <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
-          <h2 className="text-2xl font-display italic text-white">Industry Engagement FAQ</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-white">Industry Engagement FAQ</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {INDUSTRY_FAQS.map((item) => (
               <div key={item.q} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
@@ -269,7 +269,7 @@ export default function IndustriesPage() {
 
         <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-display italic text-white">Verify Our Delivery &amp; Security Standards</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-white">Verify Our Delivery &amp; Security Standards</h2>
             <p className="text-xs text-neutral-300 mt-1">
               Review our written authorization governance, client portal workflows, and architectural case studies.
             </p>

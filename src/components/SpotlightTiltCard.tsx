@@ -5,7 +5,7 @@ import React, { useRef, useState } from "react";
 export function SpotlightTiltCard({
   children,
   className = "",
-  maxTilt = 5,
+  maxTilt = 3.5,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -46,7 +46,7 @@ export function SpotlightTiltCard({
           className="pointer-events-none absolute inset-0 rounded-[inherit] z-20 transition-opacity duration-300"
           style={{
             opacity: glare.opacity,
-            background: `radial-gradient(280px circle at ${glare.x}% ${glare.y}%, rgba(255,255,255,0.12), transparent 60%)`,
+            background: `radial-gradient(260px circle at ${glare.x}% ${glare.y}%, rgba(255,255,255,0.07), transparent 60%)`,
           }}
         />
       ) : null}

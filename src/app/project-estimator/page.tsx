@@ -15,7 +15,7 @@ export default function ProjectEstimatorPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// INDICATIVE COST ESTIMATOR"
+        eyebrow="Indicative Cost Estimator"
         title="Smart scope"
         accentTitle="estimator"
         description="Estimate rough engineering scope ranges before requesting an official milestone quotation."
@@ -28,7 +28,7 @@ export default function ProjectEstimatorPage() {
         <ProjectEstimatorClient />
 
         <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
-          <h2 className="text-2xl font-display italic text-white">How Indicative Scope Ranges Are Calculated</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-white">How Indicative Scope Ranges Are Calculated</h2>
           <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
             Custom software, API infrastructure, and authorized security assessments vary significantly based on authentication complexity, third-party integrations, database concurrency, and hosting requirements. This estimator gives founders and IT leads a transparent planning baseline—never a hidden obligation—before formal engineering scoping.
           </p>

@@ -39,7 +39,7 @@ export default function FreeToolsPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// KARVION FREE TOOLS"
+        eyebrow="Karvion Free Tools"
         title="Developer &"
         accentTitle="security utilities"
         description="Free, fast, zero-cost engineering tools processed locally in your browser."
@@ -57,7 +57,7 @@ export default function FreeToolsPage() {
               <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2 mb-1">
                 <Shield className="w-3.5 h-3.5" /> Engineering Reference Guide
               </div>
-              <h2 className="text-2xl sm:text-3xl font-display italic text-white">
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
                 How to Use These Developer &amp; Security Utilities Safely
               </h2>
             </div>
@@ -70,7 +70,7 @@ export default function FreeToolsPage() {
             {TOOL_GUIDES.map((g) => (
               <div key={g.title} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
-                  <h3 className="text-lg font-display italic text-white">{g.title}</h3>
+                  <h3 className="text-lg font-semibold tracking-tight text-white">{g.title}</h3>
                   <p className="text-xs text-neutral-300 font-light leading-relaxed">{g.detail}</p>
                 </div>
                 <Link href={g.href} className="inline-flex items-center gap-1 text-xs font-mono-tech text-[#89AACC] hover:underline">

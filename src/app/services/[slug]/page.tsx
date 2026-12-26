@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertTriangle, ArrowRight, ArrowUpRight, CheckCircle2, Info } from "lucide-react";
+import { BlogReadingProgress } from "@/components/BlogArticleEnhancements";
 import { PageHeader } from "@/components/PageHeader";
+import { SectionJumpBar } from "@/components/SectionJumpBar";
 import { DELIVERY_PROCESS_STEPS } from "@/data/company";
 import { getAllBlogPosts, getAllServices, getServiceBySlug } from "@/lib/db";
 import { contactHref } from "@/lib/links";
@@ -48,6 +50,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
+      <BlogReadingProgress />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -68,7 +71,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
       ) : null}
 
       <PageHeader
-        eyebrow={`// ${svc.divisionTitle.toUpperCase()}`}
+        eyebrow={svc.divisionTitle}
         title={svc.title}
         description={svc.tagline}
         breadcrumbs={[
@@ -78,7 +81,52 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
         ]}
       />
 
-      <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-10">
+      <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-10 space-y-10">
+        <SectionJumpBar
+          sections={[
+            { id: "service-overview", label: "Overview" },
+            { id: "service-capabilities", label: "Capabilities & Deliverables" },
+            { id: "service-delivery", label: "How We Deliver" },
+            { id: "service-faq", label: "FAQ" },
+          ]}
+        />
+
+        {/* Quick Overview Strip */}
+        <div className="liquid-glass rounded-3xl p-5 sm:p-6 border border-white/10 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <div className="text-[10px] font-mono-tech uppercase tracking-wider text-[#89AACC]">Division</div>
+              <div className="text-xs sm:text-sm font-medium text-white mt-0.5">{svc.divisionTitle}</div>
+            </div>
+            <div>
+              <div className="text-[10px] font-mono-tech uppercase tracking-wider text-[#89AACC]">Core Stack</div>
+              <div className="text-xs sm:text-sm text-neutral-200 mt-0.5 truncate">
+                {svc.technologies.slice(0, 3).join(" · ")}
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] font-mono-tech uppercase tracking-wider text-[#89AACC]">Governance</div>
+              <div className="text-xs sm:text-sm text-neutral-200 mt-0.5">
+                {svc.requiresAuthorizationNotice ? "Written RoE Required" : "Milestone SOW & Full IP"}
+              </div>
+            </div>
+          </div>
+          <div className="md:col-span-4 flex flex-wrap md:justify-end gap-2">
+            <Link
+              href="/project-estimator/"
+              className="px-4 py-2 rounded-full bg-white/5 border border-white/15 hover:border-[#89AACC]/60 text-xs text-neutral-200 hover:text-white transition-colors"
+            >
+              Cost Estimator
+            </Link>
+            <Link
+              href={contactHref({ service: svc.title })}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs"
+            >
+              Request Quote <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+
         {svc.requiresAuthorizationNotice && svc.authorizationNotice ? (
           <div className="p-5 rounded-3xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm text-amber-100 flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
@@ -99,19 +147,19 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
           </div>
         ) : null}
 
-        {/* 1-4: Overview, Problems Solved, Who Needs It, What We Provide */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Overview, Deliverables, Problems Solved, Audience */}
+        <div id="service-overview" className="scroll-mt-32 grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-6">
             <div>
-              <h2 className="text-2xl font-display italic text-white mb-2">1. What This Service Is</h2>
-              <p className="text-sm text-neutral-300 font-light leading-relaxed">{svc.whatItIs}</p>
+              <h2 className="text-2xl font-semibold tracking-tight text-white mb-2">Overview</h2>
+              <p className="text-sm text-neutral-200 font-normal leading-relaxed">{svc.whatItIs}</p>
             </div>
             <div>
-              <h2 className="text-2xl font-display italic text-white mb-2">2. What Karvion Technologies Provides</h2>
+              <h2 className="text-2xl font-semibold tracking-tight text-white mb-2">What We Build &amp; Deliver</h2>
               <p className="text-sm text-neutral-300 font-light leading-relaxed">{svc.whatWeProvide}</p>
             </div>
             <div>
-              <h2 className="text-xl font-semibold text-white mb-3">3. Problems It Solves</h2>
+              <h2 className="text-xl font-semibold text-white mb-3">Problems This Solves</h2>
               <ul className="space-y-2">
                 {svc.problemsSolved.map((p) => (
                   <li key={p} className="flex items-start gap-2.5 text-xs sm:text-sm text-neutral-300">
@@ -125,7 +173,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
 
           <div className="lg:col-span-5 space-y-6">
             <div className="liquid-glass rounded-3xl p-6 border border-white/10">
-              <h2 className="text-lg font-semibold text-white mb-3">4. Who Needs It</h2>
+              <h2 className="text-lg font-semibold text-white mb-3">Who It&apos;s Built For</h2>
               <div className="flex flex-wrap gap-2">
                 {svc.whoNeedsIt.map((w) => (
                   <span key={w} className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-neutral-200">
@@ -136,7 +184,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
             </div>
 
             <div className="liquid-glass rounded-3xl p-6 border border-white/10">
-              <h2 className="text-lg font-semibold text-white mb-3">5. Technologies Involved</h2>
+              <h2 className="text-lg font-semibold text-white mb-3">Technology Stack</h2>
               <div className="flex flex-wrap gap-2">
                 {svc.technologies.map((t) => (
                   <span key={t} className="px-3 py-1.5 rounded-full bg-[#89AACC]/10 border border-[#89AACC]/30 text-xs font-mono-tech text-[#a8c6e5]">
@@ -147,7 +195,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
             </div>
 
             <div className="liquid-glass-strong rounded-3xl p-6 border border-white/20 space-y-4">
-              <h2 className="text-xl font-display italic text-white">Ready to scope this engagement?</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-white">Ready to scope this engagement?</h2>
               <p className="text-xs text-neutral-300 leading-relaxed">
                 Receive a scoped proposal, milestones, and quotation tailored to your technical goals.
               </p>
@@ -161,10 +209,10 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
           </div>
         </div>
 
-        {/* 6 & 7: Capabilities & Deliverables */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Capabilities & Deliverables */}
+        <div id="service-capabilities" className="scroll-mt-32 grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10">
-            <h2 className="text-2xl font-display italic text-white mb-4">6. Key Capabilities</h2>
+            <h2 className="text-2xl font-semibold tracking-tight text-white mb-4">Core Capabilities</h2>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {svc.capabilities.map((c) => (
                 <li key={c} className="flex items-start gap-2 text-xs sm:text-sm text-neutral-300">
@@ -176,7 +224,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
           </div>
 
           <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10">
-            <h2 className="text-2xl font-display italic text-white mb-4">7. Expected Deliverables</h2>
+            <h2 className="text-2xl font-semibold tracking-tight text-white mb-4">What You Receive</h2>
             <ul className="space-y-2.5">
               {svc.deliverables.map((d) => (
                 <li key={d} className="flex items-start gap-2.5 text-xs sm:text-sm text-neutral-200">
@@ -188,9 +236,9 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
           </div>
         </div>
 
-        {/* 8. Engagement Process */}
-        <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10">
-          <h2 className="text-2xl font-display italic text-white mb-6">8. Engagement Process</h2>
+        {/* Engagement Process */}
+        <div id="service-delivery" className="scroll-mt-32 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10">
+          <h2 className="text-2xl font-semibold tracking-tight text-white mb-6">How We Deliver</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {DELIVERY_PROCESS_STEPS.slice(0, 4).map((st) => (
               <div key={st.step} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10">
@@ -202,9 +250,9 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
           </div>
         </div>
 
-        {/* 9. Common Questions */}
-        <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
-          <h2 className="text-2xl font-display italic text-white">9. Common Questions</h2>
+        {/* Common Questions */}
+        <div id="service-faq" className="scroll-mt-32 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+          <h2 className="text-2xl font-semibold tracking-tight text-white">Frequently Asked Questions</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {svc.commonQuestions.map((qa) => (
               <div key={qa.q} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10">

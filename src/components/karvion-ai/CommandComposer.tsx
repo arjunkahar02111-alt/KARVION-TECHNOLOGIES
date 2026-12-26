@@ -50,7 +50,7 @@ export function CommandComposer({
   };
 
   return (
-    <div className="px-3.5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-[#080D16] border-t border-[#202B3B] shrink-0">
+    <div className="px-3.5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-[#0f1116] border-t border-white/10 shrink-0">
       {errorMessage ? (
         <div
           role="alert"
@@ -65,8 +65,8 @@ export function CommandComposer({
           e.preventDefault();
           triggerSubmit();
         }}
-        className={`flex items-end gap-2 rounded-xl bg-[#111827] border px-3 py-2 transition-colors ${
-          focused ? "border-[#087CFF]" : "border-[#202B3B]"
+        className={`flex items-end gap-2 rounded-xl bg-white/[0.04] border px-3 py-2 transition-colors ${
+          focused ? "border-[#89AACC]/70" : "border-white/10"
         }`}
       >
         <label htmlFor="karvion-ai-composer" className="sr-only">
@@ -83,18 +83,18 @@ export function CommandComposer({
           onBlur={() => setFocused(false)}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={disabled ? "Assistant is in maintenance mode" : "Ask KARVION AI anything..."}
-          className="flex-1 bg-transparent resize-none text-[13.5px] sm:text-[13px] leading-[1.45] text-white placeholder-[#94A3B8]/80 focus:outline-none py-1.5 max-h-[112px] overflow-y-auto"
+          placeholder={disabled ? "Assistant is in maintenance mode" : "Ask about services, security, VPS, or pricing..."}
+          className="flex-1 bg-transparent resize-none text-[13.5px] sm:text-[13px] leading-[1.45] text-white placeholder-neutral-500 focus:outline-none py-1.5 max-h-[112px] overflow-y-auto"
         />
 
         <button
           type="submit"
           disabled={!canSend}
           aria-label="Send message to KARVION AI"
-          className={`shrink-0 inline-flex items-center justify-center min-w-[40px] min-h-[40px] rounded-lg transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00C8FF] ${
+          className={`shrink-0 inline-flex items-center justify-center min-w-[40px] min-h-[40px] rounded-lg transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#89AACC] ${
             canSend
-              ? "bg-[#087CFF] hover:bg-[#1989FF] active:scale-[0.97] text-white shadow-[0_6px_18px_rgba(8,124,255,0.28)]"
-              : "bg-[#151D2B] text-[#94A3B8]/50 border border-[#202B3B] cursor-not-allowed"
+              ? "bg-white hover:bg-neutral-200 active:scale-[0.97] text-black shadow-md"
+              : "bg-white/[0.04] text-neutral-600 border border-white/10 cursor-not-allowed"
           }`}
         >
           {loading ? (

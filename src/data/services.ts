@@ -313,7 +313,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
     shortTitle: "Bots, Automation & Selling",
     icon: "Bot",
     summary:
-      "Custom Telegram & Discord bots, WhatsApp Business APIs, automated digital storefronts, third-party product/VPS reselling platforms, and webhook orchestration.",
+      "Custom Telegram & Discord bots, WhatsApp Business APIs, automated digital storefronts, third-party product/VPS reselling platforms, and webhook routing.",
     subServices: [
       "Custom Telegram Bot Development",
       "Custom Discord Bot Development",
@@ -676,7 +676,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     seoDescription:
       "Karvion Technologies engineers custom software, SaaS platforms, CRM/ERP tools, backend APIs, and legacy modernizations for global businesses.",
     whatItIs:
-      "Full-lifecycle software engineering transforming business requirements into maintainable, secure, database-backed applications.",
+      "Full-lifecycle software engineering turning business requirements into maintainable, secure, database-backed applications.",
     problemsSolved: [
       "Manual spreadsheet workflows slowing operations",
       "Disconnected tools without unified dashboards or reporting",
@@ -701,7 +701,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     secondaryKeywords: ["custom software solutions", "business software development", "custom dashboard development"],
     seoTitle: "Custom Software Development Solutions | Karvion Technologies",
     seoDescription:
-      "Build bespoke CRM, ERP, inventory, billing, and internal management systems tailored to your business operations.",
+      "Build custom CRM, ERP, inventory, billing, and internal management systems tailored to your business operations.",
     whatItIs:
       "Purpose-built applications engineered specifically for your data model, roles, permissions, and integrations.",
     problemsSolved: [
@@ -773,7 +773,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     ],
     whoNeedsIt: ["Businesses globally", "Startups", "E-commerce brands", "Agencies"],
     whatWeProvide:
-      "Bespoke responsive UI, server-side rendering, CMS integration, technical SEO setup, and conversion-oriented enquiry funnels.",
+      "Custom responsive UI, server-side rendering, CMS integration, technical SEO setup, and conversion-oriented enquiry funnels.",
     capabilities: SERVICE_DIVISIONS[2].subServices.slice(0, 12),
     technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS", "PostgreSQL", "Cloudflare"],
     deliverables: ["Responsive production website", "Admin CMS controls", "XML sitemap & SEO metadata"],
@@ -859,7 +859,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     secondaryKeywords: ["ai development company", "ai integration services", "llm application development"],
     seoTitle: "AI Development & Automation Services | Karvion",
     seoDescription:
-      "Build intelligent business solutions with AI chatbots, AI agents, OpenAI/Gemini/Claude integrations, RAG systems, and ML pipelines.",
+      "Build practical AI workflows with chatbots, tool-using agents, OpenAI/Gemini/Claude integrations, RAG systems, and ML pipelines.",
     whatItIs:
       "Practical AI engineering integrating foundation models, retrieval pipelines, and custom ML into real business software.",
     problemsSolved: [
@@ -915,9 +915,9 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     problemsSolved: ["Manual data entry across CRM/email/PDFs", "Unstructured customer requests"],
     whoNeedsIt: ["Operations teams", "B2B SaaS platforms", "Agencies"],
     whatWeProvide: "Deterministic tool schemas, human-in-the-loop approval checkpoints, and observable execution logs.",
-    capabilities: ["Structured extraction", "Multi-step tool calling", "CRM & webhook orchestration", "Audit logging"],
+    capabilities: ["Structured extraction", "Multi-step tool calling", "CRM & webhook routing", "Audit logging"],
     technologies: ["Python", "TypeScript", "Zod / Pydantic", "LLM Tool Calling", "Redis Queues"],
-    deliverables: ["Agent orchestration service", "Evaluation suite", "Execution monitoring logs"],
+    deliverables: ["Agent workflow service", "Evaluation suite", "Execution monitoring logs"],
     ctaLabel: "Design an AI Agent",
     relatedSlugs: ["ai-development", "business-automation", "api-development"],
     scopeClarityNotice: AI_SCOPE_NOTICE,
@@ -959,7 +959,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     problemsSolved: [
       "Slow or undocumented APIs breaking client and partner integrations",
       "Missing API key rotation, reseller quotas, and abuse throttling",
-      "Complex third-party vendor, payment, and webhook orchestration",
+      "Complex third-party vendor, payment, and webhook coordination",
     ],
     whoNeedsIt: ["SaaS products", "Digital resellers & marketplaces", "Bot operators", "Mobile apps & enterprises"],
     whatWeProvide:
@@ -1034,7 +1034,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     ],
     whoNeedsIt: ["Indie & mid-size game studios", "Esports & tournament organizers", "Multiplayer mobile & PC games", "Gaming communities"],
     whatWeProvide:
-      "Authoritative server-side game validation, real-time WebSocket/UDP lobby orchestration, Redis-backed sorted leaderboards, transactional PostgreSQL inventory ledgers, and custom web/Discord tournament control panels.",
+      "Authoritative server-side game validation, real-time WebSocket/UDP lobby management, Redis-backed sorted leaderboards, transactional PostgreSQL inventory ledgers, and custom web/Discord tournament control panels.",
     capabilities: [
       "Skill-based matchmaking queues, party lobbies & WebSocket rooms",
       "Player profile, progression, achievements & inventory REST/JSON APIs",
@@ -1204,7 +1204,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     ],
     whoNeedsIt: ["SaaS & API operators", "Startups running on VPS", "E-commerce & agency hosting teams"],
     whatWeProvide:
-      "Structured VPS provisioning, unattended security patching with rollback safeguards, regular port/header/config security checks, container orchestration, and verified backup recovery drills.",
+      "Structured VPS provisioning, unattended security patching with rollback safeguards, regular port/header/config security checks, Docker container management, and verified backup recovery drills.",
     capabilities: [
       "VPS provisioning & baseline OS hardening",
       "Automated security updates & kernel patch tracking",

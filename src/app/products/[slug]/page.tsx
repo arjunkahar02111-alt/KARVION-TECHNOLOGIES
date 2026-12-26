@@ -86,7 +86,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareSchema) }} />
       <PageHeader
-        eyebrow={`// PRODUCT STATUS: ${prod.status.toUpperCase()}`}
+        eyebrow={`Product Status: ${prod.status}`}
         title={prod.name}
         description={prod.tagline}
         breadcrumbs={[
@@ -102,7 +102,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               <span className="inline-block px-3 py-1 rounded-full text-[11px] font-mono-tech uppercase bg-white/5 border border-white/15 text-[#89AACC] mb-3">
                 Current Status: {prod.status}
               </span>
-              <h2 className="text-2xl font-display italic text-white mb-2">Product Overview</h2>
+              <h2 className="text-2xl font-semibold tracking-tight text-white mb-2">Product Overview</h2>
               <p className="text-sm text-neutral-300 font-light leading-relaxed">{prod.overview}</p>
             </div>
             <div>
@@ -154,7 +154,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             </div>
 
             <div className="liquid-glass-strong rounded-3xl p-6 border border-white/20 space-y-3">
-              <h2 className="text-xl font-display italic text-white">Interested in {prod.name}?</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-white">Interested in {prod.name}?</h2>
               <p className="text-xs text-neutral-300">
                 Request beta access, custom deployment, or enterprise licensing information.
               </p>
@@ -184,7 +184,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2">
               <Layers className="w-3.5 h-3.5" /> Related Services, Tools &amp; Guides
             </div>
-            <h2 className="text-xl sm:text-2xl font-display italic text-white">
+            <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-white">
               Connected Engineering Pathways
             </h2>
             <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">

@@ -116,7 +116,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       ) : null}
       <PageHeader
-        eyebrow={`// ${post.category.toUpperCase()} · ${post.contentType.toUpperCase()}`}
+        eyebrow={`${post.category} · ${post.contentType}`}
         title={post.title}
         description={post.subtitle}
         breadcrumbs={[
@@ -167,7 +167,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
           <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-7">
             {post.sections.map((sec, idx) => (
               <section key={sec.heading} id={`sec-${idx}`} className="space-y-4">
-                <h2 className="text-2xl font-display italic text-white">{sec.heading}</h2>
+                <h2 className="text-2xl font-semibold tracking-tight text-white">{sec.heading}</h2>
                 {sec.paragraphs.map((para, pIdx) => (
                   <p key={pIdx} className="text-sm sm:text-base text-neutral-200 font-light leading-relaxed">
                     {para}
@@ -239,7 +239,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
           )}
 
           <div className="liquid-glass-strong rounded-3xl p-6 border border-white/20 space-y-3">
-            <h3 className="text-lg font-display italic text-white">Need engineering help?</h3>
+            <h3 className="text-lg font-semibold tracking-tight text-white">Need engineering help?</h3>
             <p className="text-xs text-neutral-300">Speak with our team about your architecture or security goals.</p>
             <div className="flex flex-col gap-2">
               <Link

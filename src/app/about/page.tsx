@@ -15,7 +15,7 @@ export default function AboutPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// ABOUT KARVION TECHNOLOGIES"
+        eyebrow="About Karvion Technologies"
         title="Engineering secure,"
         accentTitle="intelligent systems"
         description={COMPANY_ABOUT.intro}
@@ -27,7 +27,7 @@ export default function AboutPage() {
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-7 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
-            <h2 className="text-2xl font-display italic text-white">Who We Are</h2>
+            <h2 className="text-2xl font-semibold tracking-tight text-white">Who We Are</h2>
             {COMPANY_ABOUT.overviewParagraphs.map((p, i) => (
               <p key={i} className="text-sm text-neutral-300 font-light leading-relaxed">
                 {p}
@@ -73,7 +73,7 @@ export default function AboutPage() {
         </div>
 
         <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10">
-          <h2 className="text-2xl font-display italic text-white mb-6 flex items-center gap-2">
+          <h2 className="text-2xl font-semibold tracking-tight text-white mb-6 flex items-center gap-2">
             <Shield className="w-5 h-5 text-[#89AACC]" /> Our Core Values
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -102,7 +102,7 @@ export default function AboutPage() {
                 <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC] flex items-center gap-2">
                   <Terminal className="w-3.5 h-3.5" /> Founder &amp; CEO
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-display italic text-white mt-1">
+                <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white mt-1">
                   {FOUNDER_PROFILE.name}
                 </h2>
                 <p className="text-xs text-neutral-400 mt-0.5">

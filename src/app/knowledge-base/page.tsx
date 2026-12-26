@@ -84,7 +84,7 @@ export default function KnowledgeBasePage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// KNOWLEDGE BASE"
+        eyebrow="Knowledge Base"
         title="Client"
         accentTitle="knowledge base"
         description="Structured documentation on onboarding, authorized security testing, and ongoing technical support."
@@ -98,7 +98,7 @@ export default function KnowledgeBasePage() {
           {sections.map((sec) => (
             <div key={sec.title} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
               <div className="space-y-3">
-                <h2 className="text-xl font-display italic text-white">{sec.title}</h2>
+                <h2 className="text-xl font-semibold tracking-tight text-white">{sec.title}</h2>
                 <p className="text-xs text-neutral-400 leading-relaxed">{sec.summary}</p>
                 <ul className="space-y-2 text-xs text-neutral-300">
                   {sec.items.map((it) => (
@@ -118,7 +118,7 @@ export default function KnowledgeBasePage() {
 
         <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h2 className="text-2xl font-display italic text-white flex items-center gap-2">
+            <h2 className="text-2xl font-semibold tracking-tight text-white flex items-center gap-2">
               <BookOpen className="w-5 h-5 text-[#89AACC]" /> Recommended Engineering Guides
             </h2>
             <div className="flex flex-wrap gap-3 text-xs font-mono-tech">

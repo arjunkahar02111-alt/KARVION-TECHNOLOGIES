@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { BlogReadingProgress } from "@/components/BlogArticleEnhancements";
 import { PageHeader } from "@/components/PageHeader";
 import { ProjectCaseStudyInteractive } from "@/components/ProjectCaseStudyInteractive";
+import { SectionJumpBar } from "@/components/SectionJumpBar";
 import { getProjectBySlug } from "@/lib/db";
 import { contactHref } from "@/lib/links";
 import { ensurePublicCmsHydrated } from "@/lib/mongodb";
@@ -42,6 +44,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
+      <BlogReadingProgress />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -56,7 +59,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         }}
       />
       <PageHeader
-        eyebrow={`// ${proj.category.toUpperCase()} · ${proj.designation.toUpperCase()}`}
+        eyebrow={`${proj.category} · ${proj.designation}`}
         title={proj.title}
         description={proj.subtitle}
         breadcrumbs={[
@@ -66,6 +69,14 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         ]}
       />
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-8">
+        <SectionJumpBar
+          sections={[
+            { id: "project-blueprint", label: "Interactive Blueprint" },
+            { id: "project-case-study", label: "Problem & Solution" },
+            { id: "project-stack", label: "Features & Stack" },
+          ]}
+        />
+
         <div className="liquid-glass rounded-3xl overflow-hidden border border-white/10">
           <img
             src={proj.imageUrl}
@@ -77,9 +88,11 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           />
         </div>
 
-        <ProjectCaseStudyInteractive project={proj} />
+        <div id="project-blueprint" className="scroll-mt-32">
+          <ProjectCaseStudyInteractive project={proj} />
+        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div id="project-case-study" className="scroll-mt-32 grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-8 space-y-6">
             <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
               {(proj.clientName || proj.completionDate) ? (
@@ -88,13 +101,13 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                   {proj.completionDate ? <span>Completed: {proj.completionDate}</span> : null}
                 </div>
               ) : null}
-              <h2 className="text-2xl font-display italic text-white">Problem Statement</h2>
+              <h2 className="text-2xl font-semibold tracking-tight text-white">Problem Statement</h2>
               <p className="text-sm text-neutral-300 font-light leading-relaxed">{proj.problemStatement}</p>
-              <h2 className="text-2xl font-display italic text-white pt-2">Engineered Solution</h2>
+              <h2 className="text-2xl font-semibold tracking-tight text-white pt-2">Engineered Solution</h2>
               <p className="text-sm text-neutral-300 font-light leading-relaxed">{proj.solutionProvided}</p>
               {proj.resultsSummary ? (
                 <>
-                  <h2 className="text-2xl font-display italic text-white pt-2">Measured Outcomes &amp; Results</h2>
+                  <h2 className="text-2xl font-semibold tracking-tight text-white pt-2">Measured Outcomes &amp; Results</h2>
                   <p className="text-sm text-emerald-200/90 font-light leading-relaxed">{proj.resultsSummary}</p>
                 </>
               ) : null}
@@ -129,7 +142,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             ))}
           </div>
 
-          <div className="lg:col-span-4 space-y-6">
+          <div id="project-stack" className="scroll-mt-32 lg:col-span-4 space-y-6">
             <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">
               <div className="text-xs font-mono-tech uppercase text-[#89AACC]">Key Features</div>
               <ul className="space-y-2">
@@ -164,7 +177,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             </div>
 
             <div className="liquid-glass-strong rounded-3xl p-6 border border-white/20 space-y-3">
-              <h3 className="text-lg font-display italic text-white">Need a similar architecture?</h3>
+              <h3 className="text-lg font-semibold tracking-tight text-white">Need a similar architecture?</h3>
               <Link
                 href={contactHref({ service: proj.category })}
                 className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-5 rounded-full accent-gradient text-black font-semibold text-xs"

@@ -432,9 +432,9 @@ export function HeroAnnouncementBar({
               />
             ) : null}
 
-            {/* Crisp Karvion Separator */}
-            <span className="text-[10px] font-mono-tech text-[#89AACC]/60 pl-3" aria-hidden="true">
-              ✦
+            {/* Subtle Separator */}
+            <span className="text-[10px] font-mono-tech text-neutral-500 pl-3" aria-hidden="true">
+              ·
             </span>
           </div>
         );
@@ -553,8 +553,8 @@ export function HeroAnnouncementBar({
                 ? "linear-gradient(90deg, transparent, #fbbf24, #89aacc, #fbbf24, transparent)"
                 : "linear-gradient(90deg, transparent, #4e85bf, #89aacc, #34d399, transparent)",
               boxShadow: hasCritical
-                ? "0 0 12px rgba(251, 191, 36, 0.65)"
-                : "0 0 12px rgba(137, 170, 204, 0.7)",
+                ? "0 0 8px rgba(251, 191, 36, 0.35)"
+                : "0 0 8px rgba(137, 170, 204, 0.38)",
             }}
           />
         </div>
@@ -589,8 +589,8 @@ export function HeroAnnouncementBar({
                 ? "linear-gradient(90deg, transparent, #89aacc, #fbbf24, #89aacc, transparent)"
                 : "linear-gradient(90deg, transparent, #34d399, #06b6d4, #89aacc, transparent)",
               boxShadow: hasCritical
-                ? "0 0 12px rgba(251, 191, 36, 0.55)"
-                : "0 0 12px rgba(52, 211, 153, 0.55)",
+                ? "0 0 8px rgba(251, 191, 36, 0.3)"
+                : "0 0 8px rgba(52, 211, 153, 0.3)",
             }}
           />
         </div>

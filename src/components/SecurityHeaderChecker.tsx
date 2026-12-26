@@ -87,7 +87,7 @@ export function SecurityHeaderChecker({ compact = false }: { compact?: boolean }
     <div className={compact ? "space-y-4" : "space-y-5"}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-display italic text-white flex items-center gap-2">
+          <h2 className="text-xl font-semibold tracking-tight text-white flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-[#89AACC]" /> Live Server Header &amp; TLS Security Checker
           </h2>
           <p className="text-xs text-neutral-400 mt-1">

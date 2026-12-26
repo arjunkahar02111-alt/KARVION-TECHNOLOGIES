@@ -103,41 +103,41 @@ export function CompanyAssistantClient({ faqs }: { faqs: FaqItem[] }) {
 
   return (
     <div className="space-y-6">
-      <div className="p-4 rounded-xl bg-[#0B1424] border border-[#202B3B] text-xs text-[#C8D1DC] flex items-center gap-3">
-        <Shield className="w-4 h-4 text-[#00C8FF] shrink-0" />
+      <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 text-xs text-neutral-300 flex items-center gap-3">
+        <Shield className="w-4 h-4 text-[#89AACC] shrink-0" />
         <span>
-          <strong className="text-white">KARVION AI · Verified Knowledge Engine:</strong> Answers strictly from verified Karvion services, projects, technical guides, and FAQs without inventing quotes or unverified claims.
+          <strong className="text-white">KARVION AI · Company Support &amp; Scope:</strong> Answers directly from verified Karvion services, projects, technical guides, and FAQs without inventing quotes or unverified claims.
         </span>
       </div>
 
-      <div className="rounded-2xl bg-[#080D16] border border-[#202B3B] overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
-        <div className="px-5 py-3.5 bg-[#0B1424] border-b border-[#202B3B] flex items-center justify-between">
+      <div className="rounded-2xl bg-[#0c0e13] border border-white/15 overflow-hidden shadow-2xl">
+        <div className="px-5 py-3.5 bg-[#0f1116] border-b border-white/10 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <KarvionBrandEmblem size={32} state={loading ? "processing" : "idle"} active={loading} reducedMotion={prefersReduced} />
             <div>
               <div className="text-xs font-semibold text-white">KARVION AI</div>
-              <div className="font-mono-tech text-[9.5px] uppercase tracking-[0.14em] text-[#00C8FF]">
-                INTELLIGENT CORPORATE CONCIERGE
+              <div className="text-[11px] text-neutral-400">
+                Services, documentation &amp; scoping
               </div>
             </div>
           </div>
-          <span className="px-2 py-0.5 rounded bg-[#151D2B] border border-[#202B3B] font-mono-tech text-[10px] text-[#C8D1DC]">
-            AI ASSISTANT
+          <span className="px-2.5 py-0.5 rounded bg-white/[0.04] border border-white/10 font-mono-tech text-[10px] text-neutral-300">
+            Online
           </span>
         </div>
 
-        <div className="p-5 sm:p-6 space-y-5 h-[420px] overflow-y-auto bg-[#080D16]">
+        <div className="p-5 sm:p-6 space-y-5 h-[420px] overflow-y-auto bg-[#0c0e13]">
           {messages.map((m, i) => (
             <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
               {m.role === "user" ? (
-                <div className="max-w-xl px-4 py-2.5 rounded-2xl rounded-br-sm bg-gradient-to-br from-[#087CFF] to-[#0663D1] text-white text-xs sm:text-sm font-medium">
+                <div className="max-w-xl px-4 py-2.5 rounded-2xl rounded-br-sm bg-gradient-to-br from-[#4E85BF] to-[#3B6DA3] text-white text-xs sm:text-sm font-medium">
                   <p className="whitespace-pre-line">{m.text}</p>
                 </div>
               ) : (
-                <div className="max-w-2xl w-full pl-3.5 border-l border-[#202B3B] space-y-3">
+                <div className="max-w-2xl w-full pl-3.5 border-l border-white/10 space-y-3">
                   <div className="flex items-center gap-2">
                     <KarvionBrandEmblem size={20} state="complete" reducedMotion={prefersReduced} />
-                    <span className="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-white font-semibold">
+                    <span className="text-xs font-semibold text-white">
                       KARVION AI
                     </span>
                   </div>
@@ -154,9 +154,9 @@ export function CompanyAssistantClient({ faqs }: { faqs: FaqItem[] }) {
                         <Link
                           key={l.href + l.label}
                           href={l.href}
-                          className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-[#111827] border border-[#202B3B] hover:border-[#087CFF] text-[11px] text-[#C8D1DC] hover:text-white"
+                          className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-white/[0.04] border border-white/10 hover:border-[#89AACC]/60 text-[11.5px] text-neutral-200 hover:text-white"
                         >
-                          {l.label} <ArrowRight className="w-3 h-3 text-[#00C8FF]" />
+                          {l.label} <ArrowRight className="w-3 h-3 text-[#89AACC]" />
                         </Link>
                       ))}
                     </div>
@@ -168,7 +168,7 @@ export function CompanyAssistantClient({ faqs }: { faqs: FaqItem[] }) {
           {loading ? <ThinkingIndicator state="processing" reducedMotion={prefersReduced} /> : null}
         </div>
 
-        <div className="p-4 border-t border-[#202B3B] bg-[#0B1424] space-y-3">
+        <div className="p-4 border-t border-white/10 bg-[#0f1116] space-y-3">
           <div className="flex flex-wrap gap-2">
             {[
               "Does Karvion provide authorized penetration testing?",
@@ -180,7 +180,7 @@ export function CompanyAssistantClient({ faqs }: { faqs: FaqItem[] }) {
                 key={prompt}
                 type="button"
                 onClick={() => void handleAsk(prompt)}
-                className="px-3 py-1.5 rounded-lg bg-[#111827] border border-[#202B3B] hover:border-[#087CFF] text-[11px] text-[#C8D1DC] hover:text-white cursor-pointer transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 hover:border-[#89AACC]/60 text-[11px] text-neutral-300 hover:text-white cursor-pointer transition-colors"
               >
                 {prompt}
               </button>
@@ -198,13 +198,13 @@ export function CompanyAssistantClient({ faqs }: { faqs: FaqItem[] }) {
               aria-label="Ask KARVION AI"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask KARVION AI anything..."
-              className="flex-1 min-h-[44px] bg-[#111827] border border-[#202B3B] focus:border-[#087CFF] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-white placeholder-[#94A3B8] focus:outline-none"
+              placeholder="Ask about services, security audits, or VPS hosting..."
+              className="flex-1 min-h-[44px] bg-white/[0.04] border border-white/10 focus:border-[#89AACC]/70 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-white placeholder-neutral-500 focus:outline-none"
             />
             <button
               type="submit"
               disabled={loading || !input.trim()}
-              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#087CFF] hover:bg-[#1989FF] text-white font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-white hover:bg-neutral-200 text-black font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
             >
               {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
               Send

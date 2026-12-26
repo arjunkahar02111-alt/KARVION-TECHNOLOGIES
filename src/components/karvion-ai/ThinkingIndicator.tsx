@@ -11,11 +11,11 @@ interface ThinkingIndicatorProps {
 }
 
 const STATE_COPY: Record<AiThinkingState, { label: string; sub: string }> = {
-  idle: { label: "KARVION AI", sub: "Ready" },
-  thinking: { label: "ANALYZING REQUEST", sub: "Interpreting technical context..." },
-  processing: { label: "QUERYING KNOWLEDGE BASE", sub: "Verifying services, architecture & policies..." },
-  responding: { label: "COMPOSING RESPONSE", sub: "Structuring verified guidance..." },
-  complete: { label: "COMPLETE", sub: "Response verified" },
+  idle: { label: "KARVION", sub: "Ready" },
+  thinking: { label: "Reviewing request", sub: "Understanding your question..." },
+  processing: { label: "Checking documentation", sub: "Looking up services, architecture & policies..." },
+  responding: { label: "Preparing reply", sub: "Organizing relevant details..." },
+  complete: { label: "Done", sub: "Ready" },
 };
 
 export function ThinkingIndicator({ state, reducedMotion }: ThinkingIndicatorProps) {
@@ -32,30 +32,24 @@ export function ThinkingIndicator({ state, reducedMotion }: ThinkingIndicatorPro
       className="flex items-start gap-3 py-2"
     >
       <div className="relative flex items-center justify-center shrink-0">
-        {!reducedMotion ? (
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 rounded-full border border-[#00C8FF]/30 animate-ping [animation-duration:2.2s]"
-          />
-        ) : null}
-        <KarvionBrandEmblem size={32} state={state} active reducedMotion={reducedMotion} />
+        <KarvionBrandEmblem size={30} state={state} active reducedMotion={reducedMotion} />
       </div>
 
       <div className="flex-1 min-w-0 pt-0.5 space-y-1.5">
         <div className="flex items-center gap-2">
-          <span className="font-mono-tech text-[10px] font-semibold tracking-[0.14em] uppercase text-[#00C8FF]">
+          <span className="text-xs font-medium text-[#89AACC]">
             {copy.label}
           </span>
         </div>
-        <p className="text-xs text-[#94A3B8]">{copy.sub}</p>
+        <p className="text-xs text-neutral-400">{copy.sub}</p>
 
-        {/* Restrained progressive signal bar */}
-        <div className="h-[2px] w-44 max-w-full bg-[#151D2B] overflow-hidden rounded-full">
+        {/* Restrained progressive bar */}
+        <div className="h-[2px] w-40 max-w-full bg-white/10 overflow-hidden rounded-full">
           {reducedMotion ? (
-            <div className="h-full w-2/3 bg-[#087CFF]" />
+            <div className="h-full w-2/3 bg-[#89AACC]" />
           ) : (
             <motion.div
-              className="h-full w-1/2 bg-gradient-to-r from-[#087CFF] via-[#00C8FF] to-[#087CFF]"
+              className="h-full w-1/2 bg-gradient-to-r from-[#4E85BF] via-[#89AACC] to-[#4E85BF]"
               animate={{ x: ["-100%", "200%"] }}
               transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
             />

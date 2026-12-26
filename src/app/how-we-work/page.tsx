@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { DeliveryMilestoneScrubber } from "@/components/DeliveryMilestoneScrubber";
 import { PageHeader } from "@/components/PageHeader";
 import { DELIVERY_PROCESS_STEPS } from "@/data/company";
 import { buildMetadata } from "@/lib/seo";
@@ -22,7 +23,7 @@ export default function HowWeWorkPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// DELIVERY METHODOLOGY"
+        eyebrow="Delivery Methodology"
         title="How we"
         accentTitle="work"
         description="A transparent, milestone-driven 7-step software and security delivery lifecycle."
@@ -32,10 +33,17 @@ export default function HowWeWorkPage() {
         ]}
       />
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-8">
+        <div className="space-y-3">
+          <div className="text-xs font-medium uppercase tracking-[0.18em] text-[#89AACC]">
+            Interactive Delivery Simulator
+          </div>
+          <DeliveryMilestoneScrubber />
+        </div>
+
         <div className="space-y-4">
           {DELIVERY_PROCESS_STEPS.map((st) => (
             <div key={st.step} className="liquid-glass rounded-3xl p-6 sm:p-7 border border-white/10 flex flex-col sm:flex-row sm:items-center gap-5">
-              <div className="text-3xl sm:text-4xl font-display italic accent-text-gradient shrink-0 w-20">
+              <div className="text-3xl sm:text-4xl font-semibold tracking-tight accent-text-gradient shrink-0 w-20">
                 {st.step}
               </div>
               <div>
@@ -48,7 +56,7 @@ export default function HowWeWorkPage() {
 
         <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h2 className="text-2xl font-display italic text-white">Standard Production Handover Deliverables</h2>
+            <h2 className="text-2xl font-semibold tracking-tight text-white">Standard Production Handover Deliverables</h2>
             <Link href="/pricing/" className="text-xs font-mono-tech text-[#89AACC] hover:underline">
               View Engagement Models →
             </Link>

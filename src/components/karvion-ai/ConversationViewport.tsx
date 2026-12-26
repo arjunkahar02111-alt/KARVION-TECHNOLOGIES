@@ -90,7 +90,7 @@ export function ConversationViewport({
       role="log"
       aria-live="polite"
       aria-relevant="additions"
-      className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-5 bg-[#080D16]"
+      className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-5 bg-[#0c0e13]"
     >
       {messages.length === 0 ? (
         <WelcomeExperience

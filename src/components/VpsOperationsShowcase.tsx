@@ -116,28 +116,28 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
   const active = VPS_MODES.find((m) => m.id === modeId) || VPS_MODES[0];
 
   return (
-    <section className="relative w-full bg-[#0a0a0a] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
-      <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
+    <section className="relative w-full bg-[#0a0a0a] text-white py-16 md:py-20 px-6 md:px-12 overflow-hidden">
+      <div className="laser-divider mb-12 relative z-10" aria-hidden="true" />
       <AmbientBackdrop variant="subtle" />
       <div className="relative z-10 max-w-[1200px] mx-auto space-y-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <div className="text-xs font-mono-tech text-[#89AACC] uppercase tracking-[0.28em] mb-2">
-              {"// VPS MANAGEMENT, UPDATES & SECURITY CHECKING"}
+            <div className="flex items-center gap-2.5 text-xs font-medium text-[#89AACC] uppercase tracking-[0.18em] mb-2">
+              <span className="w-6 h-px bg-[#89AACC]/60" />
+              <span>VPS Management, Updates &amp; Security</span>
             </div>
             <h2 className="text-3xl sm:text-5xl font-medium tracking-tight">
               <SplitTextSlideDown text="Cloud & VPS" trigger="inView" />{" "}
               <SplitTextSlideDown
                 text="operations"
                 trigger="inView"
-                delay={0.18}
+                delay={0.14}
                 className="font-display italic"
                 letterClassName="accent-text-gradient"
               />
             </h2>
-            <p className="text-xs sm:text-sm text-neutral-400 mt-2 max-w-2xl">
-              From custom-sized NVMe VPS selling and initial Ubuntu provisioning to automated security patching, server
-              health checking, and encrypted off-site backups.
+            <p className="text-xs sm:text-sm text-neutral-400 mt-2.5 max-w-2xl leading-relaxed">
+              We provision NVMe Linux servers, configure firewalls and Docker isolation, apply routine CVE security updates, and maintain encrypted off-site backups.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
@@ -165,12 +165,15 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
         </div>
 
         {/* Animated Traffic & Security Pipeline Strip */}
-        <div className="liquid-glass rounded-3xl p-5 sm:p-6 border border-white/10 overflow-hidden">
-          <div className="text-[10px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-4 flex items-center gap-2">
-            <Activity className="w-3.5 h-3.5 text-emerald-400" />
-            Hardened Production VPS Traffic &amp; Protection Flow
+        <div className="liquid-glass rounded-2xl p-5 sm:p-6 border border-white/10 overflow-hidden figma-grid-bg">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-neutral-300 mb-4">
+            <span className="flex items-center gap-2">
+              <Activity className="w-3.5 h-3.5 text-emerald-400" />
+              Hardened Production VPS Traffic &amp; Protection Flow
+            </span>
+            <span className="text-[11px] font-mono-tech text-[#89AACC]">TLS 1.3 · Bridge Isolation · Restic Vault</span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 items-center text-center">
+          <div className="relative grid grid-cols-2 sm:grid-cols-5 gap-3 items-center text-center">
             {[
               { title: "Global Edge", sub: "Cloudflare WAF / DNS", color: "border-[#89AACC]/40 text-[#89AACC]" },
               { title: "Reverse Proxy", sub: "Nginx TLS 1.3 + Headers", color: "border-white/20 text-white" },
@@ -182,14 +185,22 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
                 key={node.title}
                 initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
+                whileHover={{ y: -2 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.36, delay: i * 0.07 }}
-                className={`p-3.5 rounded-2xl bg-black/50 border ${node.color}`}
+                className={`p-3.5 rounded-2xl bg-[#0c0e13]/95 border ${node.color}`}
               >
                 <div className="text-xs font-semibold text-white">{node.title}</div>
                 <div className="text-[11px] font-mono-tech opacity-85 mt-0.5">{node.sub}</div>
               </motion.div>
             ))}
+          </div>
+          <div className="mt-4 h-[2px] w-full rounded-full bg-white/[0.06] overflow-hidden" aria-hidden="true">
+            <motion.div
+              className="h-full w-1/4 bg-gradient-to-r from-transparent via-[#89AACC] to-transparent"
+              animate={{ x: ["-100%", "420%"] }}
+              transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+            />
           </div>
         </div>
 
@@ -209,7 +220,7 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
                   onClick={() => setModeId(m.id)}
                   className={`relative p-4 rounded-2xl border text-left flex items-center gap-3.5 cursor-pointer transition-colors duration-200 ${
                     isSelected
-                      ? "border-[#89AACC]/60 shadow-[0_0_24px_rgba(137,170,204,0.16)]"
+                      ? "border-[#89AACC]/50 shadow-[0_0_16px_rgba(137,170,204,0.1)]"
                       : "liquid-glass border-white/10 hover:border-white/25"
                   }`}
                 >
@@ -236,7 +247,7 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
             })}
           </div>
 
-          <div className="lg:col-span-8 liquid-glass-strong border-beam rounded-3xl p-6 sm:p-7 border border-white/15">
+          <div className="lg:col-span-8 liquid-glass-strong border-beam rounded-2xl p-6 sm:p-7 border border-white/15">
             <AnimatePresence mode="wait">
               <motion.div
                 key={active.id}
@@ -247,19 +258,22 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
                 className="space-y-5"
               >
                 <div>
-                  <h3 className="text-2xl font-display italic text-white mb-2">{active.headline}</h3>
+                  <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-white mb-2">{active.headline}</h3>
                   <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">{active.summary}</p>
                 </div>
 
                 {/* Terminal Preview */}
-                <div className="rounded-2xl bg-black/75 border border-white/10 p-4 font-mono-tech text-[11px] space-y-1.5 overflow-x-auto">
+                <div className="rounded-xl bg-black/75 border border-white/10 p-4 font-mono-tech text-[11px] space-y-1.5 overflow-x-auto">
                   <div className="flex items-center gap-1.5 text-neutral-400 pb-2 border-b border-white/10 mb-2">
                     <Terminal className="w-3.5 h-3.5 text-[#89AACC]" />
                     <span>ops@karvion-vps:~# {active.id}</span>
                   </div>
                   {active.terminalLines.map((line, i) => (
-                    <div
-                      key={i}
+                    <motion.div
+                      key={`${active.id}-${i}`}
+                      initial={{ opacity: 0, x: -4 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.18, delay: i * 0.045 }}
                       className={
                         line.startsWith("$")
                           ? "text-emerald-300"
@@ -269,7 +283,7 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
                       }
                     >
                       {line}
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
 
@@ -289,7 +303,7 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
         {/* VPS & Cloud Skills Matrix */}
         <div className="space-y-5">
           <div className="flex items-center justify-between">
-            <h3 className="text-xl sm:text-2xl font-display italic text-white flex items-center gap-2">
+            <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-white flex items-center gap-2">
               <Cloud className="w-5 h-5 text-[#89AACC]" /> VPS, Cloud &amp; Server Security Skills
             </h3>
             <Link
@@ -302,15 +316,15 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {VPS_CLOUD_SKILLS.map((sk, idx) => (
-              <SpotlightTiltCard key={sk.name} maxTilt={4}>
+              <SpotlightTiltCard key={sk.name} maxTilt={3.5}>
                 <div className="liquid-glass rounded-2xl p-5 border border-white/10 space-y-3 h-full flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <span className="text-[10px] font-mono-tech uppercase text-[#89AACC]">{sk.category}</span>
-                      <span className="text-[10px] font-mono-tech text-neutral-400">{sk.level}%</span>
+                      <span className="text-[11px] font-medium text-[#89AACC]">{sk.category}</span>
+                      <span className="text-[11px] font-mono-tech text-neutral-400">{sk.level}%</span>
                     </div>
                     <h4 className="text-sm font-semibold text-white mb-1">{sk.name}</h4>
-                    <p className="text-xs text-neutral-400 leading-relaxed">{sk.detail}</p>
+                    <p className="text-[13px] text-neutral-300 leading-relaxed">{sk.detail}</p>
                   </div>
                   <div className="h-1.5 w-full rounded-full bg-white/5 overflow-hidden">
                     <motion.div

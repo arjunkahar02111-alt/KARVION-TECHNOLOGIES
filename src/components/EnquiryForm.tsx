@@ -334,7 +334,7 @@ export function EnquiryForm({
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-mono-tech text-emerald-300 uppercase tracking-wider">
             Message Delivered · Engineering Desk Notified
           </div>
-          <h3 className="text-2xl sm:text-3xl font-display italic text-white">
+          <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
             Thank You — Your Request Is In Safe Hands
           </h3>
           <p className="text-sm text-neutral-300 max-w-lg mx-auto leading-relaxed">

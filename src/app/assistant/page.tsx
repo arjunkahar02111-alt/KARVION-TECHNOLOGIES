@@ -90,7 +90,7 @@ export default async function AssistantPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(assistantFaqSchema) }}
       />
       <PageHeader
-        eyebrow="// COMPANY ASSISTANT"
+        eyebrow="Company Assistant"
         title="Interactive"
         accentTitle="assistant"
         description="Get instant answers from approved Karvion Technologies service guides and FAQs, or escalate directly to our team."
@@ -108,7 +108,7 @@ export default async function AssistantPage() {
               <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC] flex items-center gap-2 mb-1">
                 <Compass className="w-3.5 h-3.5" /> Verified Routing Topics
               </div>
-              <h2 className="text-2xl sm:text-3xl font-display italic text-white">
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
                 What the Karvion Assistant Covers
               </h2>
               <p className="text-xs sm:text-sm text-neutral-300 font-light mt-1 max-w-2xl">
@@ -124,7 +124,7 @@ export default async function AssistantPage() {
             {ASSISTANT_TOPICS.map((topic) => (
               <div key={topic.title} className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3 flex flex-col justify-between">
                 <div className="space-y-2">
-                  <h3 className="text-lg font-display italic text-white">{topic.title}</h3>
+                  <h3 className="text-lg font-semibold tracking-tight text-white">{topic.title}</h3>
                   <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">{topic.summary}</p>
                 </div>
                 <div className="flex flex-wrap gap-2 pt-2">
@@ -144,7 +144,7 @@ export default async function AssistantPage() {
         </section>
 
         <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
-          <h2 className="text-2xl font-display italic text-white">Virtual Assistant FAQ</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-white">Virtual Assistant FAQ</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {ASSISTANT_FAQS.map((item) => (
               <div key={item.q} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
@@ -160,7 +160,7 @@ export default async function AssistantPage() {
             <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2">
               <Shield className="w-3.5 h-3.5" /> Direct Engineering Escalation
             </div>
-            <h2 className="text-2xl font-display italic text-white">Ready to prepare a formal scope brief?</h2>
+            <h2 className="text-2xl font-semibold tracking-tight text-white">Ready to prepare a formal scope brief?</h2>
             <ul className="space-y-1.5 text-xs text-neutral-300">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />

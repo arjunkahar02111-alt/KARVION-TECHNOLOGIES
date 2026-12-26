@@ -60,7 +60,7 @@ export function ToolAiAdvisorBox({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-xs font-mono-tech text-[#89AACC] flex items-center gap-1.5">
           <Sparkles className="w-3.5 h-3.5" />
-          AI Security &amp; Remediation Advisor
+          Remediation &amp; Fix Guide
         </div>
         <button
           type="button"
@@ -69,7 +69,7 @@ export function ToolAiAdvisorBox({
           className="px-4 py-1.5 rounded-full accent-gradient text-[#0a0a0a] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
         >
           {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-          {result ? "Re-Analyze With AI" : "Explain & Fix With AI"}
+          {result ? "Refresh Fix Steps" : "Generate Fix Steps"}
         </button>
       </div>
 

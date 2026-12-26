@@ -81,7 +81,7 @@ export default async function CompanyProfilePage() {
       />
       <div className="print:hidden">
         <PageHeader
-          eyebrow="// OFFICIAL COMPANY PROFILE · INDIA"
+          eyebrow="Official Company Profile · India"
           title="KARVION TECHNOLOGIES —"
           accentTitle="Official Company Profile"
           description="Official brand identity, website verification, Founder & CEO leadership, actual technology services, genuine products and engineering projects, and verified contact channels for KARVION TECHNOLOGIES in India."
@@ -128,7 +128,7 @@ export default async function CompanyProfilePage() {
                 <div className="text-xs font-mono-tech uppercase tracking-widest text-[#89AACC]">
                   OFFICIAL BRAND &amp; CAPABILITY PROFILE · {COMPANY_IDENTITY.country.toUpperCase()}
                 </div>
-                <h2 className="text-3xl sm:text-4xl font-display italic text-white mt-1 print:text-black">
+                <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mt-1 print:text-black">
                   {COMPANY_IDENTITY.brandName}
                 </h2>
                 <p className="text-sm text-neutral-300 mt-1 print:text-neutral-700">{cfg.tagline}</p>

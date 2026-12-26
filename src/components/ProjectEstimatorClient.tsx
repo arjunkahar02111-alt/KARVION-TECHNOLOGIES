@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { AlertCircle, ArrowUpRight, Download } from "lucide-react";
 import { contactHref } from "@/lib/links";
 
@@ -135,7 +136,7 @@ ${selected || "- Core frontend only"}
               key={p.id}
               type="button"
               onClick={() => applyPreset(p.id as keyof typeof TRACK_PRESETS)}
-              className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-mono-tech text-white cursor-pointer transition-colors"
+              className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-medium text-white cursor-pointer transition-colors"
             >
               {p.label}
             </button>
@@ -144,9 +145,9 @@ ${selected || "- Core frontend only"}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-7 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-6">
+        <div className="lg:col-span-7 liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-6">
           <div>
-            <label className="block text-xs font-mono-tech uppercase text-neutral-400 mb-2">1. Solution Foundation</label>
+            <label className="block text-xs font-medium uppercase tracking-[0.14em] text-neutral-400 mb-2">1. Solution Foundation</label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {[
                 { id: "website", label: "Business Site" },
@@ -169,14 +170,14 @@ ${selected || "- Core frontend only"}
           </div>
 
           <div>
-            <label className="block text-xs font-mono-tech uppercase text-neutral-400 mb-2">
+            <label className="block text-xs font-medium uppercase tracking-[0.14em] text-neutral-400 mb-2">
               2. Pages / Core Modules: <span className="text-[#89AACC]">{modules}</span>
             </label>
             <input type="range" min={1} max={30} value={modules} onChange={(e) => setModules(Number(e.target.value))} className="w-full accent-[#89AACC]" />
           </div>
 
           <div>
-            <label className="block text-xs font-mono-tech uppercase text-neutral-400 mb-2">3. Engineering Modules</label>
+            <label className="block text-xs font-medium uppercase tracking-[0.14em] text-neutral-400 mb-2">3. Engineering Modules</label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
               {[
                 { k: "backend", l: "Custom Backend Architecture" },
@@ -197,15 +198,33 @@ ${selected || "- Core frontend only"}
           </div>
         </div>
 
-        <div className="lg:col-span-5 liquid-glass-strong rounded-3xl p-6 sm:p-8 border border-white/20 flex flex-col justify-between space-y-6 h-fit">
+        <div className="lg:col-span-5 liquid-glass-strong border-beam rounded-2xl p-6 sm:p-8 border border-white/20 flex flex-col justify-between space-y-6 h-fit">
           <div>
-            <div className="text-xs font-mono-tech uppercase text-[#89AACC] mb-2">Indicative Planning Range (USD)</div>
-            <div className="text-4xl sm:text-5xl font-display italic text-white">
+            <div className="text-xs font-medium uppercase tracking-[0.14em] text-[#89AACC] mb-2">Indicative Planning Range (USD)</div>
+            <motion.div
+              key={`${low}-${high}`}
+              initial={{ opacity: 0.65, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2 }}
+              className="text-3xl sm:text-4xl font-semibold tracking-tight text-white tabular-nums"
+            >
               ${low.toLocaleString()} – ${high.toLocaleString()}
-            </div>
+            </motion.div>
             <p className="text-xs text-neutral-300 mt-3 leading-relaxed">
               Includes {modules} module(s) on a {baseType} foundation. Request a formal scoping review for an exact milestone quotation.
             </p>
+            <div className="flex flex-wrap gap-1.5 mt-4">
+              {Object.entries(opts)
+                .filter(([, on]) => on)
+                .map(([key]) => (
+                  <span
+                    key={key}
+                    className="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-mono-tech text-[#a8c6e5]"
+                  >
+                    {key}
+                  </span>
+                ))}
+            </div>
           </div>
           <div className="flex flex-col gap-2.5">
             <Link

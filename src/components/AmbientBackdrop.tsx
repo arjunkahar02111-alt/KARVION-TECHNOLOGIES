@@ -1,6 +1,6 @@
 export function AmbientBackdrop({ variant = "default" }: { variant?: "default" | "subtle" | "intense" }) {
-  const primaryAlpha = variant === "intense" ? 0.1 : variant === "subtle" ? 0.05 : 0.08;
-  const secondaryAlpha = variant === "intense" ? 0.09 : variant === "subtle" ? 0.04 : 0.07;
+  const primaryAlpha = variant === "intense" ? 0.075 : variant === "subtle" ? 0.035 : 0.055;
+  const secondaryAlpha = variant === "intense" ? 0.065 : variant === "subtle" ? 0.03 : 0.045;
 
   return (
     <div
@@ -23,7 +23,7 @@ export function AmbientBackdrop({ variant = "default" }: { variant?: "default" |
           <span className="hidden md:block ambient-mote bottom-[24%] right-[16%]" style={{ animationDelay: "2.2s" }} />
           <svg
             viewBox="0 0 240 240"
-            className="hidden md:block absolute top-10 right-[6%] w-48 h-48 opacity-[0.14] animate-orbit-slow text-[#89AACC]"
+            className="hidden md:block absolute top-10 right-[6%] w-48 h-48 opacity-[0.09] animate-orbit-slow text-[#89AACC]"
             fill="none"
           >
             <circle cx="120" cy="120" r="108" stroke="currentColor" strokeWidth="0.75" strokeDasharray="4 10" />

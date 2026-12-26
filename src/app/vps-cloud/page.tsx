@@ -111,7 +111,7 @@ export default async function VpsCloudPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(vpsFaqSchema) }}
       />
       <PageHeader
-        eyebrow="// VPS SELLING, MANAGEMENT & DEVOPS"
+        eyebrow="VPS Selling, Management & DevOps"
         title="VPS selling &"
         accentTitle="managed cloud ops"
         description="Custom-sized NVMe Linux VPS provisioning & selling, automated OS/security updates, periodic server security checking, Docker isolation, and encrypted backup recovery."
@@ -131,7 +131,7 @@ export default async function VpsCloudPage() {
               <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2 mb-1">
                 <Server className="w-3.5 h-3.5" /> Infrastructure Architecture Standard
               </div>
-              <h2 className="text-2xl sm:text-3xl font-display italic text-white">
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
                 Production VPS Security, Patching &amp; Backup Lifecycle
               </h2>
             </div>
@@ -147,7 +147,7 @@ export default async function VpsCloudPage() {
             {VPS_ARCHITECTURE_PILLARS.map((pillar) => (
               <div key={pillar.title} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
                 <div className="space-y-3">
-                  <h3 className="text-lg font-display italic text-white">{pillar.title}</h3>
+                  <h3 className="text-lg font-semibold tracking-tight text-white">{pillar.title}</h3>
                   <ul className="space-y-2 text-xs text-neutral-300 leading-relaxed">
                     {pillar.points.map((pt) => (
                       <li key={pt} className="flex items-start gap-2">
@@ -186,7 +186,7 @@ export default async function VpsCloudPage() {
         </section>
 
         <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
-          <h2 className="text-2xl font-display italic text-white">VPS &amp; Cloud Infrastructure FAQ</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-white">VPS &amp; Cloud Infrastructure FAQ</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {VPS_FAQS.map((item) => (
               <div key={item.q} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
@@ -199,7 +199,7 @@ export default async function VpsCloudPage() {
 
         <section className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <h2 className="text-2xl sm:text-3xl font-display italic text-white">Verified Cloud &amp; VPS Projects</h2>
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">Verified Cloud &amp; VPS Projects</h2>
             <div className="flex flex-wrap gap-3">
               <Link href="/services/vps-selling-hosting/" className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white text-black font-semibold text-xs">
                 Order Custom VPS <ArrowUpRight className="w-3.5 h-3.5" />

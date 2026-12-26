@@ -18,7 +18,7 @@ export default function CaseStudiesPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// TECHNICAL CASE STUDIES"
+        eyebrow="Technical Case Studies"
         title="Case"
         accentTitle="studies"
         description="In-depth architecture breakdowns showing how Karvion Technologies approaches security, scalability, and reliability."
@@ -49,7 +49,7 @@ export default function CaseStudiesPage() {
               <div className="text-[11px] font-mono-tech uppercase text-[#89AACC]">
                 {p.category} · {p.designation}
               </div>
-              <h2 className="text-2xl font-display italic text-white group-hover:text-[#89AACC] transition-colors">
+              <h2 className="text-2xl font-semibold tracking-tight text-white group-hover:text-[#89AACC] transition-colors">
                 {p.title}
               </h2>
               <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">{p.problemStatement}</p>

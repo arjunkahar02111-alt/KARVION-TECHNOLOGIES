@@ -45,10 +45,10 @@ export function BlogArticleAiCompanion({
         <div>
           <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC] flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" />
-            AI Technical Companion
+            Article Summary &amp; Q&amp;A
           </div>
           <div className="text-sm font-semibold text-white mt-0.5">
-            Get instant TL;DR takeaways or ask engineering questions about &ldquo;{title}&rdquo;
+            Quick takeaways or technical questions about &ldquo;{title}&rdquo;
           </div>
         </div>
         <button
@@ -58,7 +58,7 @@ export function BlogArticleAiCompanion({
           className="px-4 py-2 rounded-full accent-gradient text-[#0a0a0a] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
         >
           {loading && !question ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-          {tldr ? "Refresh TL;DR" : "Generate AI Summary"}
+          {tldr ? "Refresh Summary" : "Summarize Article"}
         </button>
       </div>
 

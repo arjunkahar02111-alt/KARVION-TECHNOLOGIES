@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
+import { MessageSquare } from "lucide-react";
 import { KarvionBrandEmblem } from "@/components/karvion-ai/KarvionBrandEmblem";
 
 interface KarvionAILauncherProps {
@@ -36,22 +37,21 @@ export function KarvionAILauncher({
 
   const paddingClass =
     size === "compact"
-      ? "pl-2 pr-3.5 py-2"
+      ? "pl-2 pr-3.5 py-1.5"
       : size === "large"
-        ? "pl-2.5 pr-4 py-2.5"
+        ? "pl-2.5 pr-4.5 py-2"
         : "pl-2 pr-4 py-2";
 
   return (
     <div className={`fixed ${bottomClass} ${isLeft ? "left-4" : "right-4"} z-40`}>
-      {/* Restrained Tooltip on hover/focus */}
       {hovered ? (
         <div
           role="tooltip"
           className={`hidden sm:block absolute bottom-full mb-2.5 ${
             isLeft ? "left-0" : "right-0"
-          } px-3 py-1.5 rounded-lg bg-[#0B1424] border border-[#202B3B] text-[11px] font-medium text-white whitespace-nowrap shadow-[0_12px_32px_rgba(0,0,0,0.6)] pointer-events-none`}
+          } px-3 py-1.5 rounded-lg bg-[#14161c] border border-white/15 text-[11.5px] font-medium text-neutral-200 whitespace-nowrap shadow-xl pointer-events-none`}
         >
-          Meet <span className="text-[#00C8FF] font-semibold">{assistantName}</span>
+          Ask about services, security, or scope
         </div>
       ) : null}
 
@@ -62,40 +62,38 @@ export function KarvionAILauncher({
         onMouseLeave={() => setHovered(false)}
         onFocus={() => setHovered(true)}
         onBlur={() => setHovered(false)}
-        initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 12, scale: 0.94 }}
+        initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 12, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.94 }}
+        exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.96 }}
         whileHover={reducedMotion ? undefined : { y: -2 }}
         whileTap={reducedMotion ? undefined : { scale: 0.98 }}
         transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-        aria-label={`Open ${assistantName} Intelligent Corporate Concierge`}
-        className={`group relative inline-flex items-center gap-2.5 rounded-full bg-[#080D16]/95 border ${
-          hovered ? "border-[#087CFF]" : "border-[#202B3B]"
-        } ${paddingClass} text-left text-white shadow-[0_18px_42px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl cursor-pointer transition-colors min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#087CFF]`}
+        aria-label={`Open ${assistantName} Support & Scope Assistant`}
+        className={`group relative inline-flex items-center gap-2.5 rounded-full bg-[#12141a]/95 border ${
+          hovered ? "border-[#89AACC]/60" : "border-white/15"
+        } ${paddingClass} text-left text-white shadow-[0_14px_34px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl cursor-pointer transition-colors min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#89AACC]`}
       >
         <span className="relative inline-flex items-center justify-center">
           <KarvionBrandEmblem
-            size={size === "compact" ? 30 : size === "large" ? 36 : 32}
+            size={size === "compact" ? 28 : size === "large" ? 34 : 30}
             state={hasUnreadHint ? "processing" : "idle"}
             active={hovered || hasUnreadHint}
             reducedMotion={reducedMotion}
           />
           {showAvailabilityDot ? (
             <span
-              className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#080D16] ${
-                maintenanceMode ? "bg-amber-400" : hasUnreadHint ? "bg-[#00C8FF]" : "bg-[#16865B]"
+              className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#12141a] ${
+                maintenanceMode ? "bg-amber-400" : hasUnreadHint ? "bg-[#89AACC]" : "bg-emerald-500"
               }`}
             />
           ) : null}
         </span>
 
-        <span className="flex flex-col leading-tight">
-          <span className="text-[12.5px] font-semibold tracking-tight text-white">
-            {assistantName}
+        <span className="flex items-center gap-2">
+          <span className="text-[13px] font-medium tracking-tight text-white">
+            {maintenanceMode ? "Support (Maintenance)" : "Ask Karvion"}
           </span>
-          <span className="font-mono-tech text-[9.5px] uppercase tracking-[0.12em] text-[#C8D1DC]">
-            {maintenanceMode ? "Maintenance" : "Concierge"}
-          </span>
+          <MessageSquare className="w-3.5 h-3.5 text-[#89AACC] opacity-80 group-hover:opacity-100 transition-opacity" />
         </span>
       </motion.button>
     </div>

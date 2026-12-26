@@ -42,11 +42,11 @@ export function CursorAura() {
     <div
       ref={ref}
       aria-hidden="true"
-      className="fixed top-0 left-0 w-[400px] h-[400px] rounded-full pointer-events-none z-[5] hidden lg:block opacity-35 blur-[90px]"
+      className="fixed top-0 left-0 w-[360px] h-[360px] rounded-full pointer-events-none z-[5] hidden lg:block opacity-20 blur-[90px]"
       style={{
         transform: "translate3d(-500px, -500px, 0)",
         background:
-          "radial-gradient(circle, rgba(137,170,204,0.32) 0%, rgba(78,133,191,0.12) 45%, transparent 72%)",
+          "radial-gradient(circle, rgba(137,170,204,0.24) 0%, rgba(78,133,191,0.09) 45%, transparent 72%)",
       }}
     />
   );

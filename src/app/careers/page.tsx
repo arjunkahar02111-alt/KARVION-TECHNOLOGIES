@@ -37,7 +37,7 @@ export default function CareersPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// CAREERS & TALENT"
+        eyebrow="Careers & Talent"
         title="Build with"
         accentTitle="Karvion"
         description="We welcome inquiries from disciplined full-stack developers, security researchers, AI engineers, and DevOps specialists."
@@ -51,7 +51,7 @@ export default function CareersPage() {
           <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2">
             <Terminal className="w-3.5 h-3.5" /> Open Collaboration &amp; Applications
           </div>
-          <h2 className="text-2xl sm:text-3xl font-display italic text-white">Engineering Culture &amp; Standards</h2>
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">Engineering Culture &amp; Standards</h2>
           <p className="text-sm text-neutral-300 font-light leading-relaxed">
             Karvion Technologies engages specialists across TypeScript/Next.js, Python/FastAPI, PostgreSQL, Linux/Docker, and authorized security assessment workflows. We prioritize clean architecture, strict ethical boundaries, reproducible engineering documentation, and calm execution over hype.
           </p>
@@ -73,11 +73,11 @@ export default function CareersPage() {
         </div>
 
         <section className="space-y-4">
-          <h2 className="text-2xl font-display italic text-white">Core Engineering Disciplines</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-white">Core Engineering Disciplines</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {TRACKS.map((t) => (
               <div key={t.title} className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-2">
-                <h3 className="text-lg font-display italic text-white flex items-center gap-2">
+                <h3 className="text-lg font-semibold tracking-tight text-white flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                   <span>{t.title}</span>
                 </h3>

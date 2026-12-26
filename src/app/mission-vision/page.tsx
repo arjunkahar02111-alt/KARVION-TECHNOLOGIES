@@ -46,7 +46,7 @@ export default function MissionVisionPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// MISSION & VISION"
+        eyebrow="Mission & Vision"
         title="Purpose-driven"
         accentTitle="engineering"
         description="Building long-term international partnerships grounded in security, transparency, and reliable software craftsmanship."
@@ -59,18 +59,18 @@ export default function MissionVisionPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="liquid-glass rounded-3xl p-8 border border-white/10">
             <span className="text-xs font-mono-tech uppercase text-[#89AACC]">Our Mission</span>
-            <h2 className="text-3xl font-display italic text-white mt-2 mb-4">Empowering through technology</h2>
+            <h2 className="text-3xl font-semibold tracking-tight text-white mt-2 mb-4">Empowering through technology</h2>
             <p className="text-sm text-neutral-200 leading-relaxed">{COMPANY_ABOUT.mission}</p>
           </div>
           <div className="liquid-glass rounded-3xl p-8 border border-white/10">
             <span className="text-xs font-mono-tech uppercase text-[#89AACC]">Our Vision</span>
-            <h2 className="text-3xl font-display italic text-white mt-2 mb-4">Trusted global partner</h2>
+            <h2 className="text-3xl font-semibold tracking-tight text-white mt-2 mb-4">Trusted global partner</h2>
             <p className="text-sm text-neutral-200 leading-relaxed">{COMPANY_ABOUT.vision}</p>
           </div>
         </div>
 
         <section className="space-y-4">
-          <h2 className="text-2xl sm:text-3xl font-display italic text-white">Core Engineering Values</h2>
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">Core Engineering Values</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {COMPANY_ABOUT.coreValues.map((v) => (
               <div key={v.title} className="liquid-glass rounded-2xl p-5 border border-white/10">
@@ -87,7 +87,7 @@ export default function MissionVisionPage() {
               <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2 mb-1">
                 <Shield className="w-3.5 h-3.5" /> Operational Charter
               </div>
-              <h2 className="text-2xl sm:text-3xl font-display italic text-white">
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
                 How Our Mission Translates Into Engineering Practice
               </h2>
             </div>
@@ -100,7 +100,7 @@ export default function MissionVisionPage() {
             {GOVERNANCE_COMMITMENTS.map((item) => (
               <div key={item.title} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
-                  <h3 className="text-lg font-display italic text-white flex items-center gap-2">
+                  <h3 className="text-lg font-semibold tracking-tight text-white flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                     <span>{item.title}</span>
                   </h3>

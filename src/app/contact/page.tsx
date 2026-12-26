@@ -52,7 +52,7 @@ export default function ContactPage() {
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(contactSchema) }} />
       <PageHeader
-        eyebrow="// CLIENT ENQUIRY & QUOTATION"
+        eyebrow="Client Enquiry & Quotation"
         title="Start your"
         accentTitle="project"
         description="Submit your requirements below. Every enquiry receives a unique tracking reference and automatic confirmation."
@@ -65,7 +65,7 @@ export default function ContactPage() {
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-4 space-y-5">
           <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
-            <h2 className="text-xl font-display italic text-white">Official Channels</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-white">Official Channels</h2>
             <div className="flex items-start gap-3">
               <Mail className="w-4 h-4 text-[#89AACC] shrink-0 mt-1" />
               <div>

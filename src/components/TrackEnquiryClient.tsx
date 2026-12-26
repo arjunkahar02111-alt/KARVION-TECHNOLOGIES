@@ -124,7 +124,7 @@ export function TrackEnquiryClient() {
       <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl font-display italic text-white">Verify &amp; Retrieve Status</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-white">Verify &amp; Retrieve Status</h2>
             <p className="text-xs sm:text-sm text-neutral-300 mt-1">
               Enter your reference number and the email address used during submission to view live progress.
             </p>

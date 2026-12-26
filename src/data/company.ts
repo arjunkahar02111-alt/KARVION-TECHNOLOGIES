@@ -54,16 +54,16 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
 
 export const COMPANY_ABOUT = {
   intro:
-    "Karvion Technologies is a technology-driven digital solutions company focused on engineering secure, intelligent, and scalable technology solutions.",
+    "Karvion Technologies is an India-based software engineering and cybersecurity company focused on building dependable web platforms, APIs, AI systems, and cloud infrastructure.",
   overviewParagraphs: [
-    "We work across multiple domains of modern technology, including cybersecurity, software development, artificial intelligence, application engineering, API infrastructure, cloud computing, automation, network engineering, and digital product development.",
-    "Our objective is to help individuals, startups, and organizations transform their ideas into reliable digital solutions. From developing custom applications and enterprise software to securing digital infrastructure and integrating intelligent AI systems, we provide technology services that address real-world business challenges.",
-    "We believe in innovation, engineering excellence, security, transparency, and continuous technological advancement.",
+    "We work across core domains of modern software engineering, including cybersecurity, custom software, applied AI, web and mobile applications, API infrastructure, cloud operations, automation bots, and developer tooling.",
+    "Our goal is to help founders, startups, and businesses turn product ideas into dependable software—from custom apps and internal business tools to secure API backends and managed Linux servers.",
+    "We prioritize clean engineering, honest scoping, built-in security, and clear handover documentation.",
   ],
   mission:
-    "To empower individuals and organizations through innovative, secure, and intelligent technology.",
+    "Build secure, dependable software and infrastructure that solves real operational problems.",
   vision:
-    "To become a trusted global technology partner delivering impactful digital solutions across industries.",
+    "Be a trusted long-term engineering partner for businesses and technical teams worldwide.",
   coreValues: [
     {
       title: "Innovation",
@@ -111,7 +111,7 @@ export const FOUNDER_PROFILE = {
   email: "admin@karviontechnologies.in",
   bio: "Founder & CEO of KARVION TECHNOLOGIES (karviontechnologies.in), Full-Stack Developer, System Architect, and Cybersecurity Practitioner based in India, specializing in modern Next.js/TypeScript web platforms, AI systems, scalable backend APIs, Linux/Docker cloud infrastructure, and authorized OWASP security auditing.",
   philosophy:
-    "Code is poetry written in logic. Every system should balance clean architecture, security-first engineering, and effortless user experience.",
+    "Every system should balance clean architecture, security-first engineering, and effortless user experience.",
   specializations: [
     "React / Next.js & TypeScript",
     "Node.js & Python (FastAPI)",

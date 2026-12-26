@@ -3437,8 +3437,8 @@ export function getDefaultAiConciergeConfig(): AiConciergeConfig {
       "KARVION AI Concierge is temporarily undergoing maintenance. Please use our Contact page or Project Planner directly.",
     assistantName: "KARVION AI",
     welcomeMessage:
-      "Welcome to **KARVION TECHNOLOGIES**.\n\nI'm your virtual solutions specialist — ask about our custom software engineering, AI systems, APIs, managed cloud infrastructure, or authorized cybersecurity audits, or let's scope your project together.",
-    introText: "Online · Virtual Engineering Specialist",
+      "Ask about our custom software engineering, AI workflows, REST APIs, managed cloud infrastructure, or authorized security testing—or prepare a project brief.",
+    introText: "Online · Services & project scoping",
     suggestedPrompts: [
       "Explore Our Services",
       "Discover Our Products",

@@ -18,7 +18,7 @@ export default function SolutionsPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// SOLUTIONS FOR EVERY NEED"
+        eyebrow="Solutions For Every Need"
         title="Start with your"
         accentTitle="requirement"
         description="Not sure which technical category fits best? Select the business or infrastructure goal closest to your need."
@@ -52,7 +52,7 @@ export default function SolutionsPage() {
 
         <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-display italic text-white">Looking by Business Sector?</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-white">Looking by Business Sector?</h2>
             <p className="text-xs text-neutral-300 mt-1">
               Explore architecture blueprints across 18 global industries or inspect our 14 engineering divisions.
             </p>

@@ -20,7 +20,7 @@ export default async function ProductsPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// PROPRIETARY PRODUCTS"
+        eyebrow="Proprietary Products"
         title="Software"
         accentTitle="platforms"
         description="Proprietary tools and R&D platforms engineered by Karvion Technologies. Every product lists its verified development status transparently."
@@ -44,7 +44,7 @@ export default async function ProductsPage() {
                   </span>
                   <ArrowUpRight className="w-4 h-4 text-neutral-400 group-hover:text-white" />
                 </div>
-                <h2 className="text-2xl font-display italic text-white mb-2">{p.name}</h2>
+                <h2 className="text-2xl font-semibold tracking-tight text-white mb-2">{p.name}</h2>
                 <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed mb-4">{p.tagline}</p>
               </div>
               <div className="flex flex-wrap gap-1.5 pt-4 border-t border-white/10">
@@ -62,7 +62,7 @@ export default async function ProductsPage() {
           <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2">
             <Layers className="w-3.5 h-3.5" /> Live Utilities &amp; Custom Platform Engineering
           </div>
-          <h2 className="text-2xl font-display italic text-white">
+          <h2 className="text-2xl font-semibold tracking-tight text-white">
             Try Our Live Developer Tools or Commission a Custom Build
           </h2>
           <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed max-w-3xl">

@@ -66,7 +66,7 @@ export default async function BlogPage({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogSchema) }} />
       ) : null}
       <PageHeader
-        eyebrow="// BLOG & KNOWLEDGE HUB"
+        eyebrow="Blog & Knowledge Hub"
         title="Engineering"
         accentTitle="insights"
         description="Technical guides, defensive security articles, AI architecture notes, and Linux/DevOps tutorials."
@@ -97,7 +97,7 @@ export default async function BlogPage({
         />
 
         <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
-          <h2 className="text-xl sm:text-2xl font-display italic text-white">
+          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-white">
             Explore Related Engineering Hubs
           </h2>
           <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed max-w-3xl">

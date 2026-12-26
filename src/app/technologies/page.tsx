@@ -15,7 +15,7 @@ export default function TechnologiesPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// TECHNOLOGY MATRIX"
+        eyebrow="Technology Matrix"
         title="Modern"
         accentTitle="technologies"
         description="Languages, frameworks, databases, AI ecosystems, VPS/cloud infrastructure, and security tooling selected to match each project's requirements."
@@ -27,7 +27,7 @@ export default function TechnologiesPage() {
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-12">
         <div>
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-display italic text-white">VPS, Cloud &amp; Server Security Capabilities</h2>
+            <h2 className="text-2xl font-semibold tracking-tight text-white">VPS, Cloud &amp; Server Security Capabilities</h2>
             <Link href="/vps-cloud/" className="text-xs font-mono-tech text-[#89AACC] hover:underline">
               Open Interactive VPS Hub →
             </Link>
@@ -53,7 +53,7 @@ export default function TechnologiesPage() {
           {SERVICE_DIVISIONS.map((div) => (
             <div key={div.slug} className="liquid-glass rounded-3xl p-6 border border-white/10">
               <div className="flex items-center justify-between gap-2 mb-3">
-                <h2 className="text-xl font-display italic text-white">{div.title}</h2>
+                <h2 className="text-xl font-semibold tracking-tight text-white">{div.title}</h2>
                 <Link href={`/services/${div.slug}/`} className="text-xs font-mono-tech text-[#89AACC] hover:underline">
                   Service →
                 </Link>

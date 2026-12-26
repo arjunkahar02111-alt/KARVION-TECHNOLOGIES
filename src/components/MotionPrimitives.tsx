@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { motion, useInView, useReducedMotion } from "framer-motion";
+import { motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
 
 export const MOTION_EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export const MOTION_SPRING_SNAPPY = { type: "spring" as const, stiffness: 420, damping: 30, mass: 0.8 };
@@ -16,8 +16,8 @@ export function SplitTextSlideDown({
   className = "",
   letterClassName = "",
   delay = 0,
-  stagger = 0.024,
-  duration = 0.4,
+  stagger = 0.02,
+  duration = 0.34,
   trigger = "mount",
 }: {
   text: string;
@@ -65,11 +65,11 @@ export function SplitTextSlideDown({
             <React.Fragment key={`${word}-${wIdx}`}>
               <span className="inline-block overflow-hidden align-bottom py-[0.08em] -my-[0.08em]">
                 <motion.span
-                  initial={shouldReduce ? false : { y: "-105%", opacity: 0 }}
+                  initial={shouldReduce ? false : { y: "-75%", opacity: 0 }}
                   animate={
                     shouldReduce || shouldAnimate
                       ? { y: "0%", opacity: 1 }
-                      : { y: "-105%", opacity: 0 }
+                      : { y: "-75%", opacity: 0 }
                   }
                   transition={transition}
                   className={`inline-block will-change-transform ${letterClassName}`}
@@ -235,5 +235,38 @@ export function CountUpMetric({
       {display}
       {suffix}
     </span>
+  );
+}
+
+/**
+ * Subtle scroll-linked GPU parallax wrapper for atmospheric depth without layout shift.
+ */
+export function ScrollDepthParallax({
+  children,
+  offset = 24,
+  className = "",
+}: {
+  children: React.ReactNode;
+  offset?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const prefersReduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+  const y = useTransform(scrollYProgress, [0, 1], [offset, -offset]);
+
+  if (prefersReduced) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <div ref={ref} className={`relative ${className}`}>
+      <motion.div style={{ y }} className="will-change-transform">
+        {children}
+      </motion.div>
+    </div>
   );
 }

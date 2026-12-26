@@ -39,7 +39,7 @@ export default function FreeSeoToolsPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// FREE SEO UTILITIES"
+        eyebrow="Free SEO Utilities"
         title="Free SEO"
         accentTitle="tools"
         description="Practical, zero-cost technical SEO tools for generating metadata, validating sitemaps, building JSON-LD schema, and auditing HTML headings."
@@ -57,7 +57,7 @@ export default function FreeSeoToolsPage() {
               <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2 mb-1">
                 <Search className="w-3.5 h-3.5" /> Technical SEO Best Practices
               </div>
-              <h2 className="text-2xl sm:text-3xl font-display italic text-white">
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
                 Production Crawlability &amp; Indexing Reference
               </h2>
             </div>
@@ -74,7 +74,7 @@ export default function FreeSeoToolsPage() {
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                     <span>VERIFIED STANDARD</span>
                   </div>
-                  <h3 className="text-lg font-display italic text-white">{item.title}</h3>
+                  <h3 className="text-lg font-semibold tracking-tight text-white">{item.title}</h3>
                   <p className="text-xs text-neutral-300 font-light leading-relaxed">{item.detail}</p>
                 </div>
                 <Link href={item.href} className="inline-flex items-center gap-1 text-xs font-mono-tech text-[#89AACC] hover:underline">

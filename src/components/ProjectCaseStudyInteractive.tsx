@@ -240,7 +240,7 @@ export function ProjectCaseStudyInteractive({ project }: { project: ProjectItem 
           <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC]">
             {"// INTERACTIVE ARCHITECTURE BLUEPRINT"}
           </div>
-          <h2 className="text-2xl font-display italic text-white mt-1">
+          <h2 className="text-2xl font-semibold tracking-tight text-white mt-1">
             System Topology &amp; Execution Flow
           </h2>
           <p className="text-xs text-neutral-400 mt-1">

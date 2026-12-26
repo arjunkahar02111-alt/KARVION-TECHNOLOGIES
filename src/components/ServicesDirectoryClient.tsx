@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import { contactHref } from "@/lib/links";
 import {
   AlertTriangle,
@@ -62,23 +63,33 @@ export function ServicesDirectoryClient({
   return (
     <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-10 space-y-10">
       {/* Filter Bar, Search & Actions */}
-      <div className="liquid-glass rounded-3xl p-4 sm:p-5 border border-white/10 space-y-3.5">
+      <div className="liquid-glass rounded-2xl p-4 sm:p-5 border border-white/10 space-y-3.5">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           <div className="flex flex-wrap xl:flex-nowrap items-center gap-1.5">
-            {DIVISION_CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setCategory(cat.id)}
-                className={`px-3.5 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                  category === cat.id
-                    ? "bg-white text-black font-semibold"
-                    : "bg-white/5 border border-white/10 text-neutral-300 hover:text-white hover:border-[#89AACC]/50"
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
+            {DIVISION_CATEGORIES.map((cat) => {
+              const isSelected = category === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setCategory(cat.id)}
+                  className={`relative px-3.5 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                    isSelected
+                      ? "text-black font-semibold"
+                      : "bg-white/5 border border-white/10 text-neutral-300 hover:text-white hover:border-[#89AACC]/50"
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="servicesDirCatPill"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-white -z-10"
+                    />
+                  )}
+                  <span className="relative z-10">{cat.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -127,17 +138,22 @@ export function ServicesDirectoryClient({
       </div>
 
       {/* Interactive Side-by-Side Service Comparison */}
-      {showCompare && (
-        <section
-          id="compare"
-          className="liquid-glass-strong rounded-3xl p-6 sm:p-8 border border-[#89AACC]/35 space-y-6"
-        >
+      <AnimatePresence>
+        {showCompare && (
+          <motion.section
+            id="compare"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="liquid-glass-strong rounded-2xl p-6 sm:p-8 border border-[#89AACC]/35 space-y-6"
+          >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
             <div>
-              <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC]">
-                {"// SERVICE COMPARISON MATRIX"}
+              <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#89AACC]">
+                Service Comparison Matrix
               </div>
-              <h2 className="text-2xl font-display italic text-white mt-1">
+              <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-white mt-1">
                 Compare Engineering Capabilities Side-by-Side
               </h2>
               <p className="text-xs text-neutral-400 mt-1">
@@ -179,19 +195,19 @@ export function ServicesDirectoryClient({
             {comparedServices.map((svc) => (
               <div
                 key={svc.slug}
-                className="rounded-2xl bg-black/55 border border-white/10 p-5 flex flex-col justify-between space-y-4"
+                className="rounded-xl bg-black/55 border border-white/10 p-5 flex flex-col justify-between space-y-4"
               >
                 <div className="space-y-3">
                   <div>
-                    <div className="text-[10px] font-mono-tech uppercase text-[#89AACC]">
+                    <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#89AACC]">
                       {svc.divisionTitle}
                     </div>
-                    <h3 className="text-lg font-display italic text-white mt-0.5">{svc.title}</h3>
+                    <h3 className="text-base font-semibold tracking-tight text-white mt-0.5">{svc.title}</h3>
                     <p className="text-xs text-neutral-400 mt-1 leading-relaxed">{svc.tagline}</p>
                   </div>
 
                   <div>
-                    <div className="text-[10px] font-mono-tech uppercase text-neutral-400 mb-1.5">
+                    <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-400 mb-1.5">
                       Key Deliverables
                     </div>
                     <ul className="space-y-1">
@@ -205,7 +221,7 @@ export function ServicesDirectoryClient({
                   </div>
 
                   <div>
-                    <div className="text-[10px] font-mono-tech uppercase text-neutral-400 mb-1.5">
+                    <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-400 mb-1.5">
                       Core Technologies
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -245,12 +261,13 @@ export function ServicesDirectoryClient({
               </div>
             ))}
           </div>
-        </section>
-      )}
+          </motion.section>
+        )}
+      </AnimatePresence>
 
       {/* Filtered Division Cards */}
       {visibleDivisions.length === 0 ? (
-        <div className="liquid-glass rounded-3xl p-10 border border-white/10 text-center space-y-3">
+        <div className="liquid-glass rounded-2xl p-10 border border-white/10 text-center space-y-3">
           <p className="text-sm text-neutral-300">No service divisions matched &ldquo;{query}&rdquo;.</p>
           <button
             type="button"
@@ -271,15 +288,15 @@ export function ServicesDirectoryClient({
               <section
                 key={div.slug}
                 id={div.slug}
-                className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-6"
+                className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-6"
               >
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-white/10 pb-6">
                   <div>
-                    <span className="text-[11px] font-mono-tech text-[#89AACC] uppercase tracking-wider">
+                    <span className="text-[11px] font-medium text-[#89AACC] uppercase tracking-[0.16em]">
                       Division {String(index + 1).padStart(2, "0")} · {div.subServices.length} Capabilities
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-display italic text-white mt-1">{div.title}</h2>
-                    <p className="text-xs sm:text-sm text-neutral-300 font-light mt-2 max-w-3xl leading-relaxed">
+                    <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-white mt-1">{div.title}</h2>
+                    <p className="text-[13px] sm:text-sm text-neutral-300 font-light mt-2 max-w-3xl leading-relaxed">
                       {div.summary}
                     </p>
                   </div>
@@ -292,14 +309,14 @@ export function ServicesDirectoryClient({
                 </div>
 
                 {div.requiresAuthorizationNotice && div.authorizationSummary ? (
-                  <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 flex items-start gap-2.5">
+                  <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 flex items-start gap-2.5">
                     <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
                     <span>{div.authorizationSummary}</span>
                   </div>
                 ) : null}
 
                 <div>
-                  <h3 className="text-xs font-mono-tech uppercase tracking-wider text-neutral-400 mb-3">
+                  <h3 className="text-xs font-medium uppercase tracking-[0.16em] text-neutral-400 mb-3">
                     Included Service Capabilities
                   </h3>
                   <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -316,7 +333,7 @@ export function ServicesDirectoryClient({
 
                 {matchingPages.length > 0 ? (
                   <div className="pt-2">
-                    <h3 className="text-xs font-mono-tech uppercase tracking-wider text-neutral-400 mb-3">
+                    <h3 className="text-xs font-medium uppercase tracking-[0.16em] text-neutral-400 mb-3">
                       Dedicated Service Pages
                     </h3>
                     <div className="flex flex-wrap gap-2.5">

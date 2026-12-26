@@ -54,7 +54,7 @@ export default function SecurityCenterPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// CYBERSECURITY KNOWLEDGE CENTRE"
+        eyebrow="Cybersecurity Knowledge Centre"
         title="Security"
         accentTitle="knowledge centre"
         description="Practical defensive checklists, responsible vulnerability disclosure standards, and authorized security assessment intake."
@@ -76,7 +76,7 @@ export default function SecurityCenterPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {pillars.map((p) => (
             <div key={p.title} className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
-              <h2 className="text-xl font-display italic text-white flex items-center gap-2">
+              <h2 className="text-xl font-semibold tracking-tight text-white flex items-center gap-2">
                 <Shield className="w-5 h-5 text-[#89AACC]" /> {p.title}
               </h2>
               <ul className="space-y-2.5">
@@ -92,7 +92,7 @@ export default function SecurityCenterPage() {
         </div>
 
         <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
-          <h2 className="text-2xl font-display italic text-white">Pre-Assessment Readiness &amp; Defensive Guides</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-white">Pre-Assessment Readiness &amp; Defensive Guides</h2>
           <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
             Effective application security combines automated regression checks with manual logic review. Before scheduling an authorized web or API assessment, engineering teams should prepare isolated staging accounts, map multi-tenant role boundaries, and verify HTTP response headers. Explore our detailed defensive engineering publications for step-by-step remediation patterns:
           </p>
@@ -114,7 +114,7 @@ export default function SecurityCenterPage() {
 
         <div className="liquid-glass-strong rounded-3xl p-8 border border-white/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
-            <h2 className="text-2xl font-display italic text-white">Request an Authorized Security Assessment</h2>
+            <h2 className="text-2xl font-semibold tracking-tight text-white">Request an Authorized Security Assessment</h2>
             <p className="text-xs sm:text-sm text-neutral-300 mt-1 max-w-xl">
               Need manual web, API, or server security testing with formal scope verification and remediation guidance?
             </p>

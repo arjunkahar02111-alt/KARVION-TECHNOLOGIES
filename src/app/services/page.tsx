@@ -44,7 +44,7 @@ export default async function ServicesDirectoryPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
       />
       <PageHeader
-        eyebrow="// COMPLETE SERVICES DIRECTORY"
+        eyebrow="Complete Services Directory"
         title="Technology"
         accentTitle="services"
         description="Fourteen specialized engineering and cybersecurity divisions built to take projects from scoping and architecture through hardened deployment."
@@ -57,7 +57,7 @@ export default async function ServicesDirectoryPage() {
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-4">
         <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-display italic text-white">Explore Industry-Specific Engineering</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-white">Explore Industry-Specific Engineering</h2>
             <p className="text-xs text-neutral-300 mt-1">
               See how our 14 service divisions map across SaaS, FinTech, AI, Gaming, Cloud, and Enterprise IT verticals.
             </p>

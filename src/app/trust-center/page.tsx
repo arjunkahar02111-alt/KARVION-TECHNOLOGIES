@@ -74,7 +74,7 @@ export default async function TrustCenterPage() {
       />
 
       <PageHeader
-        eyebrow="// TRUST CENTER & CREDIBILITY"
+        eyebrow="Trust Center & Credibility"
         title="Verified engineering"
         accentTitle="trust center"
         description="Transparent governance, defensive security practices, verified client feedback, and documented technical case studies."
@@ -88,7 +88,7 @@ export default async function TrustCenterPage() {
         {/* D. Verified Credibility Indicators (backed strictly by actual DB/catalog records) */}
         <section aria-label="Verified credibility indicators" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl sm:text-2xl font-display italic text-white flex items-center gap-2">
+            <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-white flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-emerald-400" /> Verified Platform Indicators
             </h2>
             <span className="text-[11px] font-mono-tech text-neutral-400 uppercase tracking-wider">
@@ -105,7 +105,7 @@ export default async function TrustCenterPage() {
               { value: `${testimonials.length}`, label: "Verified Client Reviews" },
             ].map((stat) => (
               <div key={stat.label} className="liquid-glass rounded-2xl p-5 border border-white/10">
-                <div className="text-3xl font-display italic accent-text-gradient tabular-nums">
+                <div className="text-3xl font-semibold tracking-tight accent-text-gradient tabular-nums">
                   {stat.value}
                 </div>
                 <div className="text-[11px] font-mono-tech text-neutral-400 uppercase mt-1.5 leading-snug">
@@ -122,7 +122,7 @@ export default async function TrustCenterPage() {
             <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC]">
               COMPANY TRUST PROFILE
             </div>
-            <h2 className="text-2xl sm:text-3xl font-display italic text-white">
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
               {config.companyName} · Legal &amp; Operational Standards
             </h2>
             <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
@@ -218,7 +218,7 @@ export default async function TrustCenterPage() {
         {/* Development Methodology & Technology Expertise */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-5">
-            <h2 className="text-2xl font-display italic text-white">Development Methodology</h2>
+            <h2 className="text-2xl font-semibold tracking-tight text-white">Development Methodology</h2>
             <div className="space-y-3">
               {DELIVERY_PROCESS_STEPS.map((st, idx) => (
                 <div
@@ -238,7 +238,7 @@ export default async function TrustCenterPage() {
           </div>
 
           <div className="lg:col-span-5 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
-            <h2 className="text-2xl font-display italic text-white flex items-center gap-2">
+            <h2 className="text-2xl font-semibold tracking-tight text-white flex items-center gap-2">
               <Cpu className="w-5 h-5 text-[#89AACC]" /> Technology &amp; Platform Expertise
             </h2>
             <p className="text-xs text-neutral-400">
@@ -266,7 +266,7 @@ export default async function TrustCenterPage() {
         <section id="testimonials" className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-2xl sm:text-3xl font-display italic text-white flex items-center gap-2">
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white flex items-center gap-2">
                 <UserCheck className="w-5 h-5 text-[#89AACC]" /> Verified Client Testimonials
               </h2>
               <p className="text-xs text-neutral-400 mt-1">
@@ -360,7 +360,7 @@ export default async function TrustCenterPage() {
         <section className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-2xl sm:text-3xl font-display italic text-white flex items-center gap-2">
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-[#89AACC]" /> Architecture &amp; Project Case Studies
               </h2>
               <p className="text-xs text-neutral-400 mt-1">
@@ -396,7 +396,7 @@ export default async function TrustCenterPage() {
                       <span>{proj.category}</span>
                       <span>{proj.status}</span>
                     </div>
-                    <h3 className="text-lg font-display italic text-white group-hover:text-[#a8c6e5] transition-colors">
+                    <h3 className="text-lg font-semibold tracking-tight text-white group-hover:text-[#a8c6e5] transition-colors">
                       {proj.title}
                     </h3>
                     <p className="text-xs text-neutral-400 line-clamp-2 leading-relaxed">
@@ -422,7 +422,7 @@ export default async function TrustCenterPage() {
         {/* Bottom CTA */}
         <section className="liquid-glass-strong rounded-3xl p-8 border border-white/15 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
-            <h2 className="text-2xl font-display italic text-white">
+            <h2 className="text-2xl font-semibold tracking-tight text-white">
               Ready to Start a Verified Engineering Engagement?
             </h2>
             <p className="text-xs sm:text-sm text-neutral-300 mt-1 max-w-xl">

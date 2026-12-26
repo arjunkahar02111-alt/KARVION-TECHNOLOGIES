@@ -18,7 +18,7 @@ export default async function DocsPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// DOCUMENTATION PORTAL"
+        eyebrow="Documentation Portal"
         title="Technical"
         accentTitle="documentation"
         description="Architecture references, REST API standards, and product roadmaps."
@@ -34,7 +34,7 @@ export default async function DocsPage() {
               <span className="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-mono-tech text-[#89AACC]">
                 {p.status}
               </span>
-              <h2 className="text-xl font-display italic text-white">{p.name}</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-white">{p.name}</h2>
               <p className="text-xs text-neutral-300 leading-relaxed">{p.overview}</p>
               <Link href={`/products/${p.slug}/`} className="inline-block text-xs text-[#89AACC] hover:underline">
                 View Product Specification →
@@ -45,7 +45,7 @@ export default async function DocsPage() {
 
         <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-6">
           <div>
-            <h2 className="text-2xl font-display italic text-white">Engineering &amp; API Architecture Standards</h2>
+            <h2 className="text-2xl font-semibold tracking-tight text-white">Engineering &amp; API Architecture Standards</h2>
             <p className="text-xs sm:text-sm text-neutral-300 font-light mt-1 leading-relaxed">
               Core conventions applied across KARVION TECHNOLOGIES platforms, custom REST APIs, and managed infrastructure.
             </p>

@@ -19,7 +19,7 @@ export default async function ProjectsPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// PROJECT SHOWCASE"
+        eyebrow="Project Showcase"
         title="Engineering"
         accentTitle="builds"
         description="Verified internal R&D architectures and engineering builds across APIs, AI systems, automation, and cloud infrastructure."

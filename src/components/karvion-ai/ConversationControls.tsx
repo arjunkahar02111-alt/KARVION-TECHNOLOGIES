@@ -27,9 +27,9 @@ export function ConversationControls({
       <div
         role="alertdialog"
         aria-label="Confirm clearing conversation history"
-        className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-[#111827] border-b border-[#202B3B] text-xs"
+        className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-[#0f1116] border-b border-white/10 text-xs"
       >
-        <span className="text-[#C8D1DC]">
+        <span className="text-neutral-300">
           {hasStoredConversation && storeConversations
             ? `Delete this stored session from the backend (${retentionDays}-day window)?`
             : "Clear current conversation from view?"}
@@ -49,7 +49,7 @@ export function ConversationControls({
           <button
             type="button"
             onClick={() => setConfirmingDelete(false)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#151D2B] border border-[#202B3B] text-[#C8D1DC] hover:text-white cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-white/[0.04] border border-white/10 text-neutral-300 hover:text-white cursor-pointer"
           >
             <X className="w-3 h-3" />
             Cancel
@@ -60,16 +60,16 @@ export function ConversationControls({
   }
 
   return (
-    <div className="flex items-center justify-between gap-2 px-4 py-2 bg-[#0B1424]/90 border-b border-[#202B3B] text-[11px]">
+    <div className="flex items-center justify-between gap-2 px-4 py-2 bg-[#0c0e13] border-b border-white/10 text-[11px]">
       <div className="flex items-center gap-2 min-w-0">
         <button
           type="button"
           onClick={onNewConversation}
           disabled={!hasMessages}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#151D2B] border border-[#202B3B] hover:border-[#087CFF] text-[#C8D1DC] hover:text-white disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white/[0.04] border border-white/10 hover:border-[#89AACC]/60 text-neutral-300 hover:text-white disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
           title="Start a fresh conversation thread without deleting stored sessions"
         >
-          <RotateCcw className="w-3 h-3 text-[#00C8FF]" />
+          <RotateCcw className="w-3 h-3 text-[#89AACC]" />
           <span>New Thread</span>
         </button>
 
@@ -77,7 +77,7 @@ export function ConversationControls({
           <button
             type="button"
             onClick={() => setConfirmingDelete(true)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#151D2B] border border-[#202B3B] hover:border-[#C83B45] text-[#94A3B8] hover:text-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-white/[0.04] border border-white/10 hover:border-[#C83B45] text-neutral-400 hover:text-white transition-colors cursor-pointer"
             title={
               hasStoredConversation && storeConversations
                 ? "Delete this conversation from server storage"
@@ -90,7 +90,7 @@ export function ConversationControls({
         ) : null}
       </div>
 
-      <span className="font-mono-tech text-[10px] text-[#94A3B8] truncate">
+      <span className="font-mono-tech text-[10px] text-neutral-500 truncate">
         {storeConversations ? `${retentionDays}d session retention` : "Stateless · Not stored"}
       </span>
     </div>

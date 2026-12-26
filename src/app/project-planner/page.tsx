@@ -15,7 +15,7 @@ export default function ProjectPlannerPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// INTERACTIVE PROJECT PLANNER"
+        eyebrow="Interactive Project Planner"
         title="Build your"
         accentTitle="project brief"
         description="Define scope, target platforms, features, and timelines to download a structured brief or send it directly to our engineering team."
@@ -28,7 +28,7 @@ export default function ProjectPlannerPage() {
         <ProjectPlannerClient />
 
         <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
-          <h2 className="text-2xl font-display italic text-white">What Makes a Great Engineering Scope Brief</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-white">What Makes a Great Engineering Scope Brief</h2>
           <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
             Clear technical briefs eliminate guesswork and produce more accurate milestone proposals. Whether you are planning a custom SaaS platform, Telegram/Discord commerce bot, PostgreSQL migration, or authorized penetration test, capturing user roles, external API integrations, and deployment constraints upfront accelerates onboarding.
           </p>
