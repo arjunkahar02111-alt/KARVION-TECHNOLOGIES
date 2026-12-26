@@ -76,7 +76,7 @@ export default async function ArjunKaharFounderPage() {
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-10">
         {/* Profile Summary, Photograph & Direct Identity */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-8 liquid-glass-strong rounded-3xl p-6 sm:p-8 border border-white/15 space-y-6">
+          <div className="lg:col-span-8 liquid-glass-strong rounded-2xl p-6 sm:p-8 border border-white/15 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center gap-6 border-b border-white/10 pb-6">
               <figure className="shrink-0">
                 <img
@@ -88,7 +88,7 @@ export default async function ArjunKaharFounderPage() {
                 />
               </figure>
               <div className="flex-1 space-y-2">
-                <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC] flex items-center gap-2">
+                <div className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC] flex items-center gap-2">
                   <Building2 className="w-3.5 h-3.5" /> Executive &amp; Engineering Leadership
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
@@ -163,19 +163,19 @@ export default async function ArjunKaharFounderPage() {
           </div>
 
           <aside className="lg:col-span-4 space-y-6">
-            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+            <div className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-4">
               <h2 className="text-lg font-semibold text-white">Verified Identity &amp; Links</h2>
               <dl className="space-y-3 text-xs">
                 <div className="border-b border-white/10 pb-2.5">
-                  <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Full Name</dt>
+                  <dt className="font-medium text-[11px] uppercase tracking-wider text-neutral-400">Full Name</dt>
                   <dd className="text-white font-medium mt-0.5">{FOUNDER_PROFILE.name}</dd>
                 </div>
                 <div className="border-b border-white/10 pb-2.5">
-                  <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Designation</dt>
+                  <dt className="font-medium text-[11px] uppercase tracking-wider text-neutral-400">Designation</dt>
                   <dd className="text-white font-medium mt-0.5">{FOUNDER_PROFILE.role}</dd>
                 </div>
                 <div className="border-b border-white/10 pb-2.5">
-                  <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Company</dt>
+                  <dt className="font-medium text-[11px] uppercase tracking-wider text-neutral-400">Company</dt>
                   <dd className="mt-0.5">
                     <Link href="/company-profile/" className="text-[#89AACC] hover:underline font-medium">
                       {COMPANY_IDENTITY.brandName}
@@ -258,8 +258,8 @@ export default async function ArjunKaharFounderPage() {
               </div>
             </div>
 
-            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">
-              <div className="text-xs font-mono-tech uppercase text-[#89AACC] flex items-center gap-1.5">
+            <div className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-3">
+              <div className="text-xs font-medium uppercase tracking-wider text-[#89AACC] flex items-center gap-1.5">
                 <Shield className="w-3.5 h-3.5" /> Company Vision
               </div>
               <p className="text-xs text-neutral-300 leading-relaxed">{COMPANY_ABOUT.vision}</p>
@@ -269,7 +269,7 @@ export default async function ArjunKaharFounderPage() {
         </section>
 
         {/* Core Technical Expertise */}
-        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-6">
+        <section className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-6">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight text-white">Core Technical Focus &amp; Engineering Leadership</h2>
             <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed max-w-3xl mt-1.5">
@@ -288,22 +288,22 @@ export default async function ArjunKaharFounderPage() {
             ))}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
-              <div className="text-[11px] font-mono-tech uppercase text-[#89AACC]">01 · Architecture &amp; Data Design</div>
+            <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC]">01 · Architecture &amp; Data Design</div>
               <h3 className="text-sm font-semibold text-white">Zero-Downtime Backends &amp; APIs</h3>
               <p className="text-xs text-neutral-300 leading-relaxed">
                 Designing tenant-isolated PostgreSQL schemas, idempotent payment/webhook pipelines, and strongly typed Next.js + Node.js APIs built for predictable scale.
               </p>
             </div>
-            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
-              <div className="text-[11px] font-mono-tech uppercase text-[#89AACC]">02 · Defensive Security Governance</div>
+            <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC]">02 · Defensive Security Governance</div>
               <h3 className="text-sm font-semibold text-white">Written-Authorization AppSec</h3>
               <p className="text-xs text-neutral-300 leading-relaxed">
                 Enforcing OWASP API Top 10 protections (BOLA/IDOR checks, SSRF DNS/IP validation, constant-time HMAC signatures) and signed Rules of Engagement for every audit.
               </p>
             </div>
-            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
-              <div className="text-[11px] font-mono-tech uppercase text-[#89AACC]">03 · AI &amp; Hardened Cloud Ops</div>
+            <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC]">03 · AI &amp; Hardened Cloud Ops</div>
               <h3 className="text-sm font-semibold text-white">LLM Guardrails &amp; Linux VPS</h3>
               <p className="text-xs text-neutral-300 leading-relaxed">
                 Operating multi-tenant LLM gateways with deterministic token ledgers alongside Ubuntu/Docker VPS clusters protected by UFW, Fail2ban, and encrypted Restic backups.
@@ -313,7 +313,7 @@ export default async function ArjunKaharFounderPage() {
         </section>
 
         {/* Engineering Briefings & Guides Overseen */}
-        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+        <section className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-2xl font-semibold tracking-tight text-white">
@@ -402,10 +402,10 @@ export default async function ArjunKaharFounderPage() {
               <Link
                 key={proj.slug}
                 href={`/projects/${proj.slug}/`}
-                className="liquid-glass rounded-3xl p-5 border border-white/10 hover:border-[#89AACC]/50 transition-all flex flex-col justify-between space-y-3 group"
+                className="liquid-glass rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 transition-all flex flex-col justify-between space-y-3 group"
               >
                 <div>
-                  <div className="text-[10px] font-mono-tech uppercase text-[#89AACC] mb-1">
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC] mb-1">
                     {proj.category} · {proj.status}
                   </div>
                   <h3 className="text-base font-semibold text-white group-hover:text-[#a8c6e5] transition-colors">
@@ -413,7 +413,7 @@ export default async function ArjunKaharFounderPage() {
                   </h3>
                   <p className="text-xs text-neutral-400 mt-1.5 leading-relaxed">{proj.subtitle}</p>
                 </div>
-                <span className="text-xs font-mono-tech text-[#89AACC] inline-flex items-center gap-1 pt-1">
+                <span className="text-xs font-medium text-[#89AACC] inline-flex items-center gap-1 pt-1">
                   Read Case Study <ArrowRight className="w-3 h-3" />
                 </span>
               </Link>
@@ -422,11 +422,11 @@ export default async function ArjunKaharFounderPage() {
         </section>
 
         {/* Founder Verification FAQ */}
-        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+        <section className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-4">
           <h2 className="text-2xl font-semibold tracking-tight text-white">Founder Verification FAQ</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {founderFaqs.map((item) => (
-              <div key={item.q} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
+              <div key={item.q} className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5">
                 <h3 className="text-sm font-semibold text-white">{item.q}</h3>
                 <p className="text-xs text-neutral-300 leading-relaxed">{item.a}</p>
               </div>

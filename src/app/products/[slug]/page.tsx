@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, CheckCircle2, Layers } from "lucide-react";
+import { BlogReadingProgress } from "@/components/BlogArticleEnhancements";
 import { PageHeader } from "@/components/PageHeader";
+import { ProductPreviewWorkbench } from "@/components/ProductPreviewWorkbench";
+import { SectionJumpBar } from "@/components/SectionJumpBar";
 import { getAllProducts, getProductBySlug } from "@/lib/db";
 import { contactHref } from "@/lib/links";
 import { ensurePublicCmsHydrated } from "@/lib/mongodb";
@@ -84,6 +87,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
+      <BlogReadingProgress />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareSchema) }} />
       <PageHeader
         eyebrow={`Product Status: ${prod.status}`}
@@ -95,11 +99,21 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           { name: prod.name, path: `/products/${prod.slug}/` },
         ]}
       />
-      <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-6">
+      <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-10 space-y-10">
+        <SectionJumpBar
+          sections={[
+            { id: "product-workbench", label: "Architecture Preview" },
+            { id: "product-overview", label: "Overview & Features" },
+            { id: "product-pathways", label: "Connected Pathways" },
+          ]}
+        />
+
+        <ProductPreviewWorkbench product={prod} />
+
+        <div id="product-overview" className="scroll-mt-32 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7 liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-6">
             <div>
-              <span className="inline-block px-3 py-1 rounded-full text-[11px] font-mono-tech uppercase bg-white/5 border border-white/15 text-[#89AACC] mb-3">
+              <span className="inline-block px-3 py-1 rounded-full text-[11px] font-medium uppercase tracking-wider bg-white/5 border border-white/15 text-[#89AACC] mb-3">
                 Current Status: {prod.status}
               </span>
               <h2 className="text-2xl font-semibold tracking-tight text-white mb-2">Product Overview</h2>
@@ -123,7 +137,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           </div>
 
           <div className="lg:col-span-5 space-y-6">
-            <div className="liquid-glass rounded-3xl p-6 border border-white/10">
+            <div className="liquid-glass rounded-2xl p-6 border border-white/10">
               <h2 className="text-lg font-semibold text-white mb-3">Key Features</h2>
               <ul className="space-y-2 text-xs sm:text-sm text-neutral-300">
                 {prod.features.map((f) => (
@@ -135,7 +149,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               </ul>
             </div>
 
-            <div className="liquid-glass rounded-3xl p-6 border border-white/10">
+            <div className="liquid-glass rounded-2xl p-6 border border-white/10">
               <h2 className="text-lg font-semibold text-white mb-3">Intended Users &amp; Stack</h2>
               <div className="flex flex-wrap gap-2 mb-4">
                 {prod.intendedUsers.map((u) => (
@@ -153,7 +167,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               </div>
             </div>
 
-            <div className="liquid-glass-strong rounded-3xl p-6 border border-white/20 space-y-3">
+            <div className="liquid-glass-strong rounded-2xl p-6 border border-white/20 space-y-3">
               <h2 className="text-xl font-semibold tracking-tight text-white">Interested in {prod.name}?</h2>
               <p className="text-xs text-neutral-300">
                 Request beta access, custom deployment, or enterprise licensing information.
@@ -179,9 +193,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         </div>
 
         {/* Related Engineering Services, Guides & Ecosystem */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
-            <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2">
+        <section id="product-pathways" className="scroll-mt-32 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7 liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-4">
+            <div className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC] flex items-center gap-2">
               <Layers className="w-3.5 h-3.5" /> Related Services, Tools &amp; Guides
             </div>
             <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-white">
@@ -195,10 +209,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 <Link
                   key={cl.href}
                   href={cl.href}
-                  className="p-3.5 rounded-2xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 flex items-center justify-between gap-2 text-xs text-neutral-200"
+                  className="p-3.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 flex items-center justify-between gap-2 text-xs text-neutral-200"
                 >
                   <div>
-                    <div className="text-[10px] font-mono-tech uppercase text-[#89AACC]">{cl.kind}</div>
+                    <div className="text-[10px] font-medium uppercase tracking-wider text-[#89AACC]">{cl.kind}</div>
                     <div className="font-medium text-white mt-0.5">{cl.label}</div>
                   </div>
                   <ArrowRight className="w-3.5 h-3.5 text-[#89AACC] shrink-0" />
@@ -207,16 +221,16 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             </div>
           </div>
 
-          <div className="lg:col-span-5 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+          <div className="lg:col-span-5 liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-4">
             <h2 className="text-lg font-semibold text-white">More Karvion Platforms</h2>
             <div className="space-y-3">
               {siblingProducts.map((sp) => (
                 <Link
                   key={sp.slug}
                   href={`/products/${sp.slug}/`}
-                  className="block p-3.5 rounded-2xl bg-white/[0.025] hover:bg-white/[0.06] border border-white/10 transition-colors"
+                  className="block p-3.5 rounded-xl bg-white/[0.025] hover:bg-white/[0.06] border border-white/10 transition-colors"
                 >
-                  <div className="flex items-center justify-between text-[10px] font-mono-tech text-[#89AACC]">
+                  <div className="flex items-center justify-between text-[11px] font-medium text-[#89AACC]">
                     <span>{sp.status}</span>
                     <span>→</span>
                   </div>

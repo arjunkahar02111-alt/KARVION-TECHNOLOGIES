@@ -77,7 +77,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           ]}
         />
 
-        <div className="liquid-glass rounded-3xl overflow-hidden border border-white/10">
+        <div className="liquid-glass rounded-2xl overflow-hidden border border-white/10">
           <img
             src={proj.imageUrl}
             alt={`${proj.title} architecture diagram`}
@@ -94,9 +94,9 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
         <div id="project-case-study" className="scroll-mt-32 grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-8 space-y-6">
-            <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+            <div className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-4">
               {(proj.clientName || proj.completionDate) ? (
-                <div className="flex flex-wrap gap-4 text-xs font-mono-tech text-[#89AACC] pb-2 border-b border-white/10">
+                <div className="flex flex-wrap gap-4 text-xs font-medium text-[#89AACC] pb-2 border-b border-white/10">
                   {proj.clientName ? <span>Client: {proj.clientName}</span> : null}
                   {proj.completionDate ? <span>Completed: {proj.completionDate}</span> : null}
                 </div>
@@ -114,11 +114,11 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             </div>
 
             {Array.isArray(proj.screenshots) && proj.screenshots.length > 0 ? (
-              <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+              <div className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-4">
                 <h2 className="text-xl font-semibold text-white">Project Screenshots</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {proj.screenshots.map((shotUrl, idx) => (
-                    <div key={`${shotUrl}-${idx}`} className="rounded-2xl overflow-hidden border border-white/10 bg-[#0c0e12]">
+                    <div key={`${shotUrl}-${idx}`} className="rounded-xl overflow-hidden border border-white/10 bg-[#0c0e12]">
                       <img
                         src={shotUrl}
                         alt={`${proj.title} screenshot ${idx + 1}`}
@@ -135,7 +135,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             ) : null}
 
             {proj.caseStudySections.map((sec) => (
-              <div key={sec.heading} className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10">
+              <div key={sec.heading} className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10">
                 <h2 className="text-xl font-semibold text-white mb-2">{sec.heading}</h2>
                 <p className="text-sm text-neutral-300 font-light leading-relaxed">{sec.body}</p>
               </div>
@@ -143,8 +143,8 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           </div>
 
           <div id="project-stack" className="scroll-mt-32 lg:col-span-4 space-y-6">
-            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">
-              <div className="text-xs font-mono-tech uppercase text-[#89AACC]">Key Features</div>
+            <div className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-3">
+              <div className="text-xs font-medium uppercase tracking-wider text-[#89AACC]">Key Features</div>
               <ul className="space-y-2">
                 {proj.features.map((f) => (
                   <li key={f} className="flex items-start gap-2 text-xs text-neutral-300">
@@ -155,8 +155,8 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
               </ul>
             </div>
 
-            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">
-              <div className="text-xs font-mono-tech uppercase text-[#89AACC]">Technologies</div>
+            <div className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-3">
+              <div className="text-xs font-medium uppercase tracking-wider text-[#89AACC]">Technologies</div>
               <div className="flex flex-wrap gap-2">
                 {proj.technologies.map((t) => (
                   <span key={t} className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs text-neutral-200">
@@ -176,7 +176,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
               ) : null}
             </div>
 
-            <div className="liquid-glass-strong rounded-3xl p-6 border border-white/20 space-y-3">
+            <div className="liquid-glass-strong rounded-2xl p-6 border border-white/20 space-y-3">
               <h3 className="text-lg font-semibold tracking-tight text-white">Need a similar architecture?</h3>
               <Link
                 href={contactHref({ service: proj.category })}

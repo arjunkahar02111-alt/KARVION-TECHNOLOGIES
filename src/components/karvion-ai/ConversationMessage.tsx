@@ -9,6 +9,7 @@ interface ConversationMessageProps {
   message: ChatMessage;
   assistantName: string;
   isLatestAssistant: boolean;
+  grouped?: boolean;
   loading: boolean;
   reducedMotion: boolean;
   onNavigate: () => void;
@@ -23,6 +24,7 @@ export function ConversationMessage({
   message,
   assistantName,
   isLatestAssistant,
+  grouped = false,
   loading,
   reducedMotion,
   onNavigate,
@@ -33,7 +35,16 @@ export function ConversationMessage({
   onRetry,
 }: ConversationMessageProps) {
   if (message.role === "user") {
-    return <UserMessage text={message.text} reducedMotion={reducedMotion} />;
+    return (
+      <UserMessage
+        text={message.text}
+        createdAt={message.createdAt}
+        status={message.status}
+        attachmentName={message.attachmentName}
+        grouped={grouped}
+        reducedMotion={reducedMotion}
+      />
+    );
   }
 
   return (

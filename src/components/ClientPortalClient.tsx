@@ -304,20 +304,20 @@ export function ClientPortalClient() {
   if (!user) {
     return (
       <div className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center px-6 py-12">
-        <div className="liquid-glass-strong w-full max-w-md rounded-3xl p-8 border border-white/15 space-y-5">
+        <div className="liquid-glass-strong w-full max-w-md rounded-2xl p-8 border border-white/15 space-y-5">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl accent-gradient flex items-center justify-center text-black shrink-0">
+            <div className="w-10 h-10 rounded-xl accent-gradient flex items-center justify-center text-black shrink-0">
               <Lock className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-xl font-display italic text-white">Karvion Client Portal</h1>
-              <p className="text-[11px] font-mono-tech text-neutral-400">
+              <h1 className="text-xl font-semibold tracking-tight text-white">Karvion Client Portal</h1>
+              <p className="text-xs text-neutral-400">
                 Projects, Milestones, Services &amp; Invoices
               </p>
             </div>
           </div>
 
-          <div className="flex gap-1.5 bg-white/[0.03] p-1 rounded-full border border-white/10 text-[11px] font-mono-tech">
+          <div className="flex gap-1.5 bg-white/[0.03] p-1 rounded-full border border-white/10 text-xs font-medium">
             {[
               { id: "login" as const, label: "Sign In" },
               { id: "register" as const, label: "Register" },
@@ -592,10 +592,10 @@ export function ClientPortalClient() {
       <header className="border-b border-white/10 bg-[#0f0f11] px-6 md:px-12 py-5">
         <div className="max-w-[1200px] mx-auto flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="text-[11px] font-mono-tech text-[#89AACC] uppercase tracking-wider">
-              KARVION CLIENT PORTAL
+            <div className="text-[11px] font-medium text-[#89AACC] uppercase tracking-wider">
+              Karvion Client Portal
             </div>
-            <h1 className="text-2xl font-display italic text-white">
+            <h1 className="text-2xl font-semibold tracking-tight text-white">
               Welcome, {account?.fullName || user.fullName}
             </h1>
             <p className="text-xs text-neutral-400">
@@ -678,16 +678,16 @@ export function ClientPortalClient() {
                 { label: "Unread Alerts", val: unreadNotifs, accent: "text-sky-300" },
               ].map((kpi) => (
                 <div key={kpi.label} className="liquid-glass rounded-2xl p-4 border border-white/10">
-                  <div className="text-[11px] font-mono-tech uppercase text-neutral-400">{kpi.label}</div>
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">{kpi.label}</div>
                   <div className={`text-2xl font-semibold tabular-nums mt-1.5 ${kpi.accent}`}>{kpi.val}</div>
                 </div>
               ))}
             </div>
 
             {announcements.length > 0 && (
-              <div className="liquid-glass rounded-3xl p-5 border border-[#89AACC]/30 space-y-2">
-                <div className="text-[11px] font-mono-tech uppercase text-[#89AACC]">
-                  COMPANY ANNOUNCEMENTS
+              <div className="liquid-glass rounded-2xl p-5 border border-[#89AACC]/30 space-y-2">
+                <div className="text-xs font-medium uppercase tracking-wider text-[#89AACC]">
+                  Company Announcements
                 </div>
                 {announcements.map((a) => (
                   <div key={a.id} className="text-xs text-neutral-200 flex flex-wrap items-center justify-between gap-2">
@@ -695,7 +695,7 @@ export function ClientPortalClient() {
                       <strong className="text-white">{a.title}</strong> — {a.message}
                     </span>
                     {a.ctaUrl ? (
-                      <Link href={a.ctaUrl} className="text-[#89AACC] hover:underline font-mono-tech">
+                      <Link href={a.ctaUrl} className="text-[#89AACC] hover:underline font-medium">
                         {a.ctaText || "View"} →
                       </Link>
                     ) : null}
@@ -705,7 +705,7 @@ export function ClientPortalClient() {
             )}
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+              <div className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-base font-semibold text-white">Active Project Progress</h2>
                   <button
@@ -721,7 +721,7 @@ export function ClientPortalClient() {
                 ) : (
                   <div className="space-y-3">
                     {engagements.slice(0, 3).map((eng) => (
-                      <div key={eng.id} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
+                      <div key={eng.id} className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-semibold text-white">{eng.title}</span>
                           <span className={`px-2 py-0.5 rounded-full border text-[10px] font-mono-tech ${statusPillClass(eng.status)}`}>
@@ -737,7 +737,7 @@ export function ClientPortalClient() {
                 )}
               </div>
 
-              <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+              <div className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-base font-semibold text-white">Recent Notifications</h2>
                   <button
@@ -774,19 +774,19 @@ export function ClientPortalClient() {
         {tab === "projects" && (
           <div className="space-y-6">
             {engagements.length === 0 ? (
-              <div className="liquid-glass rounded-3xl p-8 border border-white/10 text-center text-sm text-neutral-400">
+              <div className="liquid-glass rounded-2xl p-8 border border-white/10 text-center text-sm text-neutral-400">
                 No project engagements assigned to your account yet. Submit an enquiry or contact our desk to start.
               </div>
             ) : (
               engagements.map((eng) => (
-                <section key={eng.id} className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-6">
+                <section key={eng.id} className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-6">
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-5">
                     <div>
                       <span className="text-[11px] font-mono-tech text-[#89AACC]">
                         {eng.projectCode} · {eng.division}
                         {eng.deadlineAt ? ` · Target Deadline: ${formatShortDate(eng.deadlineAt)}` : ""}
                       </span>
-                      <h2 className="text-2xl font-display italic text-white mt-1">{eng.title}</h2>
+                      <h2 className="text-2xl font-semibold tracking-tight text-white mt-1">{eng.title}</h2>
                     </div>
                     <span className={`px-3 py-1 rounded-full border text-xs font-mono-tech self-start md:self-auto ${statusPillClass(eng.status)}`}>
                       {eng.status} · {eng.progressPct}%
@@ -913,13 +913,13 @@ export function ClientPortalClient() {
         {tab === "services" && (
           <div className="space-y-4">
             {services.length === 0 ? (
-              <div className="liquid-glass rounded-3xl p-8 border border-white/10 text-center text-sm text-neutral-400">
+              <div className="liquid-glass rounded-2xl p-8 border border-white/10 text-center text-sm text-neutral-400">
                 No active subscriptions or service retainers linked to your account yet.
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {services.map((svc) => (
-                  <div key={svc.id} className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+                  <div key={svc.id} className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <div className="text-[11px] font-mono-tech text-[#89AACC]">
@@ -975,7 +975,7 @@ export function ClientPortalClient() {
         {/* TAB 4: INVOICES & DOCUMENTS */}
         {tab === "invoices" && (
           <div className="space-y-6">
-            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+            <div className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-4">
               <h2 className="text-lg font-semibold text-white">Verified Invoices &amp; Receipts</h2>
               {invoices.length === 0 ? (
                 <p className="text-xs text-neutral-400">No invoice records issued to your account yet.</p>
@@ -984,7 +984,7 @@ export function ClientPortalClient() {
                   {invoices.map((inv) => (
                     <div
                       key={inv.id}
-                      className="p-4 rounded-2xl bg-white/[0.025] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      className="p-4 rounded-xl bg-white/[0.025] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
@@ -1036,14 +1036,14 @@ export function ClientPortalClient() {
         {/* TAB 5: INQUIRIES & SUPPORT TICKETS */}
         {tab === "inquiries" && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+            <div className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-4">
               <h2 className="text-lg font-semibold text-white">Submitted Project Inquiries</h2>
               {inquiries.length === 0 ? (
                 <p className="text-xs text-neutral-400">No inquiries submitted with {user.email}.</p>
               ) : (
                 <div className="space-y-3">
                   {inquiries.map((inq) => (
-                    <div key={inq.id} className="p-4 rounded-2xl bg-white/[0.025] border border-white/10 space-y-1">
+                    <div key={inq.id} className="p-4 rounded-xl bg-white/[0.025] border border-white/10 space-y-1">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-mono-tech text-xs text-[#89AACC]">{inq.referenceCode}</span>
                         <span className={`px-2 py-0.5 rounded-full border text-[10px] font-mono-tech ${statusPillClass(inq.status)}`}>
@@ -1060,7 +1060,7 @@ export function ClientPortalClient() {
               )}
             </div>
 
-            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+            <div className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-semibold text-white flex items-center gap-2">
                   <LifeBuoy className="w-4 h-4 text-[#89AACC]" /> Support Tickets
@@ -1074,7 +1074,7 @@ export function ClientPortalClient() {
               ) : (
                 <div className="space-y-3">
                   {tickets.map((t) => (
-                    <div key={t.id} className="p-4 rounded-2xl bg-white/[0.025] border border-white/10 space-y-1">
+                    <div key={t.id} className="p-4 rounded-xl bg-white/[0.025] border border-white/10 space-y-1">
                       <div className="flex items-center justify-between">
                         <span className="font-mono-tech text-xs text-[#89AACC]">{t.ticket_number}</span>
                         <span className={`px-2 py-0.5 rounded-full border text-[10px] font-mono-tech ${statusPillClass(t.status)}`}>
@@ -1093,7 +1093,7 @@ export function ClientPortalClient() {
 
         {/* TAB 6: NOTIFICATIONS */}
         {tab === "notifications" && (
-          <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+          <div className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-semibold text-white">Notification History</h2>
               {unreadNotifs > 0 ? (
@@ -1113,13 +1113,13 @@ export function ClientPortalClient() {
                 {notifications.map((n) => (
                   <div
                     key={n.id}
-                    className={`p-4 rounded-2xl border flex items-start justify-between gap-4 ${
+                    className={`p-4 rounded-xl border flex items-start justify-between gap-4 ${
                       n.isRead ? "bg-white/[0.02] border-white/10" : "bg-[#89AACC]/10 border-[#89AACC]/35"
                     }`}
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-mono-tech uppercase text-[#89AACC]">{n.category}</span>
+                        <span className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC]">{n.category}</span>
                         <span className="text-[10px] font-mono-tech text-neutral-500">
                           {formatShortDate(n.createdAt)}
                         </span>
@@ -1159,11 +1159,11 @@ export function ClientPortalClient() {
                   void loadWorkspace();
                 }
               }}
-              className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4"
+              className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-4"
             >
               <h2 className="text-lg font-semibold text-white">Account Profile</h2>
               <div>
-                <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">Full Name</label>
+                <label className="block text-xs font-medium text-neutral-300 mb-1">Full Name</label>
                 <input
                   type="text"
                   required
@@ -1173,7 +1173,7 @@ export function ClientPortalClient() {
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">Company / Organization</label>
+                <label className="block text-xs font-medium text-neutral-300 mb-1">Company / Organization</label>
                 <input
                   type="text"
                   value={profileForm.companyName}
@@ -1182,7 +1182,7 @@ export function ClientPortalClient() {
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">Phone</label>
+                <label className="block text-xs font-medium text-neutral-300 mb-1">Phone</label>
                 <input
                   type="tel"
                   value={profileForm.phone}
@@ -1195,7 +1195,7 @@ export function ClientPortalClient() {
               </button>
             </form>
 
-            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-5">
+            <div className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-5">
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();

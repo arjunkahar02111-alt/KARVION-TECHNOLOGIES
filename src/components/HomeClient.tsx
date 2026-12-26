@@ -30,12 +30,9 @@ import {
   Wrench,
 } from "lucide-react";
 import { AmbientBackdrop } from "@/components/AmbientBackdrop";
-import { ApiSandboxShowcase } from "@/components/ApiSandboxShowcase";
-import { ArchitectureShowcase } from "@/components/ArchitectureShowcase";
 import CardSwap, { Card, CardSwapHandle } from "@/components/CardSwap";
 import { CorporateOrbitCrest } from "@/components/CorporateOrbitCrest";
 import { CyberMeshCanvas } from "@/components/CyberMeshCanvas";
-import { DeliveryMilestoneScrubber } from "@/components/DeliveryMilestoneScrubber";
 import { HeroAnnouncementBar } from "@/components/HeroAnnouncementBar";
 import { LightBeamButton } from "@/components/LightBeamButton";
 import {
@@ -47,9 +44,20 @@ import {
 } from "@/components/MotionPrimitives";
 import { NewsletterBox } from "@/components/NewsletterBox";
 import { SpotlightTiltCard } from "@/components/SpotlightTiltCard";
-import { VpsOperationsShowcase } from "@/components/VpsOperationsShowcase";
 
 const LightRays = dynamic(() => import("@/components/LightRays"), { ssr: false });
+const ArchitectureShowcase = dynamic(() =>
+  import("@/components/ArchitectureShowcase").then((m) => m.ArchitectureShowcase)
+);
+const ApiSandboxShowcase = dynamic(() =>
+  import("@/components/ApiSandboxShowcase").then((m) => m.ApiSandboxShowcase)
+);
+const VpsOperationsShowcase = dynamic(() =>
+  import("@/components/VpsOperationsShowcase").then((m) => m.VpsOperationsShowcase)
+);
+const DeliveryMilestoneScrubber = dynamic(() =>
+  import("@/components/DeliveryMilestoneScrubber").then((m) => m.DeliveryMilestoneScrubber)
+);
 import type { AnnouncementItem, BlogPost, ProductItem, ProjectItem, ServiceDivision, TestimonialItem } from "@/lib/types";
 import {
   DIVISION_CATEGORIES,

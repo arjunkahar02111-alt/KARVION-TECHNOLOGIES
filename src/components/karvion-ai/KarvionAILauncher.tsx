@@ -2,8 +2,9 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { MessageSquare } from "lucide-react";
+import { Headphones } from "lucide-react";
 import { KarvionBrandEmblem } from "@/components/karvion-ai/KarvionBrandEmblem";
+import type { SupportDeskStatus } from "@/components/karvion-ai/supportStatus";
 
 interface KarvionAILauncherProps {
   assistantName: string;
@@ -11,6 +12,7 @@ interface KarvionAILauncherProps {
   size: "compact" | "standard" | "large";
   showAvailabilityDot: boolean;
   hasUnreadHint: boolean;
+  deskStatus: SupportDeskStatus;
   cookieBannerVisible: boolean;
   maintenanceMode: boolean;
   reducedMotion: boolean;
@@ -23,6 +25,7 @@ export function KarvionAILauncher({
   size,
   showAvailabilityDot,
   hasUnreadHint,
+  deskStatus,
   cookieBannerVisible,
   maintenanceMode,
   reducedMotion,
@@ -51,7 +54,7 @@ export function KarvionAILauncher({
             isLeft ? "left-0" : "right-0"
           } px-3 py-1.5 rounded-lg bg-[#14161c] border border-white/15 text-[11.5px] font-medium text-neutral-200 whitespace-nowrap shadow-xl pointer-events-none`}
         >
-          Ask about services, security, or scope
+          Customer Support · We&apos;re here to help
         </div>
       ) : null}
 
@@ -68,7 +71,7 @@ export function KarvionAILauncher({
         whileHover={reducedMotion ? undefined : { y: -2 }}
         whileTap={reducedMotion ? undefined : { scale: 0.98 }}
         transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-        aria-label={`Open ${assistantName} Support & Scope Assistant`}
+        aria-label={`Open Customer Support (${assistantName})`}
         className={`group relative inline-flex items-center gap-2.5 rounded-full bg-[#12141a]/95 border ${
           hovered ? "border-[#89AACC]/60" : "border-white/15"
         } ${paddingClass} text-left text-white shadow-[0_14px_34px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl cursor-pointer transition-colors min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#89AACC]`}
@@ -83,7 +86,7 @@ export function KarvionAILauncher({
           {showAvailabilityDot ? (
             <span
               className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#12141a] ${
-                maintenanceMode ? "bg-amber-400" : hasUnreadHint ? "bg-[#89AACC]" : "bg-emerald-500"
+                hasUnreadHint ? "bg-[#89AACC]" : deskStatus.dotClass
               }`}
             />
           ) : null}
@@ -91,10 +94,17 @@ export function KarvionAILauncher({
 
         <span className="flex items-center gap-2">
           <span className="text-[13px] font-medium tracking-tight text-white">
-            {maintenanceMode ? "Support (Maintenance)" : "Ask Karvion"}
+            {maintenanceMode ? "Support (Maintenance)" : "Customer Support"}
           </span>
-          <MessageSquare className="w-3.5 h-3.5 text-[#89AACC] opacity-80 group-hover:opacity-100 transition-opacity" />
+          <Headphones className="w-3.5 h-3.5 text-[#89AACC] opacity-85 group-hover:opacity-100 transition-opacity" />
         </span>
+
+        {hasUnreadHint ? (
+          <span
+            aria-label="New welcome message available"
+            className="ml-0.5 w-2 h-2 rounded-full bg-[#89AACC] shrink-0"
+          />
+        ) : null}
       </motion.button>
     </div>
   );

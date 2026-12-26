@@ -24,6 +24,9 @@ export interface ChatMessage {
   feedback?: number;
   isError?: boolean;
   retryPrompt?: string;
+  status?: "sending" | "sent" | "error";
+  attachmentName?: string;
+  attachmentId?: string;
   createdAt?: string;
 }
 
@@ -72,3 +75,5 @@ export const DEFAULT_PUBLIC_CONFIG: PublicConciergeConfig = {
 };
 
 export const CONV_STORAGE_KEY = "karvion_ai_conversation_id";
+export const WIDGET_OPEN_STORAGE_KEY = "karvion_support_open_state";
+export const SUPPORT_DISMISSED_HINT_KEY = "karvion_support_hint_seen";

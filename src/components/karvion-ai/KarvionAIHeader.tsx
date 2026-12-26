@@ -1,36 +1,73 @@
 "use client";
 
-import React from "react";
-import { Maximize2, Minimize2, X } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Check,
+  Copy,
+  Headphones,
+  Maximize2,
+  Minimize2,
+  Minus,
+  MoreHorizontal,
+  RotateCcw,
+  Trash2,
+  X,
+} from "lucide-react";
 import { KarvionBrandEmblem } from "@/components/karvion-ai/KarvionBrandEmblem";
+import type { SupportDeskStatus } from "@/components/karvion-ai/supportStatus";
 import type { AiThinkingState } from "@/components/karvion-ai/types";
 
 interface KarvionAIHeaderProps {
-  assistantName: string;
   thinkingState: AiThinkingState;
+  deskStatus: SupportDeskStatus;
   maintenanceMode: boolean;
   expanded: boolean;
+  hasMessages: boolean;
   reducedMotion: boolean;
   onToggleExpand: () => void;
+  onMinimize: () => void;
   onClose: () => void;
+  onNewConversation: () => void;
+  onOpenHumanSupport: () => void;
+  onClearHistory: () => void;
 }
 
 export function KarvionAIHeader({
-  assistantName,
   thinkingState,
+  deskStatus,
   maintenanceMode,
   expanded,
+  hasMessages,
   reducedMotion,
   onToggleExpand,
+  onMinimize,
   onClose,
+  onNewConversation,
+  onOpenHumanSupport,
+  onClearHistory,
 }: KarvionAIHeaderProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
   const isBusy = thinkingState === "thinking" || thinkingState === "processing" || thinkingState === "responding";
-  const statusLabel = maintenanceMode ? "Maintenance" : isBusy ? "Checking..." : "Online";
+  const statusLabel = maintenanceMode ? "Maintenance" : isBusy ? "Checking..." : deskStatus.shortLabel;
   const statusColor = maintenanceMode
     ? "bg-amber-400"
     : isBusy
       ? "bg-[#89AACC]"
-      : "bg-emerald-500";
+      : deskStatus.dotClass;
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [menuOpen]);
 
   return (
     <header className="relative px-4 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3.5 bg-[#12141a] border-b border-white/10 shrink-0">
@@ -46,20 +83,109 @@ export function KarvionAIHeader({
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h2 className="text-[14px] font-semibold tracking-tight text-white leading-none truncate">
-                {assistantName}
+                Customer Support
               </h2>
-              <span className="inline-flex items-center gap-1.5 text-[11px] text-neutral-400">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-neutral-300">
                 <span className={`w-1.5 h-1.5 rounded-full ${statusColor}`} aria-hidden="true" />
                 <span>{statusLabel}</span>
               </span>
             </div>
             <p className="mt-1 text-[11.5px] text-neutral-400 truncate">
-              Services, technical specs &amp; project scoping
+              {deskStatus.subtitle}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 shrink-0" ref={menuRef}>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label="Support menu actions"
+              aria-expanded={menuOpen}
+              title="More options"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/[0.04] border border-white/10 hover:border-white/25 text-neutral-300 hover:text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#89AACC]"
+            >
+              <MoreHorizontal className="w-4 h-4" />
+            </button>
+
+            {menuOpen ? (
+              <div
+                role="menu"
+                className="absolute right-0 mt-1.5 w-52 rounded-xl bg-[#151821] border border-white/15 shadow-2xl p-1.5 z-50 text-xs text-neutral-200"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onNewConversation();
+                  }}
+                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-white/[0.06] text-left cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-[#89AACC]" />
+                  <span>Start new conversation</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenHumanSupport();
+                  }}
+                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-white/[0.06] text-left cursor-pointer"
+                >
+                  <Headphones className="w-3.5 h-3.5 text-[#89AACC]" />
+                  <span>Talk to a Human</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    navigator.clipboard?.writeText("admin@karviontechnologies.in").catch(() => {});
+                    setCopiedEmail(true);
+                    setTimeout(() => {
+                      setCopiedEmail(false);
+                      setMenuOpen(false);
+                    }, 900);
+                  }}
+                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-white/[0.06] text-left cursor-pointer"
+                >
+                  {copiedEmail ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5 text-[#89AACC]" />
+                  )}
+                  <span>{copiedEmail ? "Email copied" : "Copy support email"}</span>
+                </button>
+                {hasMessages ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onClearHistory();
+                    }}
+                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-[#C83B45]/15 text-red-300 text-left cursor-pointer border-t border-white/10 mt-1 pt-2"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Clear conversation</span>
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+
+          <button
+            type="button"
+            onClick={onMinimize}
+            aria-label="Minimize support chat"
+            title="Minimize"
+            className="inline-flex items-center justify-center min-w-[34px] min-h-[34px] sm:w-8 sm:h-8 sm:min-w-0 sm:min-h-0 rounded-lg bg-white/[0.04] border border-white/10 hover:border-white/25 text-neutral-300 hover:text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#89AACC]"
+          >
+            <Minus className="w-3.5 h-3.5" />
+          </button>
+
           <button
             type="button"
             onClick={onToggleExpand}
@@ -73,9 +199,9 @@ export function KarvionAIHeader({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close assistant"
+            aria-label="Close support chat"
             title="Close (Esc)"
-            className="inline-flex items-center justify-center min-w-[36px] min-h-[36px] sm:w-8 sm:h-8 sm:min-w-0 sm:min-h-0 rounded-lg bg-white/[0.04] border border-white/10 hover:border-white/25 text-neutral-300 hover:text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#89AACC]"
+            className="inline-flex items-center justify-center min-w-[34px] min-h-[34px] sm:w-8 sm:h-8 sm:min-w-0 sm:min-h-0 rounded-lg bg-white/[0.04] border border-white/10 hover:border-white/25 text-neutral-300 hover:text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#89AACC]"
           >
             <X className="w-4 h-4" />
           </button>

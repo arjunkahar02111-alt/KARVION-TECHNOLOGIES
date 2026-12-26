@@ -114,7 +114,7 @@ export default async function CompanyProfilePage() {
           </div>
         </div>
 
-        <article className="liquid-glass rounded-3xl p-8 sm:p-10 border border-white/15 space-y-8 print:border-neutral-300 print:bg-white print:text-black">
+        <article className="liquid-glass rounded-2xl p-8 sm:p-10 border border-white/15 space-y-8 print:border-neutral-300 print:bg-white print:text-black">
           <header className="border-b border-white/10 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="flex items-center gap-4">
               <img
@@ -125,8 +125,8 @@ export default async function CompanyProfilePage() {
                 className="w-14 h-14 rounded-full object-cover border border-[#89AACC]/40 shrink-0"
               />
               <div>
-                <div className="text-xs font-mono-tech uppercase tracking-widest text-[#89AACC]">
-                  OFFICIAL BRAND &amp; CAPABILITY PROFILE · {COMPANY_IDENTITY.country.toUpperCase()}
+                <div className="text-xs font-medium uppercase tracking-widest text-[#89AACC]">
+                  Official Brand &amp; Capability Profile · {COMPANY_IDENTITY.country}
                 </div>
                 <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mt-1 print:text-black">
                   {COMPANY_IDENTITY.brandName}

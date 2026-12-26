@@ -8,6 +8,7 @@ interface HumanSupportPanelProps {
   conversationId: string;
   conversationSummary: string;
   pathname: string;
+  attachedFileSummary?: string;
   onSubmitted: (ref: string, message: string) => void;
   onClose: () => void;
   onNavigate?: () => void;
@@ -17,12 +18,14 @@ export function HumanSupportPanel({
   conversationId,
   conversationSummary,
   pathname,
+  attachedFileSummary,
   onSubmitted,
   onClose,
   onNavigate,
 }: HumanSupportPanelProps) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [subject, setSubject] = useState("");
   const [topic, setTopic] = useState("");
   const [includeContext, setIncludeContext] = useState(true);
   const [privacyConsent, setPrivacyConsent] = useState(false);
@@ -44,14 +47,25 @@ export function HumanSupportPanel({
       setErrMsg("Please enter a valid email address.");
       return;
     }
+    if (subject.trim().length < 3) {
+      setErrMsg("Please enter a brief subject for your request.");
+      return;
+    }
     if (topic.trim().length < 6) {
-      setErrMsg("Please briefly describe what our engineering team should follow up on.");
+      setErrMsg("Please briefly describe what our support team should follow up on.");
       return;
     }
     if (!privacyConsent) {
       setErrMsg("Privacy consent is required.");
       return;
     }
+
+    const fullNotes = [
+      topic.trim(),
+      attachedFileSummary ? `\nAttached file: ${attachedFileSummary}` : "",
+    ]
+      .filter(Boolean)
+      .join("");
 
     setSubmitting(true);
     try {
@@ -64,9 +78,9 @@ export function HumanSupportPanel({
           fullName: fullName.trim(),
           email: email.trim(),
           preferredChannel: "Email",
-          projectName: "Human Engineering Escalation",
+          projectName: subject.trim(),
           projectType: "Support & Engineering Consultation",
-          projectDescription: topic.trim(),
+          projectDescription: fullNotes,
           conversationSummary: includeContext ? conversationSummary : "",
           sourcePath: pathname,
           privacyConsent,
@@ -88,16 +102,16 @@ export function HumanSupportPanel({
 
   return (
     <section
-      aria-label="Connect with the KARVION TECHNOLOGIES Engineering Team"
+      aria-label="Talk to a Human Support Specialist"
       className="rounded-xl bg-[#14171f] border border-white/15 p-4 space-y-3.5"
     >
       <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-white/10">
         <div className="flex items-start gap-2.5">
           <Headphones className="w-4 h-4 text-[#89AACC] shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-[14px] font-semibold text-white">Connect with our engineering team</h3>
+            <h3 className="text-[14px] font-semibold text-white">Talk to a Human</h3>
             <p className="text-[12px] text-neutral-400 mt-0.5 leading-relaxed">
-              Send a direct request below for an engineer to review, or reach us by email:
+              This is not live 24/7 chat — submit your details below and our engineering support team will reply via email within 4–12 business hours (Mon–Sat, IST).
             </p>
           </div>
         </div>
@@ -202,8 +216,23 @@ export function HumanSupportPanel({
           </div>
 
           <div>
+            <label htmlFor="hs-subject" className="sr-only">
+              Subject
+            </label>
+            <input
+              id="hs-subject"
+              type="text"
+              required
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              placeholder="Subject (e.g. Support Issue, Project Quote, Security Scope) *"
+              className="w-full min-h-[40px] bg-[#0d0f14] border border-white/15 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+            />
+          </div>
+
+          <div>
             <label htmlFor="hs-topic" className="sr-only">
-              How can our team assist you
+              Message
             </label>
             <textarea
               id="hs-topic"
@@ -211,7 +240,7 @@ export function HumanSupportPanel({
               required
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
-              placeholder="Briefly describe what you'd like our engineers to review... *"
+              placeholder="Describe how our team can assist you... *"
               className="w-full bg-[#0d0f14] border border-white/15 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
             />
           </div>

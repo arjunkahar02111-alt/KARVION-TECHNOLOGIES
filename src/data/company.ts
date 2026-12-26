@@ -24,7 +24,7 @@ export const COMPANY_IDENTITY = {
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
   companyName: "KARVION TECHNOLOGIES",
   tagline:
-    "Engineering secure, intelligent, and scalable digital solutions for individuals, startups, businesses, and enterprises.",
+    "Custom software, applied AI, REST APIs, authorized security testing, and managed cloud systems.",
   domain: "https://www.karviontechnologies.in",
   officialEmail: "admin@karviontechnologies.in",
   whatsappNumber: "",
@@ -499,7 +499,7 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
     overview:
       "Karvion AI Studio is our engineering platform initiative for connecting enterprise documents, internal knowledge bases, support workflows, and business APIs with modern LLM providers (OpenAI, Gemini, Claude) through auditable, guardrailed Retrieval-Augmented Generation (RAG) pipelines.",
     problemSolved:
-      "Businesses adopting generative AI frequently struggle with prompt sprawl, ungrounded hallucinations that invent facts, missing tenant access controls, and lack of seamless fallback to human engineering or support teams when confidence drops.",
+      "Businesses adopting generative AI frequently struggle with prompt sprawl, ungrounded hallucinations that invent facts, missing tenant access controls, and lack of reliable handoff to human engineering or support teams when confidence drops.",
     capabilities: [
       "Multi-provider LLM routing with fallback policies (OpenAI, Gemini, Claude)",
       "Semantic document chunking, metadata filtering, and pgvector RAG knowledge indexing",

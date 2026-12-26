@@ -130,12 +130,12 @@ export function SiteShell({
   if (config.maintenanceMode) {
     return (
       <div className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center px-6">
-        <div className="liquid-glass-strong rounded-3xl p-8 sm:p-10 border border-white/15 max-w-lg text-center space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto text-[#89AACC]">
+        <div className="liquid-glass-strong rounded-2xl p-8 sm:p-10 border border-white/15 max-w-lg text-center space-y-4">
+          <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto text-[#89AACC]">
             <Shield className="w-5 h-5" />
           </div>
-          <div className="text-[11px] font-mono-tech uppercase tracking-widest text-[#89AACC]">
-            SCHEDULED MAINTENANCE
+          <div className="text-[11px] font-medium uppercase tracking-widest text-[#89AACC]">
+            Scheduled Maintenance
           </div>
           <h1 className="text-3xl font-semibold tracking-tight text-white">{config.companyName}</h1>
           <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
@@ -278,7 +278,7 @@ export function SiteShell({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -8, scale: 0.98 }}
                 transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="pointer-events-auto mt-3 max-w-md mx-auto bg-[#141414]/95 backdrop-blur-2xl border border-white/15 rounded-3xl p-5 shadow-2xl flex flex-col gap-1.5 lg:hidden"
+                className="pointer-events-auto mt-3 max-w-md mx-auto bg-[#141414]/95 backdrop-blur-2xl border border-white/15 rounded-2xl p-5 shadow-2xl flex flex-col gap-1.5 lg:hidden"
               >
                 {[
                   ...navItems,
@@ -369,7 +369,7 @@ export function SiteShell({
                     <span className="block text-sm font-semibold tracking-wider text-white">
                       KARVION TECHNOLOGIES
                     </span>
-                    <span className="block text-[10px] font-mono-tech uppercase tracking-widest text-[#89AACC]">
+                    <span className="block text-[11px] font-medium uppercase tracking-widest text-[#89AACC]">
                       Software · AI · Security · Cloud
                     </span>
                   </div>
@@ -409,7 +409,7 @@ export function SiteShell({
               </div>
 
               <div className="lg:col-span-2">
-                <h3 className="text-xs font-mono-tech uppercase tracking-wider text-neutral-300 mb-4">Company</h3>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-4">Company</h3>
                 <ul className="space-y-2.5 text-xs text-neutral-400">
                   <li><Link href="/about/" className="hover:text-white transition-colors">About Us</Link></li>
                   <li><Link href="/company-profile/" className="hover:text-white transition-colors">Company Profile</Link></li>
@@ -429,7 +429,7 @@ export function SiteShell({
               </div>
 
               <div className="lg:col-span-2">
-                <h3 className="text-xs font-mono-tech uppercase tracking-wider text-neutral-300 mb-4">Services</h3>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-4">Services</h3>
                 <ul className="space-y-2.5 text-xs text-neutral-400">
                   <li><Link href="/services/" className="hover:text-white transition-colors">All 14 Divisions</Link></li>
                   <li><Link href="/services/cybersecurity/" className="hover:text-white transition-colors">Cybersecurity</Link></li>
@@ -449,7 +449,7 @@ export function SiteShell({
               </div>
 
               <div className="lg:col-span-2">
-                <h3 className="text-xs font-mono-tech uppercase tracking-wider text-neutral-300 mb-4">Tools &amp; Hubs</h3>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-4">Tools &amp; Hubs</h3>
                 <ul className="space-y-2.5 text-xs text-neutral-400">
                   <li><Link href="/free-tools/" className="hover:text-white transition-colors">Free Dev Tools</Link></li>
                   <li><Link href="/free-seo-tools/" className="hover:text-white transition-colors">Free SEO Tools</Link></li>
@@ -465,7 +465,7 @@ export function SiteShell({
               </div>
 
               <div className="lg:col-span-2">
-                <h3 className="text-xs font-mono-tech uppercase tracking-wider text-neutral-300 mb-4">Docs &amp; Legal</h3>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-4">Docs &amp; Legal</h3>
                 <ul className="space-y-2.5 text-xs text-neutral-400">
                   <li><Link href="/blog/" className="hover:text-white transition-colors">Blog &amp; Insights</Link></li>
                   <li><Link href="/guides/" className="hover:text-white transition-colors">Technical Guides</Link></li>
@@ -484,7 +484,7 @@ export function SiteShell({
               </div>
             </div>
 
-            <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono-tech text-neutral-400">
+            <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-neutral-400">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
                 <p>© {new Date().getFullYear()} KARVION TECHNOLOGIES · India · karviontechnologies.in</p>
                 <SystemHealthBadge />

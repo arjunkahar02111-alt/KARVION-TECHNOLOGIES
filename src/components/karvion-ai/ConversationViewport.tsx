@@ -18,6 +18,7 @@ interface ConversationViewportProps {
   drawerMode: "none" | "project_brief" | "human_handoff";
   conversationId: string;
   pathname: string;
+  attachedFileSummary?: string;
   projectBriefInitialData: ProjectBriefFormData;
   reducedMotion: boolean;
   onSelectSuggestion: (item: SuggestionItem) => void;
@@ -40,6 +41,7 @@ export function ConversationViewport({
   drawerMode,
   conversationId,
   pathname,
+  attachedFileSummary,
   projectBriefInitialData,
   reducedMotion,
   onSelectSuggestion,
@@ -107,6 +109,7 @@ export function ConversationViewport({
           message={msg}
           assistantName={assistantName}
           isLatestAssistant={idx === latestAssistantIndex}
+          grouped={msg.role === "user" && messages[idx + 1]?.role === "user"}
           loading={loading}
           reducedMotion={reducedMotion}
           onNavigate={onNavigate}
@@ -139,6 +142,7 @@ export function ConversationViewport({
           conversationId={conversationId}
           conversationSummary={conversationSummary}
           pathname={pathname}
+          attachedFileSummary={attachedFileSummary}
           onSubmitted={onLeadSubmitted}
           onClose={onCloseDrawer}
           onNavigate={onNavigate}

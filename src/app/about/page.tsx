@@ -26,7 +26,7 @@ export default function AboutPage() {
       />
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-7 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+          <div className="lg:col-span-7 liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-4">
             <h2 className="text-2xl font-semibold tracking-tight text-white">Who We Are</h2>
             {COMPANY_ABOUT.overviewParagraphs.map((p, i) => (
               <p key={i} className="text-sm text-neutral-300 font-light leading-relaxed">
@@ -61,24 +61,24 @@ export default function AboutPage() {
           </div>
 
           <div className="lg:col-span-5 space-y-6">
-            <div className="liquid-glass rounded-3xl p-6 border border-white/10">
-              <div className="text-xs font-mono-tech uppercase text-[#89AACC] mb-2">Mission</div>
+            <div className="liquid-glass rounded-2xl p-6 border border-white/10">
+              <div className="text-xs font-medium uppercase tracking-wider text-[#89AACC] mb-2">Mission</div>
               <p className="text-sm text-neutral-200 leading-relaxed">{COMPANY_ABOUT.mission}</p>
             </div>
-            <div className="liquid-glass rounded-3xl p-6 border border-white/10">
-              <div className="text-xs font-mono-tech uppercase text-[#89AACC] mb-2">Vision</div>
+            <div className="liquid-glass rounded-2xl p-6 border border-white/10">
+              <div className="text-xs font-medium uppercase tracking-wider text-[#89AACC] mb-2">Vision</div>
               <p className="text-sm text-neutral-200 leading-relaxed">{COMPANY_ABOUT.vision}</p>
             </div>
           </div>
         </div>
 
-        <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10">
+        <div className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10">
           <h2 className="text-2xl font-semibold tracking-tight text-white mb-6 flex items-center gap-2">
             <Shield className="w-5 h-5 text-[#89AACC]" /> Our Core Values
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {COMPANY_ABOUT.coreValues.map((v) => (
-              <div key={v.title} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10">
+              <div key={v.title} className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
                 <h3 className="text-sm font-semibold text-white mb-1">{v.title}</h3>
                 <p className="text-xs text-neutral-400 leading-relaxed">{v.detail}</p>
               </div>
@@ -87,7 +87,7 @@ export default function AboutPage() {
         </div>
 
         {/* Founder & Lead Architect Profile */}
-        <section className="liquid-glass-strong rounded-3xl p-6 sm:p-8 border border-white/15 space-y-5">
+        <section className="liquid-glass-strong rounded-2xl p-6 sm:p-8 border border-white/15 space-y-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-5">
             <div className="flex items-center gap-4">
               <img
@@ -99,7 +99,7 @@ export default function AboutPage() {
                 className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-[#89AACC]/40 shrink-0"
               />
               <div>
-                <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC] flex items-center gap-2">
+                <div className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC] flex items-center gap-2">
                   <Terminal className="w-3.5 h-3.5" /> Founder &amp; CEO
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white mt-1">

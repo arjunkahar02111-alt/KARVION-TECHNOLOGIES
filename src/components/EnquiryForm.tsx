@@ -320,7 +320,7 @@ export function EnquiryForm({
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-        className="liquid-glass-strong rounded-3xl p-7 sm:p-10 border border-emerald-400/30 space-y-6"
+        className="liquid-glass-strong rounded-2xl p-7 sm:p-10 border border-emerald-400/30 space-y-6"
       >
         <div className="text-center space-y-3">
           <motion.div
@@ -331,7 +331,7 @@ export function EnquiryForm({
           >
             <Check className="w-7 h-7" />
           </motion.div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-mono-tech text-emerald-300 uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-medium text-emerald-300 uppercase tracking-wider">
             Message Delivered · Engineering Desk Notified
           </div>
           <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
@@ -352,8 +352,8 @@ export function EnquiryForm({
             { step: "02", title: "Tailored Roadmap", desc: "We outline deliverables, timeline, and investment options." },
             { step: "03", title: "Direct Follow-Up", desc: `Expect a response via ${form.preferredChannel} within 4–12 business hours.` },
           ].map((item) => (
-            <div key={item.step} className="p-4 rounded-2xl bg-black/40 border border-white/10 space-y-1">
-              <div className="text-[11px] font-mono-tech text-[#89AACC]">{item.step} · NEXT STEP</div>
+            <div key={item.step} className="p-4 rounded-xl bg-black/40 border border-white/10 space-y-1">
+              <div className="text-[11px] font-medium text-[#89AACC]">{item.step} · Next Step</div>
               <div className="text-sm font-semibold text-white">{item.title}</div>
               <p className="text-xs text-neutral-400 leading-relaxed">{item.desc}</p>
             </div>
@@ -368,7 +368,7 @@ export function EnquiryForm({
               setCopiedRef(true);
               setTimeout(() => setCopiedRef(false), 1800);
             }}
-            className="interactive-press inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/5 border border-white/15 text-xs font-mono-tech text-[#89AACC] hover:text-white cursor-pointer"
+            className="interactive-press inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/5 border border-white/15 text-xs font-medium text-[#89AACC] hover:text-white cursor-pointer"
           >
             <Copy className="w-3.5 h-3.5" />
             {copiedRef ? "Reference Copied" : "Copy Reference"}
@@ -433,14 +433,14 @@ export function EnquiryForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-5">
+    <form onSubmit={handleSubmit} className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-5">
       {/* 2-Step Progressive Indicator */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setStep(1)}
-            className={`px-3 py-1 rounded-full text-[11px] font-mono-tech cursor-pointer transition-colors ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-colors ${
               step === 1 ? "bg-white text-black font-semibold" : "bg-white/5 text-neutral-300 border border-white/10"
             }`}
           >
@@ -451,14 +451,14 @@ export function EnquiryForm({
             onClick={() => {
               if (validateEssentialFields()) setStep(2);
             }}
-            className={`px-3 py-1 rounded-full text-[11px] font-mono-tech cursor-pointer transition-colors ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-colors ${
               step === 2 ? "bg-white text-black font-semibold" : "bg-white/5 text-neutral-300 border border-white/10"
             }`}
           >
             02 · Budget &amp; Brief (Optional)
           </button>
         </div>
-        <span className="text-[11px] font-mono-tech text-[#89AACC]">Step {step} of 2</span>
+        <span className="text-xs font-medium text-[#89AACC]">Step {step} of 2</span>
       </div>
 
       <AnimatePresence>
@@ -493,7 +493,7 @@ export function EnquiryForm({
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="enq-kind" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+              <label htmlFor="enq-kind" className="block text-xs font-medium text-neutral-300 mb-1.5">
                 Enquiry Type *
               </label>
               <select
@@ -512,7 +512,7 @@ export function EnquiryForm({
             </div>
 
             <div>
-              <label htmlFor="enq-service" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+              <label htmlFor="enq-service" className="block text-xs font-medium text-neutral-300 mb-1.5">
                 Required Service *
               </label>
               <select
@@ -536,7 +536,7 @@ export function EnquiryForm({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="enq-full-name" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+              <label htmlFor="enq-full-name" className="block text-xs font-medium text-neutral-300 mb-1.5">
                 Full Name *
               </label>
               <input
@@ -553,7 +553,7 @@ export function EnquiryForm({
               />
             </div>
             <div>
-              <label htmlFor="enq-email" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+              <label htmlFor="enq-email" className="block text-xs font-medium text-neutral-300 mb-1.5">
                 Email Address *
               </label>
               <input
@@ -569,7 +569,7 @@ export function EnquiryForm({
           </div>
 
           <div>
-            <label htmlFor="enq-title" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+            <label htmlFor="enq-title" className="block text-xs font-medium text-neutral-300 mb-1.5">
               Project Title *
             </label>
             <input
@@ -586,7 +586,7 @@ export function EnquiryForm({
           </div>
 
           <div>
-            <label htmlFor="enq-description" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+            <label htmlFor="enq-description" className="block text-xs font-medium text-neutral-300 mb-1.5">
               Project Description &amp; Technical Requirements *
             </label>
             <textarea
@@ -603,10 +603,10 @@ export function EnquiryForm({
           </div>
 
           {/* Dynamic Service-Specific Technical Scope Fields */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-white/[0.02] border border-white/10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-white/[0.02] border border-white/10">
             {dynamicFields.map((df) => (
               <div key={df.key}>
-                <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC] mb-1.5">
+                <label className="block text-xs font-medium text-[#89AACC] mb-1.5">
                   {df.label} (Optional)
                 </label>
                 {df.options ? (
@@ -703,7 +703,7 @@ export function EnquiryForm({
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="enq-client-type" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+              <label htmlFor="enq-client-type" className="block text-xs font-medium text-neutral-300 mb-1.5">
                 Client Type
               </label>
               <select
@@ -722,7 +722,7 @@ export function EnquiryForm({
               </select>
             </div>
             <div>
-              <label htmlFor="enq-org" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+              <label htmlFor="enq-org" className="block text-xs font-medium text-neutral-300 mb-1.5">
                 Business / Organization
               </label>
               <input
@@ -738,7 +738,7 @@ export function EnquiryForm({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="enq-phone" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+              <label htmlFor="enq-phone" className="block text-xs font-medium text-neutral-300 mb-1.5">
                 Phone (with Country Code)
               </label>
               <div className="flex gap-2">
@@ -760,7 +760,7 @@ export function EnquiryForm({
               </div>
             </div>
             <div>
-              <label htmlFor="enq-country" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+              <label htmlFor="enq-country" className="block text-xs font-medium text-neutral-300 mb-1.5">
                 Country
               </label>
               <input
@@ -776,7 +776,7 @@ export function EnquiryForm({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label htmlFor="enq-budget" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+              <label htmlFor="enq-budget" className="block text-xs font-medium text-neutral-300 mb-1.5">
                 Estimated Budget
               </label>
               <select
@@ -793,7 +793,7 @@ export function EnquiryForm({
               </select>
             </div>
             <div>
-              <label htmlFor="enq-timeline" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+              <label htmlFor="enq-timeline" className="block text-xs font-medium text-neutral-300 mb-1.5">
                 Expected Timeline
               </label>
               <select
@@ -810,7 +810,7 @@ export function EnquiryForm({
               </select>
             </div>
             <div>
-              <label htmlFor="enq-channel" className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+              <label htmlFor="enq-channel" className="block text-xs font-medium text-neutral-300 mb-1.5">
                 Preferred Communication
               </label>
               <select
@@ -828,7 +828,7 @@ export function EnquiryForm({
           </div>
 
           <div>
-            <label className="block text-[11px] font-mono-tech uppercase tracking-wider text-neutral-400 mb-1.5">
+            <label className="block text-xs font-medium text-neutral-300 mb-1.5">
               Optional Scope Document / Brief (PDF, PNG, JPG, DOCX, TXT · Max 10MB)
             </label>
             <label className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/5 border border-dashed border-white/20 hover:border-[#89AACC]/60 cursor-pointer text-xs text-neutral-300">

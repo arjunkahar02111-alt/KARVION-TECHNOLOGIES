@@ -57,14 +57,14 @@ export default function MissionVisionPage() {
       />
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-10">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="liquid-glass rounded-3xl p-8 border border-white/10">
-            <span className="text-xs font-mono-tech uppercase text-[#89AACC]">Our Mission</span>
-            <h2 className="text-3xl font-semibold tracking-tight text-white mt-2 mb-4">Empowering through technology</h2>
+          <div className="liquid-glass rounded-2xl p-8 border border-white/10">
+            <span className="text-xs font-medium uppercase tracking-wider text-[#89AACC]">Our Mission</span>
+            <h2 className="text-3xl font-semibold tracking-tight text-white mt-2 mb-4">Practical software built for real work</h2>
             <p className="text-sm text-neutral-200 leading-relaxed">{COMPANY_ABOUT.mission}</p>
           </div>
-          <div className="liquid-glass rounded-3xl p-8 border border-white/10">
-            <span className="text-xs font-mono-tech uppercase text-[#89AACC]">Our Vision</span>
-            <h2 className="text-3xl font-semibold tracking-tight text-white mt-2 mb-4">Trusted global partner</h2>
+          <div className="liquid-glass rounded-2xl p-8 border border-white/10">
+            <span className="text-xs font-medium uppercase tracking-wider text-[#89AACC]">Our Vision</span>
+            <h2 className="text-3xl font-semibold tracking-tight text-white mt-2 mb-4">Trusted global engineering partner</h2>
             <p className="text-sm text-neutral-200 leading-relaxed">{COMPANY_ABOUT.vision}</p>
           </div>
         </div>

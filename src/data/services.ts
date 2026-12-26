@@ -887,7 +887,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     secondaryKeywords: ["custom ai chatbot", "rag chatbot development"],
     seoTitle: "Custom AI Chatbot Development | Karvion Technologies",
     seoDescription:
-      "Deploy document-grounded AI chatbots and support assistants with citation controls and seamless human handoff.",
+      "Deploy document-grounded AI chatbots and support assistants with citation controls and clear human handoff.",
     whatItIs:
       "Custom conversational assistants trained/grounded on your verified documentation, FAQs, and API endpoints.",
     problemsSolved: ["Repetitive L1 support tickets", "Slow internal documentation search", "Hallucinated answers"],
@@ -980,7 +980,7 @@ const RAW_SERVICE_PAGES: SeedSpec[] = [
     secondaryKeywords: ["third-party api integration", "webhook development"],
     seoTitle: "API Integration & Webhook Engineering | Karvion",
     seoDescription:
-      "Seamless third-party API integrations, resilient webhook consumers, and data synchronization pipelines.",
+      "Resilient third-party API integrations, webhook consumers, and data synchronization pipelines.",
     whatItIs:
       "Reliable middleware and integration pipelines linking disparate SaaS, payment, messaging, and internal systems.",
     problemsSolved: ["Dropped webhooks during traffic spikes", "Duplicate sync records", "Brittle undocumented scripts"],

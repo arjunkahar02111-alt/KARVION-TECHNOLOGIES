@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { RotateCcw, Trash2, Check, X } from "lucide-react";
 
 interface ConversationControlsProps {
@@ -8,6 +8,8 @@ interface ConversationControlsProps {
   hasStoredConversation: boolean;
   storeConversations: boolean;
   retentionDays: number;
+  confirmingDelete: boolean;
+  onConfirmingDeleteChange: (v: boolean) => void;
   onNewConversation: () => void;
   onDeleteStoredHistory: () => void;
 }
@@ -17,11 +19,11 @@ export function ConversationControls({
   hasStoredConversation,
   storeConversations,
   retentionDays,
+  confirmingDelete,
+  onConfirmingDeleteChange,
   onNewConversation,
   onDeleteStoredHistory,
 }: ConversationControlsProps) {
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
-
   if (confirmingDelete) {
     return (
       <div
@@ -38,7 +40,7 @@ export function ConversationControls({
           <button
             type="button"
             onClick={() => {
-              setConfirmingDelete(false);
+              onConfirmingDeleteChange(false);
               onDeleteStoredHistory();
             }}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#C83B45] hover:bg-[#d84852] text-white font-medium cursor-pointer"
@@ -48,7 +50,7 @@ export function ConversationControls({
           </button>
           <button
             type="button"
-            onClick={() => setConfirmingDelete(false)}
+            onClick={() => onConfirmingDeleteChange(false)}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-white/[0.04] border border-white/10 text-neutral-300 hover:text-white cursor-pointer"
           >
             <X className="w-3 h-3" />
@@ -76,7 +78,7 @@ export function ConversationControls({
         {hasMessages ? (
           <button
             type="button"
-            onClick={() => setConfirmingDelete(true)}
+            onClick={() => onConfirmingDeleteChange(true)}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-white/[0.04] border border-white/10 hover:border-[#C83B45] text-neutral-400 hover:text-white transition-colors cursor-pointer"
             title={
               hasStoredConversation && storeConversations

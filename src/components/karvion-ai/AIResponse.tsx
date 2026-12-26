@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { Check, ChevronDown, ChevronUp, Copy, RefreshCw, RotateCw, ThumbsDown, ThumbsUp } from "lucide-react";
 import { KarvionBrandEmblem } from "@/components/karvion-ai/KarvionBrandEmblem";
+import { formatMessageTimestamp } from "@/components/karvion-ai/supportStatus";
 import {
   ActionCard,
   ContactCard,
@@ -91,11 +92,18 @@ export function AIResponse({
       className="space-y-3"
       aria-label={`${assistantName} response`}
     >
-      <div className="flex items-center gap-2">
-        <KarvionBrandEmblem size={22} state="complete" active={false} reducedMotion={reducedMotion} />
-        <span className="text-[12.5px] font-semibold tracking-tight text-white">
-          {assistantName}
-        </span>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <KarvionBrandEmblem size={22} state="complete" active={false} reducedMotion={reducedMotion} />
+          <span className="text-[12.5px] font-semibold tracking-tight text-white truncate">
+            Karvion Support Desk
+          </span>
+        </div>
+        {message.createdAt ? (
+          <span className="text-[10.5px] text-neutral-500 shrink-0">
+            {formatMessageTimestamp(message.createdAt)}
+          </span>
+        ) : null}
       </div>
 
       <div className="pl-3.5 border-l border-white/10 space-y-3">

@@ -3,16 +3,19 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { CommandComposer } from "@/components/karvion-ai/CommandComposer";
+import { CommandComposer, type UploadedComposerAttachment } from "@/components/karvion-ai/CommandComposer";
 import { ConversationControls } from "@/components/karvion-ai/ConversationControls";
 import { ConversationViewport } from "@/components/karvion-ai/ConversationViewport";
 import { KarvionAIHeader } from "@/components/karvion-ai/KarvionAIHeader";
 import { KarvionAILauncher } from "@/components/karvion-ai/KarvionAILauncher";
 import type { ProjectBriefFormData } from "@/components/karvion-ai/ProjectBrief";
 import { SuggestionPanel, type SuggestionItem } from "@/components/karvion-ai/SuggestionPanel";
+import { getSupportDeskStatus, type SupportDeskStatus } from "@/components/karvion-ai/supportStatus";
 import {
   CONV_STORAGE_KEY,
   DEFAULT_PUBLIC_CONFIG,
+  SUPPORT_DISMISSED_HINT_KEY,
+  WIDGET_OPEN_STORAGE_KEY,
   type AiThinkingState,
   type ChatMessage,
   type PublicConciergeConfig,
@@ -34,6 +37,15 @@ export function KarvionAIWidget() {
   const [followUps, setFollowUps] = useState<string[]>([]);
   const [cookieBannerVisible, setCookieBannerVisible] = useState(false);
   const [hasUnreadHint, setHasUnreadHint] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [attachment, setAttachment] = useState<UploadedComposerAttachment | null>(null);
+  const [lastAttachedSummary, setLastAttachedSummary] = useState("");
+  const [deskStatus, setDeskStatus] = useState<SupportDeskStatus>({
+    mode: "after_hours",
+    shortLabel: "Support Desk",
+    subtitle: "We're here to help.",
+    dotClass: "bg-[#89AACC]",
+  });
   const [drawerMode, setDrawerMode] = useState<"none" | "project_brief" | "human_handoff">("none");
   const [mobileViewportHeight, setMobileViewportHeight] = useState<number | null>(null);
 
@@ -56,7 +68,7 @@ export function KarvionAIWidget() {
   const processingTimerRef = useRef<number | null>(null);
   const completeTimerRef = useRef<number | null>(null);
 
-  // Sync admin concierge config + cookie banner visibility
+  // Sync admin concierge config + cookie banner visibility + session open/minimized preference + live IST desk status
   useEffect(() => {
     if (typeof window === "undefined") return;
     let active = true;
@@ -68,6 +80,17 @@ export function KarvionAIWidget() {
       }
     };
     syncCookieBanner();
+    try {
+      if (sessionStorage.getItem(WIDGET_OPEN_STORAGE_KEY) === "open") {
+        setOpen(true);
+      }
+      if (!sessionStorage.getItem(SUPPORT_DISMISSED_HINT_KEY)) {
+        setHasUnreadHint(true);
+      }
+    } catch {
+      // ignore storage errors
+    }
+
     window.addEventListener("karvion:cookie-consent", syncCookieBanner);
     fetch("/api/ai/config/", { cache: "no-store" })
       .then((r) => r.json())
@@ -80,6 +103,26 @@ export function KarvionAIWidget() {
       active = false;
       window.removeEventListener("karvion:cookie-consent", syncCookieBanner);
     };
+  }, []);
+
+  useEffect(() => {
+    setDeskStatus(getSupportDeskStatus(cfg.maintenanceMode));
+    const timer = window.setInterval(() => {
+      setDeskStatus(getSupportDeskStatus(cfg.maintenanceMode));
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [cfg.maintenanceMode]);
+
+  const setOpenPersisted = useCallback((nextOpen: boolean) => {
+    setOpen(nextOpen);
+    try {
+      sessionStorage.setItem(WIDGET_OPEN_STORAGE_KEY, nextOpen ? "open" : "minimized");
+      if (nextOpen) {
+        sessionStorage.setItem(SUPPORT_DISMISSED_HINT_KEY, "1");
+      }
+    } catch {
+      // ignore storage errors
+    }
   }, []);
 
   // Restore session conversation when opened
@@ -148,7 +191,7 @@ export function KarvionAIWidget() {
     window.addEventListener("resize", updateHeight);
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") setOpenPersisted(false);
     };
     window.addEventListener("keydown", onKey);
 
@@ -158,7 +201,7 @@ export function KarvionAIWidget() {
       window.removeEventListener("resize", updateHeight);
       window.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, setOpenPersisted]);
 
   useEffect(() => {
     return () => {
@@ -174,12 +217,33 @@ export function KarvionAIWidget() {
 
       setComposerError("");
       setDrawerMode("none");
+      const activeAttachment = attachment;
+      const nowIso = new Date().toISOString();
       const baseHistory = opts?.historyOverride ?? messages;
       const historyPayload = baseHistory.slice(-6).map((m) => ({ role: m.role, text: m.text }));
+      const outgoingQuestion = activeAttachment
+        ? `${q}\n[Attached file: ${activeAttachment.originalName}]`
+        : q;
 
+      let appendedUserIndex = -1;
       if (!opts?.skipUserAppend) {
-        setMessages((prev) => [...prev, { role: "user", text: q }]);
+        appendedUserIndex = messages.length;
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "user",
+            text: q,
+            status: "sending",
+            createdAt: nowIso,
+            attachmentName: activeAttachment?.originalName,
+            attachmentId: activeAttachment?.id,
+          },
+        ]);
         setInput("");
+        if (activeAttachment) {
+          setLastAttachedSummary(`${activeAttachment.originalName} (id: ${activeAttachment.id})`);
+          setAttachment(null);
+        }
       }
 
       setLoading(true);
@@ -195,7 +259,7 @@ export function KarvionAIWidget() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            question: q,
+            question: outgoingQuestion,
             pagePath: pathname,
             conversationId: conversationId || undefined,
             history: historyPayload,
@@ -207,22 +271,29 @@ export function KarvionAIWidget() {
 
         if (!res.ok || !json?.ok || !json.data) {
           setThinkingState("idle");
-          setMessages((prev) => [
-            ...prev,
-            {
-              role: "assistant",
-              text:
-                json?.error?.message ||
-                "KARVION AI could not complete that request right now. You can retry or contact our engineering team directly.",
-              links: [
-                { label: "Contact Engineering Desk", href: "/contact/" },
-                { label: "Project Planner", href: "/project-planner/" },
-              ],
-              suggestedAction: "offer_human_handoff",
-              isError: true,
-              retryPrompt: q,
-            },
-          ]);
+          setMessages((prev) => {
+            const updated =
+              appendedUserIndex >= 0
+                ? prev.map((m, idx) => (idx === appendedUserIndex ? { ...m, status: "error" as const } : m))
+                : prev;
+            return [
+              ...updated,
+              {
+                role: "assistant",
+                text:
+                  json?.error?.message ||
+                  "Support Desk could not complete that request right now. You can retry or contact our team directly.",
+                links: [
+                  { label: "Contact Engineering Desk", href: "/contact/" },
+                  { label: "Project Planner", href: "/project-planner/" },
+                ],
+                suggestedAction: "offer_human_handoff",
+                isError: true,
+                retryPrompt: q,
+                createdAt: new Date().toISOString(),
+              },
+            ];
+          });
           return;
         }
 
@@ -250,18 +321,25 @@ export function KarvionAIWidget() {
           }));
         }
 
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: d.messageId || undefined,
-            role: "assistant",
-            text: d.answer,
-            intent: d.intent,
-            links: d.links,
-            sources: Array.isArray(d.sourcesUsed) ? d.sourcesUsed : [],
-            suggestedAction: d.suggestedAction,
-          },
-        ]);
+        setMessages((prev) => {
+          const markedSent =
+            appendedUserIndex >= 0
+              ? prev.map((m, idx) => (idx === appendedUserIndex ? { ...m, status: "sent" as const } : m))
+              : prev;
+          return [
+            ...markedSent,
+            {
+              id: d.messageId || undefined,
+              role: "assistant",
+              text: d.answer,
+              intent: d.intent,
+              links: d.links,
+              sources: Array.isArray(d.sourcesUsed) ? d.sourcesUsed : [],
+              suggestedAction: d.suggestedAction,
+              createdAt: new Date().toISOString(),
+            },
+          ];
+        });
 
         if (Array.isArray(d.followUps) && d.followUps.length > 0) {
           setFollowUps(d.followUps);
@@ -273,22 +351,29 @@ export function KarvionAIWidget() {
       } catch {
         if (processingTimerRef.current) window.clearTimeout(processingTimerRef.current);
         setThinkingState("idle");
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: "assistant",
-            text: "Network connection was interrupted while contacting KARVION AI. Retry below or reach our team at admin@karviontechnologies.in.",
-            links: [{ label: "Contact Us", href: "/contact/" }],
-            suggestedAction: "offer_human_handoff",
-            isError: true,
-            retryPrompt: q,
-          },
-        ]);
+        setMessages((prev) => {
+          const updated =
+            appendedUserIndex >= 0
+              ? prev.map((m, idx) => (idx === appendedUserIndex ? { ...m, status: "error" as const } : m))
+              : prev;
+          return [
+            ...updated,
+            {
+              role: "assistant",
+              text: "Network connection was interrupted. Retry below or reach our team at admin@karviontechnologies.in.",
+              links: [{ label: "Contact Us", href: "/contact/" }],
+              suggestedAction: "offer_human_handoff",
+              isError: true,
+              retryPrompt: q,
+              createdAt: new Date().toISOString(),
+            },
+          ];
+        });
       } finally {
         setLoading(false);
       }
     },
-    [loading, cfg.maintenanceMode, cfg.storeConversations, messages, pathname, conversationId, open]
+    [loading, cfg.maintenanceMode, cfg.storeConversations, messages, pathname, conversationId, open, attachment]
   );
 
   const handleNewThread = () => {
@@ -303,6 +388,8 @@ export function KarvionAIWidget() {
     setFollowUps([]);
     setDrawerMode("none");
     setComposerError("");
+    setAttachment(null);
+    setConfirmingDelete(false);
     setThinkingState("idle");
   };
 
@@ -372,6 +459,7 @@ export function KarvionAIWidget() {
         role: "assistant",
         intent: "project_planning",
         text: `Your submission has been recorded under reference **${ref}**.\n\n${msg}`,
+        createdAt: new Date().toISOString(),
         links: [
           { label: "Track Enquiry Status", href: `/track-enquiry/?ref=${encodeURIComponent(ref)}` },
           { label: "Official Website", href: "/" },
@@ -396,10 +484,11 @@ export function KarvionAIWidget() {
             size={cfg.launcherSize}
             showAvailabilityDot={cfg.showUnreadDot}
             hasUnreadHint={hasUnreadHint}
+            deskStatus={deskStatus}
             cookieBannerVisible={cookieBannerVisible}
             maintenanceMode={cfg.maintenanceMode}
             reducedMotion={prefersReduced}
-            onOpen={() => setOpen(true)}
+            onOpen={() => setOpenPersisted(true)}
           />
         ) : null}
       </AnimatePresence>
@@ -409,7 +498,7 @@ export function KarvionAIWidget() {
           <motion.aside
             role="dialog"
             aria-modal="false"
-            aria-label={`${cfg.assistantName} — Company Support & Scoping`}
+            aria-label="Customer Support — Your Digital Support Desk"
             initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 14, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.97 }}
@@ -434,13 +523,18 @@ export function KarvionAIWidget() {
           >
             {/* LAYER 1 — PRODUCT HEADER */}
             <KarvionAIHeader
-              assistantName={cfg.assistantName}
               thinkingState={thinkingState}
+              deskStatus={deskStatus}
               maintenanceMode={cfg.maintenanceMode}
               expanded={expanded}
+              hasMessages={messages.length > 0 || drawerMode !== "none"}
               reducedMotion={prefersReduced}
               onToggleExpand={() => setExpanded((v) => !v)}
-              onClose={() => setOpen(false)}
+              onMinimize={() => setOpenPersisted(false)}
+              onClose={() => setOpenPersisted(false)}
+              onNewConversation={handleNewThread}
+              onOpenHumanSupport={() => setDrawerMode("human_handoff")}
+              onClearHistory={() => setConfirmingDelete(true)}
             />
 
             <ConversationControls
@@ -448,6 +542,8 @@ export function KarvionAIWidget() {
               hasStoredConversation={Boolean(conversationId)}
               storeConversations={cfg.storeConversations}
               retentionDays={cfg.retentionDays}
+              confirmingDelete={confirmingDelete}
+              onConfirmingDeleteChange={setConfirmingDelete}
               onNewConversation={handleNewThread}
               onDeleteStoredHistory={() => void handleDeleteStoredHistory()}
             />
@@ -458,7 +554,7 @@ export function KarvionAIWidget() {
               welcomeSubtitle={
                 cfg.maintenanceMode
                   ? cfg.maintenanceMessage
-                  : "Ask about our services, security testing, VPS hosting, or prepare a project brief for our engineering team."
+                  : "Ask about our services, security testing, VPS hosting, or connect with our support team for a project quote."
               }
               messages={messages}
               thinkingState={thinkingState}
@@ -466,10 +562,11 @@ export function KarvionAIWidget() {
               drawerMode={drawerMode}
               conversationId={conversationId}
               pathname={pathname}
+              attachedFileSummary={lastAttachedSummary}
               projectBriefInitialData={projectDraft}
               reducedMotion={prefersReduced}
               onSelectSuggestion={handleSelectSuggestion}
-              onNavigate={() => setOpen(false)}
+              onNavigate={() => setOpenPersisted(false)}
               onOpenProjectBrief={() => setDrawerMode("project_brief")}
               onOpenHumanSupport={() => setDrawerMode("human_handoff")}
               onCloseDrawer={() => setDrawerMode("none")}
@@ -515,11 +612,11 @@ export function KarvionAIWidget() {
                       : "bg-white/[0.04] border-white/10 hover:border-white/25 text-neutral-200 hover:text-white"
                   }`}
                 >
-                  Talk to Team
+                  Talk to a Human
                 </button>
               </div>
               <span className="text-[11px] text-neutral-500 whitespace-nowrap">
-                Verified Karvion Docs
+                Digital Support Desk
               </span>
             </div>
 
@@ -529,8 +626,10 @@ export function KarvionAIWidget() {
               loading={loading}
               disabled={cfg.maintenanceMode}
               errorMessage={composerError}
+              attachment={attachment}
               inputRef={composerRef}
               onChange={setInput}
+              onAttachmentChange={setAttachment}
               onSubmit={(val) => void sendQuestion(val)}
             />
           </motion.aside>
