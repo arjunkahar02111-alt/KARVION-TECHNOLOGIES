@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import {
+  Briefcase,
   Check,
   Copy,
   Headphones,
@@ -28,6 +29,7 @@ interface KarvionAIHeaderProps {
   onMinimize: () => void;
   onClose: () => void;
   onNewConversation: () => void;
+  onStartProjectDiscovery: () => void;
   onOpenHumanSupport: () => void;
   onClearHistory: () => void;
 }
@@ -43,6 +45,7 @@ export function KarvionAIHeader({
   onMinimize,
   onClose,
   onNewConversation,
+  onStartProjectDiscovery,
   onOpenHumanSupport,
   onClearHistory,
 }: KarvionAIHeaderProps) {
@@ -71,7 +74,7 @@ export function KarvionAIHeader({
 
   return (
     <header className="relative px-4 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3.5 bg-[#12141a] border-b border-white/10 shrink-0">
-      <div className="flex items-center justify-between gap-2.5">
+      <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0">
           <KarvionBrandEmblem
             size={34}
@@ -81,11 +84,11 @@ export function KarvionAIHeader({
           />
 
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 className="text-[14px] font-semibold tracking-tight text-white leading-none truncate">
-                Customer Support
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-[13px] sm:text-[13.5px] font-semibold tracking-wide text-white leading-none truncate">
+                KARVION AI CONCIERGE
               </h2>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-neutral-300">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-neutral-300 shrink-0">
                 <span className={`w-1.5 h-1.5 rounded-full ${statusColor}`} aria-hidden="true" />
                 <span>{statusLabel}</span>
               </span>
@@ -101,7 +104,7 @@ export function KarvionAIHeader({
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
-              aria-label="Support menu actions"
+              aria-label="Concierge menu actions"
               aria-expanded={menuOpen}
               title="More options"
               className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/[0.04] border border-white/10 hover:border-white/25 text-neutral-300 hover:text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#89AACC]"
@@ -112,19 +115,19 @@ export function KarvionAIHeader({
             {menuOpen ? (
               <div
                 role="menu"
-                className="absolute right-0 mt-1.5 w-52 rounded-xl bg-[#151821] border border-white/15 shadow-2xl p-1.5 z-50 text-xs text-neutral-200"
+                className="absolute right-0 mt-1.5 w-56 rounded-xl bg-[#151821] border border-white/15 shadow-2xl p-1.5 z-50 text-xs text-neutral-200"
               >
                 <button
                   type="button"
                   role="menuitem"
                   onClick={() => {
                     setMenuOpen(false);
-                    onNewConversation();
+                    onStartProjectDiscovery();
                   }}
                   className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-white/[0.06] text-left cursor-pointer"
                 >
-                  <RotateCcw className="w-3.5 h-3.5 text-[#89AACC]" />
-                  <span>Start new conversation</span>
+                  <Briefcase className="w-3.5 h-3.5 text-[#89AACC]" />
+                  <span>Discuss a Project</span>
                 </button>
                 <button
                   type="button"
@@ -136,7 +139,19 @@ export function KarvionAIHeader({
                   className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-white/[0.06] text-left cursor-pointer"
                 >
                   <Headphones className="w-3.5 h-3.5 text-[#89AACC]" />
-                  <span>Talk to a Human</span>
+                  <span>Talk to Our Engineering Team</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onNewConversation();
+                  }}
+                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-white/[0.06] text-left cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-[#89AACC]" />
+                  <span>New conversation</span>
                 </button>
                 <button
                   type="button"
@@ -179,7 +194,7 @@ export function KarvionAIHeader({
           <button
             type="button"
             onClick={onMinimize}
-            aria-label="Minimize support chat"
+            aria-label="Minimize concierge"
             title="Minimize"
             className="inline-flex items-center justify-center min-w-[34px] min-h-[34px] sm:w-8 sm:h-8 sm:min-w-0 sm:min-h-0 rounded-lg bg-white/[0.04] border border-white/10 hover:border-white/25 text-neutral-300 hover:text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#89AACC]"
           >
@@ -199,7 +214,7 @@ export function KarvionAIHeader({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close support chat"
+            aria-label="Close concierge"
             title="Close (Esc)"
             className="inline-flex items-center justify-center min-w-[34px] min-h-[34px] sm:w-8 sm:h-8 sm:min-w-0 sm:min-h-0 rounded-lg bg-white/[0.04] border border-white/10 hover:border-white/25 text-neutral-300 hover:text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#89AACC]"
           >

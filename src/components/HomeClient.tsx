@@ -49,9 +49,6 @@ const LightRays = dynamic(() => import("@/components/LightRays"), { ssr: false }
 const ArchitectureShowcase = dynamic(() =>
   import("@/components/ArchitectureShowcase").then((m) => m.ArchitectureShowcase)
 );
-const ApiSandboxShowcase = dynamic(() =>
-  import("@/components/ApiSandboxShowcase").then((m) => m.ApiSandboxShowcase)
-);
 const VpsOperationsShowcase = dynamic(() =>
   import("@/components/VpsOperationsShowcase").then((m) => m.VpsOperationsShowcase)
 );
@@ -353,30 +350,17 @@ export function HomeClient({
               </Link>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-black/50 border border-white/10 space-y-3">
-              <div className="flex items-center justify-between gap-2 text-[10px] font-mono-tech text-neutral-400">
-                <span className="text-[#89AACC] uppercase">End-to-End Flow</span>
-                <span>Client → API → Security → Cloud</span>
+            <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC]">Technical Discovery</div>
+                <div className="text-xs text-neutral-200 mt-0.5">Schedule an architecture or security scope review</div>
               </div>
-              <div className="relative h-1 w-full rounded-full bg-white/[0.06] overflow-hidden">
-                <motion.div
-                  className="h-full w-1/3 rounded-full bg-gradient-to-r from-transparent via-[#89AACC] to-transparent"
-                  animate={{ x: ["-100%", "300%"] }}
-                  transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
-                />
-              </div>
-              <div className="flex items-center justify-between gap-3 pt-0.5">
-                <div>
-                  <div className="text-[10px] font-medium uppercase tracking-wider text-[#89AACC]">Technical Discovery</div>
-                  <div className="text-xs text-neutral-200">Schedule an architecture or security scope review</div>
-                </div>
-                <Link
-                  href="/consultation/"
-                  className="interactive-press px-3.5 py-2 rounded-full accent-gradient text-black font-semibold text-xs shrink-0 hover:opacity-95"
-                >
-                  Consult
-                </Link>
-              </div>
+              <Link
+                href="/consultation/"
+                className="interactive-press px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs shrink-0 hover:opacity-95"
+              >
+                Consult
+              </Link>
             </div>
           </div>
         </SpotlightTiltCard>
@@ -821,11 +805,8 @@ export function HomeClient({
         </div>
       </section>
 
-      {/* 5B. INTERACTIVE API & WEBHOOK SANDBOX */}
-      <ApiSandboxShowcase className="bg-[#0a0a0a]" />
-
       {/* 6. PROPRIETARY PRODUCTS */}
-      <section className="cv-auto relative w-full bg-[#0d0f14] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0a0a0a] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="default" />
         <div className="relative z-10 max-w-[1200px] mx-auto">
@@ -878,7 +859,7 @@ export function HomeClient({
       </section>
 
       {/* 7. VERIFIED PROJECTS + INTERACTIVE 3D GSAP CARDSWAP PERSPECTIVE STACK */}
-      <section className="cv-auto relative w-full bg-[#0a0a0a] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0d0f14] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="intense" />
         <LightRays
@@ -1071,7 +1052,7 @@ export function HomeClient({
       </section>
 
       {/* 8. WHY CHOOSE KARVION & PROCESS */}
-      <section className="cv-auto relative w-full bg-[#0d0f14] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0a0a0a] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="subtle" />
         <div className="relative z-10 max-w-[1200px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10">
@@ -1178,7 +1159,7 @@ export function HomeClient({
       </section>
 
       {/* 8B. ENGINEERING UTILITIES & INTERACTIVE SCOPING */}
-      <section className="cv-auto relative w-full bg-[#0a0a0a] border-t border-white/[0.06] text-white py-12 md:py-14 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0d0f14] border-t border-white/[0.06] text-white py-12 md:py-14 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <div className="relative z-10 max-w-[1200px] mx-auto space-y-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -1236,7 +1217,7 @@ export function HomeClient({
       </section>
 
       {/* 9. TECHNICAL INSIGHTS & NEWSLETTER */}
-      <section className="cv-auto relative w-full bg-[#0d0f14] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0a0a0a] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="subtle" />
         <div className="relative z-10 max-w-[1200px] mx-auto space-y-10">
@@ -1301,7 +1282,7 @@ export function HomeClient({
       </section>
 
       {/* 9B. VERIFIED ENTITY OVERVIEW & ESSENTIAL FAQS (CRAWLABLE GEO SUMMARY) */}
-      <section className="cv-auto relative w-full bg-[#0a0a0a] border-t border-white/[0.06] text-white py-12 md:py-14 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0d0f14] border-t border-white/[0.06] text-white py-12 md:py-14 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <div className="relative z-10 max-w-[1200px] mx-auto space-y-8">
           <div className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -1399,7 +1380,7 @@ export function HomeClient({
       </section>
 
       {/* 10. FINAL CONVERSION CTA */}
-      <section className="cv-auto relative w-full bg-[#0d0f14] border-t border-white/[0.06] text-white py-16 md:py-20 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0a0a0a] border-t border-white/[0.06] text-white py-16 md:py-20 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <LightRays
           raysOrigin="top-center"

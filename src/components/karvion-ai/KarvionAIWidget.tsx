@@ -6,6 +6,11 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CommandComposer, type UploadedComposerAttachment } from "@/components/karvion-ai/CommandComposer";
 import { ConversationControls } from "@/components/karvion-ai/ConversationControls";
 import { ConversationViewport } from "@/components/karvion-ai/ConversationViewport";
+import {
+  getStepsForFlow,
+  type GuidedFlowKind,
+  type GuidedFlowState,
+} from "@/components/karvion-ai/guidedFlows";
 import { KarvionAIHeader } from "@/components/karvion-ai/KarvionAIHeader";
 import { KarvionAILauncher } from "@/components/karvion-ai/KarvionAILauncher";
 import type { ProjectBriefFormData } from "@/components/karvion-ai/ProjectBrief";
@@ -37,13 +42,15 @@ export function KarvionAIWidget() {
   const [followUps, setFollowUps] = useState<string[]>([]);
   const [cookieBannerVisible, setCookieBannerVisible] = useState(false);
   const [hasUnreadHint, setHasUnreadHint] = useState(false);
+  const [showIntroBanner, setShowIntroBanner] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [attachment, setAttachment] = useState<UploadedComposerAttachment | null>(null);
   const [lastAttachedSummary, setLastAttachedSummary] = useState("");
+  const [guidedFlow, setGuidedFlow] = useState<GuidedFlowState | null>(null);
   const [deskStatus, setDeskStatus] = useState<SupportDeskStatus>({
     mode: "after_hours",
     shortLabel: "Support Desk",
-    subtitle: "We're here to help.",
+    subtitle: "Your Engineering Support Desk",
     dotClass: "bg-[#89AACC]",
   });
   const [drawerMode, setDrawerMode] = useState<"none" | "project_brief" | "human_handoff">("none");
@@ -86,6 +93,7 @@ export function KarvionAIWidget() {
       }
       if (!sessionStorage.getItem(SUPPORT_DISMISSED_HINT_KEY)) {
         setHasUnreadHint(true);
+        setShowIntroBanner(true);
       }
     } catch {
       // ignore storage errors
@@ -119,11 +127,80 @@ export function KarvionAIWidget() {
       sessionStorage.setItem(WIDGET_OPEN_STORAGE_KEY, nextOpen ? "open" : "minimized");
       if (nextOpen) {
         sessionStorage.setItem(SUPPORT_DISMISSED_HINT_KEY, "1");
+        setShowIntroBanner(false);
       }
     } catch {
       // ignore storage errors
     }
   }, []);
+
+  const dismissIntro = useCallback(() => {
+    setShowIntroBanner(false);
+    setHasUnreadHint(false);
+    try {
+      sessionStorage.setItem(SUPPORT_DISMISSED_HINT_KEY, "1");
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const startGuidedFlow = useCallback((kind: GuidedFlowKind) => {
+    const steps = getStepsForFlow(kind);
+    setDrawerMode("none");
+    setGuidedFlow({ kind, stepIndex: 0, answers: {} });
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: "assistant",
+        text: steps[0].question,
+        createdAt: new Date().toISOString(),
+      },
+    ]);
+  }, []);
+
+  const advanceGuidedFlow = useCallback(
+    (answerValue: string, skipped = false) => {
+      if (!guidedFlow) return;
+      const steps = getStepsForFlow(guidedFlow.kind);
+      const currentStep = steps[guidedFlow.stepIndex];
+      if (!currentStep || currentStep.isContactFinal) return;
+
+      const updatedAnswers = {
+        ...guidedFlow.answers,
+        [currentStep.key]: skipped ? "Skipped" : answerValue.trim(),
+      };
+      const nextIdx = guidedFlow.stepIndex + 1;
+      const nextStep = steps[nextIdx];
+      const nowIso = new Date().toISOString();
+
+      setMessages((prev) => {
+        const nextList: ChatMessage[] = [
+          ...prev,
+          {
+            role: "user",
+            text: skipped ? "Skipped" : answerValue.trim(),
+            status: "sent",
+            createdAt: nowIso,
+          },
+        ];
+        if (nextStep) {
+          nextList.push({
+            role: "assistant",
+            text: nextStep.question,
+            createdAt: nowIso,
+          });
+        }
+        return nextList;
+      });
+
+      if (nextStep) {
+        setGuidedFlow({ kind: guidedFlow.kind, stepIndex: nextIdx, answers: updatedAnswers });
+      } else {
+        setGuidedFlow(null);
+      }
+    },
+    [guidedFlow]
+  );
 
   // Restore session conversation when opened
   useEffect(() => {
@@ -214,6 +291,16 @@ export function KarvionAIWidget() {
     async (raw: string, opts?: { skipUserAppend?: boolean; historyOverride?: ChatMessage[] }) => {
       const q = raw.trim();
       if (!q || loading || cfg.maintenanceMode) return;
+
+      if (guidedFlow && !opts?.skipUserAppend) {
+        const steps = getStepsForFlow(guidedFlow.kind);
+        const curStep = steps[guidedFlow.stepIndex];
+        if (curStep && !curStep.isContactFinal) {
+          setInput("");
+          advanceGuidedFlow(q, false);
+          return;
+        }
+      }
 
       setComposerError("");
       setDrawerMode("none");
@@ -373,7 +460,7 @@ export function KarvionAIWidget() {
         setLoading(false);
       }
     },
-    [loading, cfg.maintenanceMode, cfg.storeConversations, messages, pathname, conversationId, open, attachment]
+    [loading, cfg.maintenanceMode, cfg.storeConversations, messages, pathname, conversationId, open, attachment, guidedFlow, advanceGuidedFlow]
   );
 
   const handleNewThread = () => {
@@ -387,6 +474,7 @@ export function KarvionAIWidget() {
     setMessages([]);
     setFollowUps([]);
     setDrawerMode("none");
+    setGuidedFlow(null);
     setComposerError("");
     setAttachment(null);
     setConfirmingDelete(false);
@@ -439,30 +527,43 @@ export function KarvionAIWidget() {
   };
 
   const handleSelectSuggestion = (item: SuggestionItem) => {
+    if (item.action === "project_discovery") {
+      startGuidedFlow("project_discovery");
+      return;
+    }
+    if (item.action === "technical_support") {
+      startGuidedFlow("technical_support");
+      return;
+    }
     if (item.action === "project_brief") {
+      setGuidedFlow(null);
       setDrawerMode("project_brief");
       return;
     }
     if (item.action === "human_support") {
+      setGuidedFlow(null);
       setDrawerMode("human_handoff");
       return;
     }
     if (item.prompt) {
+      setGuidedFlow(null);
       void sendQuestion(item.prompt);
     }
   };
 
   const handleLeadSubmitted = (ref: string, msg: string) => {
+    setGuidedFlow(null);
+    setDrawerMode("none");
     setMessages((prev) => [
       ...prev,
       {
         role: "assistant",
         intent: "project_planning",
-        text: `Your submission has been recorded under reference **${ref}**.\n\n${msg}`,
+        text: `Thank you — your request has been submitted under reference **${ref}**.\n\n${msg}\n\nYou can also reach our team directly at admin@karviontechnologies.in.`,
         createdAt: new Date().toISOString(),
         links: [
           { label: "Track Enquiry Status", href: `/track-enquiry/?ref=${encodeURIComponent(ref)}` },
-          { label: "Official Website", href: "/" },
+          { label: "Contact Desk", href: "/contact/" },
         ],
       },
     ]);
@@ -484,10 +585,12 @@ export function KarvionAIWidget() {
             size={cfg.launcherSize}
             showAvailabilityDot={cfg.showUnreadDot}
             hasUnreadHint={hasUnreadHint}
+            showIntroBanner={showIntroBanner}
             deskStatus={deskStatus}
             cookieBannerVisible={cookieBannerVisible}
             maintenanceMode={cfg.maintenanceMode}
             reducedMotion={prefersReduced}
+            onDismissIntro={dismissIntro}
             onOpen={() => setOpenPersisted(true)}
           />
         ) : null}
@@ -498,7 +601,7 @@ export function KarvionAIWidget() {
           <motion.aside
             role="dialog"
             aria-modal="false"
-            aria-label="Customer Support — Your Digital Support Desk"
+            aria-label="KARVION AI CONCIERGE — Your Engineering Support Desk"
             initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 14, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.97 }}
@@ -527,18 +630,22 @@ export function KarvionAIWidget() {
               deskStatus={deskStatus}
               maintenanceMode={cfg.maintenanceMode}
               expanded={expanded}
-              hasMessages={messages.length > 0 || drawerMode !== "none"}
+              hasMessages={messages.length > 0 || drawerMode !== "none" || Boolean(guidedFlow)}
               reducedMotion={prefersReduced}
               onToggleExpand={() => setExpanded((v) => !v)}
               onMinimize={() => setOpenPersisted(false)}
               onClose={() => setOpenPersisted(false)}
               onNewConversation={handleNewThread}
-              onOpenHumanSupport={() => setDrawerMode("human_handoff")}
+              onStartProjectDiscovery={() => startGuidedFlow("project_discovery")}
+              onOpenHumanSupport={() => {
+                setGuidedFlow(null);
+                setDrawerMode("human_handoff");
+              }}
               onClearHistory={() => setConfirmingDelete(true)}
             />
 
             <ConversationControls
-              hasMessages={messages.length > 0 || drawerMode !== "none"}
+              hasMessages={messages.length > 0 || drawerMode !== "none" || Boolean(guidedFlow)}
               hasStoredConversation={Boolean(conversationId)}
               storeConversations={cfg.storeConversations}
               retentionDays={cfg.retentionDays}
@@ -551,24 +658,31 @@ export function KarvionAIWidget() {
             {/* LAYER 2 — CONVERSATION EXPERIENCE */}
             <ConversationViewport
               assistantName={cfg.assistantName}
-              welcomeSubtitle={
-                cfg.maintenanceMode
-                  ? cfg.maintenanceMessage
-                  : "Ask about our services, security testing, VPS hosting, or connect with our support team for a project quote."
-              }
+              maintenanceMode={cfg.maintenanceMode}
+              maintenanceMessage={cfg.maintenanceMessage}
               messages={messages}
               thinkingState={thinkingState}
               loading={loading}
               drawerMode={drawerMode}
+              guidedFlow={guidedFlow}
               conversationId={conversationId}
               pathname={pathname}
               attachedFileSummary={lastAttachedSummary}
               projectBriefInitialData={projectDraft}
               reducedMotion={prefersReduced}
               onSelectSuggestion={handleSelectSuggestion}
+              onGuidedAnswer={(val) => advanceGuidedFlow(val, false)}
+              onGuidedSkip={() => advanceGuidedFlow("Skipped", true)}
+              onGuidedCancel={() => setGuidedFlow(null)}
               onNavigate={() => setOpenPersisted(false)}
-              onOpenProjectBrief={() => setDrawerMode("project_brief")}
-              onOpenHumanSupport={() => setDrawerMode("human_handoff")}
+              onOpenProjectBrief={() => {
+                setGuidedFlow(null);
+                setDrawerMode("project_brief");
+              }}
+              onOpenHumanSupport={() => {
+                setGuidedFlow(null);
+                setDrawerMode("human_handoff");
+              }}
               onCloseDrawer={() => setDrawerMode("none")}
               onFeedback={(msgId, val) => void handleFeedback(msgId, val)}
               onRegenerateLast={handleRegenerateLast}
@@ -576,7 +690,7 @@ export function KarvionAIWidget() {
               onLeadSubmitted={handleLeadSubmitted}
             />
 
-            {messages.length > 0 && !loading && drawerMode === "none" ? (
+            {messages.length > 0 && !loading && drawerMode === "none" && !guidedFlow ? (
               <SuggestionPanel
                 messages={messages}
                 backendFollowUps={followUps}
@@ -587,37 +701,44 @@ export function KarvionAIWidget() {
 
             {/* Quick Mode Bar */}
             <div className="px-4 py-2 bg-[#12141a] border-t border-white/10 flex items-center justify-between gap-2 overflow-x-auto shrink-0">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() =>
-                    setDrawerMode(drawerMode === "project_brief" ? "none" : "project_brief")
-                  }
-                  className={`px-3 py-1 rounded-lg text-[11.5px] font-medium border transition-colors cursor-pointer whitespace-nowrap ${
-                    drawerMode === "project_brief"
+                  onClick={() => startGuidedFlow("project_discovery")}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer whitespace-nowrap ${
+                    guidedFlow?.kind === "project_discovery"
                       ? "bg-white border-white text-black"
                       : "bg-white/[0.04] border-white/10 hover:border-white/25 text-neutral-200 hover:text-white"
                   }`}
                 >
-                  Project Brief
+                  Discuss a Project
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    setDrawerMode(drawerMode === "human_handoff" ? "none" : "human_handoff")
-                  }
-                  className={`px-3 py-1 rounded-lg text-[11.5px] font-medium border transition-colors cursor-pointer whitespace-nowrap ${
+                  onClick={() => startGuidedFlow("technical_support")}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer whitespace-nowrap ${
+                    guidedFlow?.kind === "technical_support"
+                      ? "bg-white border-white text-black"
+                      : "bg-white/[0.04] border-white/10 hover:border-white/25 text-neutral-200 hover:text-white"
+                  }`}
+                >
+                  Support
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGuidedFlow(null);
+                    setDrawerMode(drawerMode === "human_handoff" ? "none" : "human_handoff");
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                     drawerMode === "human_handoff"
                       ? "bg-white border-white text-black"
                       : "bg-white/[0.04] border-white/10 hover:border-white/25 text-neutral-200 hover:text-white"
                   }`}
                 >
-                  Talk to a Human
+                  Talk to Our Engineering Team
                 </button>
               </div>
-              <span className="text-[11px] text-neutral-500 whitespace-nowrap">
-                Digital Support Desk
-              </span>
             </div>
 
             {/* LAYER 3 — COMMAND COMPOSER */}

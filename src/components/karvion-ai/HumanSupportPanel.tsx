@@ -102,16 +102,16 @@ export function HumanSupportPanel({
 
   return (
     <section
-      aria-label="Talk to a Human Support Specialist"
+      aria-label="Talk to Our Engineering Team"
       className="rounded-xl bg-[#14171f] border border-white/15 p-4 space-y-3.5"
     >
       <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-white/10">
         <div className="flex items-start gap-2.5">
           <Headphones className="w-4 h-4 text-[#89AACC] shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-[14px] font-semibold text-white">Talk to a Human</h3>
+            <h3 className="text-[14px] font-semibold text-white">Talk to Our Engineering Team</h3>
             <p className="text-[12px] text-neutral-400 mt-0.5 leading-relaxed">
-              This is not live 24/7 chat — submit your details below and our engineering support team will reply via email within 4–12 business hours (Mon–Sat, IST).
+              Submit your requirements below for our team to review and follow up via email within 4–12 business hours (Mon–Sat, IST).
             </p>
           </div>
         </div>

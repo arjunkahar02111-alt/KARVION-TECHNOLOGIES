@@ -96,7 +96,7 @@ export function AIResponse({
         <div className="flex items-center gap-2 min-w-0">
           <KarvionBrandEmblem size={22} state="complete" active={false} reducedMotion={reducedMotion} />
           <span className="text-[12.5px] font-semibold tracking-tight text-white truncate">
-            Karvion Support Desk
+            KARVION AI CONCIERGE
           </span>
         </div>
         {message.createdAt ? (

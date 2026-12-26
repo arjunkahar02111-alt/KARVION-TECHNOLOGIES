@@ -357,14 +357,14 @@ export function ArchitectureShowcase() {
                   </p>
                 </div>
 
-                {/* Figma-Style Interactive Blueprint Node Canvas */}
+                {/* System Architecture Stage Flow */}
                 <div className="rounded-xl bg-[#090b10]/90 border border-white/10 p-4 space-y-3 figma-grid-bg">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-neutral-400">
                     <span className="inline-flex items-center gap-1.5 text-[#89AACC]">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                      Interactive Blueprint Canvas
+                      Engineering Execution Path
                     </span>
-                    <span>Click any node to inspect controls</span>
+                    <span>Select any stage to inspect controls</span>
                   </div>
 
                   <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-stretch">

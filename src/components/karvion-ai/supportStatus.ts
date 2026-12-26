@@ -14,7 +14,7 @@ export function getSupportDeskStatus(maintenanceMode: boolean): SupportDeskStatu
     return {
       mode: "maintenance",
       shortLabel: "Maintenance",
-      subtitle: "Email admin@karviontechnologies.in",
+      subtitle: "Your Engineering Support Desk · Limited mode",
       dotClass: "bg-amber-400",
     };
   }
@@ -23,7 +23,7 @@ export function getSupportDeskStatus(maintenanceMode: boolean): SupportDeskStatu
     const now = new Date();
     const istString = now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" });
     const istDate = new Date(istString);
-    const day = istDate.getDay(); // 0 = Sun, 1..6 = Mon..Sat
+    const day = istDate.getDay();
     const minutes = istDate.getHours() * 60 + istDate.getMinutes();
     const isWorkingDay = day >= 1 && day <= 6;
     const isBusinessHours = isWorkingDay && minutes >= 9 * 60 + 30 && minutes < 19 * 60;
@@ -31,8 +31,8 @@ export function getSupportDeskStatus(maintenanceMode: boolean): SupportDeskStatu
     if (isBusinessHours) {
       return {
         mode: "online",
-        shortLabel: "Team Active",
-        subtitle: "We're here to help · Mon–Sat IST",
+        shortLabel: "Team Active (IST)",
+        subtitle: "Your Engineering Support Desk",
         dotClass: "bg-emerald-500",
       };
     }
@@ -43,7 +43,7 @@ export function getSupportDeskStatus(maintenanceMode: boolean): SupportDeskStatu
   return {
     mode: "after_hours",
     shortLabel: "Support Desk",
-    subtitle: "We're here to help · Team replies 4–12h",
+    subtitle: "Your Engineering Support Desk",
     dotClass: "bg-[#89AACC]",
   };
 }

@@ -234,24 +234,24 @@ export function ProjectCaseStudyInteractive({ project }: { project: ProjectItem 
   const ICONS = [Globe, Lock, Cpu, Database];
 
   return (
-    <section className="liquid-glass-strong rounded-3xl p-6 sm:p-8 border border-white/15 space-y-6">
+    <section className="liquid-glass-strong rounded-2xl p-6 sm:p-8 border border-white/15 space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-5">
         <div>
-          <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC]">
-            {"// INTERACTIVE ARCHITECTURE BLUEPRINT"}
+          <div className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC]">
+            Architecture Walkthrough
           </div>
           <h2 className="text-2xl font-semibold tracking-tight text-white mt-1">
             System Topology &amp; Execution Flow
           </h2>
           <p className="text-xs text-neutral-400 mt-1">
-            Inspect each architectural layer, step through a simulated request trace, or review verified hardening controls.
+            Inspect each architectural layer, step through the request lifecycle, or review hardening controls.
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
           {[
             { id: "topology", label: "Architecture Diagram" },
-            { id: "trace", label: "Request Trace Demo" },
+            { id: "trace", label: "Step-by-Step Flow" },
             { id: "controls", label: "Security & Reliability" },
           ].map((t) => (
             <button
@@ -314,7 +314,7 @@ export function ProjectCaseStudyInteractive({ project }: { project: ProjectItem 
             <div className="md:col-span-5 rounded-xl bg-[#07090d] border border-white/10 p-4 font-mono-tech text-[11px] text-[#a8c6e5] space-y-2">
               <div className="flex items-center gap-1.5 text-neutral-400 border-b border-white/10 pb-2">
                 <Terminal className="w-3.5 h-3.5 text-[#89AACC]" />
-                <span>Layer Telemetry Sample</span>
+                <span>Layer Specification</span>
               </div>
               <pre className="whitespace-pre-wrap break-words leading-relaxed">{selectedNode.samplePayload}</pre>
             </div>
@@ -369,8 +369,8 @@ export function ProjectCaseStudyInteractive({ project }: { project: ProjectItem 
             ))}
           </div>
 
-          <div className="rounded-2xl bg-black/75 border border-white/10 p-5 font-mono-tech text-xs space-y-2">
-            <div className="text-neutral-400">{"// Simulated Execution Envelope — "}{activeTraceNode.stage}</div>
+          <div className="rounded-xl bg-black/75 border border-white/10 p-5 font-mono-tech text-xs space-y-2">
+            <div className="text-neutral-400">{"Stage Specification — "}{activeTraceNode.stage}</div>
             <div className="text-emerald-300">{activeTraceNode.control}</div>
             <pre className="text-[#a8c6e5] whitespace-pre-wrap break-words pt-1">{activeTraceNode.samplePayload}</pre>
           </div>

@@ -204,7 +204,7 @@ export function CommandComposer({
           onBlur={() => setFocused(false)}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={disabled ? "Support desk is in maintenance mode" : "Type your message here..."}
+          placeholder={disabled ? "Concierge is in maintenance mode" : "Ask us about your next project..."}
           className="flex-1 bg-transparent resize-none text-[13.5px] sm:text-[13px] leading-[1.45] text-white placeholder-neutral-500 focus:outline-none py-1.5 px-1 max-h-[112px] overflow-y-auto"
         />
 

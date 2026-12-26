@@ -6,108 +6,118 @@ import {
   Briefcase,
   Calculator,
   Compass,
+  Cpu,
   Headphones,
-  HelpCircle,
-  Layers,
-  Wrench,
+  Server,
+  ShieldCheck,
+  Webhook,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { getContextualRouteHint } from "@/components/karvion-ai/guidedFlows";
 import type { ChatMessage } from "@/components/karvion-ai/types";
 
 export interface SuggestionItem {
   category: string;
   label: string;
   prompt?: string;
-  action?: "project_brief" | "human_support";
-  icon?: "general" | "services" | "project" | "support" | "pricing" | "contact";
+  action?: "project_discovery" | "technical_support" | "project_brief" | "human_support";
+  icon?: "services" | "project" | "ai" | "api" | "security" | "cloud" | "pricing" | "team";
 }
 
 interface WelcomeExperienceProps {
-  assistantName: string;
-  welcomeSubtitle: string;
+  pathname: string;
+  maintenanceMode: boolean;
+  maintenanceMessage: string;
   reducedMotion: boolean;
   onSelectSuggestion: (item: SuggestionItem) => void;
 }
 
-const WELCOME_ACTIONS: SuggestionItem[] = [
+const BUILD_GROUP: SuggestionItem[] = [
   {
-    category: "General",
-    label: "General Enquiry",
-    prompt: "What is KARVION TECHNOLOGIES, where are you based, and how do you work with clients?",
-    icon: "general",
-  },
-  {
-    category: "Capabilities",
-    label: "Services & Solutions",
+    category: "Services",
+    label: "Explore Our Services",
     prompt: "What engineering and technology services does KARVION TECHNOLOGIES provide?",
     icon: "services",
   },
   {
-    category: "Scope",
-    label: "Project Discussion",
-    action: "project_brief",
+    category: "Discovery",
+    label: "Discuss a Project",
+    action: "project_discovery",
     icon: "project",
   },
   {
-    category: "Support",
-    label: "Technical Support",
-    prompt: "How do I get technical support, report an issue, or request Linux VPS and server maintenance?",
-    icon: "support",
+    category: "Engineering",
+    label: "AI & Software Solutions",
+    prompt: "What custom software and applied AI / RAG solutions does Karvion build?",
+    icon: "ai",
   },
   {
-    category: "Engagement",
-    label: "Pricing & Consultation",
-    prompt: "How does Karvion structure pricing, fixed milestones, and technical consultations?",
-    icon: "pricing",
-  },
-  {
-    category: "Human Desk",
-    label: "Contact Our Team",
-    action: "human_support",
-    icon: "contact",
+    category: "Backend",
+    label: "API Development",
+    prompt: "How does Karvion build REST APIs, webhooks, and backend systems?",
+    icon: "api",
   },
 ];
 
-const INITIAL_PROMPTS: SuggestionItem[] = [
+const SUPPORT_GROUP: SuggestionItem[] = [
   {
     category: "Security",
-    label: "How does written-authorization penetration testing work?",
-    prompt: "Does Karvion provide authorized penetration testing?",
-    icon: "services",
+    label: "Cybersecurity Assistance",
+    prompt: "Does Karvion provide authorized penetration testing and security audits?",
+    icon: "security",
   },
   {
-    category: "Software & APIs",
-    label: "How do you architect SaaS platforms and REST APIs?",
-    prompt: "How does Karvion build custom SaaS platforms and APIs?",
-    icon: "project",
+    category: "Support",
+    label: "VPS & Cloud Support",
+    action: "technical_support",
+    icon: "cloud",
+  },
+  {
+    category: "Advisory",
+    label: "Pricing & Consultation",
+    prompt: "How does Karvion structure engagement models, timelines, and consultations?",
+    icon: "pricing",
+  },
+  {
+    category: "Team",
+    label: "Talk to Our Team",
+    action: "human_support",
+    icon: "team",
   },
 ];
 
 function renderIcon(kind?: SuggestionItem["icon"]) {
-  const cls = "w-4 h-4 text-[#89AACC] shrink-0";
+  const cls = "w-3.5 h-3.5 text-[#89AACC] shrink-0";
   switch (kind) {
-    case "general":
-      return <HelpCircle className={cls} />;
-    case "services":
-      return <Layers className={cls} />;
     case "project":
       return <Briefcase className={cls} />;
-    case "support":
-      return <Wrench className={cls} />;
+    case "ai":
+      return <Cpu className={cls} />;
+    case "api":
+      return <Webhook className={cls} />;
+    case "security":
+      return <ShieldCheck className={cls} />;
+    case "cloud":
+      return <Server className={cls} />;
     case "pricing":
       return <Calculator className={cls} />;
-    case "contact":
+    case "team":
       return <Headphones className={cls} />;
+    case "services":
     default:
       return <Compass className={cls} />;
   }
 }
 
 export function WelcomeExperience({
-  welcomeSubtitle,
+  pathname,
+  maintenanceMode,
+  maintenanceMessage,
   reducedMotion,
   onSelectSuggestion,
 }: WelcomeExperienceProps) {
+  const routeHint = useMemo(() => getContextualRouteHint(pathname), [pathname]);
+
   return (
     <motion.div
       initial={reducedMotion ? undefined : { opacity: 0, y: 8 }}
@@ -115,49 +125,64 @@ export function WelcomeExperience({
       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       className="space-y-4"
     >
-      <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5">
+      <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
         <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#89AACC]">
-          Your Digital Support Desk
+          KARVION AI CONCIERGE
         </div>
-        <h3 className="text-[16.5px] leading-snug font-semibold tracking-tight text-white">
-          Hello! Welcome. How can we make things easier for you today?
+        <h3 className="text-[16px] leading-snug font-semibold tracking-tight text-white">
+          Welcome to Karvion Technologies. 👋
         </h3>
-        <p className="text-[12.5px] leading-relaxed text-neutral-300">{welcomeSubtitle}</p>
+        <p className="text-[12.5px] leading-relaxed text-neutral-300">
+          {maintenanceMode
+            ? maintenanceMessage
+            : "Looking for a technical solution, planning a project, or need assistance with an existing service? I'm here to help you find the right direction."}
+        </p>
+        {!maintenanceMode && routeHint ? (
+          <p className="text-[11.5px] text-[#c8def4] pt-1 border-t border-white/10 leading-relaxed">
+            {routeHint}
+          </p>
+        ) : null}
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
-        {WELCOME_ACTIONS.map((item) => (
-          <button
-            key={item.label}
-            type="button"
-            onClick={() => onSelectSuggestion(item)}
-            className="group text-left p-3 rounded-xl bg-[#14171f] border border-white/10 hover:border-[#89AACC]/60 hover:bg-[#191d27] transition-colors cursor-pointer min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#89AACC]"
-          >
-            <div className="flex items-center justify-between gap-2 mb-1.5">
-              {renderIcon(item.icon)}
-              <ArrowRight className="w-3 h-3 text-neutral-500 group-hover:text-[#89AACC] group-hover:translate-x-0.5 transition-all shrink-0" />
-            </div>
-            <div className="text-[12.5px] font-medium text-white leading-snug">{item.label}</div>
-          </button>
-        ))}
-      </div>
-
+      {/* Category 1: Solutions & Build */}
       <div className="space-y-1.5">
-        <div className="text-[11.5px] font-medium text-neutral-400 px-0.5">
-          Common questions
+        <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-400 px-0.5">
+          Solutions &amp; Architecture
         </div>
-        <div className="space-y-1.5">
-          {INITIAL_PROMPTS.map((item) => (
+        <div className="grid grid-cols-2 gap-1.5">
+          {BUILD_GROUP.map((item) => (
             <button
               key={item.label}
               type="button"
               onClick={() => onSelectSuggestion(item)}
-              className="group w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-white/[0.025] border border-white/10 hover:border-[#89AACC]/55 hover:bg-white/[0.05] text-left transition-colors cursor-pointer min-h-[42px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#89AACC]"
+              className="group flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#14171f] border border-white/10 hover:border-[#89AACC]/60 hover:bg-[#191d27] transition-colors cursor-pointer text-left min-h-[42px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#89AACC]"
             >
-              <span className="text-[12px] text-neutral-200 group-hover:text-white leading-snug">
+              {renderIcon(item.icon)}
+              <span className="text-[12px] font-medium text-neutral-100 group-hover:text-white leading-tight">
                 {item.label}
               </span>
-              <ArrowRight className="w-3.5 h-3.5 text-neutral-500 group-hover:text-[#89AACC] shrink-0" />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Category 2: Security, Cloud & Support */}
+      <div className="space-y-1.5">
+        <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-400 px-0.5">
+          Security, Cloud &amp; Support
+        </div>
+        <div className="grid grid-cols-2 gap-1.5">
+          {SUPPORT_GROUP.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => onSelectSuggestion(item)}
+              className="group flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#14171f] border border-white/10 hover:border-[#89AACC]/60 hover:bg-[#191d27] transition-colors cursor-pointer text-left min-h-[42px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#89AACC]"
+            >
+              {renderIcon(item.icon)}
+              <span className="text-[12px] font-medium text-neutral-100 group-hover:text-white leading-tight">
+                {item.label}
+              </span>
             </button>
           ))}
         </div>
@@ -206,24 +231,24 @@ export function SuggestionPanel({
     if (/penetration|cybersecurity|owasp|security|audit|roe/.test(lastText)) {
       add({
         category: "Security",
-        label: "Authorization & RoE requirements",
+        label: "Authorization & RoE scope",
         prompt: "What is required for written authorization and Rules of Engagement?",
       });
       add({
         category: "Scope",
-        label: "Discuss a security assessment",
-        action: "project_brief",
+        label: "Discuss a Project",
+        action: "project_discovery",
       });
     } else if (/software|saas|api|rag|ai|vps|cloud|bot/.test(lastText)) {
       add({
-        category: "Delivery",
-        label: "Pricing & milestones",
-        prompt: "How does Karvion structure pricing, fixed milestones, and technical consultations?",
+        category: "Advisory",
+        label: "Pricing & Consultation",
+        prompt: "How does Karvion structure engagement models, timelines, and consultations?",
       });
       add({
-        category: "Brief",
-        label: "Start project discussion",
-        action: "project_brief",
+        category: "Discovery",
+        label: "Discuss a Project",
+        action: "project_discovery",
       });
     }
 
@@ -231,9 +256,9 @@ export function SuggestionPanel({
       if (items.length >= 3) break;
       const low = f.toLowerCase();
       if (low.includes("project brief")) {
-        add({ category: "Brief", label: f, action: "project_brief" });
+        add({ category: "Discovery", label: "Discuss a Project", action: "project_discovery" });
       } else if (low.includes("human")) {
-        add({ category: "Contact", label: f, action: "human_support" });
+        add({ category: "Team", label: "Talk to Our Engineering Team", action: "human_support" });
       } else {
         add({ category: "Related", label: f, prompt: f });
       }
@@ -241,8 +266,8 @@ export function SuggestionPanel({
 
     if (items.length < 2) {
       add({
-        category: "Contact",
-        label: "Talk to a Human",
+        category: "Team",
+        label: "Talk to Our Engineering Team",
         action: "human_support",
       });
     }

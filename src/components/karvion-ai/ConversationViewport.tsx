@@ -3,6 +3,8 @@
 import React, { useEffect, useRef } from "react";
 import { AnimatePresence } from "framer-motion";
 import { ConversationMessage } from "@/components/karvion-ai/ConversationMessage";
+import { GuidedFlowCard } from "@/components/karvion-ai/GuidedFlowCard";
+import type { GuidedFlowState } from "@/components/karvion-ai/guidedFlows";
 import { HumanSupportPanel } from "@/components/karvion-ai/HumanSupportPanel";
 import { ProjectBrief, type ProjectBriefFormData } from "@/components/karvion-ai/ProjectBrief";
 import { WelcomeExperience, type SuggestionItem } from "@/components/karvion-ai/SuggestionPanel";
@@ -11,17 +13,22 @@ import type { AiThinkingState, ChatMessage } from "@/components/karvion-ai/types
 
 interface ConversationViewportProps {
   assistantName: string;
-  welcomeSubtitle: string;
+  maintenanceMode: boolean;
+  maintenanceMessage: string;
   messages: ChatMessage[];
   thinkingState: AiThinkingState;
   loading: boolean;
   drawerMode: "none" | "project_brief" | "human_handoff";
+  guidedFlow: GuidedFlowState | null;
   conversationId: string;
   pathname: string;
   attachedFileSummary?: string;
   projectBriefInitialData: ProjectBriefFormData;
   reducedMotion: boolean;
   onSelectSuggestion: (item: SuggestionItem) => void;
+  onGuidedAnswer: (value: string) => void;
+  onGuidedSkip: () => void;
+  onGuidedCancel: () => void;
   onNavigate: () => void;
   onOpenProjectBrief: () => void;
   onOpenHumanSupport: () => void;
@@ -34,17 +41,22 @@ interface ConversationViewportProps {
 
 export function ConversationViewport({
   assistantName,
-  welcomeSubtitle,
+  maintenanceMode,
+  maintenanceMessage,
   messages,
   thinkingState,
   loading,
   drawerMode,
+  guidedFlow,
   conversationId,
   pathname,
   attachedFileSummary,
   projectBriefInitialData,
   reducedMotion,
   onSelectSuggestion,
+  onGuidedAnswer,
+  onGuidedSkip,
+  onGuidedCancel,
   onNavigate,
   onOpenProjectBrief,
   onOpenHumanSupport,
@@ -71,7 +83,7 @@ export function ConversationViewport({
       behavior: reducedMotion ? "auto" : "smooth",
       block: "end",
     });
-  }, [messages.length, loading, drawerMode, reducedMotion]);
+  }, [messages.length, loading, drawerMode, guidedFlow?.stepIndex, reducedMotion]);
 
   const latestAssistantIndex = (() => {
     for (let i = messages.length - 1; i >= 0; i--) {
@@ -96,8 +108,9 @@ export function ConversationViewport({
     >
       {messages.length === 0 ? (
         <WelcomeExperience
-          assistantName={assistantName}
-          welcomeSubtitle={welcomeSubtitle}
+          pathname={pathname}
+          maintenanceMode={maintenanceMode}
+          maintenanceMessage={maintenanceMessage}
           reducedMotion={reducedMotion}
           onSelectSuggestion={onSelectSuggestion}
         />
@@ -124,6 +137,21 @@ export function ConversationViewport({
       <AnimatePresence>
         {loading ? <ThinkingIndicator state={thinkingState} reducedMotion={reducedMotion} /> : null}
       </AnimatePresence>
+
+      {guidedFlow && drawerMode === "none" && !loading ? (
+        <GuidedFlowCard
+          flow={guidedFlow}
+          conversationId={conversationId}
+          conversationSummary={conversationSummary}
+          pathname={pathname}
+          attachedFileSummary={attachedFileSummary}
+          onSelectAnswer={onGuidedAnswer}
+          onSkip={onGuidedSkip}
+          onCancel={onGuidedCancel}
+          onSubmitted={onLeadSubmitted}
+          onNavigate={onNavigate}
+        />
+      ) : null}
 
       {drawerMode === "project_brief" ? (
         <ProjectBrief

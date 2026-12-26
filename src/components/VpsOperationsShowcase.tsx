@@ -14,7 +14,6 @@ import {
   RefreshCw,
   Server,
   ShieldCheck,
-  Terminal,
 } from "lucide-react";
 import { AmbientBackdrop } from "@/components/AmbientBackdrop";
 import { SplitTextSlideDown } from "@/components/MotionPrimitives";
@@ -262,29 +261,23 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
                   <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">{active.summary}</p>
                 </div>
 
-                {/* Terminal Preview */}
-                <div className="rounded-xl bg-black/75 border border-white/10 p-4 font-mono-tech text-[11px] space-y-1.5 overflow-x-auto">
-                  <div className="flex items-center gap-1.5 text-neutral-400 pb-2 border-b border-white/10 mb-2">
-                    <Terminal className="w-3.5 h-3.5 text-[#89AACC]" />
-                    <span>ops@karvion-vps:~# {active.id}</span>
+                {/* Production Runbook Controls */}
+                <div className="rounded-xl bg-black/50 border border-white/10 p-4 space-y-2.5">
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC]">
+                    Standard Operating Configuration
                   </div>
-                  {active.terminalLines.map((line, i) => (
-                    <motion.div
-                      key={`${active.id}-${i}`}
-                      initial={{ opacity: 0, x: -4 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.18, delay: i * 0.045 }}
-                      className={
-                        line.startsWith("$")
-                          ? "text-emerald-300"
-                          : line.includes("ALLOW") || line.includes("OK")
-                            ? "text-[#89AACC]"
-                            : "text-neutral-300"
-                      }
-                    >
-                      {line}
-                    </motion.div>
-                  ))}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    {active.terminalLines
+                      .filter((line) => !line.startsWith("$") && !line.startsWith("|-"))
+                      .map((line) => (
+                        <div
+                          key={line}
+                          className="text-xs text-neutral-300 bg-white/[0.025] px-3 py-2 rounded-lg border border-white/10"
+                        >
+                          {line}
+                        </div>
+                      ))}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -304,37 +297,26 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
         <div className="space-y-5">
           <div className="flex items-center justify-between">
             <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-white flex items-center gap-2">
-              <Cloud className="w-5 h-5 text-[#89AACC]" /> VPS, Cloud &amp; Server Security Skills
+              <Cloud className="w-5 h-5 text-[#89AACC]" /> VPS, Cloud &amp; Server Security Capabilities
             </h3>
             <Link
               href={contactHref({ service: "VPS Management, Updates & Security Checking" })}
-              className="text-xs font-mono-tech text-[#89AACC] hover:underline inline-flex items-center gap-1"
+              className="text-xs font-medium text-[#89AACC] hover:underline inline-flex items-center gap-1"
             >
               Request VPS Audit <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {VPS_CLOUD_SKILLS.map((sk, idx) => (
+            {VPS_CLOUD_SKILLS.map((sk) => (
               <SpotlightTiltCard key={sk.name} maxTilt={3.5}>
-                <div className="liquid-glass rounded-2xl p-5 border border-white/10 space-y-3 h-full flex flex-col justify-between">
+                <div className="liquid-glass rounded-2xl p-5 border border-white/10 space-y-2 h-full flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <span className="text-[11px] font-medium text-[#89AACC]">{sk.category}</span>
-                      <span className="text-[11px] font-mono-tech text-neutral-400">{sk.level}%</span>
-                    </div>
-                    <h4 className="text-sm font-semibold text-white mb-1">{sk.name}</h4>
+                    <span className="inline-block text-[11px] font-medium uppercase tracking-wider text-[#89AACC] mb-1.5">
+                      {sk.category}
+                    </span>
+                    <h4 className="text-sm font-semibold text-white mb-1.5">{sk.name}</h4>
                     <p className="text-[13px] text-neutral-300 leading-relaxed">{sk.detail}</p>
-                  </div>
-                  <div className="h-1.5 w-full rounded-full bg-white/5 overflow-hidden">
-                    <motion.div
-                      initial={{ scaleX: 0 }}
-                      whileInView={{ scaleX: 1 }}
-                      viewport={{ once: true, amount: 0.2 }}
-                      transition={{ duration: 0.45, delay: (idx % 3) * 0.06, ease: [0.22, 1, 0.36, 1] }}
-                      style={{ width: `${sk.level}%` }}
-                      className="h-full origin-left rounded-full accent-gradient"
-                    />
                   </div>
                 </div>
               </SpotlightTiltCard>
@@ -343,7 +325,7 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
         </div>
 
         {showLiveChecker ? (
-          <div className="liquid-glass-strong rounded-3xl p-6 sm:p-8 border border-white/15">
+          <div className="liquid-glass-strong rounded-2xl p-6 sm:p-8 border border-white/15">
             <SecurityHeaderChecker />
           </div>
         ) : null}
