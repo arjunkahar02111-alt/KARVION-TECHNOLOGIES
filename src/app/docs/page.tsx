@@ -18,7 +18,7 @@ export default async function DocsPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// DOCUMENTATION PORTAL"
+        eyebrow="Documentation Portal"
         title="Technical"
         accentTitle="documentation"
         description="Architecture references, REST API standards, and product roadmaps."

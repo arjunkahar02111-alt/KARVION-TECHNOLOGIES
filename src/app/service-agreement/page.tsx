@@ -12,7 +12,7 @@ export default function ServiceAgreementPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// GOVERNANCE & AUTHORIZATION"
+        eyebrow="Governance & Authorization"
         title="Service"
         accentTitle="agreement"
         description="Clear commercial governance, confidentiality, intellectual property ownership, and written authorization standards."

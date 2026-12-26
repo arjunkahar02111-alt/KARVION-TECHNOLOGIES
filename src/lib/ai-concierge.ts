@@ -746,7 +746,7 @@ function buildDeterministicConciergeResponse(input: {
   // 3. Help / What can this personal AI do
   if (/^(help|what can you do|how can you help|menu|options|commands)[?!.\s]*$/i.test(low) || /\bhow can you help\b/i.test(low)) {
     return {
-      answer: `I'm your personal **Karvion Solutions Specialist** — think of me as a quick direct line into our engineering team.\n\nHere's what we can do together right here:\n\n• **Explore Architecture & Services** — Ask about web/SaaS builds, APIs, Discord/Telegram bots, AI agents, pentesting, or Linux VPS hosting.\n• **Inspect Karvion Products** — Learn about Karvion AI Studio, Developer Tools, API Manager, and Security Intelligence.\n• **Scope a Project Brief** — Click **+ Project Brief** below to generate a clean Markdown specification and send it straight to our engineers.\n• **Talk to a Human Engineer** — Click **Talk to Human** anytime to pass your chat context directly to the team.`,
+      answer: `Here is how you can use this desk:\n\n• **Services & Architecture** — Ask about web or SaaS apps, REST APIs, Telegram/Discord bots, AI workflows, penetration testing, or managed Linux VPS hosting.\n• **Products** — Learn about Karvion AI Studio, Developer Tools, API Manager, and Security Intelligence.\n• **Project Brief** — Click **+ Project Brief** below to put together a clean summary and send it to our engineering team.\n• **Direct Contact** — Click **Talk to Team** anytime to pass your notes straight to an engineer.`,
       isUnanswered: false,
       suggestedAction: "open_project_brief",
       links: [
@@ -882,7 +882,7 @@ export async function runAiConciergeTurn(input: {
       messageId: "",
       providerUsed: "karvion_engine" as const,
       intent: "support_request" as AiIntentType,
-      answer: "KARVION AI Concierge is currently disabled by administrators. Please use /contact/ to reach our team.",
+      answer: "This automated help desk is currently disabled. Please use /contact/ to reach our team directly.",
       isUnanswered: false,
       suggestedAction: "offer_human_handoff" as const,
       links: [{ label: "Contact Us", href: "/contact/" }],

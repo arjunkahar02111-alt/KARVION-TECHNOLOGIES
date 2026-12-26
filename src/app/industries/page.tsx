@@ -145,7 +145,7 @@ export default function IndustriesPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(industriesSchema) }}
       />
       <PageHeader
-        eyebrow="// INDUSTRIES WE SERVE"
+        eyebrow="Industries We Serve"
         title="Cross-industry"
         accentTitle="capabilities"
         description="Adapting software architecture, cybersecurity controls, and automation engineering to diverse global business sectors."

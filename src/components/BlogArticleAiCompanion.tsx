@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Loader2, Send, Sparkles } from "lucide-react";
+import { FileText, Loader2, Send } from "lucide-react";
 
 export function BlogArticleAiCompanion({
   slug,
@@ -33,32 +33,32 @@ export function BlogArticleAiCompanion({
         if (q) setAnswer(json.data.answer || "");
       }
     } catch {
-      setErr("Network error calling article AI companion.");
+      setErr("Network error loading article summary.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="liquid-glass rounded-3xl p-5 sm:p-6 border border-[#89AACC]/25 bg-[#141414]/80 space-y-4">
+    <div className="rounded-2xl p-5 sm:p-6 border border-white/10 bg-[#111318] space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC] flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" />
-            AI Technical Companion
+          <div className="text-xs font-medium text-[#93c5fd] flex items-center gap-1.5">
+            <FileText className="w-3.5 h-3.5" />
+            Article Summary &amp; Q&amp;A
           </div>
           <div className="text-sm font-semibold text-white mt-0.5">
-            Get instant TL;DR takeaways or ask engineering questions about &ldquo;{title}&rdquo;
+            Key takeaways and follow-up questions for &ldquo;{title}&rdquo;
           </div>
         </div>
         <button
           type="button"
           disabled={loading}
           onClick={() => void queryArticle()}
-          className="px-4 py-2 rounded-full accent-gradient text-[#0a0a0a] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          className="px-4 py-2 rounded-lg bg-white hover:bg-neutral-200 text-black font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
         >
-          {loading && !question ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-          {tldr ? "Refresh TL;DR" : "Generate AI Summary"}
+          {loading && !question ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />}
+          {tldr ? "Refresh Summary" : "Summarize Article"}
         </button>
       </div>
 
@@ -71,7 +71,7 @@ export function BlogArticleAiCompanion({
       ) : null}
 
       {answer ? (
-        <div className="rounded-2xl bg-black/45 border border-white/10 p-4 text-xs sm:text-sm text-neutral-200 leading-relaxed">
+        <div className="rounded-xl bg-[#09090b] border border-white/10 p-4 text-xs sm:text-sm text-neutral-200 leading-relaxed">
           {answer}
         </div>
       ) : null}
@@ -88,18 +88,18 @@ export function BlogArticleAiCompanion({
       >
         <input
           type="text"
-          aria-label="Ask AI a technical question about this guide"
+          aria-label="Ask a technical question about this guide"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Ask a follow-up technical question about this guide..."
-          className="flex-1 bg-black/40 border border-white/15 focus:border-[#89AACC] rounded-full px-4 py-2 text-xs text-white placeholder-neutral-500"
+          placeholder="Ask a follow-up question about this guide..."
+          className="flex-1 bg-[#09090b] border border-white/15 focus:border-[#60a5fa] rounded-lg px-4 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none"
         />
         <button
           type="submit"
           disabled={loading || !question.trim()}
-          className="px-4 py-2 rounded-full bg-white/10 border border-white/20 hover:border-[#89AACC]/60 text-xs text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-45"
+          className="px-4 py-2 rounded-lg bg-white/10 border border-white/15 hover:border-white/30 text-xs text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-45"
         >
-          {loading && question ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5 text-[#89AACC]" />}
+          {loading && question ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5 text-[#93c5fd]" />}
           Ask
         </button>
       </form>

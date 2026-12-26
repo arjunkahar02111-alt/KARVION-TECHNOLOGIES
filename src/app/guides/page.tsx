@@ -77,7 +77,7 @@ export default async function GuidesPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// TECHNICAL GUIDES"
+        eyebrow="Technical Guides"
         title="Practical"
         accentTitle="guides"
         description="Step-by-step engineering guides for security testing, API design, database optimization, AI pipelines, and Linux server operations."

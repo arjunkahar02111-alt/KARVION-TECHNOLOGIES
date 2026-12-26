@@ -111,7 +111,7 @@ export default async function VpsCloudPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(vpsFaqSchema) }}
       />
       <PageHeader
-        eyebrow="// VPS SELLING, MANAGEMENT & DEVOPS"
+        eyebrow="VPS Selling, Management & DevOps"
         title="VPS selling &"
         accentTitle="managed cloud ops"
         description="Custom-sized NVMe Linux VPS provisioning & selling, automated OS/security updates, periodic server security checking, Docker isolation, and encrypted backup recovery."

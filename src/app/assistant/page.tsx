@@ -9,9 +9,9 @@ import { buildMetadata } from "@/lib/seo";
 export const revalidate = 3600;
 
 export const metadata = buildMetadata({
-  title: "Virtual Assistant | Services & FAQ | Karvion Technologies",
+  title: "Help & Scope Assistant | Services & FAQ | Karvion Technologies",
   description:
-    "Interactive rule-based company assistant helping clients discover services, understand delivery steps, and escalate directly to engineering.",
+    "Interactive company help and scope assistant for exploring Karvion Technologies services, delivery steps, and contacting engineering.",
   path: "/assistant/",
 });
 
@@ -90,10 +90,10 @@ export default async function AssistantPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(assistantFaqSchema) }}
       />
       <PageHeader
-        eyebrow="// COMPANY ASSISTANT"
-        title="Interactive"
-        accentTitle="assistant"
-        description="Get instant answers from approved Karvion Technologies service guides and FAQs, or escalate directly to our team."
+        eyebrow="Help & Scope"
+        title="Help &amp; Scope"
+        accentTitle="Assistant"
+        description="Get quick answers from published Karvion Technologies service guides and FAQs, or connect directly with our engineering team."
         breadcrumbs={[
           { name: "Home", path: "/" },
           { name: "Assistant", path: "/assistant/" },
@@ -144,7 +144,7 @@ export default async function AssistantPage() {
         </section>
 
         <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
-          <h2 className="text-2xl font-display italic text-white">Virtual Assistant FAQ</h2>
+          <h2 className="text-2xl font-semibold text-white">Frequently Asked Questions</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {ASSISTANT_FAQS.map((item) => (
               <div key={item.q} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">

@@ -68,7 +68,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
       ) : null}
 
       <PageHeader
-        eyebrow={`// ${svc.divisionTitle.toUpperCase()}`}
+        eyebrow={svc.divisionTitle}
         title={svc.title}
         description={svc.tagline}
         breadcrumbs={[

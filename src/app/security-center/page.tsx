@@ -54,7 +54,7 @@ export default function SecurityCenterPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// CYBERSECURITY KNOWLEDGE CENTRE"
+        eyebrow="Cybersecurity Knowledge Centre"
         title="Security"
         accentTitle="knowledge centre"
         description="Practical defensive checklists, responsible vulnerability disclosure standards, and authorized security assessment intake."

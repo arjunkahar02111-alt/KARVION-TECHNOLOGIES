@@ -81,7 +81,7 @@ export default async function CompanyProfilePage() {
       />
       <div className="print:hidden">
         <PageHeader
-          eyebrow="// OFFICIAL COMPANY PROFILE · INDIA"
+          eyebrow="Official Company Profile · India"
           title="KARVION TECHNOLOGIES —"
           accentTitle="Official Company Profile"
           description="Official brand identity, website verification, Founder & CEO leadership, actual technology services, genuine products and engineering projects, and verified contact channels for KARVION TECHNOLOGIES in India."

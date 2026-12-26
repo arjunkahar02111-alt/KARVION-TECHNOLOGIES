@@ -111,7 +111,7 @@ export const FOUNDER_PROFILE = {
   email: "admin@karviontechnologies.in",
   bio: "Founder & CEO of KARVION TECHNOLOGIES (karviontechnologies.in), Full-Stack Developer, System Architect, and Cybersecurity Practitioner based in India, specializing in modern Next.js/TypeScript web platforms, AI systems, scalable backend APIs, Linux/Docker cloud infrastructure, and authorized OWASP security auditing.",
   philosophy:
-    "Code is poetry written in logic. Every system should balance clean architecture, security-first engineering, and effortless user experience.",
+    "Every system should balance clean architecture, security-first engineering, and effortless user experience.",
   specializations: [
     "React / Next.js & TypeScript",
     "Node.js & Python (FastAPI)",

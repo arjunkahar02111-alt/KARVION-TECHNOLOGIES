@@ -86,7 +86,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareSchema) }} />
       <PageHeader
-        eyebrow={`// PRODUCT STATUS: ${prod.status.toUpperCase()}`}
+        eyebrow={`Product Status: ${prod.status}`}
         title={prod.name}
         description={prod.tagline}
         breadcrumbs={[

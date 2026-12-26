@@ -15,7 +15,7 @@ export default function ProjectPlannerPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// INTERACTIVE PROJECT PLANNER"
+        eyebrow="Interactive Project Planner"
         title="Build your"
         accentTitle="project brief"
         description="Define scope, target platforms, features, and timelines to download a structured brief or send it directly to our engineering team."

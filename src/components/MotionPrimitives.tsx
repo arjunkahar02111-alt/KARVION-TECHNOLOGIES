@@ -1,24 +1,14 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { motion, useInView, useReducedMotion } from "framer-motion";
+import React from "react";
 
 export const MOTION_EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export const MOTION_SPRING_SNAPPY = { type: "spring" as const, stiffness: 420, damping: 30, mass: 0.8 };
 
-/**
- * Vertical text clip slide-down animation letter by letter.
- * Preserves identical SSR + client DOM structure so hydration never mismatches (#418 safe),
- * exposes exact plain text via `sr-only`, animates GPU `transform`/`opacity`, and honors `prefers-reduced-motion`.
- */
 export function SplitTextSlideDown({
   text,
   className = "",
   letterClassName = "",
-  delay = 0,
-  stagger = 0.024,
-  duration = 0.4,
-  trigger = "mount",
 }: {
   text: string;
   className?: string;
@@ -28,122 +18,34 @@ export function SplitTextSlideDown({
   duration?: number;
   trigger?: "mount" | "inView";
 }) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const prefersReduced = useReducedMotion();
-  const shouldReduce = mounted && Boolean(prefersReduced);
-  const containerRef = useRef<HTMLSpanElement>(null);
-  const inView = useInView(containerRef, { once: true, amount: 0.05 });
-  const shouldAnimate = trigger === "mount" ? true : inView;
-
-  if (!mounted || shouldReduce) {
-    return (
-      <span ref={containerRef} className={`inline-flex flex-wrap items-baseline ${className}`}>
-        <span className={letterClassName}>{text}</span>
-      </span>
-    );
-  }
-
-  const words = text.split(" ");
-
   return (
-    <span ref={containerRef} className={`inline-flex flex-wrap items-baseline ${className}`}>
-      <span className="sr-only">{text}</span>
-      <span aria-hidden="true" className="inline-flex flex-wrap items-baseline">
-        {words.map((word, wIdx) => {
-          const transition = shouldReduce
-            ? { duration: 0, delay: 0 }
-            : {
-                duration,
-                delay: delay + wIdx * Math.max(stagger * 2.5, 0.045),
-                ease: MOTION_EASE_OUT,
-              };
-          return (
-            <React.Fragment key={`${word}-${wIdx}`}>
-              <span className="inline-block overflow-hidden align-bottom py-[0.08em] -my-[0.08em]">
-                <motion.span
-                  initial={shouldReduce ? false : { y: "-105%", opacity: 0 }}
-                  animate={
-                    shouldReduce || shouldAnimate
-                      ? { y: "0%", opacity: 1 }
-                      : { y: "-105%", opacity: 0 }
-                  }
-                  transition={transition}
-                  className={`inline-block will-change-transform ${letterClassName}`}
-                >
-                  {word}
-                </motion.span>
-              </span>
-              {wIdx < words.length - 1 ? <span className="inline-block w-[0.28em]" /> : null}
-            </React.Fragment>
-          );
-        })}
-      </span>
+    <span className={className}>
+      <span className={letterClassName}>{text}</span>
     </span>
   );
 }
 
-/**
- * GPU-composited scroll-into-view reveal (uses opacity & translateY only).
- * Timing stays within 280–420ms with ease-out entrance.
- */
 export function MotionReveal({
   children,
   className = "",
-  delay = 0,
-  y = 18,
 }: {
   children: React.ReactNode;
   className?: string;
   delay?: number;
   y?: number;
 }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.14 }}
-      transition={{ duration: 0.36, delay, ease: MOTION_EASE_OUT }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
-/**
- * Staggered reveal container & child item for card grids and checklists.
- */
 export function StaggerGrid({
   children,
   className = "",
-  stagger = 0.055,
 }: {
   children: React.ReactNode;
   className?: string;
   stagger?: number;
 }) {
-  return (
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.1 }}
-      variants={{
-        hidden: {},
-        visible: {
-          transition: {
-            staggerChildren: stagger,
-          },
-        },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 export function StaggerItem({
@@ -153,86 +55,20 @@ export function StaggerItem({
   children: React.ReactNode;
   className?: string;
 }) {
-  return (
-    <motion.div
-      variants={{
-        hidden: { opacity: 0, y: 16 },
-        visible: {
-          opacity: 1,
-          y: 0,
-          transition: { duration: 0.34, ease: MOTION_EASE_OUT },
-        },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
-/**
- * Scroll-triggered numeric count-up for verified organizational metrics.
- * Renders the final value immediately in SSR and honors `prefers-reduced-motion`.
- */
 export function CountUpMetric({
   value,
   suffix = "",
-  durationMs = 700,
 }: {
   value: number;
   suffix?: string;
   durationMs?: number;
 }) {
-  const [display, setDisplay] = useState(value);
-  const spanRef = useRef<HTMLSpanElement>(null);
-  const animatedRef = useRef(false);
-  const prefersReduced = useReducedMotion();
-
-  useEffect(() => {
-    const el = spanRef.current;
-    if (!el || animatedRef.current || value <= 0) return;
-
-    const reduce =
-      prefersReduced ||
-      (typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    if (reduce) {
-      setDisplay(value);
-      animatedRef.current = true;
-      return;
-    }
-
-    let rafId = 0;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries[0]?.isIntersecting || animatedRef.current) return;
-        animatedRef.current = true;
-        io.disconnect();
-
-        const start = performance.now();
-        const step = (now: number) => {
-          const t = Math.min(1, (now - start) / durationMs);
-          const eased = 1 - Math.pow(1 - t, 3);
-          setDisplay(Math.round(eased * value));
-          if (t < 1) rafId = requestAnimationFrame(step);
-          else setDisplay(value);
-        };
-        setDisplay(0);
-        rafId = requestAnimationFrame(step);
-      },
-      { threshold: 0.3 }
-    );
-    io.observe(el);
-
-    return () => {
-      io.disconnect();
-      if (rafId) cancelAnimationFrame(rafId);
-    };
-  }, [value, durationMs, prefersReduced]);
-
   return (
-    <span ref={spanRef}>
-      {display}
+    <span>
+      {value}
       {suffix}
     </span>
   );

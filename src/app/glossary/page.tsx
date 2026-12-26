@@ -101,7 +101,7 @@ export default function GlossaryPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// TECHNICAL GLOSSARY & TOPIC CLUSTERS"
+        eyebrow="Technical Glossary & Topic Clusters"
         title="Engineering"
         accentTitle="glossary"
         description="Concise, factually accurate engineering definitions linking core software, database, AI, cloud, and security concepts to Karvion Technologies guides and services."

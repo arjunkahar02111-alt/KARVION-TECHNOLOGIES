@@ -56,7 +56,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         }}
       />
       <PageHeader
-        eyebrow={`// ${proj.category.toUpperCase()} · ${proj.designation.toUpperCase()}`}
+        eyebrow={`${proj.category} · ${proj.designation}`}
         title={proj.title}
         description={proj.subtitle}
         breadcrumbs={[

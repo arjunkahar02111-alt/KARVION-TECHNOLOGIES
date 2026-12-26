@@ -134,8 +134,8 @@ export function ServicesDirectoryClient({
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
             <div>
-              <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC]">
-                {"// SERVICE COMPARISON MATRIX"}
+              <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#93c5fd]">
+                Service Comparison Matrix
               </div>
               <h2 className="text-2xl font-display italic text-white mt-1">
                 Compare Engineering Capabilities Side-by-Side

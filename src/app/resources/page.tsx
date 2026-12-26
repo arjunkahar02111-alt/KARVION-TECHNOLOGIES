@@ -15,7 +15,7 @@ export default function ResourcesPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// DEVELOPER RESOURCES"
+        eyebrow="Developer Resources"
         title="Free code &"
         accentTitle="templates"
         description="Reusable infrastructure configs, starter snippets, and security checklists with clear open licensing."

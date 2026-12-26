@@ -66,7 +66,7 @@ export default async function BlogPage({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogSchema) }} />
       ) : null}
       <PageHeader
-        eyebrow="// BLOG & KNOWLEDGE HUB"
+        eyebrow="Blog & Knowledge Hub"
         title="Engineering"
         accentTitle="insights"
         description="Technical guides, defensive security articles, AI architecture notes, and Linux/DevOps tutorials."

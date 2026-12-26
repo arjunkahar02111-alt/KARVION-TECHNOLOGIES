@@ -409,7 +409,7 @@ export function KarvionAIWidget() {
           <motion.aside
             role="dialog"
             aria-modal="false"
-            aria-label={`${cfg.assistantName} — Intelligent Corporate Concierge`}
+            aria-label={`${cfg.assistantName} — Help and Project Scope`}
             initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 14, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.97 }}
@@ -430,7 +430,7 @@ export function KarvionAIWidget() {
                 : `fixed inset-0 sm:inset-auto sm:bottom-5 ${
                     isLeft ? "sm:left-5" : "sm:right-5"
                   } z-[76] sm:w-[min(calc(100vw-2.5rem),var(--karvion-ai-w,450px))] sm:h-[min(calc(100dvh-2.5rem),var(--karvion-ai-h,640px))] sm:rounded-2xl`
-            } h-[100dvh] flex flex-col bg-[#080D16] border-0 sm:border sm:border-[#202B3B] shadow-[0_28px_80px_rgba(0,0,0,0.85)] overflow-hidden`}
+            } h-[100dvh] flex flex-col bg-[#09090b] border-0 sm:border sm:border-white/15 shadow-2xl overflow-hidden`}
           >
             {/* LAYER 1 — PRODUCT HEADER */}
             <KarvionAIHeader
@@ -458,7 +458,7 @@ export function KarvionAIWidget() {
               welcomeSubtitle={
                 cfg.maintenanceMode
                   ? cfg.maintenanceMessage
-                  : "Explore our capabilities, understand our services, or discuss an idea with our intelligent assistant."
+                  : "Ask about our services, security testing, VPS hosting, or prepare a project brief."
               }
               messages={messages}
               thinkingState={thinkingState}
@@ -489,17 +489,17 @@ export function KarvionAIWidget() {
             ) : null}
 
             {/* Quick Mode Bar */}
-            <div className="px-3.5 py-1.5 bg-[#0B1424] border-t border-[#202B3B] flex items-center justify-between gap-2 overflow-x-auto shrink-0">
+            <div className="px-3.5 py-2 bg-[#111318] border-t border-white/10 flex items-center justify-between gap-2 overflow-x-auto shrink-0">
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() =>
                     setDrawerMode(drawerMode === "project_brief" ? "none" : "project_brief")
                   }
-                  className={`px-2.5 py-1 rounded font-mono-tech text-[10px] uppercase tracking-wider border transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                     drawerMode === "project_brief"
-                      ? "bg-[#087CFF] border-[#087CFF] text-white"
-                      : "bg-[#111827] border-[#202B3B] hover:border-[#087CFF] text-[#C8D1DC] hover:text-white"
+                      ? "bg-white border-white text-black"
+                      : "bg-[#09090b] border-white/15 hover:border-white/30 text-neutral-200 hover:text-white"
                   }`}
                 >
                   + Project Brief
@@ -509,16 +509,16 @@ export function KarvionAIWidget() {
                   onClick={() =>
                     setDrawerMode(drawerMode === "human_handoff" ? "none" : "human_handoff")
                   }
-                  className={`px-2.5 py-1 rounded font-mono-tech text-[10px] uppercase tracking-wider border transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                     drawerMode === "human_handoff"
-                      ? "bg-[#087CFF] border-[#087CFF] text-white"
-                      : "bg-[#111827] border-[#202B3B] hover:border-[#087CFF] text-[#C8D1DC] hover:text-white"
+                      ? "bg-white border-white text-black"
+                      : "bg-[#09090b] border-white/15 hover:border-white/30 text-neutral-200 hover:text-white"
                   }`}
                 >
                   Talk to Team
                 </button>
               </div>
-              <span className="font-mono-tech text-[9.5px] text-[#94A3B8] whitespace-nowrap">
+              <span className="text-[11px] text-neutral-500 whitespace-nowrap">
                 KARVION TECHNOLOGIES
               </span>
             </div>

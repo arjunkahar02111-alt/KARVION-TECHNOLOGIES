@@ -20,7 +20,7 @@ export default async function ProductsPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// PROPRIETARY PRODUCTS"
+        eyebrow="Proprietary Products"
         title="Software"
         accentTitle="platforms"
         description="Proprietary tools and R&D platforms engineered by Karvion Technologies. Every product lists its verified development status transparently."

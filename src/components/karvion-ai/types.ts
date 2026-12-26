@@ -49,11 +49,11 @@ export const DEFAULT_PUBLIC_CONFIG: PublicConciergeConfig = {
   enabled: true,
   maintenanceMode: false,
   maintenanceMessage:
-    "KARVION AI is temporarily undergoing scheduled maintenance. Please use /contact/ or /project-planner/.",
-  assistantName: "KARVION AI",
+    "The Karvion help desk is temporarily undergoing scheduled maintenance. Please use /contact/ or /project-planner/.",
+  assistantName: "Karvion Help",
   welcomeMessage:
-    "Explore our engineering capabilities, understand our services, or scope a project directly with our intelligent assistant.",
-  introText: "INTELLIGENT CORPORATE CONCIERGE",
+    "Ask about our engineering services, security testing, VPS hosting, or prepare a project brief.",
+  introText: "Services, documentation & project brief",
   suggestedPrompts: [
     "Explore KARVION services",
     "Cybersecurity & authorized pentesting",

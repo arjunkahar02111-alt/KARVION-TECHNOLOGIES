@@ -46,7 +46,7 @@ export default function PricingPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// ENGAGEMENT MODELS"
+        eyebrow="Engagement Models"
         title="Transparent"
         accentTitle="engagement"
         description="Because every software build, API platform, and security audit differs in scope, we provide tailored quotations rather than artificial flat-rate pricing."
@@ -78,8 +78,8 @@ export default function PricingPage() {
         <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC] mb-1">
-                {"// DELIVERY TRACK COMPARISON"}
+              <div className="text-xs font-medium uppercase tracking-wider text-[#93c5fd] mb-1">
+                Delivery Track Comparison
               </div>
               <h2 className="text-2xl sm:text-3xl font-display italic text-white">
                 Typical Scope &amp; Deliverable Matrix

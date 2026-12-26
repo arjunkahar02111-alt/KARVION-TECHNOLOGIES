@@ -43,7 +43,7 @@ export default async function InsightsPage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen pb-24">
       <PageHeader
-        eyebrow="// INDUSTRY & TECHNICAL INSIGHTS"
+        eyebrow="Industry & Technical Insights"
         title="Insights &"
         accentTitle="research"
         description="Curated architecture notes, security practices, and engineering research."
