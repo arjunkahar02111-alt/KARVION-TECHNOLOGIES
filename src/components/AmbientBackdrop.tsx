@@ -8,11 +8,11 @@ export function AmbientBackdrop({ variant = "default" }: { variant?: "default" |
       aria-hidden="true"
       style={{
         backgroundImage: [
-          "linear-gradient(to bottom, rgba(10,10,10,0.3) 0%, transparent 25%, transparent 75%, rgba(10,10,10,0.3) 100%)",
-          `radial-gradient(440px circle at 10% 10%, rgba(137,170,204,${primaryAlpha}) 0%, rgba(78,133,191,${primaryAlpha * 0.45}) 45%, transparent 72%)`,
-          `radial-gradient(480px circle at 90% 90%, rgba(78,133,191,${secondaryAlpha}) 0%, rgba(137,170,204,${secondaryAlpha * 0.4}) 50%, transparent 72%)`,
-          "linear-gradient(to right, rgba(137, 170, 204, 0.022) 1px, transparent 1px)",
-          "linear-gradient(to bottom, rgba(137, 170, 204, 0.022) 1px, transparent 1px)",
+          "linear-gradient(to bottom, rgba(6,8,13,0.38) 0%, transparent 25%, transparent 75%, rgba(6,8,13,0.38) 100%)",
+          `radial-gradient(500px circle at 10% 10%, rgba(56,189,248,${primaryAlpha}) 0%, rgba(59,130,246,${primaryAlpha * 0.55}) 46%, transparent 74%)`,
+          `radial-gradient(520px circle at 90% 90%, rgba(99,102,241,${secondaryAlpha}) 0%, rgba(56,189,248,${secondaryAlpha * 0.42}) 50%, transparent 74%)`,
+          "linear-gradient(to right, rgba(147, 197, 253, 0.028) 1px, transparent 1px)",
+          "linear-gradient(to bottom, rgba(147, 197, 253, 0.028) 1px, transparent 1px)",
         ].join(", "),
         backgroundSize: "100% 100%, 100% 100%, 100% 100%, 64px 64px, 64px 64px",
       }}

@@ -115,7 +115,7 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
   const active = VPS_MODES.find((m) => m.id === modeId) || VPS_MODES[0];
 
   return (
-    <section className="relative w-full bg-[#0a0a0a] text-white py-16 md:py-20 px-6 md:px-12 overflow-hidden">
+    <section className="relative w-full bg-[#06080d] text-white py-16 md:py-20 px-6 md:px-12 overflow-hidden">
       <div className="laser-divider mb-12 relative z-10" aria-hidden="true" />
       <AmbientBackdrop variant="subtle" />
       <div className="relative z-10 max-w-[1200px] mx-auto space-y-10">

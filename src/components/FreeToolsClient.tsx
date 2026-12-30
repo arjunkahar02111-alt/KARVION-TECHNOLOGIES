@@ -157,7 +157,10 @@ export function FreeToolsClient() {
   const [minOut, setMinOut] = useState("");
 
   // Timestamp
-  const [tsIn, setTsIn] = useState(String(Math.floor(Date.now() / 1000)));
+  const [tsIn, setTsIn] = useState("");
+  useEffect(() => {
+    setTsIn((prev) => prev || String(Math.floor(Date.now() / 1000)));
+  }, []);
 
   // Cron
   const [cronParts, setCronParts] = useState({ min: "0", hour: "2", dom: "*", mon: "*", dow: "*" });

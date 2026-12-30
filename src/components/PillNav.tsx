@@ -194,7 +194,7 @@ export const PillNav: React.FC<PillNavProps> = ({
   } as React.CSSProperties;
 
   return (
-    <div className={`w-full max-w-[1320px] mx-auto ${className}`} style={cssVars}>
+    <div className={`relative z-10 w-full max-w-[1320px] mx-auto ${className}`} style={cssVars}>
       <nav aria-label="Main navigation" className="w-full flex items-center justify-between gap-3">
         {/* Left Logo with GSAP Elastic Spin */}
         <Link
@@ -212,7 +212,7 @@ export const PillNav: React.FC<PillNavProps> = ({
             )}
           </div>
           {logoLabel ? (
-            <span className="text-xs font-semibold tracking-wider uppercase text-white hidden sm:inline">
+            <span className="font-tech text-xs font-bold tracking-[0.14em] uppercase text-white hidden sm:inline">
               {logoLabel}
             </span>
           ) : null}

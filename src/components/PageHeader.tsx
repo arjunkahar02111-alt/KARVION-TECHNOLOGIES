@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { AmbientBackdrop } from "@/components/AmbientBackdrop";
-import { MotionReveal, SplitTextSlideDown } from "@/components/MotionPrimitives";
+import { MotionReveal } from "@/components/MotionPrimitives";
 import { pageGraphJsonLd } from "@/lib/seo";
 
 export function PageHeader({
@@ -24,13 +24,14 @@ export function PageHeader({
   const cleanEyebrow = eyebrow.replace(/^\/\/\s*/, "").trim();
 
   return (
-    <section className="relative w-full bg-[#0a0a0a] text-white pt-28 sm:pt-32 pb-12 px-6 md:px-12 overflow-hidden">
+    <section className="relative w-full bg-[#06080d] text-white pt-28 sm:pt-32 pb-12 px-6 md:px-12 overflow-hidden">
       <AmbientBackdrop variant="default" />
+      <div className="hero-perspective-grid absolute inset-0 pointer-events-none opacity-65" aria-hidden="true" />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[240px] rounded-full opacity-35 blur-3xl"
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[820px] h-[260px] rounded-full opacity-45 blur-3xl"
         style={{
-          background: "radial-gradient(ellipse at center, rgba(137,170,204,0.22) 0%, rgba(78,133,191,0.06) 55%, transparent 75%)",
+          background: "radial-gradient(ellipse at center, rgba(56,189,248,0.22) 0%, rgba(59,130,246,0.08) 52%, transparent 76%)",
         }}
       />
       {!omitStructuredData ? (
@@ -69,19 +70,14 @@ export function PageHeader({
           <span>{cleanEyebrow}</span>
         </div>
 
-        <h1 className="text-4xl sm:text-5xl md:text-6xl font-medium tracking-tight text-white mb-4 leading-[1.08]">
-          <SplitTextSlideDown text={title} stagger={0.016} duration={0.32} />
+        <h1 className="hero-entrance text-4xl sm:text-5xl md:text-6xl font-bold tracking-[-0.032em] text-white mb-4 leading-[1.06]">
+          <span>{title}</span>
           {accentTitle ? (
             <>
               {" "}
-              <SplitTextSlideDown
-                text={accentTitle}
-                delay={0.12}
-                stagger={0.018}
-                duration={0.34}
-                className="font-display italic"
-                letterClassName="accent-text-gradient"
-              />
+              <span className="font-tech font-semibold accent-text-gradient">
+                {accentTitle}
+              </span>
             </>
           ) : null}
         </h1>

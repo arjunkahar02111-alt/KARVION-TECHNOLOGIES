@@ -151,7 +151,7 @@ const SOLUTION_GOALS = [
 ];
 
 const HERO_BACKDROP_GRADIENT =
-  "radial-gradient(ellipse at 24% 24%, rgba(137,170,204,0.18) 0%, rgba(78,133,191,0.08) 46%, #0a0a0a 85%)";
+  "radial-gradient(ellipse at 24% 20%, rgba(56,189,248,0.16) 0%, rgba(59,130,246,0.08) 44%, #06080d 84%)";
 
 const ROTATING_PRACTICES = [
   "Custom Software & SaaS",
@@ -226,69 +226,66 @@ export function HomeClient({
   }, []);
 
   const heroContent = (
-    <div className="relative z-10 max-w-[1200px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+    <div className="relative z-10 max-w-[1200px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
       {/* Left Hero Column */}
       <div className="lg:col-span-7 min-w-0 flex flex-col items-start text-left">
-        <div className="inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.2em] sm:tracking-[0.24em] text-[#89AACC] mb-5 max-w-full">
-          <span className="w-6 sm:w-7 h-px bg-[#89AACC]/60 shrink-0" />
-          <span>KARVION TECHNOLOGIES · GLOBAL ENGINEERING &amp; SECURITY</span>
+        <div className="hero-entrance inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-sky-400/25 text-[11px] font-tech font-medium uppercase tracking-[0.18em] text-sky-300 mb-6 max-w-full shadow-[0_0_24px_rgba(56,189,248,0.12)]">
+          <span className="relative flex h-2 w-2 shrink-0">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+          </span>
+          <span className="truncate">KARVION TECHNOLOGIES · GLOBAL ENGINEERING</span>
         </div>
 
-        <h1 className="text-4xl sm:text-5xl lg:text-[60px] font-medium leading-[1.06] tracking-tight text-white mb-5 drop-shadow-2xl max-w-full">
-          <SplitTextSlideDown text="Custom Software, AI & Security" stagger={0.018} duration={0.34} />{" "}
-          <SplitTextSlideDown
-            text="built to scale"
-            delay={0.14}
-            stagger={0.02}
-            duration={0.36}
-            className="font-display italic"
-            letterClassName="accent-text-gradient"
-          />
+        <h1 className="hero-entrance-delay-1 text-[2.45rem] sm:text-5xl lg:text-[62px] font-bold leading-[1.04] tracking-[-0.035em] text-white mb-5 drop-shadow-2xl max-w-full">
+          Custom Software,{" "}
+          <span className="whitespace-nowrap">AI &amp; Security</span>
+          <br className="hidden sm:block" />{" "}
+          <span className="font-tech font-semibold accent-text-gradient inline-block">
+            built to scale.
+          </span>
         </h1>
 
-        <p className="text-lg sm:text-2xl text-neutral-200 font-light mb-4 max-w-2xl min-h-[3.6rem] sm:min-h-[2.2rem]">
-          Building{" "}
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={roleIdx}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-              className="font-display italic text-[#a8c6e5] inline-block px-1"
-            >
-              {ROTATING_PRACTICES[roleIdx]}
-            </motion.span>
-          </AnimatePresence>{" "}
-          for teams worldwide.
+        <p className="hero-entrance-delay-2 text-lg sm:text-[1.4rem] text-slate-200 font-normal mb-4 max-w-2xl min-h-[3.4rem] sm:min-h-[2.2rem] leading-snug">
+          Engineering{" "}
+          <motion.span
+            key={roleIdx}
+            initial={{ opacity: 0.25, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="font-tech font-semibold text-sky-300 inline-block px-0.5"
+          >
+            {ROTATING_PRACTICES[roleIdx]}
+          </motion.span>{" "}
+          for ambitious teams.
         </p>
 
-        <p className="text-sm sm:text-base text-neutral-300 max-w-xl font-normal leading-relaxed mb-8">
-          We design, build, and secure custom software, web and mobile applications, REST APIs, applied AI workflows, and managed Linux servers for startups and businesses worldwide.
+        <p className="hero-entrance-delay-2 text-sm sm:text-base text-slate-300/90 max-w-xl font-normal leading-relaxed mb-8">
+          We design, build, and secure custom software, web and mobile applications, REST APIs, applied AI workflows, and managed Linux servers for startups and enterprises worldwide.
         </p>
 
-        <div className="flex flex-wrap items-center gap-3.5 mb-6 w-full pointer-events-auto">
+        <div className="hero-entrance-delay-3 flex flex-wrap items-center gap-3.5 mb-7 w-full pointer-events-auto">
           <LightBeamButton href="/contact/">
             <span>Start a Project</span>
             <ArrowUpRight className="w-4 h-4" />
           </LightBeamButton>
           <Link
             href="/services/"
-            className="liquid-glass interactive-press rounded-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium px-6 py-3.5 text-white hover:border-[#89AACC]/60 min-h-[44px]"
+            className="liquid-glass interactive-press rounded-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium px-6 py-3.5 text-white hover:border-sky-400/55 min-h-[44px]"
           >
             <span>Explore 14 Divisions</span>
-            <ArrowRight className="w-4 h-4 text-[#89AACC]" />
+            <ArrowRight className="w-4 h-4 text-sky-300" />
           </Link>
           <Link
             href="/company-profile/"
-            className="liquid-glass interactive-press rounded-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium px-5 py-3.5 text-neutral-200 hover:text-white min-h-[44px]"
+            className="liquid-glass interactive-press rounded-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium px-5 py-3.5 text-slate-200 hover:text-white min-h-[44px]"
           >
             <span>Company Profile</span>
           </Link>
         </div>
 
         {/* Verified Governance & Trust Strip */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-neutral-400">
+        <div className="hero-entrance-delay-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-300/90">
           {[
             "Written RoE Security Governance",
             "Milestone-Based Delivery",
@@ -303,60 +300,81 @@ export function HomeClient({
       </div>
 
       {/* Right Hero Column: Executive Practice & Architecture Brief */}
-      <div className="lg:col-span-5 min-w-0 pointer-events-auto">
+      <div className="hero-entrance-delay-2 lg:col-span-5 min-w-0 pointer-events-auto">
         <SpotlightTiltCard maxTilt={3.5}>
-          <div className="liquid-glass-strong border-beam rounded-2xl p-6 border border-white/15 space-y-5 shadow-2xl">
+          <div className="liquid-glass-strong border-beam rounded-2xl p-6 border border-white/15 space-y-5 shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
             <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
-              <span className="text-[11px] font-medium text-[#89AACC] uppercase tracking-[0.16em] flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-slow" />
+              <span className="text-[11px] font-tech font-semibold text-sky-300 uppercase tracking-[0.14em] flex items-center gap-2">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                </span>
                 Core Engineering Practice
               </span>
-              <span className="text-[10px] font-medium text-neutral-400 uppercase tracking-wider">India · Global</span>
+              <span className="text-[10px] font-mono-tech text-slate-400 uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/10">
+                India · Global
+              </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Link
-                href="/services/software-development/"
-                className="interactive-press p-3.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 group"
-              >
-                <Cpu className="w-4 h-4 text-[#89AACC] mb-2 transition-transform duration-200 group-hover:scale-110" />
-                <div className="text-xs font-semibold text-white">Software &amp; SaaS</div>
-                <p className="text-xs text-neutral-400 mt-0.5 leading-snug">Business apps &amp; portals · Next.js, SQL</p>
-              </Link>
-              <Link
-                href="/services/ai-development/"
-                className="interactive-press p-3.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 group"
-              >
-                <Bot className="w-4 h-4 text-[#89AACC] mb-2 transition-transform duration-200 group-hover:scale-110" />
-                <div className="text-xs font-semibold text-white">Applied AI &amp; RAG</div>
-                <p className="text-xs text-neutral-400 mt-0.5 leading-snug">Document search &amp; bots · FastAPI</p>
-              </Link>
-              <Link
-                href="/services/cybersecurity/"
-                className="interactive-press p-3.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 group"
-              >
-                <Shield className="w-4 h-4 text-[#89AACC] mb-2 transition-transform duration-200 group-hover:scale-110" />
-                <div className="text-xs font-semibold text-white">Authorized Security</div>
-                <p className="text-xs text-neutral-400 mt-0.5 leading-snug">Pentesting &amp; OWASP API audits</p>
-              </Link>
-              <Link
-                href="/vps-cloud/"
-                className="interactive-press p-3.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 group"
-              >
-                <Cloud className="w-4 h-4 text-[#89AACC] mb-2 transition-transform duration-200 group-hover:scale-110" />
-                <div className="text-xs font-semibold text-white">Cloud &amp; VPS Ops</div>
-                <p className="text-xs text-neutral-400 mt-0.5 leading-snug">Linux setup, Docker &amp; backups</p>
-              </Link>
+              {[
+                {
+                  href: "/services/software-development/",
+                  icon: Cpu,
+                  title: "Software & SaaS",
+                  desc: "Business apps & portals · Next.js, SQL",
+                },
+                {
+                  href: "/services/ai-development/",
+                  icon: Bot,
+                  title: "Applied AI & RAG",
+                  desc: "Document search & bots · FastAPI",
+                },
+                {
+                  href: "/services/cybersecurity/",
+                  icon: Shield,
+                  title: "Authorized Security",
+                  desc: "Pentesting & OWASP API audits",
+                },
+                {
+                  href: "/vps-cloud/",
+                  icon: Cloud,
+                  title: "Cloud & VPS Ops",
+                  desc: "Linux setup, Docker & backups",
+                },
+              ].map((card) => {
+                const CardIcon = card.icon;
+                return (
+                  <Link
+                    key={card.href}
+                    href={card.href}
+                    className="interactive-press relative p-3.5 rounded-xl bg-white/[0.03] hover:bg-sky-500/[0.08] border border-white/10 hover:border-sky-400/45 group"
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="w-8 h-8 rounded-lg bg-sky-400/10 border border-sky-400/20 flex items-center justify-center text-sky-300 group-hover:scale-105 transition-transform">
+                        <CardIcon className="w-4 h-4" />
+                      </span>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-sky-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                    </div>
+                    <div className="text-[13px] font-semibold text-white">{card.title}</div>
+                    <p className="text-xs text-slate-400 mt-0.5 leading-snug">{card.desc}</p>
+                  </Link>
+                );
+              })}
             </div>
 
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-3">
+            <div className="pt-3.5 border-t border-white/10 flex items-center justify-between gap-3">
               <div>
-                <div className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC]">Technical Discovery</div>
-                <div className="text-xs text-neutral-200 mt-0.5">Schedule an architecture or security scope review</div>
+                <div className="text-[11px] font-tech font-semibold uppercase tracking-wider text-sky-300">
+                  Technical Discovery
+                </div>
+                <div className="text-xs text-slate-200 mt-0.5">
+                  Schedule an architecture or security scope review
+                </div>
               </div>
               <Link
                 href="/consultation/"
-                className="interactive-press px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs shrink-0 hover:opacity-95"
+                className="interactive-press px-4 py-2 rounded-full accent-gradient text-slate-950 font-semibold text-xs shrink-0 hover:opacity-95 shadow-[0_0_20px_rgba(56,189,248,0.28)]"
               >
                 Consult
               </Link>
@@ -370,27 +388,29 @@ export function HomeClient({
   return (
     <>
       {/* 1. CYBER-CONSTELLATION HERO */}
-      <section className="relative w-full min-h-[92vh] bg-[#0a0a0a] text-white overflow-hidden flex flex-col">
+      <section className="relative w-full min-h-[88vh] bg-[#06080d] text-white overflow-hidden flex flex-col">
         <div
           className="absolute inset-0 pointer-events-none"
           style={{ background: HERO_BACKDROP_GRADIENT }}
           aria-hidden="true"
         />
+        <div className="hero-aurora absolute inset-0 pointer-events-none" aria-hidden="true" />
+        <div className="hero-perspective-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
         <CyberMeshCanvas theme="cyber-mesh" />
         <div className="relative z-20 w-full pt-[74px] md:pt-[80px]">
           <HeroAnnouncementBar initialAnnouncements={announcements} />
         </div>
-        <div className="relative z-[6] w-full flex-1 flex items-center pt-8 md:pt-10 pb-16 px-6 md:px-12">
+        <div className="relative z-[6] w-full flex-1 flex items-center pt-10 md:pt-12 pb-24 sm:pb-20 px-6 md:px-12">
           <div className="relative z-10 w-full">{heroContent}</div>
         </div>
         <div
-          className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-[#0a0a0a] pointer-events-none z-[7]"
+          className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[#06080d] pointer-events-none z-[7]"
           aria-hidden="true"
         />
       </section>
 
       {/* 1B. CORE ENGINEERING STACK MARQUEE */}
-      <div className="relative w-full bg-[#0a0a0a] border-y border-white/[0.08] py-3.5 overflow-hidden">
+      <div className="relative w-full bg-[#06080d] border-y border-white/[0.08] py-4 overflow-hidden">
         <div className="max-w-[1280px] mx-auto marquee-mask overflow-hidden">
           <div className="animate-marquee items-center gap-4">
             {[0, 1].map((dup) => (
@@ -417,7 +437,7 @@ export function HomeClient({
       <VpsOperationsShowcase />
 
       {/* 3. COMPANY OVERVIEW & CORE VALUES */}
-      <section className="relative w-full bg-[#0d0f14] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="relative w-full bg-[#0b0e15] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="default" />
         <div className="relative z-10 max-w-[1200px] mx-auto">
@@ -524,7 +544,7 @@ export function HomeClient({
       </section>
 
       {/* 4. 14-DIVISION SERVICES DIRECTORY WITH 3D TILT CARDS */}
-      <section className="cv-auto relative w-full bg-[#0a0a0a] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#06080d] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="subtle" />
         <div className="relative z-10 max-w-[1200px] mx-auto">
@@ -655,7 +675,7 @@ export function HomeClient({
       </section>
 
       {/* 5. SOLUTIONS FOR EVERY NEED */}
-      <section className="cv-auto relative w-full bg-[#0d0f14] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0b0e15] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="subtle" />
         <div className="max-w-[1200px] mx-auto relative z-10">
@@ -784,7 +804,7 @@ export function HomeClient({
           </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {SOLUTIONS_FOR_EVERY_NEED.slice(0, 9).map((sol) => (
+            {SOLUTIONS_FOR_EVERY_NEED.slice(0, 6).map((sol) => (
               <Link
                 key={sol.need}
                 href={`/services/${sol.targetServiceSlug}/`}
@@ -807,7 +827,7 @@ export function HomeClient({
       </section>
 
       {/* 6. PROPRIETARY PRODUCTS */}
-      <section className="cv-auto relative w-full bg-[#0a0a0a] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#06080d] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="default" />
         <div className="relative z-10 max-w-[1200px] mx-auto">
@@ -827,40 +847,61 @@ export function HomeClient({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {products.map((prod) => (
-              <SpotlightTiltCard key={prod.slug} maxTilt={5}>
+            {products.map((prod) => {
+              const isFeaturedLive = prod.status === "Beta";
+              return (
+              <SpotlightTiltCard
+                key={prod.slug}
+                maxTilt={4.5}
+                className={`h-full ${isFeaturedLive ? "md:col-span-2 lg:col-span-2" : ""}`}
+              >
                 <Link
                   href={`/products/${prod.slug}/`}
-                  className="liquid-glass rounded-2xl p-6 border border-white/10 hover:border-[#89AACC]/50 transition-all flex flex-col justify-between h-full group"
+                  className={`liquid-glass rounded-2xl p-6 border ${
+                    isFeaturedLive
+                      ? "border-sky-400/35 bg-gradient-to-br from-sky-500/[0.07] via-[#0d111a]/90 to-[#0d111a]/90"
+                      : "border-white/10"
+                  } hover:border-sky-400/55 transition-all flex flex-col justify-between h-full group`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">Karvion Suite</span>
+                      <span className="text-[11px] font-tech font-medium uppercase tracking-wider text-sky-300/90">
+                        {isFeaturedLive ? "Live Beta · Try in Browser" : "Karvion Suite"}
+                      </span>
                       <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${statusBadgeClass(prod.status)}`}>
                         {prod.status}
                       </span>
                     </div>
-                    <h3 className="text-xl font-semibold tracking-tight text-white mb-1.5 group-hover:text-[#a8c6e5] transition-colors">
-                      {prod.name}
+                    <h3 className={`${isFeaturedLive ? "text-2xl" : "text-xl"} font-semibold tracking-tight text-white mb-2 group-hover:text-sky-200 transition-colors flex items-center justify-between gap-2`}>
+                      <span>{prod.name}</span>
+                      <ArrowUpRight className="w-4 h-4 text-slate-500 group-hover:text-sky-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
                     </h3>
-                    <p className="text-[13px] text-neutral-300 leading-relaxed mb-4">{prod.tagline}</p>
+                    <p className="text-[13px] sm:text-sm text-slate-300 leading-relaxed mb-4 max-w-xl">{prod.tagline}</p>
                   </div>
-                  <div className="flex flex-wrap gap-1.5 pt-3 border-t border-white/10">
-                    {prod.techStack.slice(0, 3).map((t) => (
-                      <span key={t} className="px-2 py-0.5 rounded-full bg-white/5 text-[10px] font-mono-tech text-neutral-300">
-                        {t}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/10">
+                    <div className="flex flex-wrap gap-1.5">
+                      {prod.techStack.slice(0, isFeaturedLive ? 5 : 3).map((t) => (
+                        <span key={t} className="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-mono-tech text-slate-300">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                    {isFeaturedLive ? (
+                      <span className="text-xs font-medium text-sky-300 inline-flex items-center gap-1 whitespace-nowrap">
+                        Open Specs <ArrowRight className="w-3.5 h-3.5" />
                       </span>
-                    ))}
+                    ) : null}
                   </div>
                 </Link>
               </SpotlightTiltCard>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
 
       {/* 7. VERIFIED PROJECTS + INTERACTIVE 3D GSAP CARDSWAP PERSPECTIVE STACK */}
-      <section className="cv-auto relative w-full bg-[#0d0f14] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0b0e15] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="intense" />
         <LightRays
@@ -889,11 +930,11 @@ export function HomeClient({
                 Featured <span className="font-display italic accent-text-gradient">engineering builds</span>
               </h2>
             </div>
-            <div className="flex gap-3">
-              <Link href="/projects/" className="px-4 py-2 rounded-full liquid-glass text-xs text-white hover:border-[#89AACC]/50">
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <Link href="/projects/" className="px-4 py-2 rounded-full liquid-glass text-xs text-white hover:border-sky-400/55 whitespace-nowrap">
                 All Projects ({projects.length})
               </Link>
-              <Link href="/case-studies/" className="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-xs text-neutral-300 hover:text-white">
+              <Link href="/case-studies/" className="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-xs text-slate-300 hover:text-white whitespace-nowrap">
                 Case Studies
               </Link>
             </div>
@@ -1053,7 +1094,7 @@ export function HomeClient({
       </section>
 
       {/* 8. WHY CHOOSE KARVION & PROCESS */}
-      <section className="cv-auto relative w-full bg-[#0a0a0a] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#06080d] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="subtle" />
         <div className="relative z-10 max-w-[1200px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10">
@@ -1160,7 +1201,7 @@ export function HomeClient({
       </section>
 
       {/* 8B. ENGINEERING UTILITIES & INTERACTIVE SCOPING */}
-      <section className="cv-auto relative w-full bg-[#0d0f14] border-t border-white/[0.06] text-white py-12 md:py-14 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0b0e15] border-t border-white/[0.06] text-white py-12 md:py-14 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <div className="relative z-10 max-w-[1200px] mx-auto space-y-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -1206,7 +1247,7 @@ export function HomeClient({
                 <p className="text-[13px] text-neutral-400 leading-relaxed">Build &amp; export a structured spec brief</p>
               </Link>
             </StaggerItem>
-            <StaggerItem>
+            <StaggerItem className="sm:col-span-2 lg:col-span-1">
               <Link href="/security-center/" className="liquid-glass card-elevate interactive-press rounded-2xl p-5 border border-white/10 space-y-2 block h-full">
                 <Shield className="w-4 h-4 text-[#89AACC]" />
                 <div className="text-sm font-semibold text-white">Security Centre</div>
@@ -1218,7 +1259,7 @@ export function HomeClient({
       </section>
 
       {/* 9. TECHNICAL INSIGHTS & NEWSLETTER */}
-      <section className="cv-auto relative w-full bg-[#0a0a0a] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#06080d] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <AmbientBackdrop variant="subtle" />
         <div className="relative z-10 max-w-[1200px] mx-auto space-y-10">
@@ -1283,7 +1324,7 @@ export function HomeClient({
       </section>
 
       {/* 9B. VERIFIED ENTITY OVERVIEW & ESSENTIAL FAQS (CRAWLABLE GEO SUMMARY) */}
-      <section className="cv-auto relative w-full bg-[#0d0f14] border-t border-white/[0.06] text-white py-12 md:py-14 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#0b0e15] border-t border-white/[0.06] text-white py-12 md:py-14 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <div className="relative z-10 max-w-[1200px] mx-auto space-y-8">
           <div className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -1381,7 +1422,7 @@ export function HomeClient({
       </section>
 
       {/* 10. FINAL CONVERSION CTA */}
-      <section className="cv-auto relative w-full bg-[#0a0a0a] border-t border-white/[0.06] text-white py-16 md:py-20 px-6 md:px-12 overflow-hidden">
+      <section className="cv-auto relative w-full bg-[#06080d] border-t border-white/[0.06] text-white py-16 md:py-20 px-6 md:px-12 overflow-hidden">
         <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
         <LightRays
           raysOrigin="top-center"

@@ -15,6 +15,22 @@ const inter = localFont({
   display: "swap",
 });
 
+const plusJakartaSans = localFont({
+  src: "../fonts/plus-jakarta-sans-latin.woff2",
+  weight: "400 800",
+  style: "normal",
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const spaceGrotesk = localFont({
+  src: "../fonts/space-grotesk-latin.woff2",
+  weight: "400 700",
+  style: "normal",
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
+
 const instrumentSerif = localFont({
   src: [
     {
@@ -99,12 +115,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`bg-[#0a0a0a] text-white ${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
+      className={`bg-[#06080d] text-white ${inter.variable} ${plusJakartaSans.variable} ${spaceGrotesk.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         <meta name="google-adsense-account" content="ca-pub-9744017436012154" />
       </head>
-      <body className="bg-[#0a0a0a] text-white antialiased overflow-x-hidden">
+      <body className="bg-[#06080d] text-white antialiased overflow-x-hidden">
         <AdSenseLoader />
         {gaMeasurementId ? (
           <>

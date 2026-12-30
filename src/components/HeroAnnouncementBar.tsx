@@ -161,9 +161,13 @@ export function HeroAnnouncementBar({
     sortAnnouncementsForDisplay(isPreview ? previewItems : initialAnnouncements)
   );
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
-  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [nowMs, setNowMs] = useState<number>(0);
   const [hasSyncedServer, setHasSyncedServer] = useState(isPreview);
   const trackedIdsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    setNowMs(Date.now());
+  }, []);
 
   useEffect(() => {
     if (isPreview && previewItems) {

@@ -39,9 +39,12 @@ export function SplitTextSlideDown({
   const inView = useInView(containerRef, { once: true, amount: 0.05 });
   const shouldAnimate = trigger === "mount" ? true : inView;
 
-  if (!mounted || shouldReduce) {
+  if (!mounted || shouldReduce || trigger === "mount") {
     return (
-      <span ref={containerRef} className={`inline-flex flex-wrap items-baseline ${className}`}>
+      <span
+        ref={containerRef}
+        className={`inline-flex flex-wrap items-baseline ${className}`}
+      >
         <span className={letterClassName}>{text}</span>
       </span>
     );
@@ -250,21 +253,23 @@ export function ScrollDepthParallax({
   offset?: number;
   className?: string;
 }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const ref = useRef<HTMLDivElement>(null);
   const prefersReduced = useReducedMotion();
+  const shouldReduce = mounted && Boolean(prefersReduced);
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
   });
   const y = useTransform(scrollYProgress, [0, 1], [offset, -offset]);
 
-  if (prefersReduced) {
-    return <div className={className}>{children}</div>;
-  }
-
   return (
     <div ref={ref} className={`relative ${className}`}>
-      <motion.div style={{ y }} className="will-change-transform">
+      <motion.div style={shouldReduce ? undefined : { y }} className="will-change-transform">
         {children}
       </motion.div>
     </div>

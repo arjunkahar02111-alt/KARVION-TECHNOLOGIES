@@ -3,7 +3,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { AnimatePresence, motion, MotionConfig } from "framer-motion";
+import { AnimatePresence, motion, MotionConfig, useScroll, useSpring } from "framer-motion";
 import {
   ArrowRight,
   ArrowUp,
@@ -45,9 +45,7 @@ export function SiteShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [isAdminDom, setIsAdminDom] = useState(
-    () => typeof document !== "undefined" && Boolean(document.querySelector('[data-karvion-admin-root="1"]'))
-  );
+  const [isAdminDom, setIsAdminDom] = useState(false);
 
   useLayoutEffect(() => {
     const syncAdminFlag = () => {
@@ -61,19 +59,21 @@ export function SiteShell({
 
   const isAdminSurface = Boolean(pathname?.startsWith("/kv-console-94x7")) || isAdminDom;
 
-  const [scrollPct, setScrollPct] = useState(0);
+  const { scrollYProgress } = useScroll();
+  const smoothScrollProgress = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 32,
+    restDelta: 0.001,
+  });
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [termOpen, setTermOpen] = useState(false);
-  const [cookieChoice, setCookieChoice] = useState<string | null>(null);
+  const [cookieChoice, setCookieChoice] = useState<string | null>("__pending__");
 
   useEffect(() => {
     const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 60);
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollPct(max > 0 ? Math.min(100, Math.max(0, (y / max) * 100)) : 0);
+      setScrolled(window.scrollY > 60);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -109,13 +109,17 @@ export function SiteShell({
   }, []);
 
   useEffect(() => {
-    const saved = localStorage.getItem("karvion_cookie_consent");
-    setCookieChoice(saved);
+    try {
+      const saved = localStorage.getItem("karvion_cookie_consent");
+      setCookieChoice(saved);
+    } catch {
+      setCookieChoice("essential");
+    }
   }, []);
 
   useEffect(() => {
     if (isAdminSurface) return;
-    if (cookieChoice === "essential") return;
+    if (cookieChoice === "essential" || cookieChoice === "__pending__") return;
     const timer = window.setTimeout(() => {
       const device = window.innerWidth < 768 ? "Mobile" : window.innerWidth < 1024 ? "Tablet" : "Desktop";
       fetch("/api/analytics/event/", {
@@ -178,7 +182,7 @@ export function SiteShell({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="bg-[#0a0a0a] text-white font-body selection:bg-[#89AACC]/30 selection:text-white relative min-h-screen flex flex-col overflow-x-clip">
+      <div className="bg-[#06080d] text-white font-body selection:bg-sky-400/30 selection:text-white relative min-h-screen flex flex-col overflow-x-clip">
         <CursorAura />
         <a
           href="#main-content"
@@ -187,19 +191,20 @@ export function SiteShell({
           Skip to main content
         </a>
 
-        {/* Scroll Progress Bar (GPU scaleX) */}
-        <div className="fixed top-0 left-0 right-0 z-[70] h-[2px] pointer-events-none bg-transparent" aria-hidden="true">
-          <div
-            className="h-full w-full origin-left accent-gradient transition-transform duration-150 ease-out"
+        {/* Spring-Smoothed Scroll Progress Bar (GPU scaleX) */}
+        <div className="fixed top-0 left-0 right-0 z-[75] h-[2px] pointer-events-none bg-transparent" aria-hidden="true">
+          <motion.div
+            className="h-full w-full origin-left accent-gradient"
             style={{
-              transform: `scaleX(${scrollPct / 100})`,
-              boxShadow: "0 0 12px rgba(137, 170, 204, 0.7)",
+              scaleX: smoothScrollProgress,
+              boxShadow: "0 0 14px rgba(96, 165, 250, 0.78)",
             }}
           />
         </div>
 
         {/* Floating Obsidian Pill Header Powered by GSAP PillNav */}
-        <header className="fixed top-0 left-0 right-0 z-50 px-4 md:px-8 pt-4 md:pt-5 pointer-events-none">
+        <header className="fixed top-0 left-0 right-0 z-[60] px-4 md:px-8 pt-3.5 md:pt-4 pointer-events-none">
+          <div className="lg:hidden pointer-events-none absolute inset-x-0 top-0 h-[72px] -z-10 bg-gradient-to-b from-[#06080d]/95 via-[#06080d]/72 to-transparent backdrop-blur-md" aria-hidden="true" />
           {config.announcementText ? (
             <div className="pointer-events-auto max-w-[1320px] mx-auto mb-2 bg-[#141414]/95 backdrop-blur-xl border border-white/10 rounded-full text-center py-1.5 px-4 text-[11px] text-neutral-300">
               <Link href={config.announcementHref || "/contact/"} className="hover:text-[#89AACC] transition-colors">
@@ -269,11 +274,11 @@ export function SiteShell({
                 <button
                   type="button"
                   onClick={() => setMobileOpen((v) => !v)}
-                  className="lg:hidden p-2 rounded-full bg-[#141414]/90 border border-white/15 text-neutral-300 hover:text-white cursor-pointer"
+                  className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/10 border border-white/25 text-white hover:bg-white/20 cursor-pointer transition-colors shrink-0"
                   aria-label="Toggle Mobile Menu"
                   aria-expanded={mobileOpen}
                 >
-                  {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+                  {mobileOpen ? <X className="w-4 h-4 stroke-[2.25]" /> : <Menu className="w-4 h-4 stroke-[2.25]" />}
                 </button>
               </>
             }
@@ -287,7 +292,7 @@ export function SiteShell({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -8, scale: 0.98 }}
                 transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="pointer-events-auto mt-3 max-w-md mx-auto bg-[#141414]/95 backdrop-blur-2xl border border-white/15 rounded-2xl p-5 shadow-2xl flex flex-col gap-1.5 lg:hidden"
+                className="pointer-events-auto relative z-20 mt-3 max-w-md mx-auto bg-[#090d16]/[0.98] backdrop-blur-2xl border border-white/15 rounded-2xl p-5 shadow-2xl flex flex-col gap-1.5 lg:hidden"
               >
                 {[
                   ...navItems,
@@ -345,7 +350,7 @@ export function SiteShell({
         </main>
 
         {/* Enterprise Footer */}
-        <footer className="relative w-full bg-[#0a0a0a] text-white border-t border-white/10 pt-12 pb-14 overflow-hidden">
+        <footer className="relative w-full bg-[#06080d] text-white border-t border-white/10 pt-12 pb-36 sm:pb-32 overflow-hidden">
           <AmbientBackdrop variant="subtle" />
           <div className="relative z-10 max-w-[1200px] mx-auto px-6 md:px-10 mb-12">
             <div className="rounded-2xl bg-white/[0.025] border border-white/10 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs font-medium text-neutral-400">
@@ -360,8 +365,8 @@ export function SiteShell({
           </div>
 
           <div className="relative z-10 max-w-[1200px] mx-auto px-6 md:px-10">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
-              <div className="lg:col-span-4 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+              <div className="sm:col-span-2 md:col-span-4 lg:col-span-4 space-y-4">
                 <div className="flex items-center gap-3">
                   <span className="w-10 h-10 rounded-full border border-white/15 bg-[#0a0a0a] flex items-center justify-center overflow-hidden shrink-0">
                     <img
@@ -417,7 +422,7 @@ export function SiteShell({
                 </div>
               </div>
 
-              <div className="lg:col-span-2">
+              <div className="md:col-span-1 lg:col-span-2">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-4">Company</h3>
                 <ul className="space-y-2.5 text-xs text-neutral-400">
                   <li><Link href="/about/" className="hover:text-white transition-colors">About Us</Link></li>
@@ -437,7 +442,7 @@ export function SiteShell({
                 </ul>
               </div>
 
-              <div className="lg:col-span-2">
+              <div className="md:col-span-1 lg:col-span-2">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-4">Services</h3>
                 <ul className="space-y-2.5 text-xs text-neutral-400">
                   <li><Link href="/services/" className="hover:text-white transition-colors">All 14 Divisions</Link></li>
@@ -457,7 +462,7 @@ export function SiteShell({
                 </ul>
               </div>
 
-              <div className="lg:col-span-2">
+              <div className="md:col-span-1 lg:col-span-2">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-4">Tools &amp; Hubs</h3>
                 <ul className="space-y-2.5 text-xs text-neutral-400">
                   <li><Link href="/free-tools/" className="hover:text-white transition-colors">Free Dev Tools</Link></li>
@@ -473,7 +478,7 @@ export function SiteShell({
                 </ul>
               </div>
 
-              <div className="lg:col-span-2">
+              <div className="md:col-span-1 lg:col-span-2">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-4">Docs &amp; Legal</h3>
                 <ul className="space-y-2.5 text-xs text-neutral-400">
                   <li><Link href="/blog/" className="hover:text-white transition-colors">Blog &amp; Insights</Link></li>
@@ -495,7 +500,7 @@ export function SiteShell({
 
             <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-neutral-400">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
-                <p>© {new Date().getFullYear()} KARVION TECHNOLOGIES · India · karviontechnologies.in</p>
+                <p suppressHydrationWarning>© {new Date().getFullYear()} KARVION TECHNOLOGIES · India · karviontechnologies.in</p>
                 <SystemHealthBadge />
               </div>
               <div className="flex flex-wrap items-center gap-4">
@@ -525,9 +530,9 @@ export function SiteShell({
           </div>
         </footer>
 
-        {/* Scroll-to-Top Floating Button */}
+        {/* Scroll-to-Top Floating Button (stacked cleanly above AI Concierge) */}
         <AnimatePresence>
-          {scrolled && (
+          {scrolled && !mobileOpen && (
             <motion.button
               type="button"
               initial={{ opacity: 0, y: 10, scale: 0.9 }}
@@ -538,16 +543,20 @@ export function SiteShell({
               transition={{ duration: 0.18 }}
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
               aria-label="Scroll back to top"
-              className="fixed bottom-4 right-4 z-40 w-10 h-10 rounded-full liquid-glass-strong border border-white/20 flex items-center justify-center text-[#89AACC] hover:text-white cursor-pointer shadow-xl"
+              className={`fixed ${
+                cookieChoice === null
+                  ? "bottom-[calc(env(safe-area-inset-bottom)+10.75rem)] sm:bottom-5"
+                  : "bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] sm:bottom-5"
+              } right-4 sm:right-[12rem] z-40 w-10 h-10 rounded-full liquid-glass-strong border border-sky-400/25 flex items-center justify-center text-sky-300 hover:text-white hover:border-sky-400/55 cursor-pointer shadow-xl`}
             >
               <ArrowUp className="w-4 h-4" />
             </motion.button>
           )}
         </AnimatePresence>
 
-        {/* Cookie Preferences Banner */}
+        {/* Compact Cookie Preferences Banner (hidden while mobile drawer is open) */}
         <AnimatePresence>
-          {cookieChoice === null && (
+          {cookieChoice === null && !mobileOpen && (
             <motion.div
               role="region"
               aria-label="Cookie Preferences"
@@ -555,31 +564,26 @@ export function SiteShell({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.98 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-md z-[65] liquid-glass-strong rounded-2xl p-4 border border-white/15 shadow-2xl"
+              className="fixed bottom-3 left-3 right-3 sm:bottom-5 sm:left-5 sm:right-auto sm:max-w-[440px] z-[55] liquid-glass-strong rounded-2xl p-3 sm:p-3.5 border border-white/15 shadow-2xl flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3.5"
             >
-              <p className="text-xs text-neutral-300 leading-relaxed mb-3">
-                We use essential cookies for security, optional first-party analytics, and Google AdSense advertising cookies on public pages. See our{" "}
-                <Link href="/cookie-policy/" className="text-[#89AACC] underline">
+              <p className="text-[11.5px] text-slate-300 leading-snug flex-1">
+                We use essential security cookies, optional analytics &amp; AdSense.{" "}
+                <Link href="/cookie-policy/" className="text-sky-300 hover:underline whitespace-nowrap">
                   Cookie Policy
-                </Link>{" "}
-                and{" "}
-                <Link href="/privacy-policy/" className="text-[#89AACC] underline">
-                  Privacy Policy
                 </Link>
-                .
               </p>
-              <div className="flex gap-2 justify-end">
+              <div className="flex gap-2 justify-end shrink-0">
                 <button
                   type="button"
                   onClick={() => handleCookie("essential")}
-                  className="interactive-press px-3 py-1.5 rounded-full border border-white/15 text-xs text-neutral-300 hover:text-white cursor-pointer"
+                  className="interactive-press px-3 py-1.5 rounded-full border border-white/15 text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer whitespace-nowrap"
                 >
-                  Essential Only
+                  Essential
                 </button>
                 <button
                   type="button"
                   onClick={() => handleCookie("all")}
-                  className="interactive-press px-3.5 py-1.5 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer"
+                  className="interactive-press px-3.5 py-1.5 rounded-full accent-gradient text-slate-950 font-semibold text-[11px] cursor-pointer whitespace-nowrap"
                 >
                   Accept All
                 </button>

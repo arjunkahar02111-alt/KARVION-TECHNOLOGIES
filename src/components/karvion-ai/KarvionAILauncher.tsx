@@ -39,8 +39,8 @@ export function KarvionAILauncher({
 
   const isLeft = position === "bottom-left";
   const bottomClass = cookieBannerVisible
-    ? "bottom-[calc(env(safe-area-inset-bottom)+11rem)] sm:bottom-16"
-    : "bottom-[max(4rem,calc(env(safe-area-inset-bottom)+3.75rem))] sm:bottom-6";
+    ? "bottom-[calc(env(safe-area-inset-bottom)+7.25rem)] sm:bottom-5"
+    : "bottom-[max(1rem,calc(env(safe-area-inset-bottom)+1rem))] sm:bottom-5";
 
   const paddingClass =
     size === "compact"

@@ -65,7 +65,7 @@ export function ServicesDirectoryClient({
       {/* Filter Bar, Search & Actions */}
       <div className="liquid-glass rounded-2xl p-4 sm:p-5 border border-white/10 space-y-3.5">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-          <div className="flex flex-wrap xl:flex-nowrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
             {DIVISION_CATEGORIES.map((cat) => {
               const isSelected = category === cat.id;
               return (

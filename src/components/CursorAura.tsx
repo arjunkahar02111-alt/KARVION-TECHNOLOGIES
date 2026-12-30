@@ -2,6 +2,9 @@
 
 import React, { useEffect, useRef } from "react";
 
+/**
+ * Ambient pointer-following light aura that automatically sleeps when converged (0% idle CPU).
+ */
 export function CursorAura() {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -15,25 +18,34 @@ export function CursorAura() {
     let cx = -500;
     let cy = -500;
 
+    const tick = () => {
+      raf = 0;
+      const dx = tx - cx;
+      const dy = ty - cy;
+      cx += dx * 0.16;
+      cy += dy * 0.16;
+      if (ref.current) {
+        ref.current.style.transform = `translate3d(${(cx - 210).toFixed(1)}px, ${(cy - 210).toFixed(1)}px, 0)`;
+      }
+      if (Math.abs(dx) > 0.35 || Math.abs(dy) > 0.35) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
     const onMove = (e: PointerEvent) => {
       tx = e.clientX;
       ty = e.clientY;
-    };
-
-    const tick = () => {
-      cx += (tx - cx) * 0.16;
-      cy += (ty - cy) * 0.16;
-      if (ref.current) {
-        ref.current.style.transform = `translate3d(${cx - 200}px, ${cy - 200}px, 0)`;
+      if (cx < -400) {
+        cx = tx;
+        cy = ty;
       }
-      raf = requestAnimationFrame(tick);
+      if (!raf) raf = requestAnimationFrame(tick);
     };
 
     window.addEventListener("pointermove", onMove, { passive: true });
-    raf = requestAnimationFrame(tick);
 
     return () => {
-      cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
     };
   }, []);
@@ -42,11 +54,11 @@ export function CursorAura() {
     <div
       ref={ref}
       aria-hidden="true"
-      className="fixed top-0 left-0 w-[360px] h-[360px] rounded-full pointer-events-none z-[5] hidden lg:block opacity-20 blur-[90px]"
+      className="fixed top-0 left-0 w-[420px] h-[420px] rounded-full pointer-events-none z-[5] hidden lg:block opacity-28 blur-[95px]"
       style={{
         transform: "translate3d(-500px, -500px, 0)",
         background:
-          "radial-gradient(circle, rgba(137,170,204,0.24) 0%, rgba(78,133,191,0.09) 45%, transparent 72%)",
+          "radial-gradient(circle, rgba(96,165,250,0.24) 0%, rgba(56,189,248,0.09) 45%, transparent 72%)",
       }}
     />
   );
