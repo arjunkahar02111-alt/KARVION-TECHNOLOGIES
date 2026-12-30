@@ -34,8 +34,14 @@ Private operational endpoints (`/admin/`, `/portal/`, `/api/`) are excluded from
 
 - [Home & Engineering Overview](https://www.karviontechnologies.in/): Primary overview of KARVION TECHNOLOGIES, Founder & CEO Arjun Kahar, services, products, and FAQs.
 - [Full Services Directory](https://www.karviontechnologies.in/services/): Complete 14-division engineering and cybersecurity directory.
-- [Products Catalog](https://www.karviontechnologies.in/products/): Proprietary engineering tools and software platforms.
+- [VPS & Cloud Operations Hub](https://www.karviontechnologies.in/vps-cloud/): Managed Linux VPS provisioning, patching, security auditing, and backup operations.
+- [Products Catalog](https://www.karviontechnologies.in/products/): Proprietary engineering tools and software platforms with verified maturity statuses.
 - [Projects & Case Studies](https://www.karviontechnologies.in/projects/): Documented R&D architectures and technical case studies.
+- [Case Studies Summary](https://www.karviontechnologies.in/case-studies/): Problem, engineering decisions, security controls, and current statuses.
+- [Free Developer & Security Tools](https://www.karviontechnologies.in/free-tools/): Browser-native utilities including security header checker, DNS lookup, JWT, JSON, and CIDR tools.
+- [Free Technical SEO Tools](https://www.karviontechnologies.in/free-seo-tools/): Meta/SERP preview, sitemap validator, robots.txt, and JSON-LD schema generator.
+- [Pricing & Engagement Models](https://www.karviontechnologies.in/pricing/): Engagement tracks (Fixed-Price, Hourly, Dedicated Teams, Retainers, Consultations).
+- [Trust Center & Governance](https://www.karviontechnologies.in/trust-center/): Written authorization policies, delivery accountability, and verified identity details.
 - [Documentation Portal](https://www.karviontechnologies.in/docs/): Architecture standards, REST API conventions, and product references.
 - [Technical Blog & Insights](https://www.karviontechnologies.in/blog/): Original engineering articles and guides.
 - [Frequently Asked Questions](https://www.karviontechnologies.in/faq/): Searchable FAQ covering brand verification, leadership, services, authorization policies, APIs, AI, and contact.

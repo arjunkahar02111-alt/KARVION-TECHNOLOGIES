@@ -23,6 +23,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: svc.seoTitle,
     description: svc.seoDescription,
     path: `/services/${svc.slug}/`,
+    imageAlt:
+      svc.divisionTitle && svc.divisionTitle.toLowerCase() !== svc.title.toLowerCase()
+        ? `${svc.title} — ${svc.divisionTitle} | KARVION TECHNOLOGIES`
+        : `${svc.title} | KARVION TECHNOLOGIES`,
   });
 }
 
@@ -59,6 +63,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
               name: svc.title,
               description: svc.seoDescription,
               path: `/services/${svc.slug}/`,
+              category: svc.divisionTitle,
             })
           ),
         }}

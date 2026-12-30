@@ -55,7 +55,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!prod || !prod.isPublished) {
     return buildMetadata({ title: "Product Not Found", description: "", path: `/products/${slug}/`, noindex: true });
   }
-  return buildMetadata({ title: prod.seoTitle, description: prod.seoDescription, path: `/products/${prod.slug}/` });
+  return buildMetadata({
+    title: prod.seoTitle,
+    description: prod.seoDescription,
+    path: `/products/${prod.slug}/`,
+    imageAlt: `${prod.name} (${prod.status}) — KARVION TECHNOLOGIES`,
+  });
 }
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -80,6 +85,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     description: prod.overview,
     featureList: prod.features,
     url: canonicalUrl(`/products/${prod.slug}/`),
+    mainEntityOfPage: canonicalUrl(`/products/${prod.slug}/`),
+    inLanguage: "en-US",
     author: { "@id": ORGANIZATION_ID },
     creator: { "@id": ORGANIZATION_ID },
     publisher: { "@id": ORGANIZATION_ID },

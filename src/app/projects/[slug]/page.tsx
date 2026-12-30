@@ -19,6 +19,10 @@ function trimSeo(text: string, max: number): string {
   return `${(lastSpace > 20 ? cut.slice(0, lastSpace) : cut).trim()}…`;
 }
 
+function diagramAlt(title: string): string {
+  return /architecture/i.test(title) ? `${title} diagram` : `${title} architecture diagram`;
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   await ensurePublicCmsHydrated();
@@ -33,6 +37,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `${shortTitle}${suffix}`,
     description: trimSeo(proj.description, 155),
     path: `/projects/${proj.slug}/`,
+    image: proj.imageUrl,
+    imageAlt: diagramAlt(proj.title),
   });
 }
 
@@ -54,6 +60,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
               description: proj.description,
               path: `/projects/${proj.slug}/`,
               imageUrl: proj.imageUrl,
+              ...(proj.completionDate ? { datePublished: proj.completionDate } : {}),
             })
           ),
         }}
@@ -80,9 +87,11 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         <div className="liquid-glass rounded-2xl overflow-hidden border border-white/10">
           <img
             src={proj.imageUrl}
-            alt={`${proj.title} architecture diagram`}
+            alt={diagramAlt(proj.title)}
             width={1200}
             height={675}
+            loading="eager"
+            fetchPriority="high"
             decoding="async"
             className="w-full max-h-[380px] object-cover bg-[#0c0e12]"
           />

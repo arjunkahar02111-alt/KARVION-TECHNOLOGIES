@@ -14,7 +14,7 @@ import { FOUNDER_PROFILE } from "@/data/company";
 import { getAllBlogPosts, getAllServices, getBlogPostBySlug } from "@/lib/db";
 import { contactHref } from "@/lib/links";
 import { ensurePublicCmsHydrated } from "@/lib/mongodb";
-import { buildMetadata, canonicalUrl, FOUNDER_ID, ORGANIZATION_ID, SITE_URL } from "@/lib/seo";
+import { buildMetadata, canonicalUrl, FOUNDER_ID, ORGANIZATION_ID, SITE_URL, WEBSITE_ID } from "@/lib/seo";
 
 export const revalidate = 3600;
 
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     publishedTime: post.publishedAt,
     modifiedTime: post.updatedAt,
     authors: [post.authorName],
-    ...(post.imageUrl ? { image: post.imageUrl } : {}),
+    ...(post.imageUrl ? { image: post.imageUrl, imageAlt: post.imageAlt || post.title } : {}),
   });
 }
 
@@ -91,6 +91,9 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
         : { "@type": "Person", name: post.authorName, url: FOUNDER_PROFILE.website },
     publisher: {
       "@id": ORGANIZATION_ID,
+    },
+    isPartOf: {
+      "@id": WEBSITE_ID,
     },
     mainEntityOfPage: canonicalUrl(`/blog/${post.slug}/`),
   };

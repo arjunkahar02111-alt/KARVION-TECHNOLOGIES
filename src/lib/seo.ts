@@ -36,6 +36,7 @@ export function buildMetadata(opts: {
   authors?: string[];
   profile?: { firstName: string; lastName: string; username?: string };
   image?: string;
+  imageAlt?: string;
 }): Metadata {
   const canonical = canonicalUrl(opts.path);
   const ogImage = opts.image
@@ -43,6 +44,7 @@ export function buildMetadata(opts: {
       ? opts.image
       : `${SITE_URL}${opts.image.startsWith("/") ? "" : "/"}${opts.image}`
     : `${SITE_URL}/images/karvion-og.png`;
+  const ogAlt = (opts.imageAlt || opts.title || "KARVION TECHNOLOGIES").trim();
   const ogType = opts.type || "website";
   const shouldFollow = opts.follow ?? !opts.noindex;
   const shouldOmitCanonical = opts.omitCanonical ?? Boolean(opts.noindex);
@@ -97,7 +99,7 @@ export function buildMetadata(opts: {
           url: ogImage,
           width: 1200,
           height: 630,
-          alt: "KARVION TECHNOLOGIES — Software, AI, APIs, Bots, VPS & Cybersecurity",
+          alt: ogAlt,
         },
       ],
     },
@@ -107,7 +109,7 @@ export function buildMetadata(opts: {
       creator: "@ArjunKahar021",
       title: opts.title,
       description: opts.description,
-      images: [ogImage],
+      images: [{ url: ogImage, alt: ogAlt }],
     },
   };
 }
@@ -334,12 +336,18 @@ export function pageGraphJsonLd(opts: {
   };
 }
 
-export function serviceJsonLd(opts: { name: string; description: string; path: string }) {
+export function serviceJsonLd(opts: {
+  name: string;
+  description: string;
+  path: string;
+  category?: string;
+}) {
   return {
     "@context": "https://schema.org",
     "@type": "Service",
     name: opts.name,
     serviceType: opts.name,
+    ...(opts.category ? { category: opts.category } : {}),
     provider: {
       "@id": ORGANIZATION_ID,
     },
@@ -361,12 +369,17 @@ export function techArticleJsonLd(opts: {
   description: string;
   path: string;
   imageUrl?: string;
+  datePublished?: string;
+  dateModified?: string;
 }) {
   return {
     "@context": "https://schema.org",
     "@type": "TechArticle",
     headline: opts.title,
     description: opts.description,
+    inLanguage: "en-US",
+    ...(opts.datePublished ? { datePublished: opts.datePublished } : {}),
+    ...(opts.dateModified ? { dateModified: opts.dateModified } : {}),
     image: opts.imageUrl
       ? opts.imageUrl.startsWith("http")
         ? opts.imageUrl
@@ -377,6 +390,9 @@ export function techArticleJsonLd(opts: {
     },
     publisher: {
       "@id": ORGANIZATION_ID,
+    },
+    isPartOf: {
+      "@id": WEBSITE_ID,
     },
     mainEntityOfPage: canonicalUrl(opts.path),
   };
