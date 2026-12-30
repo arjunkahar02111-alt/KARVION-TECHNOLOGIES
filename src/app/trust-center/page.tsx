@@ -140,29 +140,35 @@ export default async function TrustCenterPage() {
               </div>
             </div>
 
-            <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs">
-              <div className="space-y-1 text-neutral-300">
-                <div>
-                  Brand Identity: <strong className="text-white">KARVION TECHNOLOGIES</strong> (India ·{" "}
-                  <Link href="/company-profile/" className="text-[#89AACC] hover:underline font-mono-tech">
+            <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+              <div className="space-y-2 text-slate-300 min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="text-slate-400">Brand Identity:</span>
+                  <strong className="text-white font-semibold">KARVION TECHNOLOGIES</strong>
+                  <span className="text-slate-400">(India)</span>
+                  <Link href="/company-profile/" className="text-sky-300 hover:underline font-mono-tech">
                     karviontechnologies.in
                   </Link>
-                  ) ·{" "}
-                  <Link href="/about/arjun-kahar/" className="text-[#89AACC] hover:underline">
+                  <Link href="/about/arjun-kahar/" className="text-sky-300 hover:underline">
                     Founder &amp; CEO: Arjun Kahar
                   </Link>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Mail className="w-3.5 h-3.5 text-[#89AACC]" />
-                  <a href={`mailto:${config.officialEmail}`} className="text-[#89AACC] hover:underline font-mono-tech">
-                    {config.officialEmail}
-                  </a>
-                  <span className="text-neutral-400">· {config.businessHours}</span>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+                  <span className="inline-flex items-center gap-1.5 min-w-0">
+                    <Mail className="w-3.5 h-3.5 text-[#89AACC] shrink-0" aria-hidden="true" />
+                    <a
+                      href={`mailto:${config.officialEmail}`}
+                      className="text-sky-300 hover:underline font-mono-tech break-all sm:break-normal"
+                    >
+                      {config.officialEmail}
+                    </a>
+                  </span>
+                  <span className="text-slate-400">{config.businessHours}</span>
                 </div>
               </div>
               <Link
                 href="/track-enquiry/"
-                className="px-4 py-2 rounded-full bg-white/5 border border-white/15 text-xs text-white hover:border-[#89AACC]/60"
+                className="interactive-press inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-white/5 border border-white/15 text-xs font-medium text-white hover:border-[#89AACC]/60 shrink-0 whitespace-nowrap"
               >
                 Track Enquiry Status →
               </Link>

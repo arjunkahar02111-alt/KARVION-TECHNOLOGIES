@@ -179,21 +179,21 @@ export default async function VpsCloudPage() {
             ))}
           </div>
 
-          <div className="liquid-glass rounded-2xl p-5 border border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs">
-            <div className="flex items-center gap-2 text-neutral-300">
-              <ShieldCheck className="w-4 h-4 text-[#89AACC] shrink-0" />
-              <span>
+          <div className="liquid-glass rounded-2xl p-5 border border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs">
+            <div className="flex items-start gap-2.5 text-neutral-300 min-w-0">
+              <ShieldCheck className="w-4 h-4 text-[#89AACC] shrink-0 mt-0.5" aria-hidden="true" />
+              <span className="leading-relaxed">
                 Pair managed VPS infrastructure with database tuning, security audits, and endpoint telemetry.
               </span>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/services/database-development/" className="text-[#89AACC] hover:underline">
+            <div className="flex flex-wrap gap-x-4 gap-y-2 shrink-0">
+              <Link href="/services/database-development/" className="text-[#89AACC] hover:underline whitespace-nowrap">
                 Database Engineering →
               </Link>
-              <Link href="/services/penetration-testing/" className="text-[#89AACC] hover:underline">
+              <Link href="/services/penetration-testing/" className="text-[#89AACC] hover:underline whitespace-nowrap">
                 Penetration Testing →
               </Link>
-              <Link href="/products/karvion-network-intelligence/" className="text-[#89AACC] hover:underline">
+              <Link href="/products/karvion-network-intelligence/" className="text-[#89AACC] hover:underline whitespace-nowrap">
                 Karvion Network Intelligence →
               </Link>
             </div>

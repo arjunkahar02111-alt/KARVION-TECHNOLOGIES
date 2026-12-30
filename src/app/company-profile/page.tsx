@@ -134,12 +134,19 @@ export default async function CompanyProfilePage() {
                 <p className="text-sm text-neutral-300 mt-1 print:text-neutral-700">{cfg.tagline}</p>
               </div>
             </div>
-            <div className="text-xs font-mono-tech text-neutral-300 space-y-1 print:text-neutral-700 shrink-0">
-              <div className="flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5 text-[#89AACC]" /> {COMPANY_IDENTITY.officialDomain}
+            <div className="text-xs font-mono-tech text-neutral-300 space-y-1.5 print:text-neutral-700 min-w-0 sm:shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <Globe className="w-3.5 h-3.5 text-[#89AACC] shrink-0" aria-hidden="true" />
+                <span className="break-all sm:break-normal">{COMPANY_IDENTITY.officialDomain}</span>
               </div>
-              <div className="flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5 text-[#89AACC]" /> {COMPANY_IDENTITY.officialEmail}
+              <div className="flex items-center gap-2 min-w-0">
+                <Mail className="w-3.5 h-3.5 text-[#89AACC] shrink-0" aria-hidden="true" />
+                <a
+                  href={`mailto:${COMPANY_IDENTITY.officialEmail}`}
+                  className="hover:text-sky-300 transition-colors break-all sm:break-normal"
+                >
+                  {COMPANY_IDENTITY.officialEmail}
+                </a>
               </div>
             </div>
           </header>

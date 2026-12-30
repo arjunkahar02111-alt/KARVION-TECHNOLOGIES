@@ -49,17 +49,32 @@ export default function AboutPage() {
                 Start a Conversation <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             </div>
-            <p className="text-xs text-neutral-400 pt-2">
-              Official brand identity: <strong className="text-neutral-200">{COMPANY_IDENTITY.brandName}</strong> ·
-              Country: <strong className="text-neutral-200">{COMPANY_IDENTITY.country}</strong> · Official website:{" "}
-              <Link href="/company-profile/" className="text-[#89AACC] hover:underline font-mono-tech">
-                www.karviontechnologies.in
-              </Link>{" "}
-              · Direct contact:{" "}
-              <a href="mailto:admin@karviontechnologies.in" className="text-[#89AACC] hover:underline font-mono-tech">
-                admin@karviontechnologies.in
-              </a>
-            </p>
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 border-t border-white/[0.08] text-xs">
+              <div className="rounded-xl bg-white/[0.025] border border-white/[0.08] px-3.5 py-2.5">
+                <dt className="text-[10px] font-medium uppercase tracking-[0.12em] text-slate-400">Official Brand Identity</dt>
+                <dd className="text-slate-100 font-medium mt-0.5">{COMPANY_IDENTITY.brandName}</dd>
+              </div>
+              <div className="rounded-xl bg-white/[0.025] border border-white/[0.08] px-3.5 py-2.5">
+                <dt className="text-[10px] font-medium uppercase tracking-[0.12em] text-slate-400">Country</dt>
+                <dd className="text-slate-100 font-medium mt-0.5">{COMPANY_IDENTITY.country}</dd>
+              </div>
+              <div className="rounded-xl bg-white/[0.025] border border-white/[0.08] px-3.5 py-2.5 min-w-0">
+                <dt className="text-[10px] font-medium uppercase tracking-[0.12em] text-slate-400">Official Website</dt>
+                <dd className="mt-0.5">
+                  <Link href="/company-profile/" className="text-sky-300 hover:underline font-mono-tech break-all sm:break-normal">
+                    www.karviontechnologies.in
+                  </Link>
+                </dd>
+              </div>
+              <div className="rounded-xl bg-white/[0.025] border border-white/[0.08] px-3.5 py-2.5 min-w-0">
+                <dt className="text-[10px] font-medium uppercase tracking-[0.12em] text-slate-400">Direct Contact</dt>
+                <dd className="mt-0.5">
+                  <a href="mailto:admin@karviontechnologies.in" className="text-sky-300 hover:underline font-mono-tech break-all sm:break-normal">
+                    admin@karviontechnologies.in
+                  </a>
+                </dd>
+              </div>
+            </dl>
           </div>
 
           <div className="lg:col-span-5 space-y-4">

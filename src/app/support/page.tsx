@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, LifeBuoy } from "lucide-react";
+import { ArrowRight, LifeBuoy, Mail } from "lucide-react";
+import { MotionReveal } from "@/components/MotionPrimitives";
 import { PageHeader } from "@/components/PageHeader";
 import { SupportCenterClient } from "@/components/SupportCenterClient";
 import { buildMetadata } from "@/lib/seo";
@@ -80,20 +81,47 @@ export default function SupportPage() {
             ))}
           </div>
 
-          <div className="liquid-glass rounded-2xl p-5 border border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-300">
-            <span className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              Direct escalation email: <span className="text-white font-mono-tech">admin@karviontechnologies.in</span> · Existing clients can also check enquiry progress anytime.
-            </span>
-            <div className="flex flex-wrap gap-4">
-              <Link href="/assistant/" className="text-[#89AACC] hover:underline font-mono-tech">
-                Ask Company Assistant →
-              </Link>
-              <Link href="/track-enquiry/" className="text-[#89AACC] hover:underline font-mono-tech">
-                Track Enquiry Status →
-              </Link>
+          <MotionReveal y={14}>
+            <div className="liquid-glass rounded-2xl p-5 sm:p-6 border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              <div className="flex items-start gap-3.5 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-sky-400/10 border border-sky-400/25 flex items-center justify-center shrink-0 mt-0.5">
+                  <Mail className="w-4 h-4 text-sky-300" aria-hidden="true" />
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1 sm:gap-2">
+                    <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-400">
+                      Direct escalation email
+                    </span>
+                    <a
+                      href="mailto:admin@karviontechnologies.in"
+                      className="text-xs sm:text-[13px] font-mono-tech font-medium text-white hover:text-sky-300 transition-colors break-all sm:break-normal"
+                    >
+                      admin@karviontechnologies.in
+                    </a>
+                  </div>
+                  <p className="text-xs text-slate-300/90 leading-relaxed">
+                    Existing clients can also check enquiry progress anytime.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
+                <Link
+                  href="/assistant/"
+                  className="interactive-press inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-white/[0.04] border border-white/15 hover:border-sky-400/50 text-xs font-medium text-slate-200 hover:text-white transition-colors whitespace-nowrap"
+                >
+                  <span>Ask Company Assistant</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+                </Link>
+                <Link
+                  href="/track-enquiry/"
+                  className="interactive-press inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full accent-gradient text-slate-950 font-semibold text-xs hover:opacity-95 transition-opacity whitespace-nowrap"
+                >
+                  <span>Track Enquiry Status</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                </Link>
+              </div>
             </div>
-          </div>
+          </MotionReveal>
         </section>
       </div>
     </div>

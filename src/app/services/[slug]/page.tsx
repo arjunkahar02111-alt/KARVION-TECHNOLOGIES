@@ -309,27 +309,27 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
           </div>
         )}
 
-        <div className="liquid-glass rounded-2xl p-5 border border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <Link href="/services/" className="text-[#89AACC] hover:underline">
+        <div className="liquid-glass rounded-2xl p-5 border border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs">
+          <Link href="/services/" className="text-[#89AACC] hover:underline whitespace-nowrap shrink-0">
             ← Explore All 14 Service Divisions
           </Link>
-          <div className="flex flex-wrap gap-4">
-            <Link href="/guides/" className="text-neutral-300 hover:text-white">
+          <div className="flex flex-wrap gap-x-4 gap-y-2">
+            <Link href="/guides/" className="text-neutral-300 hover:text-white whitespace-nowrap">
               Technical Guides →
             </Link>
-            <Link href="/vps-cloud/" className="text-neutral-300 hover:text-white">
+            <Link href="/vps-cloud/" className="text-neutral-300 hover:text-white whitespace-nowrap">
               VPS &amp; Cloud Hub →
             </Link>
-            <Link href="/services/database-development/" className="text-neutral-300 hover:text-white">
+            <Link href="/services/database-development/" className="text-neutral-300 hover:text-white whitespace-nowrap">
               Database Development →
             </Link>
-            <Link href="/assistant/" className="text-neutral-300 hover:text-white">
+            <Link href="/assistant/" className="text-neutral-300 hover:text-white whitespace-nowrap">
               Company Assistant →
             </Link>
-            <Link href="/projects/" className="text-neutral-300 hover:text-white">
+            <Link href="/projects/" className="text-neutral-300 hover:text-white whitespace-nowrap">
               Engineering Case Studies →
             </Link>
-            <Link href="/products/" className="text-neutral-300 hover:text-white">
+            <Link href="/products/" className="text-neutral-300 hover:text-white whitespace-nowrap">
               Software Platforms →
             </Link>
           </div>

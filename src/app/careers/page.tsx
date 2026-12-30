@@ -92,16 +92,16 @@ export default function CareersPage() {
           </StaggerGrid>
         </section>
 
-        <div className="liquid-glass rounded-2xl p-5 border border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <span className="text-neutral-300">
+        <div className="liquid-glass rounded-2xl p-5 border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs">
+          <span className="text-neutral-300 leading-relaxed">
             Explore our engineering divisions, stack matrix, and working principles before reaching out.
           </span>
-          <div className="flex flex-wrap gap-4">
-            <Link href="/technologies/" className="inline-flex items-center gap-1 text-[#89AACC] hover:underline">
-              Technology Stack <ArrowRight className="w-3.5 h-3.5" />
+          <div className="flex flex-wrap gap-x-4 gap-y-2 shrink-0">
+            <Link href="/technologies/" className="inline-flex items-center gap-1 text-[#89AACC] hover:underline whitespace-nowrap">
+              Technology Stack <ArrowRight className="w-3.5 h-3.5 shrink-0" />
             </Link>
-            <Link href="/mission-vision/" className="inline-flex items-center gap-1 text-[#89AACC] hover:underline">
-              Mission &amp; Governance <ArrowRight className="w-3.5 h-3.5" />
+            <Link href="/mission-vision/" className="inline-flex items-center gap-1 text-[#89AACC] hover:underline whitespace-nowrap">
+              Mission &amp; Governance <ArrowRight className="w-3.5 h-3.5 shrink-0" />
             </Link>
           </div>
         </div>

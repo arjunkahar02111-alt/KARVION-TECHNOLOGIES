@@ -293,9 +293,12 @@ export function ContactCard({ onNavigate }: { onNavigate?: () => void }) {
         Contact Information
       </div>
       <div className="space-y-1.5 text-[12px] text-neutral-300">
-        <div className="flex items-center gap-2">
-          <Mail className="w-3.5 h-3.5 text-[#89AACC] shrink-0" />
-          <a href="mailto:admin@karviontechnologies.in" className="text-white hover:text-[#89AACC] font-mono-tech">
+        <div className="flex items-center gap-2 min-w-0">
+          <Mail className="w-3.5 h-3.5 text-[#89AACC] shrink-0" aria-hidden="true" />
+          <a
+            href="mailto:admin@karviontechnologies.in"
+            className="text-white hover:text-[#89AACC] font-mono-tech break-all sm:break-normal"
+          >
             admin@karviontechnologies.in
           </a>
         </div>

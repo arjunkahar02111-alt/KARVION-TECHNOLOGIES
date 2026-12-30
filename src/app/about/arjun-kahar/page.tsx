@@ -94,12 +94,14 @@ export default async function ArjunKaharFounderPage() {
                 <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
                   {FOUNDER_PROFILE.name}
                 </h2>
-                <p className="text-xs sm:text-sm text-neutral-300">
-                  <strong className="text-white font-medium">{FOUNDER_PROFILE.role}</strong> ·{" "}
-                  <Link href="/company-profile/" className="text-[#89AACC] hover:underline font-medium">
+                <p className="text-xs sm:text-sm text-slate-300 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <strong className="text-white font-medium whitespace-nowrap">{FOUNDER_PROFILE.role}</strong>
+                  <span className="text-slate-600" aria-hidden="true">|</span>
+                  <Link href="/company-profile/" className="text-sky-300 hover:underline font-medium whitespace-nowrap">
                     {COMPANY_IDENTITY.brandName}
-                  </Link>{" "}
-                  · {FOUNDER_PROFILE.country}
+                  </Link>
+                  <span className="text-slate-600" aria-hidden="true">|</span>
+                  <span className="whitespace-nowrap">{FOUNDER_PROFILE.country}</span>
                 </p>
                 <div className="pt-1 flex flex-wrap gap-2.5">
                   <a

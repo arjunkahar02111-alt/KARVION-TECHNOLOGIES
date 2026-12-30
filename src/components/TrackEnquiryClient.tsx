@@ -300,20 +300,26 @@ export function TrackEnquiryClient() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10 text-xs text-neutral-300">
-            <span className="inline-flex items-center gap-2">
-              <Mail className="w-4 h-4 text-[#89AACC]" />
-              Questions about this enquiry? Reply to your confirmation email or write to{" "}
-              <a href="mailto:admin@karviontechnologies.in" className="text-[#89AACC] hover:underline font-mono-tech">
-                admin@karviontechnologies.in
-              </a>
-            </span>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-white/10 text-xs text-slate-300">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <Mail className="w-4 h-4 text-[#89AACC] shrink-0 mt-0.5" aria-hidden="true" />
+              <p className="leading-relaxed min-w-0">
+                Questions about this enquiry? Reply to your confirmation email or write to{" "}
+                <a
+                  href="mailto:admin@karviontechnologies.in"
+                  className="text-sky-300 hover:underline font-mono-tech break-all sm:break-normal"
+                >
+                  admin@karviontechnologies.in
+                </a>
+                .
+              </p>
+            </div>
             <Link
               href="/contact/"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/5 border border-white/15 text-xs text-white hover:border-[#89AACC]"
+              className="interactive-press inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-white/5 border border-white/15 text-xs font-medium text-white hover:border-[#89AACC] shrink-0 whitespace-nowrap"
             >
               Submit Another Enquiry
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
             </Link>
           </div>
         </div>

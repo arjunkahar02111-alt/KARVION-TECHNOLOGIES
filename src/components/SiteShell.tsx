@@ -992,15 +992,16 @@ function CommandPaletteModal({
               )}
             </div>
 
-            <div className="px-4 py-2.5 border-t border-white/10 bg-black/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-400">
-              <span>↑↓ Navigate · ↵ Open · Type &gt; for commands · Esc Close</span>
+            <div className="px-4 py-2.5 border-t border-white/10 bg-black/40 flex items-center justify-between gap-3 text-[11px] text-neutral-400">
+              <span className="hidden sm:inline">↑↓ Navigate · ↵ Open · Type &gt; for commands · Esc Close</span>
+              <span className="sm:hidden">Tap any result to open</span>
               <button
                 type="button"
                 onClick={() => {
                   onClose();
                   onOpenTerminal();
                 }}
-                className="text-[#89AACC] font-medium hover:underline cursor-pointer"
+                className="text-[#89AACC] font-medium hover:underline cursor-pointer whitespace-nowrap shrink-0"
               >
                 Open KARVION_OS CLI
               </button>

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { AmbientBackdrop } from "@/components/AmbientBackdrop";
-import { MotionReveal } from "@/components/MotionPrimitives";
 import { pageGraphJsonLd } from "@/lib/seo";
 
 export function PageHeader({
@@ -81,11 +80,9 @@ export function PageHeader({
             </>
           ) : null}
         </h1>
-        <MotionReveal delay={0.08} y={10}>
-          <p className="text-sm sm:text-base text-neutral-300 font-normal max-w-2xl leading-relaxed">
-            {description}
-          </p>
-        </MotionReveal>
+        <p className="hero-entrance-delay-1 text-sm sm:text-base text-neutral-300 font-normal max-w-2xl leading-relaxed">
+          {description}
+        </p>
       </div>
       <div
         aria-hidden="true"

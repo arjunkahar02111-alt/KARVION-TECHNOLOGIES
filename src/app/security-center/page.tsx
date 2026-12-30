@@ -69,7 +69,13 @@ export default function SecurityCenterPage() {
           <div>
             <strong className="block text-amber-300 mb-1">Authorized Testing &amp; Responsible Disclosure Policy</strong>
             All active security assessments require written authorization and signed Rules of Engagement. To report a security vulnerability affecting Karvion Technologies assets responsibly, email{" "}
-            <span className="text-white font-mono-tech">admin@karviontechnologies.in</span> with reproduction details and avoid accessing or modifying third-party data.
+            <a
+              href="mailto:admin@karviontechnologies.in"
+              className="text-white hover:text-sky-300 underline font-mono-tech break-all sm:break-normal"
+            >
+              admin@karviontechnologies.in
+            </a>{" "}
+            with reproduction details and avoid accessing or modifying third-party data.
           </div>
         </div>
 
