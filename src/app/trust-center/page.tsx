@@ -7,13 +7,14 @@ import {
   Cpu,
   ExternalLink,
   FileCheck2,
+  Layers,
   Lock,
   Mail,
   Shield,
   ShieldCheck,
-  Sparkles,
   UserCheck,
 } from "lucide-react";
+import { CountUpMetric, MotionReveal, StaggerGrid, StaggerItem } from "@/components/MotionPrimitives";
 import { PageHeader } from "@/components/PageHeader";
 import { COMPANY_ABOUT, DELIVERY_PROCESS_STEPS } from "@/data/company";
 import { SERVICE_DIVISIONS } from "@/data/services";
@@ -98,15 +99,15 @@ export default async function TrustCenterPage() {
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             {[
-              { value: `${SERVICE_DIVISIONS.length}`, label: "Core Engineering Divisions" },
-              { value: `${services.length}`, label: "Published Service Offerings" },
-              { value: `${projects.length}`, label: "Documented Case Studies" },
-              { value: `${uniqueTechnologies.length}+`, label: "Production Technologies" },
-              { value: `${testimonials.length}`, label: "Verified Client Reviews" },
+              { value: SERVICE_DIVISIONS.length, suffix: "", label: "Core Engineering Divisions" },
+              { value: services.length, suffix: "", label: "Published Service Offerings" },
+              { value: projects.length, suffix: "", label: "Documented Case Studies" },
+              { value: uniqueTechnologies.length, suffix: "+", label: "Production Technologies" },
+              { value: testimonials.length, suffix: "", label: "Verified Client Reviews" },
             ].map((stat) => (
-              <div key={stat.label} className="liquid-glass rounded-2xl p-5 border border-white/10">
+              <div key={stat.label} className="liquid-glass card-elevate rounded-2xl p-5 border border-white/10">
                 <div className="text-3xl font-semibold tracking-tight accent-text-gradient tabular-nums">
-                  {stat.value}
+                  <CountUpMetric value={stat.value} suffix={stat.suffix} />
                 </div>
                 <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider mt-1.5 leading-snug">
                   {stat.label}
@@ -361,7 +362,7 @@ export default async function TrustCenterPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-[#89AACC]" /> Architecture &amp; Project Case Studies
+                <Layers className="w-5 h-5 text-[#89AACC]" /> Architecture &amp; Project Case Studies
               </h2>
               <p className="text-xs text-neutral-400 mt-1">
                 Verified engineering builds, problem statements, implemented architectures, and technology stacks.
@@ -372,13 +373,13 @@ export default async function TrustCenterPage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {displayProjects.map((proj) => (
-              <Link
-                key={proj.slug}
-                href={`/projects/${proj.slug}/`}
-                className="liquid-glass rounded-2xl overflow-hidden border border-white/10 hover:border-[#89AACC]/50 transition-all flex flex-col justify-between group"
-              >
+              <StaggerItem key={proj.slug}>
+                <Link
+                  href={`/projects/${proj.slug}/`}
+                  className="liquid-glass card-elevate rounded-2xl overflow-hidden border border-white/10 flex flex-col justify-between group h-full"
+                >
                 <div>
                   <div className="h-40 bg-[#0c0e12] overflow-hidden">
                     <img
@@ -414,12 +415,14 @@ export default async function TrustCenterPage() {
                     </span>
                   ))}
                 </div>
-              </Link>
+                </Link>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
         </section>
 
         {/* Bottom CTA */}
+        <MotionReveal>
         <section className="liquid-glass-strong rounded-2xl p-8 border border-white/15 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight text-white">
@@ -431,11 +434,12 @@ export default async function TrustCenterPage() {
           </div>
           <Link
             href="/contact/"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full accent-gradient text-black font-semibold text-xs sm:text-sm shrink-0"
+            className="interactive-press inline-flex items-center gap-2 px-6 py-3 rounded-full accent-gradient text-black font-semibold text-xs sm:text-sm shrink-0"
           >
             Start a Project <ArrowUpRight className="w-4 h-4" />
           </Link>
         </section>
+        </MotionReveal>
       </div>
     </div>
   );

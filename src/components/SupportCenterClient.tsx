@@ -236,7 +236,7 @@ export function SupportCenterClient() {
         )}
       </div>
 
-      <div className="lg:col-span-5 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+      <div className="lg:col-span-5 liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-4">
         <div className="flex items-center gap-2 text-xs font-mono-tech uppercase text-[#89AACC]">
           <Search className="w-4 h-4" /> Track Existing Ticket
         </div>

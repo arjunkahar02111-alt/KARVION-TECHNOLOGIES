@@ -25,7 +25,6 @@ import {
   Search,
   Shield,
   Smartphone,
-  Sparkles,
   Webhook,
   Wrench,
 } from "lucide-react";
@@ -38,6 +37,7 @@ import { LightBeamButton } from "@/components/LightBeamButton";
 import {
   CountUpMetric,
   MotionReveal,
+  ScrollDepthParallax,
   SplitTextSlideDown,
   StaggerGrid,
   StaggerItem,
@@ -166,7 +166,6 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Cpu,
   Globe,
   Smartphone,
-  Sparkles,
   Webhook,
   Gamepad2,
   Binary,
@@ -328,7 +327,7 @@ export function HomeClient({
                 href="/services/ai-development/"
                 className="interactive-press p-3.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 group"
               >
-                <Sparkles className="w-4 h-4 text-[#89AACC] mb-2 transition-transform duration-200 group-hover:scale-110" />
+                <Bot className="w-4 h-4 text-[#89AACC] mb-2 transition-transform duration-200 group-hover:scale-110" />
                 <div className="text-xs font-semibold text-white">Applied AI &amp; RAG</div>
                 <p className="text-xs text-neutral-400 mt-0.5 leading-snug">Document search &amp; bots · FastAPI</p>
               </Link>
@@ -441,7 +440,9 @@ export function HomeClient({
               </h2>
             </div>
             <div className="flex justify-center md:justify-end shrink-0 md:pr-2">
-              <CorporateOrbitCrest size="lg" />
+              <ScrollDepthParallax offset={16}>
+                <CorporateOrbitCrest size="lg" />
+              </ScrollDepthParallax>
             </div>
           </div>
 
@@ -782,12 +783,12 @@ export function HomeClient({
             </AnimatePresence>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {SOLUTIONS_FOR_EVERY_NEED.slice(0, 9).map((sol) => (
               <Link
                 key={sol.need}
                 href={`/services/${sol.targetServiceSlug}/`}
-                className="liquid-glass rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/45 hover:-translate-y-0.5 transition-all group flex flex-col justify-between"
+                className="liquid-glass card-elevate rounded-2xl p-5 border border-white/10 group flex flex-col justify-between"
               >
                 <div>
                   <h3 className="text-sm sm:text-base font-medium text-white group-hover:text-[#89AACC] transition-colors mb-1.5">
@@ -1178,35 +1179,35 @@ export function HomeClient({
 
           <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <StaggerItem>
-              <Link href="/free-tools/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2 block h-full">
+              <Link href="/free-tools/" className="liquid-glass card-elevate interactive-press rounded-2xl p-5 border border-white/10 space-y-2 block h-full">
                 <Wrench className="w-4 h-4 text-[#89AACC]" />
                 <div className="text-sm font-semibold text-white">Free Dev Tools</div>
                 <p className="text-[13px] text-neutral-400 leading-relaxed">Security headers, DNS, JWT, JSON &amp; CIDR</p>
               </Link>
             </StaggerItem>
             <StaggerItem>
-              <Link href="/free-seo-tools/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2 block h-full">
+              <Link href="/free-seo-tools/" className="liquid-glass card-elevate interactive-press rounded-2xl p-5 border border-white/10 space-y-2 block h-full">
                 <Search className="w-4 h-4 text-[#89AACC]" />
                 <div className="text-sm font-semibold text-white">Free SEO Tools</div>
                 <p className="text-[13px] text-neutral-400 leading-relaxed">Meta/SERP, sitemap, robots &amp; JSON-LD</p>
               </Link>
             </StaggerItem>
             <StaggerItem>
-              <Link href="/project-estimator/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2 block h-full">
+              <Link href="/project-estimator/" className="liquid-glass card-elevate interactive-press rounded-2xl p-5 border border-white/10 space-y-2 block h-full">
                 <Calculator className="w-4 h-4 text-[#89AACC]" />
                 <div className="text-sm font-semibold text-white">Cost Estimator</div>
                 <p className="text-[13px] text-neutral-400 leading-relaxed">Indicative project scope &amp; budget ranges</p>
               </Link>
             </StaggerItem>
             <StaggerItem>
-              <Link href="/project-planner/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2 block h-full">
+              <Link href="/project-planner/" className="liquid-glass card-elevate interactive-press rounded-2xl p-5 border border-white/10 space-y-2 block h-full">
                 <Compass className="w-4 h-4 text-[#89AACC]" />
                 <div className="text-sm font-semibold text-white">Project Planner</div>
                 <p className="text-[13px] text-neutral-400 leading-relaxed">Build &amp; export a structured spec brief</p>
               </Link>
             </StaggerItem>
             <StaggerItem>
-              <Link href="/security-center/" className="liquid-glass interactive-press rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/50 space-y-2 block h-full">
+              <Link href="/security-center/" className="liquid-glass card-elevate interactive-press rounded-2xl p-5 border border-white/10 space-y-2 block h-full">
                 <Shield className="w-4 h-4 text-[#89AACC]" />
                 <div className="text-sm font-semibold text-white">Security Centre</div>
                 <p className="text-[13px] text-neutral-400 leading-relaxed">Hardening checklists &amp; RoE standards</p>
@@ -1240,7 +1241,7 @@ export function HomeClient({
               <StaggerItem key={post.slug}>
                 <Link
                   href={`/blog/${post.slug}/`}
-                  className="liquid-glass rounded-2xl overflow-hidden border border-white/10 hover:border-[#89AACC]/45 transition-all flex flex-col justify-between group h-full"
+                  className="liquid-glass card-elevate rounded-2xl overflow-hidden border border-white/10 flex flex-col justify-between group h-full"
                 >
                   <div>
                     {post.imageUrl ? (

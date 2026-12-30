@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { AmbientBackdrop } from "@/components/AmbientBackdrop";
-import { SplitTextSlideDown } from "@/components/MotionPrimitives";
+import { MotionReveal, SplitTextSlideDown } from "@/components/MotionPrimitives";
 import { pageGraphJsonLd } from "@/lib/seo";
 
 export function PageHeader({
@@ -24,8 +24,15 @@ export function PageHeader({
   const cleanEyebrow = eyebrow.replace(/^\/\/\s*/, "").trim();
 
   return (
-    <section className="relative w-full bg-[#0a0a0a] text-white pt-28 sm:pt-32 pb-12 px-6 md:px-12 border-b border-white/10 overflow-hidden">
-      <AmbientBackdrop variant="subtle" />
+    <section className="relative w-full bg-[#0a0a0a] text-white pt-28 sm:pt-32 pb-12 px-6 md:px-12 overflow-hidden">
+      <AmbientBackdrop variant="default" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[240px] rounded-full opacity-35 blur-3xl"
+        style={{
+          background: "radial-gradient(ellipse at center, rgba(137,170,204,0.22) 0%, rgba(78,133,191,0.06) 55%, transparent 75%)",
+        }}
+      />
       {!omitStructuredData ? (
         <script
           type="application/ld+json"
@@ -49,7 +56,7 @@ export function PageHeader({
               {i === breadcrumbs.length - 1 ? (
                 <span className="text-neutral-200">{b.name}</span>
               ) : (
-                <Link href={b.path} className="hover:text-[#89AACC] transition-colors">
+                <Link href={b.path} className="hover:text-[#89AACC] transition-colors nav-underline">
                   {b.name}
                 </Link>
               )}
@@ -78,10 +85,13 @@ export function PageHeader({
             </>
           ) : null}
         </h1>
-        <p className="text-sm sm:text-base text-neutral-300 font-normal max-w-2xl leading-relaxed">
-          {description}
-        </p>
+        <MotionReveal delay={0.08} y={10}>
+          <p className="text-sm sm:text-base text-neutral-300 font-normal max-w-2xl leading-relaxed">
+            {description}
+          </p>
+        </MotionReveal>
       </div>
+      <div className="laser-divider absolute inset-x-0 bottom-0 z-10" aria-hidden="true" />
     </section>
   );
 }

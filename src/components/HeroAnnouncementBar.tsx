@@ -433,7 +433,7 @@ export function HeroAnnouncementBar({
             ) : null}
 
             {/* Subtle Separator */}
-            <span className="text-[10px] font-mono-tech text-neutral-500 pl-3" aria-hidden="true">
+            <span className="text-[10px] font-mono-tech text-neutral-400 pl-3" aria-hidden="true">
               ·
             </span>
           </div>

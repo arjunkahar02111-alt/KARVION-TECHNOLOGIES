@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Layers } from "lucide-react";
+import { MotionReveal, StaggerGrid, StaggerItem } from "@/components/MotionPrimitives";
 import { PageHeader } from "@/components/PageHeader";
+import { SpotlightTiltCard } from "@/components/SpotlightTiltCard";
 import { getAllProducts } from "@/lib/db";
 import { ensurePublicCmsHydrated } from "@/lib/mongodb";
 import { buildMetadata } from "@/lib/seo";
@@ -30,65 +32,67 @@ export default async function ProductsPage() {
         ]}
       />
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {products.map((p) => {
             const isBeta = /beta/i.test(p.status);
             return (
-              <div
-                key={p.slug}
-                className="liquid-glass rounded-2xl p-6 border border-white/10 hover:border-[#89AACC]/40 transition-all flex flex-col justify-between group"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <span
-                      className={`px-3 py-1 rounded-full text-[11px] font-medium border ${
-                        isBeta
-                          ? "bg-emerald-500/15 border-emerald-500/35 text-emerald-300"
-                          : "bg-black/70 border-white/15 text-[#89AACC]"
-                      }`}
-                    >
-                      {p.status}
-                    </span>
-                    <Link
-                      href={`/products/${p.slug}/`}
-                      aria-label={`Inspect ${p.name}`}
-                      className="text-neutral-400 hover:text-white transition-colors"
-                    >
-                      <ArrowUpRight className="w-4 h-4" />
-                    </Link>
-                  </div>
-                  <Link href={`/products/${p.slug}/`} className="block">
-                    <h2 className="text-2xl font-semibold tracking-tight text-white group-hover:text-[#89AACC] transition-colors mb-2">
-                      {p.name}
-                    </h2>
-                  </Link>
-                  <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed mb-4">{p.tagline}</p>
-                </div>
-                <div className="space-y-4">
-                  <div className="flex flex-wrap gap-1.5 pt-4 border-t border-white/10">
-                    {p.techStack.map((t) => (
-                      <span key={t} className="px-2.5 py-0.5 rounded-full bg-white/5 text-[11px] text-neutral-300">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <Link href={`/products/${p.slug}/`} className="text-[#89AACC] font-medium hover:underline">
-                      {isBeta ? "Inspect Platform Spec →" : "View Architecture & Roadmap →"}
-                    </Link>
-                    {p.slug === "karvion-developer-tools" ? (
-                      <Link href="/free-tools/" className="px-3 py-1 rounded-full accent-gradient text-black font-semibold text-[11px]">
-                        Open Live Tools
+              <StaggerItem key={p.slug}>
+                <SpotlightTiltCard maxTilt={4} className="h-full">
+                  <div className="liquid-glass card-elevate rounded-2xl p-6 border border-white/10 flex flex-col justify-between group h-full">
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-4">
+                        <span
+                          className={`px-3 py-1 rounded-full text-[11px] font-medium border ${
+                            isBeta
+                              ? "bg-emerald-500/15 border-emerald-500/35 text-emerald-300"
+                              : "bg-black/70 border-white/15 text-[#89AACC]"
+                          }`}
+                        >
+                          {p.status}
+                        </span>
+                        <Link
+                          href={`/products/${p.slug}/`}
+                          aria-label={`Inspect ${p.name}`}
+                          className="text-neutral-400 hover:text-white transition-colors"
+                        >
+                          <ArrowUpRight className="w-4 h-4" />
+                        </Link>
+                      </div>
+                      <Link href={`/products/${p.slug}/`} className="block">
+                        <h2 className="text-2xl font-semibold tracking-tight text-white group-hover:text-[#89AACC] transition-colors mb-2">
+                          {p.name}
+                        </h2>
                       </Link>
-                    ) : null}
+                      <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed mb-4">{p.tagline}</p>
+                    </div>
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap gap-1.5 pt-4 border-t border-white/10">
+                        {p.techStack.map((t) => (
+                          <span key={t} className="px-2.5 py-0.5 rounded-full bg-white/5 text-[11px] text-neutral-300">
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <Link href={`/products/${p.slug}/`} className="text-[#89AACC] font-medium hover:underline">
+                          {isBeta ? "Inspect Platform Spec →" : "View Architecture & Roadmap →"}
+                        </Link>
+                        {p.slug === "karvion-developer-tools" ? (
+                          <Link href="/free-tools/" className="interactive-press px-3 py-1 rounded-full accent-gradient text-black font-semibold text-[11px]">
+                            Open Live Tools
+                          </Link>
+                        ) : null}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
+                </SpotlightTiltCard>
+              </StaggerItem>
             );
           })}
-        </div>
+        </StaggerGrid>
 
-        <section className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-5">
+        <MotionReveal>
+          <section className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-5">
           <div className="text-xs font-medium uppercase tracking-wider text-[#89AACC] flex items-center gap-2">
             <Layers className="w-3.5 h-3.5" /> Live Utilities &amp; Custom Platform Engineering
           </div>
@@ -130,6 +134,7 @@ export default async function ProductsPage() {
             </Link>
           </div>
         </section>
+        </MotionReveal>
       </div>
     </div>
   );

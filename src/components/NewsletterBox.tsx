@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BellRing, Check, Loader2, Mail, Sparkles } from "lucide-react";
+import { BellRing, Check, Loader2, Mail } from "lucide-react";
 
 type TopicChoice = "all" | "blog" | "updates";
 
@@ -67,10 +67,10 @@ export function NewsletterBox() {
   };
 
   return (
-    <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10">
+    <div className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="max-w-xl">
-          <div className="text-xs font-mono-tech uppercase tracking-wider text-[#89AACC] mb-1.5 flex items-center gap-1.5">
+          <div className="text-xs font-medium uppercase tracking-wider text-[#89AACC] mb-1.5 flex items-center gap-1.5">
             <BellRing className="w-3.5 h-3.5" />
             Engineering &amp; Release Updates
           </div>
@@ -91,13 +91,13 @@ export function NewsletterBox() {
                   onClick={() => setTopics(option.value)}
                   title={option.hint}
                   aria-pressed={active}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-mono-tech transition-colors border cursor-pointer inline-flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-medium transition-colors border cursor-pointer inline-flex items-center gap-1.5 ${
                     active
                       ? "bg-[#89AACC]/20 text-white border-[#89AACC]/60"
                       : "bg-white/5 text-neutral-400 border-white/10 hover:text-white hover:border-white/25"
                   }`}
                 >
-                  {active ? <Sparkles className="w-3 h-3 text-[#89AACC]" /> : <Mail className="w-3 h-3" />}
+                  {active ? <Check className="w-3 h-3 text-[#89AACC]" /> : <Mail className="w-3 h-3" />}
                   {option.label}
                 </button>
               );

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Compass } from "lucide-react";
+import { StaggerGrid, StaggerItem } from "@/components/MotionPrimitives";
 import { PageHeader } from "@/components/PageHeader";
 import { getAllBlogPosts } from "@/lib/db";
 import { ensurePublicCmsHydrated } from "@/lib/mongodb";
@@ -74,9 +75,10 @@ export default async function InsightsPage() {
           <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2">
             <Compass className="w-3.5 h-3.5" /> Core Research Focus Areas
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {RESEARCH_THEMES.map((item) => (
-              <div key={item.area} className="liquid-glass rounded-2xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
+              <StaggerItem key={item.area}>
+              <div className="liquid-glass card-elevate rounded-2xl p-6 border border-white/10 flex flex-col justify-between space-y-4 h-full">
                 <div>
                   <h2 className="text-lg font-semibold tracking-tight text-white mb-2">{item.area}</h2>
                   <p className="text-xs text-neutral-300 font-light leading-relaxed">{item.note}</p>
@@ -85,15 +87,17 @@ export default async function InsightsPage() {
                   {item.label} <ArrowRight className="w-3 h-3" />
                 </Link>
               </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
         </section>
 
         <section className="space-y-4">
           <h2 className="text-2xl font-semibold tracking-tight text-white">Engineering Notes &amp; Security Briefings</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {posts.map((p) => (
-              <Link key={p.slug} href={`/blog/${p.slug}/`} className="liquid-glass rounded-2xl overflow-hidden border border-white/10 hover:border-white/25 transition-all group flex flex-col">
+              <StaggerItem key={p.slug}>
+              <Link href={`/blog/${p.slug}/`} className="liquid-glass card-elevate rounded-2xl overflow-hidden border border-white/10 group flex flex-col h-full">
                 {p.imageUrl ? (
                   <div className="h-44 bg-[#0b0d12] overflow-hidden border-b border-white/10">
                     <img
@@ -113,8 +117,9 @@ export default async function InsightsPage() {
                   <p className="text-xs text-neutral-300 leading-relaxed">{p.excerpt}</p>
                 </div>
               </Link>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
         </section>
       </div>
     </div>

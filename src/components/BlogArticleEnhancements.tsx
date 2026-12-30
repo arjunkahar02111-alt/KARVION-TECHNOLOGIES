@@ -146,7 +146,7 @@ export function BlogStickyToc({ headings }: { headings: string[] }) {
   }, [headings]);
 
   return (
-    <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">
+    <div className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-3">
       <div className="text-xs font-mono-tech uppercase text-[#89AACC]">Table of Contents</div>
       <ul className="space-y-2 text-xs">
         {headings.map((heading, idx) => {

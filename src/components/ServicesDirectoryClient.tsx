@@ -288,7 +288,7 @@ export function ServicesDirectoryClient({
               <section
                 key={div.slug}
                 id={div.slug}
-                className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-6"
+                className="liquid-glass card-elevate rounded-2xl p-6 sm:p-8 border border-white/10 space-y-6"
               >
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-white/10 pb-6">
                   <div>

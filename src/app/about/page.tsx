@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, ExternalLink, Shield, Terminal } from "lucide-react";
+import { MotionReveal } from "@/components/MotionPrimitives";
 import { PageHeader } from "@/components/PageHeader";
+import { SpotlightTiltCard } from "@/components/SpotlightTiltCard";
 import { COMPANY_ABOUT, COMPANY_IDENTITY, FOUNDER_PROFILE } from "@/data/company";
 import { buildMetadata } from "@/lib/seo";
 
@@ -99,6 +101,7 @@ export default function AboutPage() {
           </div>
         </div>
 
+        <MotionReveal>
         <div className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
             <h2 className="text-2xl font-semibold tracking-tight text-white flex items-center gap-2">
@@ -127,16 +130,19 @@ export default function AboutPage() {
                 detail: "Available services, Beta utilities, and in-development tools are labeled accurately at all times.",
               },
             ].map((v) => (
-              <div key={v.title} className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+              <div key={v.title} className="p-4 rounded-xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/35 transition-colors">
                 <h3 className="text-sm font-semibold text-white mb-1">{v.title}</h3>
                 <p className="text-xs text-neutral-300 leading-relaxed">{v.detail}</p>
               </div>
             ))}
           </div>
         </div>
+        </MotionReveal>
 
         {/* Founder & Lead Architect Profile */}
-        <section className="liquid-glass-strong rounded-2xl p-6 sm:p-8 border border-white/15 space-y-5">
+        <MotionReveal delay={0.05}>
+        <SpotlightTiltCard maxTilt={2.5}>
+        <section className="liquid-glass-strong border-beam rounded-2xl p-6 sm:p-8 border border-white/15 space-y-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-5">
             <div className="flex items-center gap-4">
               <img
@@ -207,6 +213,8 @@ export default function AboutPage() {
             </a>
           </div>
         </section>
+        </SpotlightTiltCard>
+        </MotionReveal>
       </div>
     </div>
   );

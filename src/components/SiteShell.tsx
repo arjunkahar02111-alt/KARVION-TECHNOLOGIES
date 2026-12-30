@@ -10,13 +10,14 @@ import {
   ArrowUpRight,
   Check,
   Command,
+  Compass,
   Copy,
+  Layers,
   Linkedin,
   Mail,
   Menu,
   Search,
   Shield,
-  Sparkles,
   Terminal,
   X,
 } from "lucide-react";
@@ -841,7 +842,7 @@ function CommandPaletteModal({
                   {aiAnswer ? (
                     <div className="rounded-xl bg-[#141414]/95 border border-[#89AACC]/35 p-3.5 text-xs space-y-2">
                       <div className="font-medium text-[11px] uppercase tracking-wider text-[#89AACC] flex items-center gap-1.5">
-                        <Sparkles className="w-3 h-3" /> Assistant Summary
+                        <Compass className="w-3 h-3" /> Assistant Summary
                       </div>
                       <p className="text-neutral-200 leading-relaxed">{aiAnswer.text}</p>
                       {aiAnswer.links.length > 0 ? (
@@ -867,7 +868,7 @@ function CommandPaletteModal({
                       className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#4E85BF]/15 border border-[#89AACC]/30 hover:border-[#89AACC] text-xs text-white cursor-pointer"
                     >
                       <span className="inline-flex items-center gap-2">
-                        <Sparkles className="w-3.5 h-3.5 text-[#89AACC]" />
+                        <Layers className="w-3.5 h-3.5 text-[#89AACC]" />
                         {aiBusy ? "Checking documentation..." : `Ask Karvion Assistant: "${rawTrimmed}"`}
                       </span>
                       <ArrowRight className="w-3.5 h-3.5 text-[#89AACC]" />
@@ -906,7 +907,7 @@ function CommandPaletteModal({
                           ) : item.type === "Command" ? (
                             <Command className="w-4 h-4" />
                           ) : (
-                            <Sparkles className="w-4 h-4" />
+                            <Layers className="w-4 h-4" />
                           )}
                         </div>
                         <div className="min-w-0">
@@ -1068,7 +1069,7 @@ function KarvionTerminalModal({
             exit={{ opacity: 0, y: 10, scale: 0.97 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="liquid-glass-strong w-full max-w-3xl rounded-3xl text-white shadow-2xl border border-white/20 overflow-hidden"
+            className="liquid-glass-strong w-full max-w-3xl rounded-2xl text-white shadow-2xl border border-white/20 overflow-hidden"
           >
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-black/40">
               <div className="flex items-center gap-2">
@@ -1111,7 +1112,7 @@ function KarvionTerminalModal({
                   {l.type === "input" ? (
                     <>
                       <span className="text-emerald-400">guest@karvion</span>
-                      <span className="text-neutral-500">:~$ </span>
+                      <span className="text-neutral-400">:~$ </span>
                       {l.text}
                     </>
                   ) : (

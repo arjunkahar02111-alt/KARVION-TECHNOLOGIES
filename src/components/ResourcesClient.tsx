@@ -61,7 +61,7 @@ export function ResourcesClient() {
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {TEMPLATES.map((t) => (
-          <div key={t.id} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
+          <div key={t.id} className="liquid-glass rounded-2xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
             <div className="space-y-2">
               <div className="flex items-center justify-between text-[10px] font-mono-tech uppercase text-[#89AACC]">
                 <span>{t.category}</span>

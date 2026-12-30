@@ -139,7 +139,7 @@ export function BlogDirectoryClient({
       </div>
 
       {filteredPosts.length === 0 ? (
-        <div className="liquid-glass rounded-3xl p-8 text-center text-sm text-neutral-300 space-y-3">
+        <div className="liquid-glass rounded-2xl p-8 text-center text-sm text-neutral-300 space-y-3">
           <p>
             No published articles matched this topic filter yet. Explore all engineering articles or browse our{" "}
             <Link href="/services/cybersecurity/" className="text-[#89AACC] underline">
@@ -164,7 +164,7 @@ export function BlogDirectoryClient({
             <Link
               key={post.slug}
               href={`/blog/${post.slug}/`}
-              className="liquid-glass rounded-3xl overflow-hidden border border-white/10 hover:border-white/25 transition-all flex flex-col justify-between group"
+              className="liquid-glass rounded-2xl overflow-hidden border border-white/10 hover:border-white/25 transition-all flex flex-col justify-between group"
             >
               <div>
                 {post.imageUrl ? (

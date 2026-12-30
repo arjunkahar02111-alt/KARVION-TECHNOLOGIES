@@ -129,7 +129,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
     slug: "ai-development",
     title: "Artificial Intelligence & Machine Learning",
     shortTitle: "AI Engineering",
-    icon: "Sparkles",
+    icon: "Cpu",
     summary:
       "Custom AI chatbots, autonomous AI agents, OpenAI/Gemini/Claude integrations, RAG knowledge bases, intelligent document processing, and ML pipelines.",
     subServices: [

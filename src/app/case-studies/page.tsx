@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { StaggerGrid, StaggerItem } from "@/components/MotionPrimitives";
 import { PageHeader } from "@/components/PageHeader";
 import { getAllProjects } from "@/lib/db";
 import { buildMetadata } from "@/lib/seo";
@@ -27,13 +28,13 @@ export default function CaseStudiesPage() {
           { name: "Case Studies", path: "/case-studies/" },
         ]}
       />
-      <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-6">
+      <StaggerGrid className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-6">
         {projects.map((p) => (
-          <Link
-            key={p.slug}
-            href={`/projects/${p.slug}/`}
-            className="liquid-glass rounded-2xl p-6 sm:p-7 border border-white/10 hover:border-[#89AACC]/40 transition-all grid grid-cols-1 md:grid-cols-12 gap-6 items-center group"
-          >
+          <StaggerItem key={p.slug}>
+            <Link
+              href={`/projects/${p.slug}/`}
+              className="liquid-glass card-elevate rounded-2xl p-6 sm:p-7 border border-white/10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center group"
+            >
             <div className="md:col-span-4 rounded-xl overflow-hidden bg-[#0c0e12] h-44 border border-white/10">
               <img
                 src={p.imageUrl}
@@ -76,13 +77,14 @@ export default function CaseStudiesPage() {
                   ))}
                 </div>
                 <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#89AACC]">
-                  Read Full Case Study <ArrowRight className="w-3.5 h-3.5" />
+                  Read Full Case Study <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </span>
               </div>
             </div>
-          </Link>
+            </Link>
+          </StaggerItem>
         ))}
-      </div>
+      </StaggerGrid>
     </div>
   );
 }

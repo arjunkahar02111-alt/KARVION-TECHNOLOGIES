@@ -2553,7 +2553,7 @@ export const INITIAL_FAQS: FaqItem[] = [
     category: "Automation & Bots",
     question: "Do you build custom Telegram bots and Discord bots with custom APIs?",
     answer:
-      "Yes. Karvion Technologies engineers production custom Telegram bots, Discord slash-command bots, and bespoke REST/webhook APIs for business automation, ticketing, payment workflows, AI assistants, and automated digital selling.",
+      "Yes. Karvion Technologies engineers production custom Telegram bots, Discord slash-command bots, and custom REST/webhook APIs for business automation, ticketing, payment workflows, AI assistants, and automated digital selling.",
     displayOrder: 21,
     isPublished: true,
   },

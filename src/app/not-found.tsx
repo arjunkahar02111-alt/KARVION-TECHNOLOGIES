@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <div className="min-h-[80vh] bg-[#0a0a0a] text-white flex items-center justify-center px-6 pt-24">
-      <div className="liquid-glass rounded-3xl p-8 sm:p-12 border border-white/10 max-w-lg text-center space-y-4">
+      <div className="liquid-glass rounded-2xl p-8 sm:p-12 border border-white/10 max-w-lg text-center space-y-4">
         <div className="text-6xl font-display italic accent-text-gradient">404</div>
         <h1 className="text-2xl font-semibold">Route Not Found</h1>
         <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">

@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Check, Clock, Loader2, Mail, ShieldAlert, Sparkles, X } from "lucide-react";
+import { ArrowRight, Check, Clock, Compass, Loader2, Mail, ShieldAlert, X } from "lucide-react";
 import type { PopupAnimationPreset, PopupAspectRatio, PopupCampaign, PopupEventType } from "@/lib/types";
 
 function renderSafeFormattedParagraphs(text: string): React.ReactNode {
@@ -517,7 +517,7 @@ export function PopupRenderer({
                     {campaign.layout === "maintenance" ? (
                       <ShieldAlert className="w-3 h-3" />
                     ) : (
-                      <Sparkles className="w-3 h-3" />
+                      <Compass className="w-3 h-3" />
                     )}
                     {campaign.badgeText}
                   </span>

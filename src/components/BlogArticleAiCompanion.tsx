@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Loader2, Send, Sparkles } from "lucide-react";
+import { Loader2, Send, Terminal } from "lucide-react";
 
 export function BlogArticleAiCompanion({
   slug,
@@ -40,11 +40,11 @@ export function BlogArticleAiCompanion({
   };
 
   return (
-    <div className="liquid-glass rounded-3xl p-5 sm:p-6 border border-[#89AACC]/25 bg-[#141414]/80 space-y-4">
+    <div className="liquid-glass rounded-2xl p-5 sm:p-6 border border-[#89AACC]/25 bg-[#141414]/80 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC] flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC] flex items-center gap-1.5">
+            <Terminal className="w-3.5 h-3.5" />
             Article Summary &amp; Q&amp;A
           </div>
           <div className="text-sm font-semibold text-white mt-0.5">
@@ -57,7 +57,7 @@ export function BlogArticleAiCompanion({
           onClick={() => void queryArticle()}
           className="px-4 py-2 rounded-full accent-gradient text-[#0a0a0a] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
         >
-          {loading && !question ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+          {loading && !question ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Terminal className="w-3.5 h-3.5" />}
           {tldr ? "Refresh Summary" : "Summarize Article"}
         </button>
       </div>

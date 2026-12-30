@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { AmbientBackdrop } from "@/components/AmbientBackdrop";
-import { ArrowRight, CheckCircle2, Cloud, Cpu, Lock, Shield, Sparkles, Webhook } from "lucide-react";
+import { ArrowRight, CheckCircle2, Cloud, Cpu, Lock, Shield, Webhook } from "lucide-react";
 
 interface BlueprintCanvasNode {
   id: string;
@@ -80,7 +80,7 @@ const LAYERS: Array<{
     simpleSummary:
       "We build AI assistants and search tools that answer from your verified company documents without making up facts.",
     subtitle: "Citation-backed Retrieval-Augmented Generation (RAG), structured tool-calling agents, Zod schema guardrails, and human escalation.",
-    icon: Sparkles,
+    icon: Cpu,
     href: "/services/ai-development/",
     metrics: [
       { label: "Providers", value: "OpenAI · Gemini · Claude" },

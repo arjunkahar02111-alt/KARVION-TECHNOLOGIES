@@ -105,8 +105,8 @@ export function MotionReveal({
     <motion.div
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.14 }}
-      transition={{ duration: 0.36, delay, ease: MOTION_EASE_OUT }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.38, delay, ease: MOTION_EASE_OUT }}
       className={className}
     >
       {children}
@@ -130,7 +130,7 @@ export function StaggerGrid({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.1 }}
+      viewport={{ once: true, amount: 0.06 }}
       variants={{
         hidden: {},
         visible: {
