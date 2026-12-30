@@ -30,7 +30,6 @@ import { AmbientBackdrop } from "@/components/AmbientBackdrop";
 import { PillNav } from "@/components/PillNav";
 import { GlobalAiCopilot } from "@/components/GlobalAiCopilot";
 import { SmartPopupRuntime } from "@/components/SmartPopupRuntime";
-import { SystemHealthBadge } from "@/components/SystemHealthBadge";
 import type { SiteConfig } from "@/lib/types";
 
 interface SearchHit {
@@ -365,7 +364,8 @@ export function SiteShell({
         </main>
 
         {/* Enterprise Footer */}
-        <footer className="relative w-full bg-[#06080d] text-white border-t border-white/10 pt-12 pb-44 sm:pb-28 overflow-hidden">
+        <footer className="relative w-full bg-[#06080d] text-white border-t border-white/[0.08] pt-12 pb-28 sm:pb-24 overflow-hidden">
+          <div className="laser-divider absolute top-0 inset-x-0 z-10 pointer-events-none" aria-hidden="true" />
           <AmbientBackdrop variant="subtle" />
           <div className="relative z-10 max-w-[1200px] mx-auto px-6 md:px-10 mb-12">
             <motion.div
@@ -468,17 +468,17 @@ export function SiteShell({
                   <button
                     type="button"
                     onClick={() => setCmdOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full liquid-glass text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer"
+                    className="interactive-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full liquid-glass border border-white/10 hover:border-sky-400/45 text-[11px] font-medium text-slate-200 hover:text-white cursor-pointer transition-colors"
                   >
-                    <Command className="w-3 h-3 text-sky-300" />
-                    Search (Ctrl+K)
+                    <Command className="w-3 h-3 text-sky-300 shrink-0" />
+                    <span>Search (Ctrl+K)</span>
                   </button>
                   <Link
                     href="/assistant/"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full liquid-glass text-[11px] font-medium text-slate-300 hover:text-white"
+                    className="interactive-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full liquid-glass border border-white/10 hover:border-sky-400/45 text-[11px] font-medium text-slate-200 hover:text-white transition-colors"
                   >
-                    <Compass className="w-3 h-3 text-sky-300" />
-                    Ask Assistant
+                    <Compass className="w-3 h-3 text-sky-300 shrink-0" />
+                    <span>Ask Assistant</span>
                   </Link>
                 </div>
               </div>
@@ -559,19 +559,33 @@ export function SiteShell({
               </div>
             </div>
 
-            <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-neutral-400">
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-2 text-center sm:text-left">
-                <p suppressHydrationWarning className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-0.5">
-                  <span className="whitespace-nowrap">© {new Date().getFullYear()} KARVION TECHNOLOGIES · India</span>
-                  <span className="hidden sm:inline text-neutral-700" aria-hidden="true">·</span>
-                  <span className="whitespace-nowrap text-neutral-400">karviontechnologies.in</span>
-                </p>
-                <SystemHealthBadge />
-              </div>
-              <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2 sm:gap-4">
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.05 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-slate-400"
+            >
+              <p
+                suppressHydrationWarning
+                className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2.5 gap-y-1 text-center sm:text-left"
+              >
+                <span className="whitespace-nowrap text-slate-300">
+                  © {new Date().getFullYear()} KARVION TECHNOLOGIES · India
+                </span>
+                <span className="hidden sm:inline text-white/20" aria-hidden="true">|</span>
+                <Link
+                  href="/company-profile/"
+                  className="whitespace-nowrap text-slate-400 hover:text-sky-300 nav-underline transition-colors"
+                >
+                  karviontechnologies.in
+                </Link>
+              </p>
+
+              <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-2">
                 <Link
                   href="/about/arjun-kahar/"
-                  className="text-neutral-400 hover:text-[#89AACC] transition-colors px-2.5 py-1 sm:p-0 rounded-full sm:rounded-none bg-white/[0.025] sm:bg-transparent border border-white/[0.07] sm:border-0"
+                  className="whitespace-nowrap text-slate-300 hover:text-sky-300 nav-underline transition-colors"
                 >
                   Founder &amp; CEO: Arjun Kahar
                 </Link>
@@ -580,33 +594,28 @@ export function SiteShell({
                     href={config.socialLinks.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-white transition-colors px-3 py-1 sm:p-0 rounded-full sm:rounded-none bg-white/[0.025] sm:bg-transparent border border-white/[0.07] sm:border-0"
+                    className="interactive-press inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 hover:border-sky-400/45 text-slate-200 hover:text-white transition-colors whitespace-nowrap"
                   >
-                    LinkedIn
-                  </a>
-                ) : null}
-                {config.socialLinks.x ? (
-                  <a
-                    href={config.socialLinks.x}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-white transition-colors px-3 py-1 sm:p-0 rounded-full sm:rounded-none bg-white/[0.025] sm:bg-transparent border border-white/[0.07] sm:border-0"
-                  >
-                    X
-                  </a>
-                ) : null}
-                {config.socialLinks.instagram ? (
-                  <a
-                    href={config.socialLinks.instagram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-white transition-colors px-3 py-1 sm:p-0 rounded-full sm:rounded-none bg-white/[0.025] sm:bg-transparent border border-white/[0.07] sm:border-0"
-                  >
-                    Instagram
+                    <Linkedin className="w-3 h-3 text-sky-300 shrink-0" aria-hidden="true" />
+                    <span>LinkedIn</span>
                   </a>
                 ) : null}
               </div>
-            </div>
+            </motion.div>
+
+            {/* Subtle Monumental Brand Wordmark */}
+            <motion.div
+              aria-hidden="true"
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.05 }}
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-10 select-none pointer-events-none text-center overflow-hidden"
+            >
+              <span className="block font-tech font-bold uppercase tracking-[0.22em] text-[clamp(2.4rem,10.5vw,7.5rem)] leading-[0.86] bg-gradient-to-b from-white/[0.075] via-white/[0.03] to-transparent bg-clip-text text-transparent">
+                KARVION
+              </span>
+            </motion.div>
           </div>
         </footer>
 
