@@ -199,7 +199,7 @@ export function CompanyAssistantClient({ faqs }: { faqs: FaqItem[] }) {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about services, security audits, or VPS hosting..."
-              className="flex-1 min-h-[44px] bg-white/[0.04] border border-white/10 focus:border-[#89AACC]/70 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-white placeholder-neutral-500 focus:outline-none"
+              className="input-surface flex-1 min-h-[44px] rounded-xl px-4 py-2.5 text-base sm:text-sm"
             />
             <button
               type="submit"

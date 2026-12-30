@@ -125,7 +125,7 @@ export function HumanSupportPanel({
         </button>
       </div>
 
-      <div className="p-3 rounded-lg bg-[#0d0f14] border border-white/10 space-y-2 text-xs">
+      <div className="p-3 rounded-lg bg-[#0c111b] border border-white/10 space-y-2 text-xs">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <Mail className="w-3.5 h-3.5 text-[#89AACC] shrink-0" />
@@ -196,7 +196,7 @@ export function HumanSupportPanel({
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Your Name *"
-                className="w-full min-h-[40px] bg-[#0d0f14] border border-white/15 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+                className="w-full min-h-[40px] bg-[#0c111b] border border-white/15 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
               />
             </div>
             <div>
@@ -210,7 +210,7 @@ export function HumanSupportPanel({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Email Address *"
-                className="w-full min-h-[40px] bg-[#0d0f14] border border-white/15 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+                className="w-full min-h-[40px] bg-[#0c111b] border border-white/15 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
               />
             </div>
           </div>
@@ -226,7 +226,7 @@ export function HumanSupportPanel({
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="Subject (e.g. Support Issue, Project Quote, Security Scope) *"
-              className="w-full min-h-[40px] bg-[#0d0f14] border border-white/15 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+              className="w-full min-h-[40px] bg-[#0c111b] border border-white/15 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
             />
           </div>
 
@@ -241,7 +241,7 @@ export function HumanSupportPanel({
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               placeholder="Describe how our team can assist you... *"
-              className="w-full bg-[#0d0f14] border border-white/15 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+              className="w-full bg-[#0c111b] border border-white/15 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
             />
           </div>
 

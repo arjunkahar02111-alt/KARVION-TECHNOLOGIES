@@ -294,8 +294,8 @@ export function ArchitectureShowcase() {
                     <div className="text-sm sm:text-base font-semibold text-white truncate">{layer.title}</div>
                   </div>
                   <span
-                    className={`w-2 h-2 rounded-full shrink-0 ${
-                      active ? "bg-emerald-400 animate-pulse" : "bg-neutral-700"
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                      active ? "bg-emerald-400" : "bg-slate-700"
                     }`}
                   />
                 </button>

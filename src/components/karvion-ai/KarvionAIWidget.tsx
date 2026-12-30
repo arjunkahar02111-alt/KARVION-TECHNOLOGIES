@@ -622,7 +622,7 @@ export function KarvionAIWidget() {
                 : `fixed inset-0 sm:inset-auto sm:bottom-5 ${
                     isLeft ? "sm:left-5" : "sm:right-5"
                   } z-[76] sm:w-[min(calc(100vw-2.5rem),var(--karvion-ai-w,450px))] sm:h-[min(calc(100dvh-2.5rem),var(--karvion-ai-h,640px))] sm:rounded-2xl`
-            } h-[100dvh] flex flex-col bg-[#0d0f14] border-0 sm:border sm:border-white/15 sm:rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.8)] overflow-hidden`}
+            } h-[100dvh] flex flex-col bg-[#0c111b] border-0 sm:border sm:border-white/15 sm:rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.8)] overflow-hidden`}
           >
             {/* LAYER 1 — PRODUCT HEADER */}
             <KarvionAIHeader

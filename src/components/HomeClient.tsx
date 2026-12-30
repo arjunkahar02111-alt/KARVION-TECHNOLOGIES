@@ -231,11 +231,8 @@ export function HomeClient({
     <div className="relative z-10 max-w-[1200px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
       {/* Left Hero Column */}
       <div className="lg:col-span-7 min-w-0 flex flex-col items-start text-left">
-        <div className="hero-entrance inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-sky-400/25 text-[11px] font-tech font-medium uppercase tracking-[0.18em] text-sky-300 mb-6 max-w-full shadow-[0_0_24px_rgba(56,189,248,0.12)]">
-          <span className="relative flex h-2 w-2 shrink-0">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
-          </span>
+        <div className="hero-entrance inline-flex items-center gap-3 text-[11px] font-tech font-medium uppercase tracking-[0.2em] text-sky-300/95 mb-6 max-w-full">
+          <span className="w-7 h-px bg-sky-400/65 shrink-0" aria-hidden="true" />
           <span className="sm:hidden">KARVION TECHNOLOGIES</span>
           <span className="hidden sm:inline">KARVION TECHNOLOGIES · GLOBAL ENGINEERING</span>
         </div>
@@ -260,7 +257,7 @@ export function HomeClient({
           >
             {ROTATING_PRACTICES[roleIdx]}
           </motion.span>{" "}
-          for ambitious teams.
+          for modern businesses.
         </p>
 
         <p className="hero-entrance-delay-2 text-sm sm:text-base text-slate-300/90 max-w-xl font-normal leading-relaxed mb-8">
@@ -309,21 +306,15 @@ export function HomeClient({
       {/* Right Hero Column: Executive Practice & Architecture Brief */}
       <div className="hero-entrance-delay-2 lg:col-span-5 min-w-0 pointer-events-auto">
         <SpotlightTiltCard maxTilt={3.5}>
-          <div className="liquid-glass-strong border-beam rounded-2xl p-6 border border-white/15 space-y-5 shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-tech font-semibold text-sky-300 uppercase tracking-[0.14em] flex items-center gap-2">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
-                  </span>
-                  Core Engineering Practice
-                </span>
-                <span className="text-[10px] font-mono-tech text-slate-400 uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/10">
-                  India · Global
-                </span>
-              </div>
-              <div className="telemetry-rail" aria-hidden="true" />
+          <div className="liquid-glass-strong rounded-2xl p-6 border border-white/[0.13] space-y-5 shadow-[0_24px_60px_rgba(0,0,0,0.62)]">
+            <div className="flex items-center justify-between border-b border-white/[0.09] pb-3.5">
+              <span className="text-[11px] font-tech font-semibold text-sky-300 uppercase tracking-[0.14em] flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true" />
+                Core Engineering Practice
+              </span>
+              <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.09]">
+                India · Global
+              </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -597,7 +588,7 @@ export function HomeClient({
             </div>
             <Link
               href="/services/"
-              className="interactive-press inline-flex items-center gap-2 rounded-full text-xs font-medium px-5 py-2.5 bg-[#141414] text-white hover:bg-[#1f1f1f] border border-white/15 shrink-0"
+              className="interactive-press inline-flex items-center gap-2 rounded-full text-xs font-medium px-5 py-2.5 bg-[#0d1320] text-white hover:bg-[#131d30] border border-white/15 shrink-0"
             >
               Browse Full Directory <ArrowUpRight className="w-3.5 h-3.5 text-[#89AACC]" />
             </Link>
@@ -834,16 +825,16 @@ export function HomeClient({
               <Link
                 key={sol.need}
                 href={`/services/${sol.targetServiceSlug}/`}
-                className="liquid-glass card-elevate rounded-2xl p-5 border border-white/10 group flex flex-col justify-between"
+                className="liquid-glass kinetic-card rounded-2xl p-5 border border-white/10 group flex flex-col justify-between"
               >
                 <div>
-                  <h3 className="text-sm sm:text-base font-medium text-white group-hover:text-[#89AACC] transition-colors mb-1.5">
-                    &ldquo;{sol.need}&rdquo;
+                  <h3 className="text-sm sm:text-base font-semibold text-white group-hover:text-sky-200 transition-colors mb-1.5">
+                    {sol.enquiryService}
                   </h3>
-                  <p className="text-[13px] text-neutral-400 leading-relaxed">{sol.summary}</p>
+                  <p className="text-[13px] text-slate-400 leading-relaxed">{sol.summary}</p>
                 </div>
-                <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-medium text-[#89AACC]">
-                  <span>{sol.enquiryService}</span>
+                <div className="mt-4 pt-3 border-t border-white/[0.08] flex items-center justify-between text-xs font-medium text-sky-300">
+                  <span>Explore service</span>
                   <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </div>
               </Link>
@@ -893,10 +884,7 @@ export function HomeClient({
                     <div className="flex items-center justify-between gap-2 mb-3">
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-tech font-medium uppercase tracking-wider text-sky-300/90">
                         {isFeaturedLive ? (
-                          <span className="relative flex h-2 w-2 shrink-0">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
-                          </span>
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true" />
                         ) : null}
                         {isFeaturedLive ? "Live Beta · Try in Browser" : "Karvion Suite"}
                       </span>

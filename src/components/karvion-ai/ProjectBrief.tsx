@@ -233,7 +233,7 @@ ${form.projectDescription}
                   className={`text-left px-3 py-2.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer min-h-[42px] ${
                     selected
                       ? "bg-[#89AACC]/15 border-[#89AACC] text-white"
-                      : "bg-[#0d0f14] border-white/10 text-neutral-300 hover:border-[#89AACC]/60"
+                      : "bg-[#0c111b] border-white/10 text-neutral-300 hover:border-[#89AACC]/60"
                   }`}
                 >
                   {cat}
@@ -266,7 +266,7 @@ ${form.projectDescription}
               value={form.projectName}
               onChange={(e) => setForm((p) => ({ ...p, projectName: e.target.value }))}
               placeholder="e.g. Zero-Trust Customer Portal & API"
-              className="w-full min-h-[40px] bg-[#0d0f14] border border-white/10 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+              className="w-full min-h-[40px] bg-[#0c111b] border border-white/10 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
             />
           </div>
           <div>
@@ -280,7 +280,7 @@ ${form.projectDescription}
               value={form.projectDescription}
               onChange={(e) => setForm((p) => ({ ...p, projectDescription: e.target.value }))}
               placeholder="Key features, security goals, integrations, or target milestones..."
-              className="w-full bg-[#0d0f14] border border-white/10 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+              className="w-full bg-[#0c111b] border border-white/10 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -294,7 +294,7 @@ ${form.projectDescription}
                 value={form.targetPlatform}
                 onChange={(e) => setForm((p) => ({ ...p, targetPlatform: e.target.value }))}
                 placeholder="Web, API, Mobile, Linux VPS"
-                className="w-full min-h-[40px] bg-[#0d0f14] border border-white/10 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+                className="w-full min-h-[40px] bg-[#0c111b] border border-white/10 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
               />
             </div>
             <div>
@@ -307,7 +307,7 @@ ${form.projectDescription}
                 value={form.expectedTimeline}
                 onChange={(e) => setForm((p) => ({ ...p, expectedTimeline: e.target.value }))}
                 placeholder="e.g. 4–8 weeks"
-                className="w-full min-h-[40px] bg-[#0d0f14] border border-white/10 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+                className="w-full min-h-[40px] bg-[#0c111b] border border-white/10 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
               />
             </div>
           </div>
@@ -344,7 +344,7 @@ ${form.projectDescription}
                 value={form.fullName}
                 onChange={(e) => setForm((p) => ({ ...p, fullName: e.target.value }))}
                 placeholder="Your full name"
-                className="w-full min-h-[40px] bg-[#0d0f14] border border-white/10 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+                className="w-full min-h-[40px] bg-[#0c111b] border border-white/10 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
               />
             </div>
             <div>
@@ -358,7 +358,7 @@ ${form.projectDescription}
                 value={form.email}
                 onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
                 placeholder="you@company.com"
-                className="w-full min-h-[40px] bg-[#0d0f14] border border-white/10 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+                className="w-full min-h-[40px] bg-[#0c111b] border border-white/10 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
               />
             </div>
           </div>
@@ -374,7 +374,7 @@ ${form.projectDescription}
                 value={form.phoneNumber}
                 onChange={(e) => setForm((p) => ({ ...p, phoneNumber: e.target.value }))}
                 placeholder="+91 ..."
-                className="w-full min-h-[40px] bg-[#0d0f14] border border-white/10 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+                className="w-full min-h-[40px] bg-[#0c111b] border border-white/10 focus:border-[#89AACC] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
               />
             </div>
             <div>
@@ -390,7 +390,7 @@ ${form.projectDescription}
                     preferredChannel: e.target.value as ProjectBriefFormData["preferredChannel"],
                   }))
                 }
-                className="w-full min-h-[40px] bg-[#0d0f14] border border-white/10 rounded-lg px-3 py-2 text-xs text-white"
+                className="w-full min-h-[40px] bg-[#0c111b] border border-white/10 rounded-lg px-3 py-2 text-xs text-white"
               >
                 <option value="Email">Email</option>
                 <option value="Phone">Phone</option>
@@ -437,7 +437,7 @@ ${form.projectDescription}
 
       {step === 4 ? (
         <div className="space-y-3">
-          <div className="p-3 rounded-lg bg-[#0d0f14] border border-white/10 space-y-1.5 text-xs">
+          <div className="p-3 rounded-lg bg-[#0c111b] border border-white/10 space-y-1.5 text-xs">
             <div>
               <span className="text-neutral-400">Category:</span>{" "}
               <span className="text-white font-medium">{form.projectType}</span>

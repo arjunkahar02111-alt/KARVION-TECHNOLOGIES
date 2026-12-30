@@ -452,51 +452,36 @@ h4,
     position: relative;
     isolation: isolate;
     border-radius: 9999px;
-    padding: 1.5px;
-    background: linear-gradient(115deg, #3b82f6, #93c5fd, #e0f2fe);
-    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms ease;
+    padding: 1px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(186, 230, 253, 0.55) 100%);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42), 0 0 24px rgba(125, 211, 252, 0.14);
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, filter 220ms ease;
     will-change: transform;
-  }
-
-  @media (min-width: 768px) {
-    @supports (background: conic-gradient(from var(--lightbeam-angle), red, blue)) {
-      .lightbeam-btn {
-        background: conic-gradient(
-          from var(--lightbeam-angle),
-          rgba(59, 130, 246, 0.25) 0deg,
-          #3b82f6 95deg,
-          #7dd3fc 175deg,
-          #e0f2fe 225deg,
-          rgba(147, 197, 253, 0.32) 285deg,
-          rgba(59, 130, 246, 0.25) 360deg
-        );
-        animation: lightbeam-rotate 4.4s linear infinite;
-      }
-    }
   }
 
   .lightbeam-btn::after {
     content: "";
     position: absolute;
-    inset: -4px;
+    inset: -3px;
     border-radius: inherit;
-    background: radial-gradient(circle at 50% 50%, rgba(125, 211, 252, 0.32), rgba(59, 130, 246, 0.18), transparent 72%);
-    opacity: 0.45;
+    background: radial-gradient(circle at 50% 50%, rgba(186, 230, 253, 0.22), transparent 72%);
+    opacity: 0;
     z-index: -1;
     pointer-events: none;
     transition: opacity 240ms ease;
   }
 
   .lightbeam-btn:hover {
-    transform: translateY(-2px) scale(1.018);
+    transform: translateY(-1.5px) scale(1.012);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 32px rgba(125, 211, 252, 0.22);
   }
 
   .lightbeam-btn:hover::after {
-    opacity: 0.8;
+    opacity: 1;
   }
 
   .lightbeam-btn:active {
-    transform: translateY(0) scale(0.985);
+    transform: translateY(0) scale(0.988);
   }
 
   .lightbeam-inner {

@@ -209,7 +209,7 @@ export default function IndustriesPage() {
               </thead>
               <tbody className="divide-y divide-white/10 text-neutral-300">
                 {VERTICAL_ARCHITECTURE_MATRIX.map((row) => (
-                  <tr key={row.vertical} className="align-top">
+                  <tr key={row.vertical} className="align-top hover:bg-white/[0.025] transition-colors">
                     <td className="py-3.5 pr-4 font-medium text-white">{row.vertical}</td>
                     <td className="py-3.5 pr-4 font-mono-tech text-[11px] text-[#a8c6e5]">{row.stack}</td>
                     <td className="py-3.5 pr-4 leading-relaxed">{row.controls}</td>

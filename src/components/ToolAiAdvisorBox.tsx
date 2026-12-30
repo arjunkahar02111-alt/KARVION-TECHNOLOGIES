@@ -56,9 +56,9 @@ export function ToolAiAdvisorBox({
   };
 
   return (
-    <div className="rounded-2xl border border-[#89AACC]/25 bg-[#141414]/80 p-4 space-y-3">
+    <div className="rounded-2xl border border-sky-400/25 bg-[#0b101b]/90 p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs font-medium text-[#89AACC] flex items-center gap-1.5">
+        <div className="text-xs font-medium text-sky-300 flex items-center gap-1.5">
           <ShieldCheck className="w-3.5 h-3.5" />
           Remediation &amp; Fix Guide
         </div>
@@ -66,7 +66,7 @@ export function ToolAiAdvisorBox({
           type="button"
           disabled={loading}
           onClick={() => void analyze()}
-          className="px-4 py-1.5 rounded-full accent-gradient text-[#0a0a0a] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          className="px-4 py-1.5 rounded-full accent-gradient text-slate-950 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
         >
           {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
           {result ? "Refresh Fix Steps" : "Generate Fix Steps"}

@@ -278,7 +278,7 @@ export function SupportCenterClient() {
               <span className="font-mono-tech text-[#89AACC]">{lookupResult.ticket.ticket_number}</span>
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-mono-tech text-emerald-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> LIVE
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> LIVE
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-white">{lookupResult.ticket.status}</span>
                 <button

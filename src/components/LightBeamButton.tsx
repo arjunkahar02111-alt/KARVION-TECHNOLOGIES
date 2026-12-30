@@ -33,7 +33,7 @@ export function LightBeamButton({
   onClick,
   type = "button",
   className = "",
-  innerClassName = "bg-white text-black hover:bg-[#141414] hover:text-white px-7 py-3.5 text-xs sm:text-sm font-semibold min-h-[44px]",
+  innerClassName = "bg-white text-slate-950 hover:bg-[#0d1320] hover:text-white px-7 py-3.5 text-xs sm:text-sm font-semibold min-h-[44px]",
   ariaLabel,
 }: LinkLightBeamProps | ButtonLightBeamProps) {
   const inner = (

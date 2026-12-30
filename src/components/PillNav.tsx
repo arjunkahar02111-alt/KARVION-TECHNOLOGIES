@@ -202,7 +202,7 @@ export const PillNav: React.FC<PillNavProps> = ({
           href={logoHref}
           onMouseEnter={handleLogoEnter}
           aria-label="Karvion Technologies Home"
-          className="pointer-events-auto inline-flex items-center gap-2.5 bg-[#141414]/90 backdrop-blur-xl text-white pl-2 pr-3.5 py-1.5 rounded-full border border-white/15 shadow-xl hover:border-[#89AACC]/60 transition-colors duration-150 shrink-0"
+          className="pointer-events-auto inline-flex items-center gap-2.5 bg-[#0b101b]/90 backdrop-blur-xl text-white pl-2 pr-3.5 py-1.5 rounded-full border border-white/15 shadow-xl hover:border-sky-400/55 transition-colors duration-150 shrink-0"
         >
           <div ref={logoSpinRef} className="flex items-center justify-center">
             {typeof logo === "string" ? (

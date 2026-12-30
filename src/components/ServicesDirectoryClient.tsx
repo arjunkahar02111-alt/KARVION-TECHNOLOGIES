@@ -341,7 +341,7 @@ export function ServicesDirectoryClient({
                         <Link
                           key={p.slug}
                           href={`/services/${p.slug}/`}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#141414] border border-white/15 hover:border-[#89AACC] text-xs text-white transition-colors"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0d1320] border border-white/15 hover:border-sky-400/60 text-xs text-white transition-colors"
                         >
                           {p.title} <span aria-hidden="true" className="text-[#89AACC]">→</span>
                         </Link>

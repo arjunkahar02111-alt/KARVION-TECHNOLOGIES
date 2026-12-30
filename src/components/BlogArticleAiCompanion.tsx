@@ -40,10 +40,10 @@ export function BlogArticleAiCompanion({
   };
 
   return (
-    <div className="liquid-glass rounded-2xl p-5 sm:p-6 border border-[#89AACC]/25 bg-[#141414]/80 space-y-4">
+    <div className="liquid-glass rounded-2xl p-5 sm:p-6 border border-sky-400/25 bg-[#0b101b]/90 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC] flex items-center gap-1.5">
+          <div className="text-[11px] font-medium uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
             <Terminal className="w-3.5 h-3.5" />
             Article Summary &amp; Q&amp;A
           </div>
@@ -55,7 +55,7 @@ export function BlogArticleAiCompanion({
           type="button"
           disabled={loading}
           onClick={() => void queryArticle()}
-          className="px-4 py-2 rounded-full accent-gradient text-[#0a0a0a] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          className="px-4 py-2 rounded-full accent-gradient text-slate-950 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
         >
           {loading && !question ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Terminal className="w-3.5 h-3.5" />}
           {tldr ? "Refresh Summary" : "Summarize Article"}
@@ -92,7 +92,7 @@ export function BlogArticleAiCompanion({
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask a follow-up technical question about this guide..."
-          className="flex-1 bg-black/40 border border-white/15 focus:border-[#89AACC] rounded-full px-4 py-2 text-xs text-white placeholder-neutral-500"
+          className="input-surface flex-1 rounded-full px-4 py-2.5 text-base sm:text-xs"
         />
         <button
           type="submit"

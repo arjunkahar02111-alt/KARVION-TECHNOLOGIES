@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Terminal } from "lucide-react";
+import { ArrowRight, CheckCircle2, Layers } from "lucide-react";
+import { MotionReveal, StaggerGrid, StaggerItem } from "@/components/MotionPrimitives";
 import { PageHeader } from "@/components/PageHeader";
 import { buildMetadata } from "@/lib/seo";
 
@@ -47,10 +48,11 @@ export default function CareersPage() {
         ]}
       />
       <div className="max-w-[1100px] mx-auto px-6 md:px-12 pt-12 space-y-10">
-        <div className="liquid-glass rounded-2xl p-7 sm:p-8 border border-white/10 space-y-4">
-          <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2">
-            <Terminal className="w-3.5 h-3.5" /> Open Collaboration &amp; Applications
-          </div>
+        <MotionReveal>
+          <div className="liquid-glass rounded-2xl p-7 sm:p-8 border border-white/10 space-y-4">
+            <div className="text-[11px] font-medium uppercase tracking-wider text-sky-300 flex items-center gap-2">
+              <Layers className="w-3.5 h-3.5" /> Open Collaboration &amp; Applications
+            </div>
           <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">Engineering Culture &amp; Standards</h2>
           <p className="text-sm text-neutral-300 font-light leading-relaxed">
             Karvion Technologies engages specialists across TypeScript/Next.js, Python/FastAPI, PostgreSQL, Linux/Docker, and authorized security assessment workflows. We prioritize clean architecture, strict ethical boundaries, reproducible engineering documentation, and calm execution over hype.
@@ -70,21 +72,24 @@ export default function CareersPage() {
               About Karvion Technologies
             </Link>
           </div>
-        </div>
+          </div>
+        </MotionReveal>
 
         <section className="space-y-4">
           <h2 className="text-2xl font-semibold tracking-tight text-white">Core Engineering Disciplines</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {TRACKS.map((t) => (
-              <div key={t.title} className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-2">
-                <h3 className="text-lg font-semibold tracking-tight text-white flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>{t.title}</span>
-                </h3>
-                <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">{t.detail}</p>
-              </div>
+              <StaggerItem key={t.title}>
+                <div className="liquid-glass kinetic-card rounded-2xl p-6 border border-white/10 space-y-2 h-full">
+                  <h3 className="text-lg font-semibold tracking-tight text-white flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>{t.title}</span>
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-300 font-light leading-relaxed">{t.detail}</p>
+                </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
         </section>
 
         <div className="liquid-glass rounded-2xl p-5 border border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">

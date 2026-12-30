@@ -62,7 +62,7 @@ export default function WhyChooseUsPage() {
             <h2 className="text-2xl font-semibold tracking-tight text-white flex items-center gap-2">
               <Shield className="w-5 h-5 text-[#89AACC]" /> Client Governance Commitments
             </h2>
-            <Link href="/trust-center/" className="text-xs font-mono-tech text-[#89AACC] hover:underline">
+            <Link href="/trust-center/" className="text-xs font-medium text-sky-300 hover:underline">
               Explore Trust Center →
             </Link>
           </div>

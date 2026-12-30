@@ -206,7 +206,7 @@ export function SiteShell({
         <header className="fixed top-0 left-0 right-0 z-[60] px-4 md:px-8 pt-3.5 md:pt-4 pointer-events-none">
           <div className="lg:hidden pointer-events-none absolute inset-x-0 top-0 h-[72px] -z-10 bg-gradient-to-b from-[#06080d]/95 via-[#06080d]/72 to-transparent backdrop-blur-md" aria-hidden="true" />
           {config.announcementText ? (
-            <div className="pointer-events-auto max-w-[1320px] mx-auto mb-2 bg-[#141414]/95 backdrop-blur-xl border border-white/10 rounded-full text-center py-1.5 px-4 text-[11px] text-neutral-300">
+            <div className="pointer-events-auto max-w-[1320px] mx-auto mb-2 bg-[#0b101b]/95 backdrop-blur-xl border border-white/10 rounded-full text-center py-1.5 px-4 text-[11px] text-slate-300">
               <Link href={config.announcementHref || "/contact/"} className="hover:text-[#89AACC] transition-colors">
                 {config.announcementText}
               </Link>
@@ -229,23 +229,23 @@ export function SiteShell({
             logoLabel="KARVION"
             items={navItems}
             activeHref={pathname || "/"}
-            baseColor={scrolled ? "rgba(20, 20, 20, 0.95)" : "rgba(20, 20, 20, 0.85)"}
+            baseColor={scrolled ? "rgba(11, 16, 27, 0.94)" : "rgba(11, 16, 27, 0.78)"}
             pillColor="transparent"
-            pillTextColor="#a3a3a3"
-            hoverCircleColor="rgba(137, 170, 204, 0.16)"
+            pillTextColor="#94a3b8"
+            hoverCircleColor="rgba(125, 211, 252, 0.14)"
             hoveredPillTextColor="#ffffff"
             rightSlot={
               <>
                 <button
                   type="button"
                   onClick={() => setCmdOpen(true)}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium text-neutral-300 hover:text-white bg-[#141414]/90 backdrop-blur-xl border border-white/15 transition-colors cursor-pointer"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium text-slate-300 hover:text-white bg-[#0b101b]/90 backdrop-blur-xl border border-white/15 hover:border-sky-400/45 transition-colors cursor-pointer"
                   aria-label="Global Search (Ctrl+K)"
                   title="Search site (Ctrl+K)"
                 >
-                  <Search className="w-3.5 h-3.5 text-[#89AACC]" />
+                  <Search className="w-3.5 h-3.5 text-sky-300" />
                   <span className="hidden 2xl:inline">Search</span>
-                  <kbd className="text-[10px] font-mono-tech text-neutral-400 hidden 2xl:inline">Ctrl+K</kbd>
+                  <kbd className="text-[10px] font-mono-tech text-slate-400 hidden 2xl:inline">Ctrl+K</kbd>
                 </button>
 
                 {config.socialLinks.linkedin ? (
@@ -254,17 +254,16 @@ export function SiteShell({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="LinkedIn"
-                    className="hidden xl:inline-flex items-center justify-center w-8 h-8 rounded-full text-neutral-300 hover:text-white bg-[#141414]/90 backdrop-blur-xl border border-white/15 transition-colors"
+                    className="hidden xl:inline-flex items-center justify-center w-8 h-8 rounded-full text-slate-300 hover:text-white bg-[#0b101b]/90 backdrop-blur-xl border border-white/15 hover:border-sky-400/45 transition-colors"
                   >
                     <Linkedin className="w-3.5 h-3.5" />
                   </a>
                 ) : null}
 
                 <div className="relative group shrink-0">
-                  <span className="absolute -inset-[1.5px] rounded-full accent-gradient opacity-0 group-hover:opacity-70 transition-opacity blur-[1px] animate-gradient-shift pointer-events-none" />
                   <Link
                     href="/contact/"
-                    className="relative inline-flex items-center gap-1.5 text-xs font-semibold rounded-full px-3.5 py-1.5 bg-white text-black hover:bg-[#141414] hover:text-white border border-white/15 transition-colors"
+                    className="interactive-press relative inline-flex items-center gap-1.5 text-xs font-semibold rounded-full px-3.5 py-1.5 bg-white text-slate-950 hover:bg-[#0d1320] hover:text-white border border-white/20 hover:border-sky-400/50 transition-colors"
                   >
                     <span>Request Quote</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -406,19 +405,18 @@ export function SiteShell({
                   <button
                     type="button"
                     onClick={() => setCmdOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass text-[11px] font-mono-tech text-neutral-300 hover:text-white cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full liquid-glass text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer"
                   >
-                    <Command className="w-3 h-3 text-[#89AACC]" />
-                    Ctrl+K Search
+                    <Command className="w-3 h-3 text-sky-300" />
+                    Search (Ctrl+K)
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setTermOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass text-[11px] font-mono-tech text-neutral-300 hover:text-white cursor-pointer"
+                  <Link
+                    href="/assistant/"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full liquid-glass text-[11px] font-medium text-slate-300 hover:text-white"
                   >
-                    <Terminal className="w-3 h-3 text-[#89AACC]" />
-                    KARVION_OS
-                  </button>
+                    <Compass className="w-3 h-3 text-sky-300" />
+                    Ask Assistant
+                  </Link>
                 </div>
               </div>
 
@@ -844,7 +842,7 @@ function CommandPaletteModal({
               {!isCommandMode && rawTrimmed.length >= 3 ? (
                 <div className="px-1.5 pt-1 pb-1.5">
                   {aiAnswer ? (
-                    <div className="rounded-xl bg-[#141414]/95 border border-[#89AACC]/35 p-3.5 text-xs space-y-2">
+                    <div className="rounded-xl bg-[#0b101b]/95 border border-sky-400/35 p-3.5 text-xs space-y-2">
                       <div className="font-medium text-[11px] uppercase tracking-wider text-[#89AACC] flex items-center gap-1.5">
                         <Compass className="w-3 h-3" /> Assistant Summary
                       </div>

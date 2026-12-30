@@ -198,9 +198,9 @@ ${selected || "- Core frontend only"}
           </div>
         </div>
 
-        <div className="lg:col-span-5 liquid-glass-strong border-beam rounded-2xl p-6 sm:p-8 border border-white/20 flex flex-col justify-between space-y-6 h-fit">
+        <div className="lg:col-span-5 liquid-glass-strong rounded-2xl p-6 sm:p-8 border border-sky-400/25 flex flex-col justify-between space-y-6 h-fit">
           <div>
-            <div className="text-xs font-medium uppercase tracking-[0.14em] text-[#89AACC] mb-2">Indicative Planning Range (USD)</div>
+            <div className="text-xs font-medium uppercase tracking-[0.14em] text-sky-300 mb-2">Indicative Planning Range (USD)</div>
             <motion.div
               key={`${low}-${high}`}
               initial={{ opacity: 0.65, y: 4 }}

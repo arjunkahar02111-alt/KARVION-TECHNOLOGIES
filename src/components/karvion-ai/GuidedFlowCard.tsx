@@ -176,7 +176,7 @@ export function GuidedFlowCard({
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Your Name *"
-                className="w-full min-h-[38px] bg-[#0d0f14] border border-white/15 focus:border-[#89AACC] rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none"
+                className="w-full min-h-[38px] bg-[#0c111b] border border-white/15 focus:border-[#89AACC] rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none"
               />
             </div>
             <div>
@@ -190,7 +190,7 @@ export function GuidedFlowCard({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Business Email *"
-                className="w-full min-h-[38px] bg-[#0d0f14] border border-white/15 focus:border-[#89AACC] rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none"
+                className="w-full min-h-[38px] bg-[#0c111b] border border-white/15 focus:border-[#89AACC] rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none"
               />
             </div>
           </div>

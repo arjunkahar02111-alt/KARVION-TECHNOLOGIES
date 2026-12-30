@@ -184,13 +184,13 @@ export function FreeSeoToolsClient() {
           <div className="space-y-4">
             <h2 className="text-xl font-semibold tracking-tight text-white">JSON-LD Structured Data Generator</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <select aria-label="Schema type" value={schemaType} onChange={(e) => setSchemaType(e.target.value as "Organization" | "Service" | "Article")} className="bg-[#141414] border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
+              <select aria-label="Schema type" value={schemaType} onChange={(e) => setSchemaType(e.target.value as "Organization" | "Service" | "Article")} className="input-surface rounded-xl px-3 py-2.5 text-base sm:text-xs">
                 <option value="Organization">Organization</option>
                 <option value="Service">Service</option>
                 <option value="Article">Article</option>
               </select>
-              <input type="text" aria-label="Entity name or headline" value={schemaName} onChange={(e) => setSchemaName(e.target.value)} className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
-              <input type="text" aria-label="Canonical page URL" value={schemaUrl} onChange={(e) => setSchemaUrl(e.target.value)} className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+              <input type="text" aria-label="Entity name or headline" value={schemaName} onChange={(e) => setSchemaName(e.target.value)} className="input-surface rounded-xl px-3 py-2.5 text-base sm:text-xs" />
+              <input type="text" aria-label="Canonical page URL" value={schemaUrl} onChange={(e) => setSchemaUrl(e.target.value)} className="input-surface rounded-xl px-3 py-2.5 text-base sm:text-xs" />
             </div>
             <pre className="p-4 rounded-2xl bg-black/60 border border-white/10 text-xs font-mono-tech text-[#89AACC] overflow-x-auto">
               {`<script type="application/ld+json">\n${JSON.stringify(generatedSchema, null, 2)}\n</script>`}
