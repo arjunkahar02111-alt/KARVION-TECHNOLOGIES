@@ -108,7 +108,7 @@ export function BlogDirectoryClient({
             </Link>
             <a
               href="/rss.xml"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs font-mono-tech text-[#89AACC] hover:text-white"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs font-medium text-sky-300 hover:text-white hover:border-sky-400/45 transition-colors"
             >
               <Rss className="w-3.5 h-3.5" /> RSS Feed
             </a>
@@ -116,14 +116,14 @@ export function BlogDirectoryClient({
         </div>
 
         <div className="relative max-w-md">
-          <Search className="w-4 h-4 text-neutral-400 absolute left-4 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             aria-label="Search engineering articles"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter articles by topic, technology, or keyword..."
-            className="w-full bg-[#141414] border border-white/15 rounded-full pl-11 pr-9 py-2 text-base sm:text-xs text-white placeholder:text-neutral-400 focus:outline-none focus:border-[#89AACC]"
+            className="input-surface w-full rounded-full pl-11 pr-9 py-2.5 text-base sm:text-xs"
           />
           {query ? (
             <button

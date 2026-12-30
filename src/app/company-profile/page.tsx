@@ -74,7 +74,7 @@ export default async function CompanyProfilePage() {
   };
 
   return (
-    <div className="bg-[#0a0a0a] min-h-screen pb-24">
+    <div className="bg-[#06080d] min-h-screen pb-24">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(companyFaqSchema) }}
@@ -160,37 +160,37 @@ export default async function CompanyProfilePage() {
 
             <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
               <div className="p-3.5 rounded-xl bg-black/35 border border-white/10 print:border-neutral-300">
-                <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Official Brand Name</dt>
+                <dt className="text-[11px] font-medium uppercase tracking-wider text-slate-400">Official Brand Name</dt>
                 <dd className="text-white font-semibold mt-1 print:text-black">{COMPANY_IDENTITY.brandName}</dd>
               </div>
-              <div className="p-3.5 rounded-xl bg-black/35 border border-white/10 print:border-neutral-300">
-                <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Official Indian Website</dt>
-                <dd className="mt-1 font-mono-tech">
-                  <Link href="/" className="text-[#89AACC] hover:underline print:text-black">
+              <div className="p-3.5 rounded-xl bg-black/35 border border-white/10 print:border-neutral-300 min-w-0">
+                <dt className="text-[11px] font-medium uppercase tracking-wider text-slate-400">Official Indian Website</dt>
+                <dd className="mt-1 font-mono-tech text-[11px] break-all">
+                  <Link href="/" className="text-sky-300 hover:underline print:text-black">
                     {COMPANY_IDENTITY.officialDomain}
                   </Link>
                 </dd>
               </div>
               <div className="p-3.5 rounded-xl bg-black/35 border border-white/10 print:border-neutral-300">
-                <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Country of Operation</dt>
+                <dt className="text-[11px] font-medium uppercase tracking-wider text-slate-400">Country of Operation</dt>
                 <dd className="text-white font-medium mt-1 print:text-black">{COMPANY_IDENTITY.country} (IST · UTC +5:30)</dd>
               </div>
               <div className="p-3.5 rounded-xl bg-black/35 border border-white/10 print:border-neutral-300">
-                <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Founder</dt>
+                <dt className="text-[11px] font-medium uppercase tracking-wider text-slate-400">Founder</dt>
                 <dd className="mt-1">
-                  <Link href="/about/arjun-kahar/" className="text-[#89AACC] hover:underline font-semibold print:text-black">
+                  <Link href="/about/arjun-kahar/" className="text-sky-300 hover:underline font-semibold print:text-black">
                     {COMPANY_IDENTITY.founderName}
                   </Link>
                 </dd>
               </div>
               <div className="p-3.5 rounded-xl bg-black/35 border border-white/10 print:border-neutral-300">
-                <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Founder Designation</dt>
+                <dt className="text-[11px] font-medium uppercase tracking-wider text-slate-400">Founder Designation</dt>
                 <dd className="text-white font-medium mt-1 print:text-black">{COMPANY_IDENTITY.founderDesignation}</dd>
               </div>
-              <div className="p-3.5 rounded-xl bg-black/35 border border-white/10 print:border-neutral-300">
-                <dt className="font-mono-tech text-[10px] uppercase text-neutral-400">Official Contact Email</dt>
-                <dd className="mt-1 font-mono-tech">
-                  <a href={`mailto:${COMPANY_IDENTITY.officialEmail}`} className="text-[#89AACC] hover:underline print:text-black">
+              <div className="p-3.5 rounded-xl bg-black/35 border border-white/10 print:border-neutral-300 min-w-0">
+                <dt className="text-[11px] font-medium uppercase tracking-wider text-slate-400">Official Contact Email</dt>
+                <dd className="mt-1 font-mono-tech text-[11px] break-all">
+                  <a href={`mailto:${COMPANY_IDENTITY.officialEmail}`} className="text-sky-300 hover:underline print:text-black">
                     {COMPANY_IDENTITY.officialEmail}
                   </a>
                 </dd>
@@ -198,7 +198,7 @@ export default async function CompanyProfilePage() {
             </dl>
 
             <div className="p-4 rounded-xl bg-black/45 border border-white/15 text-xs sm:text-sm text-neutral-200 leading-relaxed print:border-neutral-400 print:text-black">
-              <strong className="block text-[11px] font-mono-tech uppercase text-[#89AACC] mb-1 print:text-black">
+              <strong className="block text-[11px] font-semibold uppercase tracking-wider text-sky-300 mb-1 print:text-black">
                 Domain &amp; Brand Verification Notice
               </strong>
               {COMPANY_IDENTITY.disambiguationNotice}
@@ -220,13 +220,13 @@ export default async function CompanyProfilePage() {
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 print:border-neutral-300">
-                <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] mb-1">Mission</div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-sky-300 mb-1">Mission</div>
                 <p className="text-xs text-neutral-200 leading-relaxed print:text-neutral-800">
                   {COMPANY_ABOUT.mission}
                 </p>
               </div>
               <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 print:border-neutral-300">
-                <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] mb-1">Vision</div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-sky-300 mb-1">Vision</div>
                 <p className="text-xs text-neutral-200 leading-relaxed print:text-neutral-800">
                   {COMPANY_ABOUT.vision}
                 </p>
@@ -240,7 +240,7 @@ export default async function CompanyProfilePage() {
               <h3 className="text-lg font-semibold text-white print:text-black">
                 14 Specialized Technology &amp; Security Service Divisions
               </h3>
-              <Link href="/services/" className="text-xs font-mono-tech text-[#89AACC] hover:underline print:hidden">
+              <Link href="/services/" className="text-xs font-medium text-sky-300 hover:underline print:hidden">
                 Browse Full Directory →
               </Link>
             </div>

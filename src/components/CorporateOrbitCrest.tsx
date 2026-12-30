@@ -69,7 +69,7 @@ export function CorporateOrbitCrest({
       </svg>
 
       <div
-        className={`relative z-10 ${emblemDimensions} rounded-full border border-white/15 bg-[#0a0a0a] shadow-[0_0_24px_rgba(78,133,191,0.28)] overflow-hidden flex items-center justify-center`}
+        className={`relative z-10 ${emblemDimensions} rounded-full border border-white/15 bg-[#06080d] shadow-[0_0_24px_rgba(56,189,248,0.2)] overflow-hidden flex items-center justify-center`}
       >
         <img
           src="/images/karvion-logo-sm.webp"

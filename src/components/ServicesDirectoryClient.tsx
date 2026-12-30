@@ -115,14 +115,14 @@ export function ServicesDirectoryClient({
         </div>
 
         <div className="relative">
-          <Search className="w-4 h-4 text-neutral-400 absolute left-4 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             aria-label="Filter service divisions"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter divisions by capability, technology, or domain (e.g. FastAPI, Pentest, Docker, RAG)..."
-            className="w-full bg-black/50 border border-white/15 rounded-full pl-11 pr-10 py-2.5 text-base sm:text-xs text-white placeholder:text-neutral-400 focus:outline-none focus:border-[#89AACC]"
+            className="input-surface w-full rounded-full pl-11 pr-10 py-2.5 text-base sm:text-xs"
           />
           {query ? (
             <button

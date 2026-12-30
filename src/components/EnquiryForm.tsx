@@ -500,7 +500,7 @@ export function EnquiryForm({
                 id="enq-kind"
                 value={form.kind}
                 onChange={(e) => setForm({ ...form, kind: e.target.value })}
-                className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+                className="input-surface w-full rounded-xl px-3.5 py-2.5 text-base sm:text-xs"
               >
                 <option value="Project">Start a Project</option>
                 <option value="Quote">Request a Quote</option>
@@ -523,7 +523,7 @@ export function EnquiryForm({
                   setForm({ ...form, requiredService: e.target.value });
                   setAdditionalReqs({});
                 }}
-                className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+                className="input-surface w-full rounded-xl px-3.5 py-2.5 text-base sm:text-xs"
               >
                 {availableServices.map((s) => (
                   <option key={s} value={s}>
@@ -549,7 +549,7 @@ export function EnquiryForm({
                   setForm({ ...form, fullName: e.target.value });
                 }}
                 placeholder="Your full name"
-                className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
+                className="input-surface w-full rounded-xl px-3.5 py-2.5 text-base sm:text-xs"
               />
             </div>
             <div>
@@ -563,7 +563,7 @@ export function EnquiryForm({
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 placeholder="you@company.com"
-                className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
+                className="input-surface w-full rounded-xl px-3.5 py-2.5 text-base sm:text-xs"
               />
             </div>
           </div>
@@ -581,7 +581,7 @@ export function EnquiryForm({
               value={form.projectTitle}
               onChange={(e) => setForm({ ...form, projectTitle: e.target.value })}
               placeholder="Short title for your requirement"
-              className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
+              className="input-surface w-full rounded-xl px-3.5 py-2.5 text-base sm:text-xs"
             />
           </div>
 
@@ -598,7 +598,7 @@ export function EnquiryForm({
               value={form.projectDescription}
               onChange={(e) => setForm({ ...form, projectDescription: e.target.value })}
               placeholder="Describe your objectives, features, integrations, or security scope..."
-              className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
+              className="input-surface w-full rounded-xl px-3.5 py-2.5 text-base sm:text-xs"
             />
           </div>
 
@@ -606,7 +606,7 @@ export function EnquiryForm({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-white/[0.02] border border-white/10">
             {dynamicFields.map((df) => (
               <div key={df.key}>
-                <label className="block text-xs font-medium text-[#89AACC] mb-1.5">
+                <label className="block text-xs font-medium text-sky-300 mb-1.5">
                   {df.label} (Optional)
                 </label>
                 {df.options ? (
@@ -615,7 +615,7 @@ export function EnquiryForm({
                     onChange={(e) =>
                       setAdditionalReqs((prev) => ({ ...prev, [df.key]: e.target.value }))
                     }
-                    className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+                    className="input-surface w-full rounded-xl px-3.5 py-2.5 text-base sm:text-xs"
                   >
                     <option value="">Select option...</option>
                     {df.options.map((opt) => (
@@ -632,7 +632,7 @@ export function EnquiryForm({
                       setAdditionalReqs((prev) => ({ ...prev, [df.key]: e.target.value }))
                     }
                     placeholder={df.placeholder}
-                    className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
+                    className="input-surface w-full rounded-xl px-3.5 py-2.5 text-base sm:text-xs"
                   />
                 )}
               </div>
@@ -710,7 +710,7 @@ export function EnquiryForm({
                 id="enq-client-type"
                 value={form.clientType}
                 onChange={(e) => setForm({ ...form, clientType: e.target.value })}
-                className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+                className="input-surface w-full rounded-xl px-3.5 py-2.5 text-base sm:text-xs"
               >
                 {["Individual", "Startup", "Small Business", "Medium Business", "Enterprise", "Agency", "Developer", "Other"].map(
                   (c) => (
@@ -731,7 +731,7 @@ export function EnquiryForm({
                 value={form.organizationName}
                 onChange={(e) => setForm({ ...form, organizationName: e.target.value })}
                 placeholder="Company or Individual"
-                className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
+                className="input-surface w-full rounded-xl px-3.5 py-2.5 text-base sm:text-xs"
               />
             </div>
           </div>
@@ -746,7 +746,7 @@ export function EnquiryForm({
                   type="text"
                   value={form.phoneCountryCode}
                   onChange={(e) => setForm({ ...form, phoneCountryCode: e.target.value })}
-                  className="w-16 bg-white/5 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-white text-center"
+                  className="input-surface w-16 rounded-xl px-2.5 py-2.5 text-base sm:text-xs text-center"
                   aria-label="Country code"
                 />
                 <input
@@ -755,7 +755,7 @@ export function EnquiryForm({
                   value={form.phoneNumber}
                   onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })}
                   placeholder="Phone number"
-                  className="flex-1 bg-white/5 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white placeholder-neutral-500 min-w-0"
+                  className="input-surface flex-1 rounded-xl px-3 py-2.5 text-base sm:text-xs min-w-0"
                 />
               </div>
             </div>
@@ -769,7 +769,7 @@ export function EnquiryForm({
                 value={form.country}
                 onChange={(e) => setForm({ ...form, country: e.target.value })}
                 placeholder="e.g. India, USA, UK, UAE"
-                className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500"
+                className="input-surface w-full rounded-xl px-3.5 py-2.5 text-base sm:text-xs"
               />
             </div>
           </div>
@@ -783,7 +783,7 @@ export function EnquiryForm({
                 id="enq-budget"
                 value={form.estimatedBudget}
                 onChange={(e) => setForm({ ...form, estimatedBudget: e.target.value })}
-                className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+                className="input-surface w-full rounded-xl px-3.5 py-2.5 text-base sm:text-xs"
               >
                 {budgetTiers.map((b) => (
                   <option key={b} value={b}>
@@ -800,7 +800,7 @@ export function EnquiryForm({
                 id="enq-timeline"
                 value={form.expectedTimeline}
                 onChange={(e) => setForm({ ...form, expectedTimeline: e.target.value })}
-                className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+                className="input-surface w-full rounded-xl px-3.5 py-2.5 text-base sm:text-xs"
               >
                 <option value="Immediate (1-2 Weeks)">Immediate (1–2 Weeks)</option>
                 <option value="1 – 2 Months">1 – 2 Months</option>
@@ -817,7 +817,7 @@ export function EnquiryForm({
                 id="enq-channel"
                 value={form.preferredChannel}
                 onChange={(e) => setForm({ ...form, preferredChannel: e.target.value })}
-                className="w-full bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+                className="input-surface w-full rounded-xl px-3.5 py-2.5 text-base sm:text-xs"
               >
                 <option value="Email">Email</option>
                 <option value="Video Call">Video Call</option>

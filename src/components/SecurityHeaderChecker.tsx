@@ -127,7 +127,7 @@ export function SecurityHeaderChecker({ compact = false }: { compact?: boolean }
             value={target}
             onChange={(e) => setTarget(e.target.value)}
             placeholder="Enter public domain (e.g. karviontechnologies.in)"
-            className="w-full bg-white/5 border border-white/15 rounded-full pl-10 pr-4 py-2.5 text-base sm:text-xs font-mono-tech text-white placeholder-neutral-400 focus:outline-none focus:border-[#89AACC]"
+            className="input-surface w-full rounded-full pl-10 pr-4 py-2.5 text-base sm:text-xs font-mono-tech"
           />
         </div>
         <button

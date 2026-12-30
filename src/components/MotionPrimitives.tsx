@@ -275,3 +275,43 @@ export function ScrollDepthParallax({
     </div>
   );
 }
+
+/**
+ * Apple-keynote style scroll-linked reveal for flagship showcase panels.
+ * Smoothly glides scale (0.97 -> 1), opacity (0.78 -> 1), and Y (22px -> 0) on GPU
+ * while keeping SSR and client DOM trees identical for zero hydration warnings.
+ */
+export function ScrollScaleReveal({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const ref = useRef<HTMLDivElement>(null);
+  const prefersReduced = useReducedMotion();
+  const shouldReduce = mounted && Boolean(prefersReduced);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "start 0.62"],
+  });
+  const scale = useTransform(scrollYProgress, [0, 1], [0.972, 1]);
+  const y = useTransform(scrollYProgress, [0, 1], [20, 0]);
+  const opacity = useTransform(scrollYProgress, [0, 1], [0.76, 1]);
+
+  return (
+    <div ref={ref} className={`relative ${className}`}>
+      <motion.div
+        style={shouldReduce ? undefined : { scale, y, opacity }}
+        className="will-change-transform"
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}

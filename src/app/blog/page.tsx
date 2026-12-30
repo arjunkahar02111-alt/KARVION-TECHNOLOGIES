@@ -61,7 +61,7 @@ export default async function BlogPage({
   };
 
   return (
-    <div className="bg-[#0a0a0a] min-h-screen pb-24">
+    <div className="bg-[#06080d] min-h-screen pb-24">
       {!hasNoindexState ? (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogSchema) }} />
       ) : null}

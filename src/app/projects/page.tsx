@@ -19,7 +19,7 @@ export default async function ProjectsPage() {
   await ensurePublicCmsHydrated();
   const projects = getAllProjects();
   return (
-    <div className="bg-[#0a0a0a] min-h-screen pb-24">
+    <div className="bg-[#06080d] min-h-screen pb-24">
       <PageHeader
         eyebrow="Project Showcase"
         title="Engineering"

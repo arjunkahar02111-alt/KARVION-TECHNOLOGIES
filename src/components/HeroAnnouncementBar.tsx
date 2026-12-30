@@ -455,7 +455,7 @@ export function HeroAnnouncementBar({
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         aria-label="Live announcements ticker"
         aria-live="polite"
-        className="karvion-ticker-root relative w-full overflow-hidden bg-[#0a0a0a]/90 backdrop-blur-xl select-none"
+        className="karvion-ticker-root relative w-full overflow-hidden bg-[#06080d]/92 backdrop-blur-xl select-none"
       >
         <style>{`
           @keyframes karvion-marquee {

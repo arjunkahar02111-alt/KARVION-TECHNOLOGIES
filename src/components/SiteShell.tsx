@@ -142,7 +142,7 @@ export function SiteShell({
 
   if (config.maintenanceMode) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center px-6">
+      <div className="min-h-screen bg-[#06080d] text-white flex items-center justify-center px-6">
         <div className="liquid-glass-strong rounded-2xl p-8 sm:p-10 border border-white/15 max-w-lg text-center space-y-4">
           <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto text-[#89AACC]">
             <Shield className="w-5 h-5" />
@@ -214,7 +214,7 @@ export function SiteShell({
           ) : null}
           <PillNav
             logo={
-              <span className="w-8 h-8 rounded-full border border-white/15 bg-[#0a0a0a] flex items-center justify-center overflow-hidden">
+              <span className="w-8 h-8 rounded-full border border-white/15 bg-[#06080d] flex items-center justify-center overflow-hidden">
                 <img
                   src="/images/karvion-logo-xs.webp"
                   alt="KARVION TECHNOLOGIES official company logo"
@@ -368,7 +368,7 @@ export function SiteShell({
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
               <div className="sm:col-span-2 md:col-span-4 lg:col-span-4 space-y-4">
                 <div className="flex items-center gap-3">
-                  <span className="w-10 h-10 rounded-full border border-white/15 bg-[#0a0a0a] flex items-center justify-center overflow-hidden shrink-0">
+                  <span className="w-10 h-10 rounded-full border border-white/15 bg-[#06080d] flex items-center justify-center overflow-hidden shrink-0">
                     <img
                       src="/images/karvion-logo-sm.webp"
                       alt="KARVION TECHNOLOGIES official company logo"

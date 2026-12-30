@@ -16,7 +16,7 @@ export default async function DocsPage() {
   await ensurePublicCmsHydrated();
   const products = getAllProducts();
   return (
-    <div className="bg-[#0a0a0a] min-h-screen pb-24">
+    <div className="bg-[#06080d] min-h-screen pb-24">
       <PageHeader
         eyebrow="Documentation Portal"
         title="Technical"

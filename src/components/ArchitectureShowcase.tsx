@@ -304,7 +304,7 @@ export function ArchitectureShowcase() {
           </div>
 
           {/* Animated Live Specification Viewport */}
-          <div className="lg:col-span-7 liquid-glass-strong border-beam rounded-2xl p-6 sm:p-8 border border-white/15 flex flex-col justify-between relative overflow-hidden">
+          <div className="lg:col-span-7 liquid-glass-strong rounded-2xl p-6 sm:p-8 border border-white/15 flex flex-col justify-between relative overflow-hidden">
             {/* Animated Signal Trace SVG */}
             <svg
               aria-hidden="true"

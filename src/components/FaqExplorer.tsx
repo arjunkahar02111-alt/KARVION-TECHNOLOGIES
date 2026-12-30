@@ -27,14 +27,14 @@ export function FaqExplorer({ faqs, initialQuery = "" }: { faqs: FaqItem[]; init
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-[#89AACC] absolute left-4 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-sky-300 absolute left-4 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             aria-label="Search frequently asked questions"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search questions (e.g. penetration testing, API, mobile, quotes)..."
-            className="w-full bg-[#141414] border border-white/15 rounded-full pl-11 pr-4 py-2.5 text-base sm:text-xs text-white placeholder-neutral-400 focus:border-[#89AACC]"
+            className="input-surface w-full rounded-full pl-11 pr-4 py-2.5 text-base sm:text-xs"
           />
         </div>
         <div className="flex flex-wrap gap-2">

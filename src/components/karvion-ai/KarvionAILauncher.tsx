@@ -44,10 +44,10 @@ export function KarvionAILauncher({
 
   const paddingClass =
     size === "compact"
-      ? "pl-2 pr-3.5 py-1.5"
+      ? "p-2 sm:pl-2 sm:pr-3.5 sm:py-1.5"
       : size === "large"
-        ? "pl-2.5 pr-4.5 py-2"
-        : "pl-2 pr-4 py-2";
+        ? "p-2.5 sm:pl-2.5 sm:pr-4.5 sm:py-2"
+        : "p-2 sm:pl-2 sm:pr-4 sm:py-2";
 
   return (
     <div className={`fixed ${bottomClass} ${isLeft ? "left-4" : "right-4"} z-40 flex flex-col ${isLeft ? "items-start" : "items-end"} gap-2`}>
@@ -125,7 +125,7 @@ export function KarvionAILauncher({
           ) : null}
         </span>
 
-        <span className="flex items-center gap-2">
+        <span className="hidden sm:flex items-center gap-2">
           <span className="text-[13px] font-medium tracking-tight text-white">
             {maintenanceMode ? "Support (Maintenance)" : "AI Concierge"}
           </span>

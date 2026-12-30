@@ -15,7 +15,7 @@ export const metadata = buildMetadata({
 
 export default function AboutPage() {
   return (
-    <div className="bg-[#0a0a0a] min-h-screen pb-24">
+    <div className="bg-[#06080d] min-h-screen pb-24">
       <PageHeader
         eyebrow="About Karvion Technologies"
         title="Engineering secure,"
@@ -142,7 +142,7 @@ export default function AboutPage() {
         {/* Founder & Lead Architect Profile */}
         <MotionReveal delay={0.05}>
         <SpotlightTiltCard maxTilt={2.5}>
-        <section className="liquid-glass-strong border-beam rounded-2xl p-6 sm:p-8 border border-white/15 space-y-5">
+        <section className="liquid-glass-strong rounded-2xl p-6 sm:p-8 border border-white/15 space-y-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-5">
             <div className="flex items-center gap-4">
               <img

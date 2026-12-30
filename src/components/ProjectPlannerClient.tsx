@@ -225,7 +225,7 @@ ${form.notes || "None specified."}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-medium text-neutral-300 mb-1.5">Project Type</label>
-            <select value={form.projectType} onChange={(e) => setForm({ ...form, projectType: e.target.value })} className="w-full bg-[#141414] border border-white/15 rounded-xl px-3 py-2 text-base sm:text-xs text-white">
+            <select value={form.projectType} onChange={(e) => setForm({ ...form, projectType: e.target.value })} className="input-surface w-full rounded-xl px-3 py-2 text-base sm:text-xs">
               <option>Custom Web Platform / SaaS</option>
               <option>Corporate Website</option>
               <option>Android / iOS Mobile App</option>
@@ -238,22 +238,22 @@ ${form.notes || "None specified."}
           </div>
           <div>
             <label className="block text-xs font-medium text-neutral-300 mb-1.5">Business Category</label>
-            <input type="text" value={form.businessCategory} onChange={(e) => setForm({ ...form, businessCategory: e.target.value })} className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-base sm:text-xs text-white" />
+            <input type="text" value={form.businessCategory} onChange={(e) => setForm({ ...form, businessCategory: e.target.value })} className="input-surface w-full rounded-xl px-3 py-2 text-base sm:text-xs" />
           </div>
           <div>
             <label className="block text-xs font-medium text-neutral-300 mb-1.5">Target Platform</label>
-            <input type="text" value={form.targetPlatform} onChange={(e) => setForm({ ...form, targetPlatform: e.target.value })} className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-base sm:text-xs text-white" />
+            <input type="text" value={form.targetPlatform} onChange={(e) => setForm({ ...form, targetPlatform: e.target.value })} className="input-surface w-full rounded-xl px-3 py-2 text-base sm:text-xs" />
           </div>
           <div>
             <label className="block text-xs font-medium text-neutral-300 mb-1.5">Technology Preferences</label>
-            <input type="text" value={form.techPreferences} onChange={(e) => setForm({ ...form, techPreferences: e.target.value })} className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-base sm:text-xs text-white" />
+            <input type="text" value={form.techPreferences} onChange={(e) => setForm({ ...form, techPreferences: e.target.value })} className="input-surface w-full rounded-xl px-3 py-2 text-base sm:text-xs" />
           </div>
           <div>
             <label className="block text-xs font-medium text-neutral-300 mb-1.5">Estimated Budget Range</label>
             <select
               value={tierOptions.includes(form.budget) ? form.budget : tierOptions[1]}
               onChange={(e) => setForm({ ...form, budget: e.target.value })}
-              className="w-full bg-[#141414] border border-white/15 rounded-xl px-3 py-2 text-base sm:text-xs text-white"
+              className="input-surface w-full rounded-xl px-3 py-2 text-base sm:text-xs"
             >
               {tierOptions.map((tier) => (
                 <option key={tier} value={tier}>
@@ -264,7 +264,7 @@ ${form.notes || "None specified."}
           </div>
           <div>
             <label className="block text-xs font-medium text-neutral-300 mb-1.5">Target Deadline</label>
-            <input type="text" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-base sm:text-xs text-white" />
+            <input type="text" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} className="input-surface w-full rounded-xl px-3 py-2 text-base sm:text-xs" />
           </div>
         </div>
 
@@ -288,7 +288,7 @@ ${form.notes || "None specified."}
 
         <div>
           <label className="block text-xs font-medium text-neutral-300 mb-1.5">Integrations &amp; Notes</label>
-          <textarea rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Describe workflows, user roles, or security goals..." className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-base sm:text-xs text-white placeholder-neutral-400" />
+          <textarea rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Describe workflows, user roles, or security goals..." className="input-surface w-full rounded-xl p-3 text-base sm:text-xs" />
         </div>
       </div>
 
@@ -314,8 +314,8 @@ ${form.notes || "None specified."}
           ) : (
             <>
               {err ? <p className="text-xs text-red-400">{err}</p> : null}
-              <input type="text" required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="Your Name *" className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-base sm:text-xs text-white placeholder-neutral-400" />
-              <input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Business Email *" className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-base sm:text-xs text-white placeholder-neutral-400" />
+              <input type="text" required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="Your Name *" className="input-surface w-full rounded-xl px-3.5 py-2 text-base sm:text-xs" />
+              <input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Business Email *" className="input-surface w-full rounded-xl px-3.5 py-2 text-base sm:text-xs" />
               <button type="submit" className="w-full py-2.5 rounded-full accent-gradient text-black font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer">
                 Submit Project Brief <Send className="w-3.5 h-3.5" />
               </button>

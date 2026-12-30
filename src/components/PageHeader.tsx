@@ -87,7 +87,11 @@ export function PageHeader({
           </p>
         </MotionReveal>
       </div>
-      <div className="laser-divider absolute inset-x-0 bottom-0 z-10" aria-hidden="true" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-[#06080d] z-[5]"
+      />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent z-10" aria-hidden="true" />
     </section>
   );
 }

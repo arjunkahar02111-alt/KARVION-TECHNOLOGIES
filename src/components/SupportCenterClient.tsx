@@ -174,7 +174,7 @@ export function SupportCenterClient() {
                 value={form.requesterName}
                 onChange={(e) => setForm({ ...form, requesterName: e.target.value })}
                 placeholder="Your Name *"
-                className="bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-base sm:text-xs text-white placeholder-neutral-400"
+                className="input-surface rounded-xl px-3.5 py-2.5 text-base sm:text-xs"
               />
               <input
                 type="email"
@@ -182,14 +182,14 @@ export function SupportCenterClient() {
                 value={form.requesterEmail}
                 onChange={(e) => setForm({ ...form, requesterEmail: e.target.value })}
                 placeholder="Your Email *"
-                className="bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-base sm:text-xs text-white placeholder-neutral-400"
+                className="input-surface rounded-xl px-3.5 py-2.5 text-base sm:text-xs"
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <select
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+                className="input-surface rounded-xl px-3.5 py-2.5 text-base sm:text-xs"
               >
                 {CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -200,7 +200,7 @@ export function SupportCenterClient() {
               <select
                 value={form.priority}
                 onChange={(e) => setForm({ ...form, priority: e.target.value })}
-                className="bg-[#141414] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+                className="input-surface rounded-xl px-3.5 py-2.5 text-base sm:text-xs"
               >
                 <option value="Low">Priority: Low</option>
                 <option value="Medium">Priority: Medium</option>
@@ -214,7 +214,7 @@ export function SupportCenterClient() {
               value={form.subject}
               onChange={(e) => setForm({ ...form, subject: e.target.value })}
               placeholder="Ticket Subject *"
-              className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+              className="input-surface w-full rounded-xl px-3.5 py-2.5 text-base sm:text-xs"
             />
             <textarea
               rows={4}
@@ -222,7 +222,7 @@ export function SupportCenterClient() {
               value={form.messageText}
               onChange={(e) => setForm({ ...form, messageText: e.target.value })}
               placeholder="Describe the issue, environment, or request..."
-              className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+              className="input-surface w-full rounded-xl px-3.5 py-2.5 text-base sm:text-xs"
             />
             <button
               type="submit"

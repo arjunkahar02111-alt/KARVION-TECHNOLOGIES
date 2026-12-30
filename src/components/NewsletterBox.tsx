@@ -148,7 +148,7 @@ export function NewsletterBox() {
                   onChange={(e) => setName(e.target.value)}
                   placeholder="First name (optional)"
                   maxLength={60}
-                  className="bg-white/5 border border-white/15 focus:border-sky-400 rounded-full px-4 py-2.5 text-base sm:text-xs text-white placeholder-neutral-400 sm:w-40 transition-colors duration-150"
+                  className="input-surface rounded-full px-4 py-2.5 text-base sm:text-xs sm:w-40"
                 />
                 <input
                   type="email"
@@ -157,7 +157,7 @@ export function NewsletterBox() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@company.com"
-                  className="bg-white/5 border border-white/15 focus:border-sky-400 rounded-full px-4 py-2.5 text-base sm:text-xs text-white placeholder-neutral-400 sm:w-56 transition-colors duration-150"
+                  className="input-surface rounded-full px-4 py-2.5 text-base sm:text-xs sm:w-56"
                 />
               </div>
               <div className="flex items-center justify-between gap-3">

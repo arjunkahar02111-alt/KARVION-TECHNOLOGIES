@@ -20,7 +20,7 @@ export default async function ProductsPage() {
   await ensurePublicCmsHydrated();
   const products = getAllProducts();
   return (
-    <div className="bg-[#0a0a0a] min-h-screen pb-24">
+    <div className="bg-[#06080d] min-h-screen pb-24">
       <PageHeader
         eyebrow="Proprietary Products"
         title="Software"
@@ -36,18 +36,30 @@ export default async function ProductsPage() {
           {products.map((p) => {
             const isBeta = /beta/i.test(p.status);
             return (
-              <StaggerItem key={p.slug}>
+              <StaggerItem key={p.slug} className={isBeta ? "md:col-span-2 lg:col-span-2" : ""}>
                 <SpotlightTiltCard maxTilt={4} className="h-full">
-                  <div className="liquid-glass card-elevate rounded-2xl p-6 border border-white/10 flex flex-col justify-between group h-full">
+                  <div
+                    className={`liquid-glass kinetic-card rounded-2xl p-6 border ${
+                      isBeta
+                        ? "border-sky-400/35 bg-gradient-to-br from-sky-500/[0.06] via-[#0d111a]/90 to-[#0d111a]/90"
+                        : "border-white/10"
+                    } flex flex-col justify-between group h-full`}
+                  >
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-4">
                         <span
-                          className={`px-3 py-1 rounded-full text-[11px] font-medium border ${
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium border ${
                             isBeta
                               ? "bg-emerald-500/15 border-emerald-500/35 text-emerald-300"
-                              : "bg-black/70 border-white/15 text-[#89AACC]"
+                              : "bg-black/70 border-white/15 text-sky-300"
                           }`}
                         >
+                          {isBeta ? (
+                            <span className="relative flex h-2 w-2 shrink-0">
+                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                            </span>
+                          ) : null}
                           {p.status}
                         </span>
                         <Link

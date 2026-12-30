@@ -246,7 +246,7 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
             })}
           </div>
 
-          <div className="lg:col-span-8 liquid-glass-strong border-beam rounded-2xl p-6 sm:p-7 border border-white/15">
+          <div className="lg:col-span-8 liquid-glass-strong rounded-2xl p-6 sm:p-7 border border-white/15">
             <AnimatePresence mode="wait">
               <motion.div
                 key={active.id}

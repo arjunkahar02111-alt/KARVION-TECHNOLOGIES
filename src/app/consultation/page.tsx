@@ -20,7 +20,7 @@ export default function ConsultationPage() {
   const servicesList = SERVICE_DIVISIONS.map((d) => d.title);
 
   return (
-    <div className="bg-[#0a0a0a] min-h-screen pb-24">
+    <div className="bg-[#06080d] min-h-screen pb-24">
       <PageHeader
         eyebrow="Technical Consultation"
         title="Schedule a"

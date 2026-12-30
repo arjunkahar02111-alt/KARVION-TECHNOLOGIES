@@ -247,7 +247,12 @@ export const PillNav: React.FC<PillNavProps> = ({
                     className="relative overflow-hidden inline-flex items-center justify-center rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors duration-150"
                     style={
                       isActive
-                        ? { background: "rgba(255, 255, 255, 0.16)", color: "#FFFFFF", fontWeight: 600 }
+                        ? {
+                            background: "linear-gradient(180deg, rgba(125,211,252,0.18) 0%, rgba(255,255,255,0.1) 100%)",
+                            boxShadow: "inset 0 0 0 1px rgba(125,211,252,0.34), 0 0 18px rgba(56,189,248,0.14)",
+                            color: "#FFFFFF",
+                            fontWeight: 600,
+                          }
                         : { background: "var(--pill-bg)", color: "var(--pill-text)" }
                     }
                   >

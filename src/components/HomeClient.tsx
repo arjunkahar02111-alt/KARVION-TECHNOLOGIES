@@ -34,10 +34,12 @@ import { CorporateOrbitCrest } from "@/components/CorporateOrbitCrest";
 import { CyberMeshCanvas } from "@/components/CyberMeshCanvas";
 import { HeroAnnouncementBar } from "@/components/HeroAnnouncementBar";
 import { LightBeamButton } from "@/components/LightBeamButton";
+import { MagneticWrap } from "@/components/MagneticWrap";
 import {
   CountUpMetric,
   MotionReveal,
   ScrollDepthParallax,
+  ScrollScaleReveal,
   SplitTextSlideDown,
   StaggerGrid,
   StaggerItem,
@@ -234,7 +236,8 @@ export function HomeClient({
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
           </span>
-          <span className="truncate">KARVION TECHNOLOGIES · GLOBAL ENGINEERING</span>
+          <span className="sm:hidden">KARVION TECHNOLOGIES</span>
+          <span className="hidden sm:inline">KARVION TECHNOLOGIES · GLOBAL ENGINEERING</span>
         </div>
 
         <h1 className="hero-entrance-delay-1 text-[2.45rem] sm:text-5xl lg:text-[62px] font-bold leading-[1.04] tracking-[-0.035em] text-white mb-5 drop-shadow-2xl max-w-full">
@@ -265,17 +268,21 @@ export function HomeClient({
         </p>
 
         <div className="hero-entrance-delay-3 flex flex-wrap items-center gap-3.5 mb-7 w-full pointer-events-auto">
-          <LightBeamButton href="/contact/">
-            <span>Start a Project</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </LightBeamButton>
-          <Link
-            href="/services/"
-            className="liquid-glass interactive-press rounded-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium px-6 py-3.5 text-white hover:border-sky-400/55 min-h-[44px]"
-          >
-            <span>Explore 14 Divisions</span>
-            <ArrowRight className="w-4 h-4 text-sky-300" />
-          </Link>
+          <MagneticWrap strength={0.2} maxOffset={5}>
+            <LightBeamButton href="/contact/">
+              <span>Start a Project</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </LightBeamButton>
+          </MagneticWrap>
+          <MagneticWrap strength={0.16} maxOffset={4}>
+            <Link
+              href="/services/"
+              className="liquid-glass interactive-press rounded-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium px-6 py-3.5 text-white hover:border-sky-400/55 min-h-[44px]"
+            >
+              <span>Explore 14 Divisions</span>
+              <ArrowRight className="w-4 h-4 text-sky-300" />
+            </Link>
+          </MagneticWrap>
           <Link
             href="/company-profile/"
             className="liquid-glass interactive-press rounded-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium px-5 py-3.5 text-slate-200 hover:text-white min-h-[44px]"
@@ -303,17 +310,20 @@ export function HomeClient({
       <div className="hero-entrance-delay-2 lg:col-span-5 min-w-0 pointer-events-auto">
         <SpotlightTiltCard maxTilt={3.5}>
           <div className="liquid-glass-strong border-beam rounded-2xl p-6 border border-white/15 space-y-5 shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
-              <span className="text-[11px] font-tech font-semibold text-sky-300 uppercase tracking-[0.14em] flex items-center gap-2">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-tech font-semibold text-sky-300 uppercase tracking-[0.14em] flex items-center gap-2">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                  </span>
+                  Core Engineering Practice
                 </span>
-                Core Engineering Practice
-              </span>
-              <span className="text-[10px] font-mono-tech text-slate-400 uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/10">
-                India · Global
-              </span>
+                <span className="text-[10px] font-mono-tech text-slate-400 uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/10">
+                  India · Global
+                </span>
+              </div>
+              <div className="telemetry-rail" aria-hidden="true" />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -348,10 +358,10 @@ export function HomeClient({
                   <Link
                     key={card.href}
                     href={card.href}
-                    className="interactive-press relative p-3.5 rounded-xl bg-white/[0.03] hover:bg-sky-500/[0.08] border border-white/10 hover:border-sky-400/45 group"
+                    className="kinetic-card relative p-3.5 rounded-xl bg-white/[0.03] hover:bg-sky-500/[0.08] border border-white/10 hover:border-sky-400/45 group"
                   >
                     <div className="flex items-center justify-between mb-2">
-                      <span className="w-8 h-8 rounded-lg bg-sky-400/10 border border-sky-400/20 flex items-center justify-center text-sky-300 group-hover:scale-105 transition-transform">
+                      <span className="w-8 h-8 rounded-lg bg-sky-400/10 border border-sky-400/20 flex items-center justify-center text-sky-300 group-hover:scale-105 group-hover:bg-sky-400/20 transition-all">
                         <CardIcon className="w-4 h-4" />
                       </span>
                       <ArrowUpRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-sky-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
@@ -361,6 +371,17 @@ export function HomeClient({
                   </Link>
                 );
               })}
+            </div>
+
+            <div className="flex flex-wrap gap-1.5 pt-0.5">
+              {["Next.js", "FastAPI", "OWASP ASVS", "Docker"].map((tag) => (
+                <span
+                  key={tag}
+                  className="px-2.5 py-0.5 rounded-full bg-white/[0.03] border border-white/[0.08] text-[10px] font-mono-tech text-slate-300"
+                >
+                  {tag}
+                </span>
+              ))}
             </div>
 
             <div className="pt-3.5 border-t border-white/10 flex items-center justify-between gap-3">
@@ -395,6 +416,7 @@ export function HomeClient({
           aria-hidden="true"
         />
         <div className="hero-aurora absolute inset-0 pointer-events-none" aria-hidden="true" />
+        <div className="hero-beam-ray absolute inset-0 pointer-events-none" aria-hidden="true" />
         <div className="hero-perspective-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
         <CyberMeshCanvas theme="cyber-mesh" />
         <div className="relative z-20 w-full pt-[74px] md:pt-[80px]">
@@ -418,7 +440,7 @@ export function HomeClient({
                 {STACK_MARQUEE.map((tech) => (
                   <span
                     key={`${dup}-${tech}`}
-                    className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.025] border border-white/[0.08] text-[11px] font-mono-tech text-neutral-300 whitespace-nowrap"
+                    className="marquee-chip inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.09] text-[11px] font-mono-tech text-slate-300 whitespace-nowrap cursor-default"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-[#89AACC]/75" />
                     {tech}
@@ -431,10 +453,14 @@ export function HomeClient({
       </div>
 
       {/* 2. INTERACTIVE 4-LAYER SYSTEM ARCHITECTURE SHOWCASE */}
-      <ArchitectureShowcase />
+      <ScrollScaleReveal>
+        <ArchitectureShowcase />
+      </ScrollScaleReveal>
 
       {/* 2B. INTERACTIVE VPS MANAGEMENT, UPDATES & SECURITY CHECKING */}
-      <VpsOperationsShowcase />
+      <ScrollScaleReveal>
+        <VpsOperationsShowcase />
+      </ScrollScaleReveal>
 
       {/* 3. COMPANY OVERVIEW & CORE VALUES */}
       <section className="relative w-full bg-[#0b0e15] border-t border-white/[0.06] text-white py-14 md:py-16 px-6 md:px-12 overflow-hidden">
@@ -618,7 +644,7 @@ export function HomeClient({
                   <SpotlightTiltCard maxTilt={5} className="h-full">
                     <Link
                       href={`/services/${div.slug}/`}
-                      className="liquid-glass rounded-2xl p-6 flex flex-col justify-between hover:border-[#89AACC]/45 transition-all group h-full min-h-[250px]"
+                      className="liquid-glass kinetic-card rounded-2xl p-6 flex flex-col justify-between hover:border-sky-400/45 transition-all group h-full min-h-[250px]"
                     >
                       <div>
                         <div className="flex items-start justify-between gap-3 mb-5">
@@ -857,7 +883,7 @@ export function HomeClient({
               >
                 <Link
                   href={`/products/${prod.slug}/`}
-                  className={`liquid-glass rounded-2xl p-6 border ${
+                  className={`liquid-glass kinetic-card rounded-2xl p-6 border ${
                     isFeaturedLive
                       ? "border-sky-400/35 bg-gradient-to-br from-sky-500/[0.07] via-[#0d111a]/90 to-[#0d111a]/90"
                       : "border-white/10"
@@ -865,7 +891,13 @@ export function HomeClient({
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="text-[11px] font-tech font-medium uppercase tracking-wider text-sky-300/90">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-tech font-medium uppercase tracking-wider text-sky-300/90">
+                        {isFeaturedLive ? (
+                          <span className="relative flex h-2 w-2 shrink-0">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                          </span>
+                        ) : null}
                         {isFeaturedLive ? "Live Beta · Try in Browser" : "Karvion Suite"}
                       </span>
                       <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${statusBadgeClass(prod.status)}`}>
@@ -941,7 +973,8 @@ export function HomeClient({
           </div>
 
           {deckProjects.length >= 2 && (
-            <div className="liquid-glass-strong border-beam rounded-2xl p-6 sm:p-10 border border-white/15 overflow-hidden">
+            <ScrollScaleReveal>
+            <div className="liquid-glass-strong rounded-2xl p-6 sm:p-10 border border-white/15 overflow-hidden">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div className="lg:col-span-5 space-y-5">
                   <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC]">
@@ -1047,6 +1080,7 @@ export function HomeClient({
                 </div>
               </div>
             </div>
+            </ScrollScaleReveal>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -1422,11 +1456,19 @@ export function HomeClient({
       </section>
 
       {/* 10. FINAL CONVERSION CTA */}
-      <section className="cv-auto relative w-full bg-[#06080d] border-t border-white/[0.06] text-white py-16 md:py-20 px-6 md:px-12 overflow-hidden">
-        <div className="laser-divider mb-10 relative z-10" aria-hidden="true" />
+      <section className="cv-auto relative w-full bg-[#06080d] border-t border-white/[0.06] text-white py-20 md:py-24 px-6 md:px-12 overflow-hidden">
+        <div className="laser-divider mb-12 relative z-10" aria-hidden="true" />
+        <div
+          aria-hidden="true"
+          className="cta-orbit-ring pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] opacity-65"
+        />
+        <div
+          aria-hidden="true"
+          className="cta-orbit-ring-reverse pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] opacity-55"
+        />
         <LightRays
           raysOrigin="top-center"
-          raysColor="#89AACC"
+          raysColor="#7cc4fa"
           raysSpeed={0.75}
           lightSpread={1.15}
           rayLength={1.55}
@@ -1440,30 +1482,34 @@ export function HomeClient({
           className="opacity-50 z-0"
         />
         <div className="relative z-10 max-w-[900px] mx-auto text-center space-y-6">
-          <div className="text-xs font-medium uppercase tracking-[0.2em] text-[#89AACC]">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.04] border border-sky-400/25 text-[11px] font-tech font-medium uppercase tracking-[0.18em] text-sky-300">
             Start a Project
           </div>
-          <h2 className="text-4xl sm:text-6xl font-medium tracking-tight text-white leading-tight">
-            Let&apos;s build something <span className="font-display italic accent-text-gradient">reliable together</span>
+          <h2 className="text-4xl sm:text-6xl font-bold tracking-[-0.032em] text-white leading-tight">
+            Let&apos;s build something <span className="font-tech font-semibold accent-text-gradient">reliable together</span>
           </h2>
-          <p className="text-sm text-neutral-300 max-w-xl mx-auto leading-relaxed">
+          <p className="text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
             Share your requirements with{" "}
-            <a href={`mailto:${officialEmail}`} className="text-[#89AACC] hover:underline font-mono-tech">
+            <a href={`mailto:${officialEmail}`} className="text-sky-300 hover:underline font-mono-tech">
               {officialEmail}
             </a>{" "}
             or submit our structured scoping form for a prompt engineering review.
           </p>
           <div className="flex flex-wrap justify-center gap-4 pt-2">
-            <LightBeamButton href="/contact/">
-              <span>Request Project Quote</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </LightBeamButton>
-            <Link
-              href="/consultation/"
-              className="liquid-glass interactive-press px-7 py-3.5 rounded-full text-xs sm:text-sm text-white hover:border-[#89AACC]/60"
-            >
-              Book Technical Consultation
-            </Link>
+            <MagneticWrap strength={0.2} maxOffset={5}>
+              <LightBeamButton href="/contact/">
+                <span>Request Project Quote</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </LightBeamButton>
+            </MagneticWrap>
+            <MagneticWrap strength={0.16} maxOffset={4}>
+              <Link
+                href="/consultation/"
+                className="liquid-glass interactive-press px-7 py-3.5 rounded-full text-xs sm:text-sm text-white hover:border-sky-400/55"
+              >
+                Book Technical Consultation
+              </Link>
+            </MagneticWrap>
           </div>
         </div>
       </section>
