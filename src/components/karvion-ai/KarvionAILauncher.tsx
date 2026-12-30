@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Headphones, X } from "lucide-react";
+import { Headphones } from "lucide-react";
 import { KarvionBrandEmblem } from "@/components/karvion-ai/KarvionBrandEmblem";
 import type { SupportDeskStatus } from "@/components/karvion-ai/supportStatus";
 
@@ -27,12 +27,10 @@ export function KarvionAILauncher({
   size,
   showAvailabilityDot,
   hasUnreadHint,
-  showIntroBanner,
   deskStatus,
   cookieBannerVisible,
   maintenanceMode,
   reducedMotion,
-  onDismissIntro,
   onOpen,
 }: KarvionAILauncherProps) {
   const [hovered, setHovered] = useState(false);
@@ -51,45 +49,23 @@ export function KarvionAILauncher({
 
   return (
     <div className={`fixed ${bottomClass} ${isLeft ? "left-4" : "right-4"} z-40 flex flex-col ${isLeft ? "items-start" : "items-end"} gap-2`}>
-      {/* Non-intrusive one-time intro greeting */}
+      {/* Hover/focus tooltip only (never auto-blocks page CTAs or inputs) */}
       <AnimatePresence>
-        {showIntroBanner && !hovered ? (
+        {hovered ? (
           <motion.div
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 8, scale: 0.96 }}
+            role="tooltip"
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 6, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.96 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="hidden sm:flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#12141a]/95 border border-white/15 shadow-xl text-xs text-neutral-200 backdrop-blur-xl"
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.96 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className={`hidden sm:block absolute bottom-full mb-2.5 ${
+              isLeft ? "left-0" : "right-0"
+            } px-3 py-1.5 rounded-lg bg-[#0d1320]/95 border border-sky-400/25 text-[11.5px] font-medium text-slate-100 whitespace-nowrap shadow-xl backdrop-blur-xl pointer-events-none`}
           >
-            <button
-              type="button"
-              onClick={onOpen}
-              className="text-left hover:text-white cursor-pointer font-medium"
-            >
-              Need engineering assistance?
-            </button>
-            <button
-              type="button"
-              onClick={onDismissIntro}
-              aria-label="Dismiss support prompt"
-              className="p-0.5 rounded text-neutral-400 hover:text-white cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
+            Need engineering assistance?
           </motion.div>
         ) : null}
       </AnimatePresence>
-
-      {hovered ? (
-        <div
-          role="tooltip"
-          className={`hidden sm:block absolute bottom-full mb-2.5 ${
-            isLeft ? "left-0" : "right-0"
-          } px-3 py-1.5 rounded-lg bg-[#14161c] border border-white/15 text-[11.5px] font-medium text-neutral-200 whitespace-nowrap shadow-xl pointer-events-none`}
-        >
-          Need engineering assistance?
-        </div>
-      ) : null}
 
       <motion.button
         type="button"

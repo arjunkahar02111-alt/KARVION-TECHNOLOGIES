@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, LifeBuoy, Mail } from "lucide-react";
-import { MotionReveal } from "@/components/MotionPrimitives";
+import { ArrowRight, LifeBuoy, Mail, Server, ShieldCheck, Wrench } from "lucide-react";
+import { StaggerGrid, StaggerItem } from "@/components/MotionPrimitives";
 import { PageHeader } from "@/components/PageHeader";
 import { SupportCenterClient } from "@/components/SupportCenterClient";
 import { buildMetadata } from "@/lib/seo";
@@ -14,6 +14,7 @@ export const metadata = buildMetadata({
 
 const SUPPORT_CHANNELS = [
   {
+    icon: Server,
     title: "Production Incident & VPS Support",
     detail:
       "Report container downtime, Nginx TLS renewals, database latency, or server alert escalations with your project reference or ticket number.",
@@ -21,6 +22,7 @@ const SUPPORT_CHANNELS = [
     label: "VPS & Cloud Operations",
   },
   {
+    icon: Wrench,
     title: "Application & API Maintenance",
     detail:
       "Request bug fixes, dependency upgrades, webhook troubleshooting, or schema migrations for delivered Next.js, Node.js, Python, and mobile builds.",
@@ -28,6 +30,7 @@ const SUPPORT_CHANNELS = [
     label: "Client Knowledge Base",
   },
   {
+    icon: ShieldCheck,
     title: "Responsible Security Disclosure",
     detail:
       "Report verified security issues affecting Karvion Technologies infrastructure responsibly or request post-remediation re-testing under an active engagement.",
@@ -67,22 +70,33 @@ export default function SupportPage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {SUPPORT_CHANNELS.map((ch) => (
-              <div key={ch.title} className="liquid-glass rounded-2xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
-                <div className="space-y-2">
-                  <h3 className="text-lg font-semibold tracking-tight text-white">{ch.title}</h3>
-                  <p className="text-xs text-neutral-300 font-light leading-relaxed">{ch.detail}</p>
-                </div>
-                <Link href={ch.href} className="inline-flex items-center gap-1 text-xs font-mono-tech text-[#89AACC] hover:underline">
-                  {ch.label} <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            ))}
-          </div>
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {SUPPORT_CHANNELS.map((ch) => {
+              const Icon = ch.icon;
+              return (
+                <StaggerItem key={ch.title}>
+                  <div className="liquid-glass kinetic-card rounded-2xl p-6 border border-white/10 flex flex-col justify-between space-y-4 h-full">
+                    <div className="space-y-3">
+                      <div className="w-10 h-10 rounded-xl bg-sky-400/10 border border-sky-400/20 flex items-center justify-center">
+                        <Icon className="w-4 h-4 text-sky-300" aria-hidden="true" />
+                      </div>
+                      <h3 className="text-lg font-semibold tracking-tight text-white">{ch.title}</h3>
+                      <p className="text-xs text-slate-300 font-light leading-relaxed">{ch.detail}</p>
+                    </div>
+                    <Link
+                      href={ch.href}
+                      className="inline-flex items-center gap-1.5 text-xs font-mono-tech text-[#89AACC] hover:text-white transition-colors whitespace-nowrap"
+                    >
+                      <span>{ch.label}</span>
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                    </Link>
+                  </div>
+                </StaggerItem>
+              );
+            })}
+          </StaggerGrid>
 
-          <MotionReveal y={14}>
-            <div className="liquid-glass rounded-2xl p-5 sm:p-6 border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="liquid-glass rounded-2xl p-5 sm:p-6 border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
               <div className="flex items-start gap-3.5 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-sky-400/10 border border-sky-400/25 flex items-center justify-center shrink-0 mt-0.5">
                   <Mail className="w-4 h-4 text-sky-300" aria-hidden="true" />
@@ -121,7 +135,6 @@ export default function SupportPage() {
                 </Link>
               </div>
             </div>
-          </MotionReveal>
         </section>
       </div>
     </div>

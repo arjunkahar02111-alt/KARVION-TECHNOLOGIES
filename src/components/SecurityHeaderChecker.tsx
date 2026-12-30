@@ -85,17 +85,19 @@ export function SecurityHeaderChecker({ compact = false }: { compact?: boolean }
 
   return (
     <div className={compact ? "space-y-4" : "space-y-5"}>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="space-y-3">
         <div>
           <h2 className="text-xl font-semibold tracking-tight text-white flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-[#89AACC]" /> Live Server Header &amp; TLS Security Checker
+            <ShieldCheck className="w-5 h-5 text-[#89AACC] shrink-0" />
+            <span>Live Server Header &amp; TLS Security Checker</span>
           </h2>
-          <p className="text-xs text-neutral-400 mt-1">
+          <p className="text-xs text-neutral-400 mt-1 leading-relaxed">
             Inspects live HTTPS TLS certificate trust, cipher suite, and OWASP HTTP security headers with SSRF-protected
             public DNS validation.
           </p>
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[10px] uppercase tracking-[0.12em] text-slate-400 mr-1">Quick try:</span>
           {PRESET_DOMAINS.map((preset) => (
             <button
               key={preset}
@@ -104,7 +106,7 @@ export function SecurityHeaderChecker({ compact = false }: { compact?: boolean }
                 setTarget(preset);
                 runCheck(preset);
               }}
-              className="px-3 py-1 rounded-full bg-white/5 border border-white/10 hover:border-[#89AACC]/50 text-[11px] font-mono-tech text-neutral-300 hover:text-white cursor-pointer transition-colors"
+              className="interactive-press px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 hover:border-sky-400/50 text-[11px] font-mono-tech text-slate-300 hover:text-white cursor-pointer transition-colors whitespace-nowrap"
             >
               {preset}
             </button>
@@ -126,7 +128,7 @@ export function SecurityHeaderChecker({ compact = false }: { compact?: boolean }
             aria-label="Target public domain"
             value={target}
             onChange={(e) => setTarget(e.target.value)}
-            placeholder="Enter public domain (e.g. karviontechnologies.in)"
+            placeholder="Enter domain (e.g. example.com)"
             className="input-surface w-full rounded-full pl-10 pr-4 py-2.5 text-base sm:text-xs font-mono-tech"
           />
         </div>

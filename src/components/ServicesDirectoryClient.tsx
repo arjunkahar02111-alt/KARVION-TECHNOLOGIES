@@ -121,7 +121,7 @@ export function ServicesDirectoryClient({
             aria-label="Filter service divisions"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter divisions by capability, technology, or domain (e.g. FastAPI, Pentest, Docker, RAG)..."
+            placeholder="Search divisions or tech..."
             className="input-surface w-full rounded-full pl-11 pr-10 py-2.5 text-base sm:text-xs"
           />
           {query ? (

@@ -118,7 +118,7 @@ export default function SecurityCenterPage() {
           </div>
         </section>
 
-        <div className="liquid-glass-strong rounded-2xl p-8 border border-white/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="liquid-glass-strong rounded-2xl p-5 sm:p-8 border border-white/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight text-white">Request an Authorized Security Assessment</h2>
             <p className="text-xs sm:text-sm text-neutral-300 mt-1 max-w-xl">

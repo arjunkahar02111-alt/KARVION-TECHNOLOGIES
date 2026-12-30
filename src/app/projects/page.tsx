@@ -36,9 +36,9 @@ export default async function ProjectsPage() {
             <SpotlightTiltCard maxTilt={4} className="h-full">
               <Link
                 href={`/projects/${p.slug}/`}
-                className="liquid-glass card-elevate rounded-2xl overflow-hidden border border-white/10 flex flex-col group h-full"
+                className="liquid-glass kinetic-card card-elevate rounded-2xl overflow-hidden border border-white/10 flex flex-col group h-full"
               >
-                <div className="h-48 w-full bg-[#0d1016] overflow-hidden relative">
+                <div className="h-48 w-full bg-[#0b0f18] overflow-hidden relative border-b border-white/[0.08]">
                   <img
                     src={p.imageUrl}
                     alt={`${p.title} architecture diagram`}
@@ -48,21 +48,25 @@ export default async function ProjectsPage() {
                     decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
-                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/75 border border-white/15 text-[10px] font-mono-tech uppercase text-neutral-200">
-                    {p.status}
-                  </span>
                 </div>
-                <div className="p-6 flex-1 flex flex-col justify-between">
-                  <div>
-                    <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] mb-1">
-                      {p.category} · {p.designation}
+                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] font-mono-tech uppercase text-[#89AACC]">
+                        {p.category} · {p.designation}
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-[10px] font-mono-tech uppercase text-emerald-300 shrink-0">
+                        {p.status}
+                      </span>
                     </div>
-                    <h2 className="text-xl font-semibold text-white mb-2 group-hover:text-[#a8c6e5] transition-colors">{p.title}</h2>
-                    <p className="text-xs text-neutral-300 leading-relaxed mb-4">{p.description}</p>
+                    <h2 className="text-lg sm:text-xl font-semibold text-white group-hover:text-sky-300 transition-colors leading-snug">
+                      {p.title}
+                    </h2>
+                    <p className="text-xs text-slate-300 leading-relaxed">{p.description}</p>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-1.5 pt-1">
                     {p.technologies.map((t) => (
-                      <span key={t} className="px-2.5 py-0.5 rounded-full bg-white/5 text-[10px] text-neutral-300">
+                      <span key={t} className="px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-[10px] text-slate-300">
                         {t}
                       </span>
                     ))}

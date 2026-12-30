@@ -560,29 +560,48 @@ export function SiteShell({
             </div>
 
             <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-neutral-400">
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-center sm:text-left">
-                <p suppressHydrationWarning>© {new Date().getFullYear()} KARVION TECHNOLOGIES · India · karviontechnologies.in</p>
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-2 text-center sm:text-left">
+                <p suppressHydrationWarning className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-0.5">
+                  <span className="whitespace-nowrap">© {new Date().getFullYear()} KARVION TECHNOLOGIES · India</span>
+                  <span className="hidden sm:inline text-neutral-700" aria-hidden="true">·</span>
+                  <span className="whitespace-nowrap text-neutral-400">karviontechnologies.in</span>
+                </p>
                 <SystemHealthBadge />
               </div>
-              <div className="flex flex-wrap items-center justify-center sm:justify-end gap-4">
+              <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2 sm:gap-4">
                 <Link
                   href="/about/arjun-kahar/"
-                  className="text-neutral-400 hover:text-[#89AACC] transition-colors"
+                  className="text-neutral-400 hover:text-[#89AACC] transition-colors px-2.5 py-1 sm:p-0 rounded-full sm:rounded-none bg-white/[0.025] sm:bg-transparent border border-white/[0.07] sm:border-0"
                 >
                   Founder &amp; CEO: Arjun Kahar
                 </Link>
                 {config.socialLinks.linkedin ? (
-                  <a href={config.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+                  <a
+                    href={config.socialLinks.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-white transition-colors px-3 py-1 sm:p-0 rounded-full sm:rounded-none bg-white/[0.025] sm:bg-transparent border border-white/[0.07] sm:border-0"
+                  >
                     LinkedIn
                   </a>
                 ) : null}
                 {config.socialLinks.x ? (
-                  <a href={config.socialLinks.x} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+                  <a
+                    href={config.socialLinks.x}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-white transition-colors px-3 py-1 sm:p-0 rounded-full sm:rounded-none bg-white/[0.025] sm:bg-transparent border border-white/[0.07] sm:border-0"
+                  >
                     X
                   </a>
                 ) : null}
                 {config.socialLinks.instagram ? (
-                  <a href={config.socialLinks.instagram} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+                  <a
+                    href={config.socialLinks.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-white transition-colors px-3 py-1 sm:p-0 rounded-full sm:rounded-none bg-white/[0.025] sm:bg-transparent border border-white/[0.07] sm:border-0"
+                  >
                     Instagram
                   </a>
                 ) : null}

@@ -63,7 +63,7 @@ export default function ContactPage() {
       />
 
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-4 space-y-5">
+        <div className="lg:col-span-4 space-y-5 lg:sticky lg:top-28 self-start">
           <div className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-4">
             <h2 className="text-xl font-semibold tracking-tight text-white">Official Channels</h2>
             <div className="flex items-start gap-3">

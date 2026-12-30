@@ -86,17 +86,17 @@ export function PricingEngagementMatcher() {
 
   return (
     <section className="liquid-glass-strong rounded-2xl p-6 sm:p-8 border border-white/15 space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/10 pb-5">
+      <div className="space-y-4 border-b border-white/10 pb-5">
         <div>
           <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-[#89AACC]">
-            <Compass className="w-3.5 h-3.5" /> Interactive Engagement Matcher
+            <Compass className="w-3.5 h-3.5 shrink-0" /> Interactive Engagement Matcher
           </div>
           <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-white mt-1">
             Match your stage to the right engagement model
           </h2>
         </div>
 
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Engagement Stage Options">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2" role="tablist" aria-label="Engagement Stage Options">
           {MATCH_OPTIONS.map((opt) => {
             const active = opt.id === current.id;
             return (
@@ -106,15 +106,15 @@ export function PricingEngagementMatcher() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedId(opt.id)}
-                className={`relative px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer transition-colors ${
-                  active ? "text-black font-semibold" : "bg-white/[0.04] border border-white/10 text-neutral-300 hover:text-white"
+                className={`relative isolate px-3.5 py-2.5 rounded-xl text-xs font-medium cursor-pointer transition-colors text-center ${
+                  active ? "text-slate-950 font-semibold" : "bg-white/[0.04] border border-white/10 text-slate-300 hover:text-white hover:border-white/20"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="pricingMatchPill"
                     transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-white -z-10"
+                    className="absolute inset-0 rounded-xl bg-white z-0"
                   />
                 )}
                 <span className="relative z-10">{opt.needLabel}</span>
