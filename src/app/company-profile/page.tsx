@@ -114,9 +114,9 @@ export default async function CompanyProfilePage() {
           </div>
         </div>
 
-        <article className="liquid-glass rounded-2xl p-8 sm:p-10 border border-white/15 space-y-8 print:border-neutral-300 print:bg-white print:text-black">
-          <header className="border-b border-white/10 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="flex items-center gap-4">
+        <article className="liquid-glass rounded-2xl p-5 sm:p-10 border border-white/15 space-y-8 print:border-neutral-300 print:bg-white print:text-black">
+          <header className="border-b border-white/10 pb-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 min-w-0">
               <img
                 src="/images/karvion-logo.png"
                 alt="KARVION TECHNOLOGIES official company logo"
@@ -124,14 +124,14 @@ export default async function CompanyProfilePage() {
                 height={56}
                 className="w-14 h-14 rounded-full object-cover border border-[#89AACC]/40 shrink-0"
               />
-              <div>
-                <div className="text-xs font-medium uppercase tracking-widest text-[#89AACC]">
+              <div className="min-w-0">
+                <div className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.14em] sm:tracking-widest text-[#89AACC] leading-snug">
                   Official Brand &amp; Capability Profile · {COMPANY_IDENTITY.country}
                 </div>
-                <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mt-1 print:text-black">
+                <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight text-white mt-1 break-words print:text-black">
                   {COMPANY_IDENTITY.brandName}
                 </h2>
-                <p className="text-sm text-neutral-300 mt-1 print:text-neutral-700">{cfg.tagline}</p>
+                <p className="text-xs sm:text-sm text-neutral-300 mt-1 leading-relaxed print:text-neutral-700">{cfg.tagline}</p>
               </div>
             </div>
             <div className="text-xs font-mono-tech text-neutral-300 space-y-1.5 print:text-neutral-700 min-w-0 sm:shrink-0">
