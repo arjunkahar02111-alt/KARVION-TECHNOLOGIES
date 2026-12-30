@@ -250,7 +250,7 @@ export function DeliveryMilestoneScrubber({ compact = false }: { compact?: boole
                   <span className={active ? "text-[#89AACC]" : "text-neutral-300"}>{st.step}</span>
                   <span className="text-neutral-400">{st.windowLabel}</span>
                 </div>
-                <div className="text-xs font-semibold text-white line-clamp-1">{st.title}</div>
+                <div className="text-xs font-semibold text-white leading-snug">{st.title}</div>
               </button>
             );
           })}

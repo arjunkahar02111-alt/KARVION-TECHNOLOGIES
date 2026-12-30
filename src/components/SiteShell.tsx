@@ -8,16 +8,20 @@ import {
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
+  Building2,
   Check,
   Command,
   Compass,
   Copy,
+  FileCode2,
+  Globe,
   Layers,
   Linkedin,
   Mail,
   Menu,
   Search,
   Shield,
+  ShieldCheck,
   Terminal,
   X,
 } from "lucide-react";
@@ -286,13 +290,24 @@ export function SiteShell({
           {/* Mobile Drawer */}
           <AnimatePresence>
             {mobileOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: -10, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -8, scale: 0.98 }}
-                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="pointer-events-auto relative z-20 mt-3 max-w-md mx-auto bg-[#090d16]/[0.98] backdrop-blur-2xl border border-white/15 rounded-2xl p-5 shadow-2xl flex flex-col gap-1.5 lg:hidden"
-              >
+              <>
+                <motion.button
+                  type="button"
+                  aria-label="Close mobile menu backdrop"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  onClick={() => setMobileOpen(false)}
+                  className="pointer-events-auto fixed inset-0 z-10 bg-black/60 backdrop-blur-sm lg:hidden cursor-default"
+                />
+                <motion.div
+                  initial={{ opacity: 0, y: -10, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="pointer-events-auto relative z-20 mt-3 max-w-md mx-auto max-h-[calc(100dvh-96px)] overflow-y-auto bg-[#090d16]/[0.98] backdrop-blur-2xl border border-white/15 rounded-2xl p-5 shadow-2xl flex flex-col gap-1.5 lg:hidden"
+                >
                 {[
                   ...navItems,
                   { label: "Company Profile", href: "/company-profile/" },
@@ -340,6 +355,7 @@ export function SiteShell({
                   </Link>
                 </div>
               </motion.div>
+              </>
             )}
           </AnimatePresence>
         </header>
@@ -349,18 +365,65 @@ export function SiteShell({
         </main>
 
         {/* Enterprise Footer */}
-        <footer className="relative w-full bg-[#06080d] text-white border-t border-white/10 pt-12 pb-36 sm:pb-32 overflow-hidden">
+        <footer className="relative w-full bg-[#06080d] text-white border-t border-white/10 pt-12 pb-44 sm:pb-28 overflow-hidden">
           <AmbientBackdrop variant="subtle" />
           <div className="relative z-10 max-w-[1200px] mx-auto px-6 md:px-10 mb-12">
-            <div className="rounded-2xl bg-white/[0.025] border border-white/10 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs font-medium text-neutral-400">
-              <span className="text-neutral-200">KARVION TECHNOLOGIES · India</span>
-              <span className="hidden sm:inline text-neutral-700">·</span>
-              <span>Global Software &amp; Cloud Delivery</span>
-              <span className="hidden sm:inline text-neutral-700">·</span>
-              <span>Written RoE Security Governance</span>
-              <span className="hidden sm:inline text-neutral-700">·</span>
-              <span>Full Source &amp; IP Handover</span>
-            </div>
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.05 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="rounded-2xl bg-gradient-to-b from-white/[0.04] to-white/[0.015] border border-white/[0.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 overflow-hidden"
+            >
+              {[
+                {
+                  icon: Building2,
+                  label: "KARVION TECHNOLOGIES · India",
+                  highlight: true,
+                },
+                {
+                  icon: Globe,
+                  label: "Global Software & Cloud Delivery",
+                  highlight: false,
+                },
+                {
+                  icon: ShieldCheck,
+                  label: "Written RoE Security Governance",
+                  highlight: false,
+                },
+                {
+                  icon: FileCode2,
+                  label: "Full Source & IP Handover",
+                  highlight: false,
+                },
+              ].map((item, idx) => {
+                const Icon = item.icon;
+                const borderClasses =
+                  idx === 0
+                    ? "border-b sm:border-r xl:border-b-0 border-white/[0.08]"
+                    : idx === 1
+                    ? "border-b xl:border-b-0 xl:border-r border-white/[0.08]"
+                    : idx === 2
+                    ? "border-b sm:border-b-0 sm:border-r border-white/[0.08]"
+                    : "";
+                return (
+                  <div
+                    key={item.label}
+                    className={`flex items-center justify-center gap-2 px-3 py-3.5 text-[11.5px] sm:text-xs font-medium whitespace-nowrap transition-colors hover:bg-white/[0.025] ${borderClasses} ${
+                      item.highlight ? "text-slate-100" : "text-slate-300/90"
+                    }`}
+                  >
+                    <Icon
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        item.highlight ? "text-sky-300" : "text-[#89AACC]"
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>{item.label}</span>
+                  </div>
+                );
+              })}
+            </motion.div>
           </div>
 
           <div className="relative z-10 max-w-[1200px] mx-auto px-6 md:px-10">
@@ -497,11 +560,11 @@ export function SiteShell({
             </div>
 
             <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-neutral-400">
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-center sm:text-left">
                 <p suppressHydrationWarning>© {new Date().getFullYear()} KARVION TECHNOLOGIES · India · karviontechnologies.in</p>
                 <SystemHealthBadge />
               </div>
-              <div className="flex flex-wrap items-center gap-4">
+              <div className="flex flex-wrap items-center justify-center sm:justify-end gap-4">
                 <Link
                   href="/about/arjun-kahar/"
                   className="text-neutral-400 hover:text-[#89AACC] transition-colors"

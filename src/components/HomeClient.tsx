@@ -231,10 +231,9 @@ export function HomeClient({
     <div className="relative z-10 max-w-[1200px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
       {/* Left Hero Column */}
       <div className="lg:col-span-7 min-w-0 flex flex-col items-start text-left">
-        <div className="hero-entrance inline-flex items-center gap-3 text-[11px] font-tech font-medium uppercase tracking-[0.2em] text-sky-300/95 mb-6 max-w-full">
-          <span className="w-7 h-px bg-sky-400/65 shrink-0" aria-hidden="true" />
-          <span className="sm:hidden">KARVION TECHNOLOGIES</span>
-          <span className="hidden sm:inline">KARVION TECHNOLOGIES · GLOBAL ENGINEERING</span>
+        <div className="hero-entrance inline-flex items-center gap-2.5 sm:gap-3 text-[10px] sm:text-[11px] font-tech font-medium uppercase tracking-[0.12em] sm:tracking-[0.2em] text-sky-300/95 mb-6 max-w-full leading-snug">
+          <span className="w-6 sm:w-7 h-px bg-sky-400/65 shrink-0" aria-hidden="true" />
+          <span>KARVION TECHNOLOGIES · GLOBAL ENGINEERING</span>
         </div>
 
         <h1 className="hero-entrance-delay-1 text-[2.45rem] sm:text-5xl lg:text-[62px] font-bold leading-[1.04] tracking-[-0.035em] text-white mb-5 drop-shadow-2xl max-w-full">
@@ -264,38 +263,42 @@ export function HomeClient({
           We design, build, and secure custom software, web and mobile applications, REST APIs, applied AI workflows, and managed Linux servers for startups and enterprises worldwide.
         </p>
 
-        <div className="hero-entrance-delay-3 flex flex-wrap items-center gap-3.5 mb-7 w-full pointer-events-auto">
-          <MagneticWrap strength={0.2} maxOffset={5}>
-            <LightBeamButton href="/contact/">
+        <div className="hero-entrance-delay-3 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-3.5 mb-7 w-full pointer-events-auto">
+          <MagneticWrap strength={0.2} maxOffset={5} className="w-full sm:w-auto">
+            <LightBeamButton
+              href="/contact/"
+              className="w-full sm:w-auto"
+              innerClassName="w-full sm:w-auto bg-white text-slate-950 hover:bg-[#0d1320] hover:text-white px-7 py-3.5 text-xs sm:text-sm font-semibold min-h-[44px]"
+            >
               <span>Start a Project</span>
-              <ArrowUpRight className="w-4 h-4" />
+              <ArrowUpRight className="w-4 h-4 shrink-0" />
             </LightBeamButton>
           </MagneticWrap>
-          <MagneticWrap strength={0.16} maxOffset={4}>
+          <MagneticWrap strength={0.16} maxOffset={4} className="w-full sm:w-auto">
             <Link
               href="/services/"
-              className="liquid-glass interactive-press rounded-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium px-6 py-3.5 text-white hover:border-sky-400/55 min-h-[44px]"
+              className="liquid-glass interactive-press rounded-full w-full sm:w-auto inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium px-6 py-3.5 text-white hover:border-sky-400/55 min-h-[44px] whitespace-nowrap"
             >
               <span>Explore 14 Divisions</span>
-              <ArrowRight className="w-4 h-4 text-sky-300" />
+              <ArrowRight className="w-4 h-4 text-sky-300 shrink-0" />
             </Link>
           </MagneticWrap>
           <Link
             href="/company-profile/"
-            className="liquid-glass interactive-press rounded-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium px-5 py-3.5 text-slate-200 hover:text-white min-h-[44px]"
+            className="liquid-glass interactive-press rounded-full w-full sm:w-auto inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium px-5 py-3.5 text-slate-200 hover:text-white min-h-[44px] whitespace-nowrap"
           >
             <span>Company Profile</span>
           </Link>
         </div>
 
         {/* Verified Governance & Trust Strip */}
-        <div className="hero-entrance-delay-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-300/90">
+        <div className="hero-entrance-delay-3 grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-300/90">
           {[
             "Written RoE Security Governance",
             "Milestone-Based Delivery",
             "Full IP & Source Handover",
           ].map((badge) => (
-            <span key={badge} className="inline-flex items-center gap-1.5">
+            <span key={badge} className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
               <span>{badge}</span>
             </span>
@@ -1147,7 +1150,7 @@ export function HomeClient({
               <div className="text-xs font-medium uppercase tracking-[0.2em] text-[#89AACC]">
                 Delivery &amp; Engagement
               </div>
-              <Link href="/how-we-work/" className="text-xs font-medium text-[#89AACC] hover:underline">
+              <Link href="/how-we-work/" className="text-xs font-medium text-[#89AACC] hover:underline whitespace-nowrap shrink-0">
                 Full Lifecycle →
               </Link>
             </div>
