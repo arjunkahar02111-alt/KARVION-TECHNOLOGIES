@@ -205,7 +205,7 @@ export function CommandComposer({
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={disabled ? "Concierge is in maintenance mode" : "Ask us about your next project..."}
-          className="flex-1 bg-transparent resize-none text-[13.5px] sm:text-[13px] leading-[1.45] text-white placeholder-neutral-500 focus:outline-none py-1.5 px-1 max-h-[112px] overflow-y-auto"
+          className="flex-1 bg-transparent resize-none text-base sm:text-[13px] leading-[1.45] text-white placeholder-neutral-400 focus-visible:outline-none py-1.5 px-1 max-h-[112px] overflow-y-auto"
         />
 
         <button
@@ -215,7 +215,7 @@ export function CommandComposer({
           className={`shrink-0 inline-flex items-center justify-center min-w-[38px] min-h-[38px] rounded-lg transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#89AACC] ${
             canSend
               ? "bg-white hover:bg-neutral-200 active:scale-[0.97] text-black shadow-md"
-              : "bg-white/[0.04] text-neutral-600 border border-white/10 cursor-not-allowed"
+              : "bg-white/[0.04] text-neutral-400 border border-white/10 cursor-not-allowed"
           }`}
         >
           {loading ? (

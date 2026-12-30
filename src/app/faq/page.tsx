@@ -70,7 +70,7 @@ export default async function FaqPage({
       <div className="max-w-[1000px] mx-auto px-6 md:px-12 pt-12 space-y-10">
         <FaqExplorer faqs={faqs} initialQuery={safeInitialQuery} />
 
-        <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-xl font-semibold tracking-tight text-white">Need Interactive Service Guidance?</h2>
             <p className="text-xs text-neutral-300 mt-1">

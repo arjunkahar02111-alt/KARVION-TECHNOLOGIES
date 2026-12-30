@@ -156,7 +156,7 @@ export default async function TrustCenterPage() {
                   <a href={`mailto:${config.officialEmail}`} className="text-[#89AACC] hover:underline font-mono-tech">
                     {config.officialEmail}
                   </a>
-                  <span className="text-neutral-500">· {config.businessHours}</span>
+                  <span className="text-neutral-400">· {config.businessHours}</span>
                 </div>
               </div>
               <Link
@@ -426,7 +426,7 @@ export default async function TrustCenterPage() {
               Ready to Start a Verified Engineering Engagement?
             </h2>
             <p className="text-xs sm:text-sm text-neutral-300 mt-1 max-w-xl">
-              Submit your project scope to receive an architectural review, transparent milestone plan, and dedicated Client Portal access.
+              Submit your project scope to receive an architectural review, transparent milestone plan, and dedicated enquiry &amp; support ticket tracking.
             </p>
           </div>
           <Link

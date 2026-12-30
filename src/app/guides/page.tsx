@@ -119,7 +119,7 @@ export default async function GuidesPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {IMPLEMENTATION_TRACKS.map((tr) => (
-              <div key={tr.track} className="liquid-glass rounded-3xl p-6 sm:p-7 border border-white/10 space-y-4 flex flex-col justify-between">
+              <div key={tr.track} className="liquid-glass rounded-2xl p-6 sm:p-7 border border-white/10 space-y-4 flex flex-col justify-between">
                 <div className="space-y-3">
                   <div className="text-[10px] font-mono-tech uppercase text-[#89AACC]">{tr.track}</div>
                   <h3 className="text-xl font-semibold tracking-tight text-white">{tr.title}</h3>
@@ -150,7 +150,7 @@ export default async function GuidesPage() {
           <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">Published Technical Guides</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {posts.map((p) => (
-              <Link key={p.slug} href={`/blog/${p.slug}/`} className="liquid-glass rounded-3xl overflow-hidden border border-white/10 hover:border-white/25 transition-all group flex flex-col">
+              <Link key={p.slug} href={`/blog/${p.slug}/`} className="liquid-glass rounded-2xl overflow-hidden border border-white/10 hover:border-white/25 transition-all group flex flex-col">
                 {p.imageUrl ? (
                   <div className="h-44 bg-[#0b0d12] overflow-hidden border-b border-white/10">
                     <img

@@ -33,7 +33,7 @@ export default async function ProjectsPage() {
           <Link
             key={p.slug}
             href={`/projects/${p.slug}/`}
-            className="liquid-glass rounded-3xl overflow-hidden border border-white/10 hover:border-white/25 transition-all flex flex-col group"
+            className="liquid-glass rounded-2xl overflow-hidden border border-white/10 hover:border-white/25 transition-all flex flex-col group"
           >
             <div className="h-48 w-full bg-[#0d1016] overflow-hidden relative">
               <img

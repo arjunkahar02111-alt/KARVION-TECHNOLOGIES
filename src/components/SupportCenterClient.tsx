@@ -44,7 +44,7 @@ export function SupportCenterClient() {
         setLookupError("");
       }
       try {
-        const url = `/api/tickets?ticketNumber=${encodeURIComponent(lookup.ticketNumber)}&email=${encodeURIComponent(
+        const url = `/api/tickets/?ticketNumber=${encodeURIComponent(lookup.ticketNumber)}&email=${encodeURIComponent(
           lookup.email
         )}&token=${encodeURIComponent(lookup.token)}`;
         const res = await fetch(url, { cache: "no-store" });
@@ -140,13 +140,13 @@ export function SupportCenterClient() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-      <div className="lg:col-span-7 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-5">
-        <div className="flex items-center gap-2 text-xs font-mono-tech uppercase text-[#89AACC]">
+      <div className="lg:col-span-7 liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-5">
+        <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#89AACC]">
           <LifeBuoy className="w-4 h-4" /> Submit a Support Ticket
         </div>
 
         {created ? (
-          <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-3">
+          <div className="p-6 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-3">
             <div className="flex items-center gap-2 text-emerald-300 font-semibold text-sm">
               <Check className="w-4 h-4" /> Ticket Created: {created.ticketNumber}
             </div>
@@ -174,7 +174,7 @@ export function SupportCenterClient() {
                 value={form.requesterName}
                 onChange={(e) => setForm({ ...form, requesterName: e.target.value })}
                 placeholder="Your Name *"
-                className="bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+                className="bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-base sm:text-xs text-white placeholder-neutral-400"
               />
               <input
                 type="email"
@@ -182,7 +182,7 @@ export function SupportCenterClient() {
                 value={form.requesterEmail}
                 onChange={(e) => setForm({ ...form, requesterEmail: e.target.value })}
                 placeholder="Your Email *"
-                className="bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white"
+                className="bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-base sm:text-xs text-white placeholder-neutral-400"
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -127,7 +127,7 @@ export function SecurityHeaderChecker({ compact = false }: { compact?: boolean }
             value={target}
             onChange={(e) => setTarget(e.target.value)}
             placeholder="Enter public domain (e.g. karviontechnologies.in)"
-            className="w-full bg-white/5 border border-white/15 rounded-full pl-10 pr-4 py-2.5 text-xs font-mono-tech text-white focus:outline-none focus:border-[#89AACC]"
+            className="w-full bg-white/5 border border-white/15 rounded-full pl-10 pr-4 py-2.5 text-base sm:text-xs font-mono-tech text-white placeholder-neutral-400 focus:outline-none focus:border-[#89AACC]"
           />
         </div>
         <button
@@ -155,7 +155,7 @@ export function SecurityHeaderChecker({ compact = false }: { compact?: boolean }
                 {report.grade}
               </div>
               <div className="min-w-0">
-                <div className="text-[10px] font-mono-tech uppercase text-neutral-400">Security Posture Score</div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">Security Posture Score</div>
                 <div className="text-lg font-semibold text-white">{report.score} / 100</div>
                 <div className="text-[11px] font-mono-tech text-[#89AACC] truncate">
                   HTTP {report.httpStatus} · {report.resolvedIp}
@@ -165,7 +165,7 @@ export function SecurityHeaderChecker({ compact = false }: { compact?: boolean }
 
             <div className="md:col-span-8 p-4 rounded-2xl bg-black/55 border border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div>
-                <div className="text-[10px] font-mono-tech uppercase text-neutral-400 flex items-center gap-1">
+                <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-400 flex items-center gap-1">
                   <Lock className="w-3 h-3 text-[#89AACC]" /> TLS Protocol
                 </div>
                 <div className="font-mono-tech text-white mt-1">{report.tls.protocol || "Unknown"}</div>
@@ -174,14 +174,14 @@ export function SecurityHeaderChecker({ compact = false }: { compact?: boolean }
                 </div>
               </div>
               <div>
-                <div className="text-[10px] font-mono-tech uppercase text-neutral-400">Issuer</div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">Issuer</div>
                 <div className="text-white mt-1 truncate" title={report.tls.issuer || ""}>
                   {report.tls.issuer || "Unknown"}
                 </div>
                 <div className="text-[10px] text-neutral-400 mt-0.5">{report.tls.sanCount} SAN entries</div>
               </div>
               <div>
-                <div className="text-[10px] font-mono-tech uppercase text-neutral-400">Cert Expiry</div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">Cert Expiry</div>
                 <div
                   className={`font-mono-tech mt-1 ${
                     report.tls.daysRemaining !== null && report.tls.daysRemaining < 14
@@ -194,7 +194,7 @@ export function SecurityHeaderChecker({ compact = false }: { compact?: boolean }
                 <div className="text-[10px] text-neutral-400 truncate">{report.tls.subjectCN || report.hostname}</div>
               </div>
               <div>
-                <div className="text-[10px] font-mono-tech uppercase text-neutral-400">Cipher</div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">Cipher</div>
                 <div className="font-mono-tech text-[11px] text-neutral-200 mt-1 break-words">
                   {report.tls.cipher || "N/A"}
                 </div>

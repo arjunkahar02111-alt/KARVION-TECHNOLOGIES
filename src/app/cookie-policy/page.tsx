@@ -22,11 +22,11 @@ export default function CookiePolicyPage() {
         ]}
       />
       <div className="max-w-4xl mx-auto px-6 md:px-12 pt-12 text-sm text-neutral-300 font-light leading-relaxed">
-        <div className="liquid-glass rounded-3xl p-7 sm:p-8 border border-white/10 space-y-5">
+        <div className="liquid-glass rounded-2xl p-7 sm:p-8 border border-white/10 space-y-5">
           <section className="space-y-2">
             <h2 className="text-xl font-semibold tracking-tight text-white">1. Strictly Necessary Cookies</h2>
             <p>
-              Essential cookies are required for platform security, authenticated Client Portal and Administrator sessions (<code className="text-neutral-200">HttpOnly</code>, <code className="text-neutral-200">Secure</code>, <code className="text-neutral-200">SameSite=Lax</code>), CSRF protection, and persisting your cookie consent choice in browser storage.
+              Essential cookies are required for platform security, authenticated Administrator operations sessions (<code className="text-neutral-200">HttpOnly</code>, <code className="text-neutral-200">Secure</code>, <code className="text-neutral-200">SameSite=Lax</code>), CSRF protection, and persisting your cookie consent choice in browser storage.
             </p>
           </section>
 

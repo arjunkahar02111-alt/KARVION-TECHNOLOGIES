@@ -42,7 +42,7 @@ export default function HowWeWorkPage() {
 
         <div className="space-y-4">
           {DELIVERY_PROCESS_STEPS.map((st) => (
-            <div key={st.step} className="liquid-glass rounded-3xl p-6 sm:p-7 border border-white/10 flex flex-col sm:flex-row sm:items-center gap-5">
+            <div key={st.step} className="liquid-glass rounded-2xl p-6 sm:p-7 border border-white/10 flex flex-col sm:flex-row sm:items-center gap-5">
               <div className="text-3xl sm:text-4xl font-semibold tracking-tight accent-text-gradient shrink-0 w-20">
                 {st.step}
               </div>
@@ -54,7 +54,7 @@ export default function HowWeWorkPage() {
           ))}
         </div>
 
-        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-5">
+        <section className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h2 className="text-2xl font-semibold tracking-tight text-white">Standard Production Handover Deliverables</h2>
             <Link href="/pricing/" className="text-xs font-mono-tech text-[#89AACC] hover:underline">

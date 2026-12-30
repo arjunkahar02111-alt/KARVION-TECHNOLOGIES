@@ -11,15 +11,17 @@ export function getAdminPortalPath(): string {
   if (!raw) return DEFAULT_ADMIN_PORTAL_PATH;
 
   const trimmed = raw.replace(/^\/+|\/+$/g, "");
+  const firstSegment = trimmed.split("/")[0] || "";
   if (
     !trimmed ||
-    trimmed === "admin" ||
-    trimmed.startsWith("admin/") ||
-    trimmed === "portal" ||
-    trimmed.startsWith("portal/") ||
-    trimmed === "api" ||
-    trimmed.startsWith("api/") ||
-    !/^[a-z0-9][a-z0-9_-]{4,64}$/.test(trimmed)
+    trimmed.includes("..") ||
+    trimmed.includes("//") ||
+    firstSegment === "admin" ||
+    firstSegment === "portal" ||
+    firstSegment === "api" ||
+    firstSegment === "_next" ||
+    !/^[a-z0-9][a-z0-9_/-]{4,64}$/.test(trimmed) ||
+    trimmed.endsWith("/")
   ) {
     return DEFAULT_ADMIN_PORTAL_PATH;
   }

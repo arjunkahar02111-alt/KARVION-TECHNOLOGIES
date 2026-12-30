@@ -145,7 +145,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
           </div>
 
           {post.imageUrl ? (
-            <figure className="liquid-glass rounded-3xl overflow-hidden border border-white/15 bg-[#0b0d12]">
+            <figure className="liquid-glass rounded-2xl overflow-hidden border border-white/15 bg-[#0b0d12]">
               <img
                 src={post.imageUrl}
                 alt={post.imageAlt || `${post.title} — Karvion Technologies editorial visual`}
@@ -164,7 +164,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
 
           <BlogArticleAiCompanion slug={post.slug} title={post.title} />
 
-          <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-7">
+          <div className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-7">
             {post.sections.map((sec, idx) => (
               <section key={sec.heading} id={`sec-${idx}`} className="space-y-4">
                 <h2 className="text-2xl font-semibold tracking-tight text-white">{sec.heading}</h2>
@@ -212,7 +212,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
           <BlogStickyToc headings={post.sections.map((s) => s.heading)} />
 
           {relatedServices.length > 0 && (
-            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">
+            <div className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-3">
               <div className="text-xs font-mono-tech uppercase text-[#89AACC]">Related Services</div>
               {relatedServices.map((s) => (
                 <Link
@@ -228,7 +228,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
           )}
 
           {relatedPosts.length > 0 && (
-            <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">
+            <div className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-3">
               <div className="text-xs font-mono-tech uppercase text-[#89AACC]">More Articles</div>
               {relatedPosts.map((rp) => (
                 <Link key={rp.slug} href={`/blog/${rp.slug}/`} className="block text-xs text-neutral-300 hover:text-white">
@@ -238,7 +238,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
             </div>
           )}
 
-          <div className="liquid-glass-strong rounded-3xl p-6 border border-white/20 space-y-3">
+          <div className="liquid-glass-strong rounded-2xl p-6 border border-white/20 space-y-3">
             <h3 className="text-lg font-semibold tracking-tight text-white">Need engineering help?</h3>
             <p className="text-xs text-neutral-300">Speak with our team about your architecture or security goals.</p>
             <div className="flex flex-col gap-2">

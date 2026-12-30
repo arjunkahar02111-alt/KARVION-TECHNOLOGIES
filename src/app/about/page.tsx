@@ -60,27 +60,76 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="lg:col-span-5 space-y-6">
-            <div className="liquid-glass rounded-2xl p-6 border border-white/10">
-              <div className="text-xs font-medium uppercase tracking-wider text-[#89AACC] mb-2">Mission</div>
-              <p className="text-sm text-neutral-200 leading-relaxed">{COMPANY_ABOUT.mission}</p>
+          <div className="lg:col-span-5 space-y-4">
+            <div className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-4">
+              <div className="text-xs font-medium uppercase tracking-wider text-[#89AACC]">At a Glance</div>
+              <dl className="space-y-3 text-xs sm:text-sm">
+                <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-2.5">
+                  <dt className="text-neutral-400">Operating Base</dt>
+                  <dd className="text-white font-medium text-right">{COMPANY_IDENTITY.country} (Global Delivery)</dd>
+                </div>
+                <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-2.5">
+                  <dt className="text-neutral-400">Service Scope</dt>
+                  <dd className="text-white font-medium text-right">14 Engineering &amp; Security Divisions</dd>
+                </div>
+                <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-2.5">
+                  <dt className="text-neutral-400">IP Ownership</dt>
+                  <dd className="text-white font-medium text-right">Full client codebase handover</dd>
+                </div>
+                <div className="flex items-start justify-between gap-4">
+                  <dt className="text-neutral-400">Security Ethics</dt>
+                  <dd className="text-white font-medium text-right">Signed authorization &amp; RoE only</dd>
+                </div>
+              </dl>
+              <div className="pt-2 flex flex-wrap gap-3 text-xs">
+                <Link href="/mission-vision/" className="inline-flex items-center gap-1 text-[#89AACC] hover:underline font-medium">
+                  Mission &amp; Governance Charter <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+                <Link href="/why-choose-us/" className="inline-flex items-center gap-1 text-neutral-300 hover:text-white">
+                  Why Choose Karvion <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
             </div>
-            <div className="liquid-glass rounded-2xl p-6 border border-white/10">
-              <div className="text-xs font-medium uppercase tracking-wider text-[#89AACC] mb-2">Vision</div>
-              <p className="text-sm text-neutral-200 leading-relaxed">{COMPANY_ABOUT.vision}</p>
+            <div className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-2">
+              <div className="text-xs font-medium uppercase tracking-wider text-[#89AACC]">In Simple Words</div>
+              <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
+                We help businesses build dependable software, automate routine work with AI and APIs, host cleanly on Linux servers, and fix security gaps before attackers find them.
+              </p>
             </div>
           </div>
         </div>
 
         <div className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10">
-          <h2 className="text-2xl font-semibold tracking-tight text-white mb-6 flex items-center gap-2">
-            <Shield className="w-5 h-5 text-[#89AACC]" /> Our Core Values
-          </h2>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+            <h2 className="text-2xl font-semibold tracking-tight text-white flex items-center gap-2">
+              <Shield className="w-5 h-5 text-[#89AACC]" /> How We Deliver Software
+            </h2>
+            <Link href="/how-we-work/" className="text-xs font-medium text-[#89AACC] hover:underline">
+              Explore 7-Step Process →
+            </Link>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {COMPANY_ABOUT.coreValues.map((v) => (
+            {[
+              {
+                title: "Clear Scoping First",
+                detail: "Every build begins with agreed features, architecture diagrams, and realistic milestones.",
+              },
+              {
+                title: "Security Built In",
+                detail: "Input validation, strict user permissions, and TLS hardening are engineered from sprint one.",
+              },
+              {
+                title: "Maintainable Code",
+                detail: "Clean TypeScript, Python, and SQL codebases handed over with runbooks and migration scripts.",
+              },
+              {
+                title: "Honest Statuses",
+                detail: "Available services, Beta utilities, and in-development tools are labeled accurately at all times.",
+              },
+            ].map((v) => (
               <div key={v.title} className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
                 <h3 className="text-sm font-semibold text-white mb-1">{v.title}</h3>
-                <p className="text-xs text-neutral-400 leading-relaxed">{v.detail}</p>
+                <p className="text-xs text-neutral-300 leading-relaxed">{v.detail}</p>
               </div>
             ))}
           </div>

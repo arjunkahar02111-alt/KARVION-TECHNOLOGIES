@@ -27,7 +27,7 @@ export default function ProjectEstimatorPage() {
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-10 space-y-10">
         <ProjectEstimatorClient />
 
-        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+        <section className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-4">
           <h2 className="text-2xl font-semibold tracking-tight text-white">How Indicative Scope Ranges Are Calculated</h2>
           <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
             Custom software, API infrastructure, and authorized security assessments vary significantly based on authentication complexity, third-party integrations, database concurrency, and hosting requirements. This estimator gives founders and IT leads a transparent planning baseline—never a hidden obligation—before formal engineering scoping.

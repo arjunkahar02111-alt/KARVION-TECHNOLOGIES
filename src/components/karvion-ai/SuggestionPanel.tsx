@@ -289,7 +289,7 @@ export function SuggestionPanel({
           <span className="text-[11.5px] font-medium text-neutral-200 group-hover:text-white whitespace-nowrap">
             {item.label}
           </span>
-          <ArrowRight className="w-3 h-3 text-neutral-500 group-hover:text-[#89AACC]" />
+          <ArrowRight className="w-3 h-3 text-neutral-400 group-hover:text-[#89AACC]" />
         </button>
       ))}
     </div>

@@ -168,16 +168,16 @@ export default function IndustriesPage() {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {SECTOR_PILLARS.map((pillar) => (
-              <div key={pillar.title} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
+              <div key={pillar.title} className="liquid-glass rounded-2xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-mono-tech text-emerald-400">
+                  <div className="flex items-center gap-2 text-xs font-medium text-emerald-400">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>PRODUCTION STANDARD</span>
+                    <span>Engineering Standard</span>
                   </div>
                   <h3 className="text-lg font-semibold tracking-tight text-white">{pillar.title}</h3>
                   <p className="text-xs text-neutral-300 font-light leading-relaxed">{pillar.detail}</p>
                 </div>
-                <Link href={pillar.href} className="inline-flex items-center gap-1 text-xs font-mono-tech text-[#89AACC] hover:underline">
+                <Link href={pillar.href} className="inline-flex items-center gap-1 text-xs font-medium text-[#89AACC] hover:underline">
                   {pillar.label} <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -185,19 +185,22 @@ export default function IndustriesPage() {
           </div>
         </section>
 
-        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-5">
-          <div>
-            <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2 mb-1">
+        <section className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-5">
+          <div className="space-y-1.5">
+            <div className="text-xs font-medium uppercase tracking-wider text-[#89AACC] flex items-center gap-2">
               <Layers className="w-3.5 h-3.5" /> Vertical Engineering Blueprints
             </div>
             <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
               Reference Stacks &amp; Security Controls by Vertical
             </h2>
+            <p className="text-xs sm:text-sm text-neutral-300 font-light max-w-3xl leading-relaxed">
+              In plain terms: each industry faces different failure risks—such as duplicate payment callbacks in FinTech, tenant data leaks in SaaS, or server crashes during traffic spikes. Below is how we pair practical safeguards with reliable stacks.
+            </p>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-white/10 text-neutral-400 font-mono-tech uppercase text-[10px]">
+                <tr className="border-b border-white/10 text-neutral-400 font-medium uppercase tracking-wider text-[10px]">
                   <th className="py-3 pr-4">Industry Vertical</th>
                   <th className="py-3 pr-4">Reference Stack</th>
                   <th className="py-3 pr-4">Critical Security &amp; Reliability Controls</th>
@@ -238,7 +241,7 @@ export default function IndustriesPage() {
                     <h3 className="text-lg font-semibold tracking-tight text-white mb-2">{ind.name}</h3>
                     <p className="text-xs text-neutral-300 font-light leading-relaxed">{ind.focus}</p>
                   </div>
-                  <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tech">
+                  <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs font-medium">
                     <Link href={mapped.href} className="text-[#89AACC] hover:underline">
                       {mapped.label} →
                     </Link>
@@ -255,11 +258,11 @@ export default function IndustriesPage() {
           </div>
         </section>
 
-        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+        <section className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-4">
           <h2 className="text-2xl font-semibold tracking-tight text-white">Industry Engagement FAQ</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {INDUSTRY_FAQS.map((item) => (
-              <div key={item.q} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
+              <div key={item.q} className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5">
                 <h3 className="text-sm font-semibold text-white">{item.q}</h3>
                 <p className="text-xs text-neutral-300 leading-relaxed">{item.a}</p>
               </div>
@@ -267,11 +270,11 @@ export default function IndustriesPage() {
           </div>
         </section>
 
-        <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-xl font-semibold tracking-tight text-white">Verify Our Delivery &amp; Security Standards</h2>
             <p className="text-xs text-neutral-300 mt-1">
-              Review our written authorization governance, client portal workflows, and architectural case studies.
+              Review our written authorization governance, support workflows, and architectural case studies.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">

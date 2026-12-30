@@ -84,21 +84,21 @@ export default function MissionVisionPage() {
         <section className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
-              <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2 mb-1">
+              <div className="text-xs font-medium uppercase tracking-wider text-[#89AACC] flex items-center gap-2 mb-1">
                 <Shield className="w-3.5 h-3.5" /> Operational Charter
               </div>
               <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
                 How Our Mission Translates Into Engineering Practice
               </h2>
             </div>
-            <Link href="/company-profile/" className="text-xs font-mono-tech text-[#89AACC] hover:underline shrink-0">
+            <Link href="/company-profile/" className="text-xs font-medium text-[#89AACC] hover:underline shrink-0">
               View Company Profile Brief →
             </Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {GOVERNANCE_COMMITMENTS.map((item) => (
-              <div key={item.title} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
+              <div key={item.title} className="liquid-glass rounded-2xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
                   <h3 className="text-lg font-semibold tracking-tight text-white flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -106,7 +106,7 @@ export default function MissionVisionPage() {
                   </h3>
                   <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">{item.detail}</p>
                 </div>
-                <Link href={item.href} className="inline-flex items-center gap-1 text-xs font-mono-tech text-[#89AACC] hover:underline">
+                <Link href={item.href} className="inline-flex items-center gap-1 text-xs font-medium text-[#89AACC] hover:underline">
                   {item.label} <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -114,7 +114,7 @@ export default function MissionVisionPage() {
           </div>
         </section>
 
-        <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 flex flex-wrap items-center justify-between gap-4">
+        <div className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap gap-3 text-xs">
             <Link href="/about/" className="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-neutral-200 hover:text-white">
               About Karvion

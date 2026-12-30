@@ -35,15 +35,12 @@ export default function TechnologiesPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {VPS_CLOUD_SKILLS.map((sk) => (
               <div key={sk.name} className="liquid-glass rounded-2xl p-5 border border-white/10 space-y-2.5">
-                <div className="flex items-center justify-between text-[10px] font-mono-tech text-[#89AACC]">
+                <div className="flex items-center justify-between text-xs font-medium text-[#89AACC]">
                   <span>{sk.category}</span>
-                  <span>{sk.level}%</span>
+                  <span className="text-[11px] text-neutral-400">Core Stack</span>
                 </div>
                 <h3 className="text-sm font-semibold text-white">{sk.name}</h3>
-                <p className="text-xs text-neutral-400 leading-relaxed">{sk.detail}</p>
-                <div className="h-1.5 w-full rounded-full bg-white/5 overflow-hidden">
-                  <div className="h-full rounded-full accent-gradient" style={{ width: `${sk.level}%` }} />
-                </div>
+                <p className="text-xs text-neutral-300 leading-relaxed">{sk.detail}</p>
               </div>
             ))}
           </div>
@@ -51,10 +48,10 @@ export default function TechnologiesPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {SERVICE_DIVISIONS.map((div) => (
-            <div key={div.slug} className="liquid-glass rounded-3xl p-6 border border-white/10">
+            <div key={div.slug} className="liquid-glass rounded-2xl p-6 border border-white/10">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <h2 className="text-xl font-semibold tracking-tight text-white">{div.title}</h2>
-                <Link href={`/services/${div.slug}/`} className="text-xs font-mono-tech text-[#89AACC] hover:underline">
+                <Link href={`/services/${div.slug}/`} className="text-xs font-medium text-[#89AACC] hover:underline shrink-0">
                   Service →
                 </Link>
               </div>

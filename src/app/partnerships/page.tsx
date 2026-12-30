@@ -31,7 +31,7 @@ export default function PartnershipsPage() {
       />
       <div className="max-w-[1100px] mx-auto px-6 md:px-12 pt-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-5 space-y-5">
-          <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+          <div className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-4">
             <h2 className="text-xl font-semibold tracking-tight text-white">Partner Collaboration Models</h2>
             <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
               Design studios, digital marketing agencies, and IT consultancies partner with Karvion Technologies to expand delivery capacity across complex backend, API, VPS, and authorized AppSec projects.

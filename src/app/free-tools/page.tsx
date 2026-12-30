@@ -68,7 +68,7 @@ export default function FreeToolsPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {TOOL_GUIDES.map((g) => (
-              <div key={g.title} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
+              <div key={g.title} className="liquid-glass rounded-2xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
                   <h3 className="text-lg font-semibold tracking-tight text-white">{g.title}</h3>
                   <p className="text-xs text-neutral-300 font-light leading-relaxed">{g.detail}</p>
@@ -80,14 +80,31 @@ export default function FreeToolsPage() {
             ))}
           </div>
 
-          <div className="liquid-glass rounded-2xl p-5 border border-white/10 text-xs text-neutral-300 flex flex-wrap items-center justify-between gap-3">
-            <span className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              Client-side utilities execute in your browser without storing tokens or passwords. Server-side DNS and header checks enforce strict SSRF bounds.
-            </span>
-            <Link href="/products/karvion-developer-tools/" className="text-[#89AACC] hover:underline font-mono-tech">
-              About Karvion Developer Tools →
-            </Link>
+          <div className="liquid-glass rounded-2xl p-6 sm:p-7 border border-white/10 space-y-4">
+            <h2 className="text-xl font-semibold tracking-tight text-white">Frequently Asked Questions</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5">
+                <h3 className="font-semibold text-white">Are secrets, JWTs, or passwords uploaded to a server?</h3>
+                <p className="text-neutral-300 leading-relaxed">
+                  No. Password strength evaluation, JSON formatting, JWT inspection, Base64 conversion, UUID generation, regex testing, CIDR subnet math, and Web Crypto SHA-256 hashing run exclusively inside your browser&apos;s memory.
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5">
+                <h3 className="font-semibold text-white">How do the Security Header Checker and DNS Lookup stay safe?</h3>
+                <p className="text-neutral-300 leading-relaxed">
+                  Both server-assisted probes enforce strict SSRF protections: resolving DNS first, blocking loopback, link-local, and RFC 1918 private IP ranges, and honoring explicit rate limits. Use them strictly on domains you own or administer.
+                </p>
+              </div>
+            </div>
+            <div className="pt-2 border-t border-white/10 text-xs text-neutral-300 flex flex-wrap items-center justify-between gap-3">
+              <span className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                Zero registration required. Built for clean daily engineering workflows.
+              </span>
+              <Link href="/products/karvion-developer-tools/" className="text-[#89AACC] hover:underline font-medium">
+                About Karvion Developer Tools →
+              </Link>
+            </div>
           </div>
         </section>
       </div>

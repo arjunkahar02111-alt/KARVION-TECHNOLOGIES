@@ -89,7 +89,7 @@ export function AdminNewsletterPanel({
     setLoading(true);
     try {
       const res = await fetch("/api/admin/newsletter/");
-      const json = await res.json();
+      const json = await res.json().catch(() => null);
       if (res.ok && json?.ok) {
         const next: NewsletterOverviewData = json.data;
         setData(next);
@@ -117,7 +117,7 @@ export function AdminNewsletterPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => null);
       if (!res.ok || !json?.ok) {
         notifyStatus(json?.error?.message || "Broadcast action failed.");
       } else {

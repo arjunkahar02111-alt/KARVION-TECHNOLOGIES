@@ -205,6 +205,11 @@ export function AdminPortalEcosystemPanel({
 
   return (
     <div className="space-y-6">
+      <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-3.5 text-xs text-amber-200">
+        Note: Public <code className="font-mono-tech">/portal/</code> client login is currently disabled in{" "}
+        <code className="font-mono-tech">middleware.ts</code>. Invite links generated below will return HTTP 404 until public portal access is re-enabled, while project, service, and invoice records remain tracked internally here.
+      </div>
+
       {/* Sub-Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
@@ -256,9 +261,9 @@ export function AdminPortalEcosystemPanel({
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ action: "inviteClient", ...inviteForm }),
               });
-              const d = await res.json();
-              if (!res.ok || !d.ok) {
-                onNotify(d.error?.message || "Failed to invite client");
+              const d = await res.json().catch(() => null);
+              if (!res.ok || !d?.ok) {
+                onNotify(d?.error?.message || "Failed to invite client");
                 return;
               }
               setLastInviteUrl(d.data?.inviteUrl || "");

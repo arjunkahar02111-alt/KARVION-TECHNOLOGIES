@@ -100,7 +100,7 @@ export function AIResponse({
           </span>
         </div>
         {message.createdAt ? (
-          <span className="text-[10.5px] text-neutral-500 shrink-0">
+          <span className="text-[10.5px] text-neutral-400 shrink-0">
             {formatMessageTimestamp(message.createdAt)}
           </span>
         ) : null}

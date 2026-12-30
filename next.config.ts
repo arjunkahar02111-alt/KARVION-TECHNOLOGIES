@@ -43,13 +43,13 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     const adsenseScriptDomains =
-      "https://pagead2.googlesyndication.com https://*.googlesyndication.com https://www.googletagservices.com https://adservice.google.com https://*.adtrafficquality.google";
+      "https://pagead2.googlesyndication.com https://*.googlesyndication.com https://www.googletagservices.com https://adservice.google.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com https://www.google.com";
     const adsenseConnectDomains =
-      "https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://csi.gstatic.com";
+      "https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://csi.gstatic.com https://fundingchoicesmessages.google.com";
     const adsenseImgDomains =
       "https://*.googlesyndication.com https://*.doubleclick.net https://*.googleusercontent.com https://*.gstatic.com https://*.google.com https://*.adtrafficquality.google";
     const adsenseFrameDomains =
-      "https://*.doubleclick.net https://*.googlesyndication.com https://*.adtrafficquality.google https://www.google.com";
+      "https://*.doubleclick.net https://*.googlesyndication.com https://*.adtrafficquality.google https://www.google.com https://fundingchoicesmessages.google.com";
 
     const scriptSrc = gaEnabled
       ? `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com ${adsenseScriptDomains}`

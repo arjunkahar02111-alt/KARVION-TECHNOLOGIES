@@ -145,6 +145,8 @@ export function AdminDashboardClient() {
   } | null>(null);
 
   const [statusMsg, setStatusMsg] = useState("");
+  const [dashboardLoading, setDashboardLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [enqFilter, setEnqFilter] = useState("All");
   const [enqCategoryFilter, setEnqCategoryFilter] = useState("All");
   const [enqArchivedFilter, setEnqArchivedFilter] = useState<"active" | "archived" | "all">("active");
@@ -251,59 +253,143 @@ export function AdminDashboardClient() {
   } | null>(null);
 
   const loadAll = useCallback(async (role?: string) => {
-    const canManageUsers = role === "SUPER_ADMIN" || role === "ADMIN";
-    const [ovRes, enqRes, tktRes, cmsRes, usrRes, smtpRes, mailRes, annRes, aiRes] = await Promise.all([
-      fetch("/api/admin/overview/", { cache: "no-store" }),
-      fetch("/api/admin/enquiries/?archived=all&pageSize=100", { cache: "no-store" }),
-      fetch("/api/admin/tickets/?refresh=1", { cache: "no-store" }),
-      fetch("/api/admin/cms/", { cache: "no-store" }),
-      canManageUsers ? fetch("/api/admin/users/", { cache: "no-store" }) : Promise.resolve(null),
-      fetch("/api/admin/email-test/", { cache: "no-store" }),
-      fetch("/api/admin/crm-mail/?sync=0", { cache: "no-store" }),
-      fetch("/api/admin/announcements/", { cache: "no-store" }),
-      fetch("/api/admin/ai-ops/", { cache: "no-store" }),
-    ]);
-    if (ovRes.ok) setOverview((await ovRes.json()).data);
-    if (enqRes.ok) setEnquiries((await enqRes.json()).data);
-    if (tktRes.ok) setTickets((await tktRes.json()).data);
-    if (cmsRes.ok) setCms((await cmsRes.json()).data);
-    if (usrRes && usrRes.ok) setTeamUsers((await usrRes.json()).data);
-    if (smtpRes.ok) setSmtpStatus((await smtpRes.json()).data);
-    if (mailRes.ok) setCrmMail((await mailRes.json()).data);
-    if (annRes.ok) setAnnouncements((await annRes.json()).data || []);
-    if (aiRes.ok) setAiOpsStats((await aiRes.json()).data);
-    setCrmRefreshToken((n) => n + 1);
-
-    // Trigger non-blocking initial IMAP sync so live mail & overview unread counts update immediately
-    void fetch("/api/admin/crm-mail/?sync=1", { cache: "no-store" }).then(async (syncRes) => {
-      if (syncRes.ok) {
-        setCrmMail((await syncRes.json()).data);
-        const ovAfter = await fetch("/api/admin/overview/", { cache: "no-store" });
-        if (ovAfter.ok) setOverview((await ovAfter.json()).data);
+    setDashboardLoading(true);
+    setLoadError("");
+    const safeJson = async (res: Response) => {
+      try {
+        return await res.json();
+      } catch {
+        return null;
       }
-    });
+    };
+    try {
+      const canManageUsers = role === "SUPER_ADMIN" || role === "ADMIN";
+      const results = await Promise.allSettled([
+        fetch("/api/admin/overview/", { cache: "no-store" }),
+        fetch("/api/admin/enquiries/?archived=all&pageSize=100", { cache: "no-store" }),
+        fetch("/api/admin/tickets/?refresh=1", { cache: "no-store" }),
+        fetch("/api/admin/cms/", { cache: "no-store" }),
+        canManageUsers ? fetch("/api/admin/users/", { cache: "no-store" }) : Promise.resolve(null),
+        fetch("/api/admin/email-test/", { cache: "no-store" }),
+        fetch("/api/admin/crm-mail/?sync=0", { cache: "no-store" }),
+        fetch("/api/admin/announcements/", { cache: "no-store" }),
+        fetch("/api/admin/ai-ops/", { cache: "no-store" }),
+      ]);
+
+      const [ovR, enqR, tktR, cmsR, usrR, smtpR, mailR, annR, aiR] = results;
+      const failedModules: string[] = [];
+
+      if (ovR.status === "fulfilled" && ovR.value.ok) {
+        const d = await safeJson(ovR.value);
+        if (d?.ok) setOverview(d.data);
+      } else {
+        failedModules.push("Overview");
+      }
+
+      if (enqR.status === "fulfilled" && enqR.value.ok) {
+        const d = await safeJson(enqR.value);
+        if (d?.ok && Array.isArray(d.data)) setEnquiries(d.data);
+      } else {
+        failedModules.push("Enquiries");
+      }
+
+      if (tktR.status === "fulfilled" && tktR.value.ok) {
+        const d = await safeJson(tktR.value);
+        if (d?.ok && Array.isArray(d.data)) setTickets(d.data);
+      }
+
+      if (cmsR.status === "fulfilled" && cmsR.value.ok) {
+        const d = await safeJson(cmsR.value);
+        if (d?.ok) setCms(d.data);
+      } else {
+        failedModules.push("CMS");
+      }
+
+      if (usrR.status === "fulfilled" && usrR.value && usrR.value.ok) {
+        const d = await safeJson(usrR.value);
+        if (d?.ok && Array.isArray(d.data)) setTeamUsers(d.data);
+      }
+
+      if (smtpR.status === "fulfilled" && smtpR.value.ok) {
+        const d = await safeJson(smtpR.value);
+        if (d?.ok) setSmtpStatus(d.data);
+      }
+
+      if (mailR.status === "fulfilled" && mailR.value.ok) {
+        const d = await safeJson(mailR.value);
+        if (d?.ok) setCrmMail(d.data);
+      }
+
+      if (annR.status === "fulfilled" && annR.value.ok) {
+        const d = await safeJson(annR.value);
+        if (d?.ok) setAnnouncements(d.data || []);
+      }
+
+      if (aiR.status === "fulfilled" && aiR.value.ok) {
+        const d = await safeJson(aiR.value);
+        if (d?.ok) setAiOpsStats(d.data);
+      }
+
+      if (failedModules.length > 0) {
+        setLoadError(`Some admin APIs failed to load (${failedModules.join(", ")}). Click Refresh to retry.`);
+      }
+      setCrmRefreshToken((n) => n + 1);
+
+      // Non-blocking IMAP sync so live mail & overview unread counts update cleanly
+      void fetch("/api/admin/crm-mail/?sync=1", { cache: "no-store" })
+        .then(async (syncRes) => {
+          if (syncRes.ok) {
+            const mailPayload = await safeJson(syncRes);
+            if (mailPayload?.ok) setCrmMail(mailPayload.data);
+            const ovAfter = await fetch("/api/admin/overview/", { cache: "no-store" });
+            if (ovAfter.ok) {
+              const ovPayload = await safeJson(ovAfter);
+              if (ovPayload?.ok) setOverview(ovPayload.data);
+            }
+          }
+        })
+        .catch(() => {});
+    } catch {
+      setLoadError("Network error while loading admin dashboard data.");
+    } finally {
+      setDashboardLoading(false);
+    }
   }, []);
 
   const refreshLiveQueues = useCallback(async () => {
-    const [ovRes, enqRes, tktRes] = await Promise.all([
-      fetch("/api/admin/overview/", { cache: "no-store" }),
-      fetch("/api/admin/enquiries/?archived=all&pageSize=100", { cache: "no-store" }),
-      fetch("/api/admin/tickets/?refresh=1", { cache: "no-store" }),
-    ]);
-    if (ovRes.ok) setOverview((await ovRes.json()).data);
-    if (enqRes.ok) setEnquiries((await enqRes.json()).data);
-    if (tktRes.ok) setTickets((await tktRes.json()).data);
+    try {
+      const [ovR, enqR, tktR] = await Promise.allSettled([
+        fetch("/api/admin/overview/", { cache: "no-store" }),
+        fetch("/api/admin/enquiries/?archived=all&pageSize=100", { cache: "no-store" }),
+        fetch("/api/admin/tickets/?refresh=1", { cache: "no-store" }),
+      ]);
+      if (ovR.status === "fulfilled" && ovR.value.ok) {
+        const d = await ovR.value.json().catch(() => null);
+        if (d?.ok) setOverview(d.data);
+      }
+      if (enqR.status === "fulfilled" && enqR.value.ok) {
+        const d = await enqR.value.json().catch(() => null);
+        if (d?.ok && Array.isArray(d.data)) setEnquiries(d.data);
+      }
+      if (tktR.status === "fulfilled" && tktR.value.ok) {
+        const d = await tktR.value.json().catch(() => null);
+        if (d?.ok && Array.isArray(d.data)) setTickets(d.data);
+      }
+    } catch {
+      // keep background poll silent
+    }
   }, []);
 
   useEffect(() => {
-    fetch("/api/admin/auth/me/")
-      .then((r) => (r.ok ? r.json() : null))
+    fetch("/api/admin/auth/me/", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json().catch(() => null) : null))
       .then((d) => {
         if (d?.ok && d?.data?.user) {
           setUser(d.data.user);
-          loadAll(d.data.user.role);
+          void loadAll(d.data.user.role);
         }
       })
+      .catch(() => {})
       .finally(() => setCheckingAuth(false));
   }, [loadAll]);
 
@@ -321,46 +407,55 @@ export function AdminDashboardClient() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginErr("");
-    const res = await fetch("/api/admin/auth/login/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: loginEmail,
-        password: loginPass,
-        totpCode: mfaPrompt ? loginTotp : undefined,
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok || !data.ok) {
-      if (data.mfaRequired) setMfaPrompt(true);
-      setLoginErr(data.error?.message || "Authentication failed.");
-      return;
+    try {
+      const res = await fetch("/api/admin/auth/login/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: loginEmail,
+          password: loginPass,
+          totpCode: mfaPrompt ? loginTotp : undefined,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ok) {
+        if (data?.mfaRequired) setMfaPrompt(true);
+        setLoginErr(data?.error?.message || `Authentication failed (HTTP ${res.status}).`);
+        return;
+      }
+      setUser(data.data.user);
+      setLoginPass("");
+      setLoginTotp("");
+      setMfaPrompt(false);
+      void loadAll(data.data.user.role);
+    } catch {
+      setLoginErr("Network error contacting admin authentication endpoint.");
     }
-    setUser(data.data.user);
-    setLoginPass("");
-    setLoginTotp("");
-    setMfaPrompt(false);
-    loadAll(data.data.user.role);
   };
 
   const handleLogout = async () => {
-    await fetch("/api/admin/auth/logout/", { method: "POST" });
+    await fetch("/api/admin/auth/logout/", { method: "POST" }).catch(() => {});
     setUser(null);
   };
 
   const saveCms = async (entity: string, payload: unknown, extra?: Record<string, unknown>) => {
-    const res = await fetch("/api/admin/cms/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ entity, payload, ...extra }),
-    });
-    const data = await res.json().catch(() => null);
-    if (res.ok && data?.ok !== false) {
-      setStatusMsg(data?.data?.message || "Changes saved.");
-      await loadAll();
-      setTimeout(() => setStatusMsg(""), 3500);
-    } else if (data?.error?.message) {
-      setStatusMsg(data.error.message);
+    try {
+      const res = await fetch("/api/admin/cms/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ entity, payload, ...extra }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.ok !== false) {
+        setStatusMsg(data?.data?.message || "Changes saved.");
+        await loadAll(user?.role);
+        setTimeout(() => setStatusMsg(""), 3500);
+      } else {
+        setStatusMsg(data?.error?.message || `Save failed (HTTP ${res.status}).`);
+        setTimeout(() => setStatusMsg(""), 4000);
+      }
+    } catch {
+      setStatusMsg("Network error saving CMS changes.");
       setTimeout(() => setStatusMsg(""), 4000);
     }
   };
@@ -609,13 +704,52 @@ export function AdminDashboardClient() {
                 {statusMsg}
               </span>
             ) : null}
+            <button
+              type="button"
+              disabled={dashboardLoading}
+              onClick={() => void loadAll(user.role)}
+              className="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-xs text-neutral-200 cursor-pointer disabled:opacity-50"
+            >
+              {dashboardLoading ? "Refreshing..." : "Refresh"}
+            </button>
             <button onClick={handleLogout} className="lg:hidden px-3.5 py-1.5 rounded-full bg-white/10 text-xs">
               Sign Out
             </button>
           </div>
         </div>
 
+        {loadError ? (
+          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-3">
+            <span>{loadError}</span>
+            <button
+              type="button"
+              onClick={() => void loadAll(user.role)}
+              className="px-3.5 py-1.5 rounded-full bg-amber-400 text-black font-semibold text-xs cursor-pointer"
+            >
+              Retry Sync
+            </button>
+          </div>
+        ) : null}
+
+        {dashboardLoading && !overview && !cms ? (
+          <div className="liquid-glass rounded-2xl p-8 border border-white/10 text-xs font-mono-tech text-neutral-300">
+            Loading telemetry, enquiries, and CMS data...
+          </div>
+        ) : null}
+
         {/* TAB 1: OVERVIEW */}
+        {tab === "overview" && !overview && !dashboardLoading ? (
+          <div className="liquid-glass rounded-2xl p-6 border border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-300">
+            <span>Overview telemetry could not be loaded.</span>
+            <button
+              type="button"
+              onClick={() => void loadAll(user.role)}
+              className="px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer"
+            >
+              Reload Overview
+            </button>
+          </div>
+        ) : null}
         {tab === "overview" && overview && (
           <div className="space-y-8">
             {overview.crmAnalytics ? (
@@ -1445,18 +1579,20 @@ export function AdminDashboardClient() {
                                         headers: { "Content-Type": "application/json" },
                                         body: JSON.stringify(replyComposer),
                                       });
-                                      const d = await res.json();
-                                      if (res.ok && d.ok && d.data?.sent) {
+                                      const d = await res.json().catch(() => null);
+                                      if (res.ok && d?.ok && d.data?.sent) {
                                         setCrmMailFeedback(`HTML email delivered to ${replyComposer.toEmail}!`);
                                         setReplyComposer(null);
-                                        loadAll(user.role);
-                                      } else if (res.ok && d.ok) {
+                                        void loadAll(user.role);
+                                      } else if (res.ok && d?.ok) {
                                         setCrmMailFeedback(`Email logged/not delivered (${d.data?.error || "SMTP offline"}).`);
                                         setReplyComposer(null);
-                                        loadAll(user.role);
+                                        void loadAll(user.role);
                                       } else {
-                                        setCrmMailFeedback(d.error?.message || "Failed to send reply.");
+                                        setCrmMailFeedback(d?.error?.message || `Failed to send reply (HTTP ${res.status}).`);
                                       }
+                                    } catch {
+                                      setCrmMailFeedback("Network error sending email reply.");
                                     } finally {
                                       setReplySending(false);
                                     }
@@ -1588,6 +1724,14 @@ export function AdminDashboardClient() {
         )}
 
         {/* TAB 4: SERVICES & SEO METADATA */}
+        {tab === "services" && !cms && !dashboardLoading ? (
+          <div className="liquid-glass rounded-2xl p-6 border border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-300">
+            <span>Services catalog is unavailable right now.</span>
+            <button type="button" onClick={() => void loadAll(user.role)} className="px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer">
+              Retry CMS Sync
+            </button>
+          </div>
+        ) : null}
         {tab === "services" && cms && (
           <div className="space-y-6">
             <form
@@ -1709,6 +1853,14 @@ export function AdminDashboardClient() {
         )}
 
         {/* TAB 5: PRODUCTS & PROJECTS */}
+        {tab === "products" && !cms && !dashboardLoading ? (
+          <div className="liquid-glass rounded-2xl p-6 border border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-300">
+            <span>Products &amp; projects catalog could not be loaded.</span>
+            <button type="button" onClick={() => void loadAll(user.role)} className="px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer">
+              Retry CMS Sync
+            </button>
+          </div>
+        ) : null}
         {tab === "products" && cms && (
           <div className="space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1962,6 +2114,14 @@ export function AdminDashboardClient() {
         )}
 
         {/* TAB 6: BLOG & FAQS */}
+        {tab === "content" && !cms && !dashboardLoading ? (
+          <div className="liquid-glass rounded-2xl p-6 border border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-300">
+            <span>Blog, FAQ &amp; testimonials data could not be loaded.</span>
+            <button type="button" onClick={() => void loadAll(user.role)} className="px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer">
+              Retry CMS Sync
+            </button>
+          </div>
+        ) : null}
         {tab === "content" && cms && (
           <div className="space-y-8">
             <form
@@ -2470,6 +2630,14 @@ export function AdminDashboardClient() {
         )}
 
         {/* TAB 7: AUTOMATED SEO AUDIT & KEYWORDS */}
+        {tab === "seo" && !cms && !dashboardLoading ? (
+          <div className="liquid-glass rounded-2xl p-6 border border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-300">
+            <span>SEO audit &amp; keywords data could not be loaded.</span>
+            <button type="button" onClick={() => void loadAll(user.role)} className="px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer">
+              Retry CMS Sync
+            </button>
+          </div>
+        ) : null}
         {tab === "seo" && cms && (
           <div className="space-y-8">
             <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
@@ -2672,6 +2840,14 @@ export function AdminDashboardClient() {
         )}
 
         {/* TAB 8: BUSINESS CONFIG & EMAIL LOGS */}
+        {tab === "config" && !cms && !dashboardLoading ? (
+          <div className="liquid-glass rounded-2xl p-6 border border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-300">
+            <span>Business &amp; security settings could not be loaded.</span>
+            <button type="button" onClick={() => void loadAll(user.role)} className="px-4 py-2 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer">
+              Retry CMS Sync
+            </button>
+          </div>
+        ) : null}
         {tab === "config" && cms && (
           <div className="space-y-8">
             <form
@@ -2829,9 +3005,9 @@ export function AdminDashboardClient() {
                           headers: { "Content-Type": "application/json" },
                           body: JSON.stringify({ action: "setup" }),
                         });
-                        const d = await res.json();
-                        if (res.ok && d.ok) setMfaSetup(d.data);
-                        else setMfaFeedback(d.error?.message || "Could not start MFA setup.");
+                        const d = await res.json().catch(() => null);
+                        if (res.ok && d?.ok) setMfaSetup(d.data);
+                        else setMfaFeedback(d?.error?.message || "Could not start MFA setup.");
                       }}
                       className="px-5 py-2.5 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer"
                     >
@@ -2868,15 +3044,15 @@ export function AdminDashboardClient() {
                               headers: { "Content-Type": "application/json" },
                               body: JSON.stringify({ action: "enable", code: mfaVerifyCode }),
                             });
-                            const d = await res.json();
-                            if (res.ok && d.ok) {
+                            const d = await res.json().catch(() => null);
+                            if (res.ok && d?.ok) {
                               setUser({ ...user, totpEnabled: true });
                               setMfaSetup(null);
                               setMfaVerifyCode("");
                               setMfaFeedback("TOTP MFA enabled for this administrator account.");
-                              loadAll();
+                              void loadAll(user.role);
                             } else {
-                              setMfaFeedback(d.error?.message || "Verification failed.");
+                              setMfaFeedback(d?.error?.message || "Verification failed.");
                             }
                           }}
                           className="px-5 py-2 rounded-full bg-emerald-500 text-black font-semibold text-xs cursor-pointer"
@@ -2904,14 +3080,14 @@ export function AdminDashboardClient() {
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ action: "disable", password: mfaDisablePass }),
                       });
-                      const d = await res.json();
-                      if (res.ok && d.ok) {
+                      const d = await res.json().catch(() => null);
+                      if (res.ok && d?.ok) {
                         setUser({ ...user, totpEnabled: false });
                         setMfaDisablePass("");
                         setMfaFeedback("TOTP MFA disabled.");
-                        loadAll();
+                        void loadAll(user.role);
                       } else {
-                        setMfaFeedback(d.error?.message || "Could not disable MFA.");
+                        setMfaFeedback(d?.error?.message || "Could not disable MFA.");
                       }
                     }}
                     className="px-4 py-2 rounded-full bg-red-500/20 border border-red-500/35 text-red-300 text-xs cursor-pointer"
@@ -2961,13 +3137,13 @@ export function AdminDashboardClient() {
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(newUser),
                   });
-                  const d = await res.json();
-                  if (res.ok && d.ok) {
+                  const d = await res.json().catch(() => null);
+                  if (res.ok && d?.ok) {
                     setNewUser({ email: "", fullName: "", password: "", role: "EDITOR" });
                     setUserFeedback("Account created.");
-                    loadAll();
+                    void loadAll(user.role);
                   } else {
-                    setUserFeedback(d.error?.message || "Could not create account.");
+                    setUserFeedback(d?.error?.message || "Could not create account.");
                   }
                 }}
                 className="grid grid-cols-1 sm:grid-cols-5 gap-2.5"
@@ -3033,7 +3209,7 @@ export function AdminDashboardClient() {
                           headers: { "Content-Type": "application/json" },
                           body: JSON.stringify({ userId: u.id, isActive: u.is_active !== 1 }),
                         });
-                        loadAll();
+                        void loadAll(user.role);
                       }}
                       className={`px-3 py-1 rounded-full text-[11px] cursor-pointer disabled:opacity-40 ${
                         u.is_active === 1
@@ -3074,13 +3250,13 @@ export function AdminDashboardClient() {
                         newPassword: pwdForm.newPassword,
                       }),
                     });
-                    const d = await res.json();
-                    if (res.ok && d.ok) {
+                    const d = await res.json().catch(() => null);
+                    if (res.ok && d?.ok) {
                       setPwdForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
                       setPwdFeedback("Password updated and all prior sessions rotated.");
-                      loadAll(user.role);
+                      void loadAll(user.role);
                     } else {
-                      setPwdFeedback(d.error?.message || "Could not update password.");
+                      setPwdFeedback(d?.error?.message || "Could not update password.");
                     }
                   } finally {
                     setPwdSaving(false);
@@ -3152,7 +3328,7 @@ export function AdminDashboardClient() {
             <AdminEmailPreviewPanel
               smtpStatus={smtpStatus}
               emailLogs={cms.emailLogs}
-              onReload={() => loadAll()}
+              onReload={() => loadAll(user.role)}
             />
           </div>
         )}

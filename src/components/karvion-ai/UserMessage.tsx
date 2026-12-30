@@ -42,7 +42,7 @@ export function UserMessage({
       </div>
 
       {!grouped && (timeText || status) ? (
-        <div className="mt-1 px-1 flex items-center gap-1.5 text-[10.5px] text-neutral-500">
+        <div className="mt-1 px-1 flex items-center gap-1.5 text-[10.5px] text-neutral-400">
           {timeText ? <span>{timeText}</span> : null}
           {timeText && status ? <span aria-hidden="true">·</span> : null}
           {status === "sending" ? (

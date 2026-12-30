@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Download, Loader2, Send, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Download, Info, Layers, Loader2, Send } from "lucide-react";
 
 const FEATURE_OPTIONS = [
   "Role-Based Admin Dashboard",
@@ -16,13 +16,24 @@ const FEATURE_OPTIONS = [
   "Docker & Ubuntu VPS Deployment",
 ];
 
-export function ProjectPlannerClient() {
+const DEFAULT_BUDGET_TIERS = [
+  "Under $1,000 / ₹80,000",
+  "$1,000 – $5,000",
+  "$5,000 – $15,000",
+  "$15,000 – $50,000",
+  "$50,000+ (Enterprise)",
+  "Hourly / Monthly Retainer",
+  "Need Scope Assessment First",
+];
+
+export function ProjectPlannerClient({ budgetTiers }: { budgetTiers?: string[] }) {
+  const tierOptions = budgetTiers && budgetTiers.length > 0 ? budgetTiers : DEFAULT_BUDGET_TIERS;
   const [form, setForm] = useState({
     projectType: "Custom Web Platform / SaaS",
     businessCategory: "Startup / SaaS",
     targetPlatform: "Web (Desktop + Mobile Responsive)",
     techPreferences: "Next.js, TypeScript, PostgreSQL, Docker",
-    budget: "$1,000 – $5,000",
+    budget: tierOptions[1] || "$1,000 – $5,000",
     deadline: "1 – 2 Months",
     integrations: "Transactional Email, Analytics",
     notes: "",
@@ -145,16 +156,16 @@ ${form.notes || "None specified."}
 
   return (
     <div className="space-y-8">
-      {/* AI Solution Architect Auto-Builder */}
-      <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-[#89AACC]/25 bg-gradient-to-br from-[#141414]/95 to-[#0a0a0a] space-y-4">
+      {/* Architecture & Scope Assistant */}
+      <div className="liquid-glass rounded-2xl p-6 sm:p-8 border border-[#89AACC]/25 bg-gradient-to-br from-[#141414]/95 to-[#0a0a0a] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC] flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
-              AI Solution Architect
+            <div className="text-xs font-medium uppercase tracking-wider text-[#89AACC] flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5" />
+              Solution Scope Assistant
             </div>
             <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-white mt-0.5">
-              Describe what you want to build—AI drafts the architecture &amp; pre-fills your project brief
+              Describe what you want to build to draft a technical brief &amp; recommended stack
             </h2>
           </div>
         </div>
@@ -164,25 +175,25 @@ ${form.notes || "None specified."}
             value={aiIdea}
             onChange={(e) => setAiIdea(e.target.value)}
             placeholder="Example: Multi-tenant SaaS portal with Telegram bot alerts, Stripe billing webhooks, and hardened Ubuntu VPS deployment..."
-            className="flex-1 bg-black/40 border border-white/15 focus:border-[#89AACC] rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-white placeholder-neutral-500"
+            className="flex-1 bg-black/40 border border-white/15 focus:border-[#89AACC] rounded-xl px-4 py-2.5 text-base sm:text-sm text-white placeholder-neutral-400"
           />
           <button
             type="button"
             disabled={aiLoading || aiIdea.trim().length < 10}
             onClick={() => void generateWithAi()}
-            className="px-5 py-3 rounded-2xl accent-gradient text-[#0a0a0a] font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45 shrink-0"
+            className="px-5 py-3 rounded-xl accent-gradient text-[#0a0a0a] font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45 shrink-0"
           >
-            {aiLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-            Generate AI Brief
+            {aiLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Layers className="w-4 h-4" />}
+            Draft Scope Brief
           </button>
         </div>
 
         {aiArchNote ? (
-          <div className="rounded-2xl bg-black/45 border border-white/10 p-4 space-y-3 text-xs">
+          <div className="rounded-xl bg-black/45 border border-white/10 p-4 space-y-3 text-xs">
             <p className="text-neutral-200 leading-relaxed">{aiArchNote.summary}</p>
             {aiArchNote.checklist.length > 0 ? (
               <div>
-                <div className="font-mono-tech text-[#89AACC] text-[10px] uppercase mb-1">
+                <div className="font-medium text-[#89AACC] text-[11px] uppercase tracking-wider mb-1">
                   Recommended Security &amp; Architecture Controls
                 </div>
                 <ul className="list-disc pl-4 space-y-1 text-neutral-300">
@@ -210,11 +221,11 @@ ${form.notes || "None specified."}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-      <div className="lg:col-span-7 liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-5">
+      <div className="lg:col-span-7 liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">Project Type</label>
-            <select value={form.projectType} onChange={(e) => setForm({ ...form, projectType: e.target.value })} className="w-full bg-[#141414] border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
+            <label className="block text-xs font-medium text-neutral-300 mb-1.5">Project Type</label>
+            <select value={form.projectType} onChange={(e) => setForm({ ...form, projectType: e.target.value })} className="w-full bg-[#141414] border border-white/15 rounded-xl px-3 py-2 text-base sm:text-xs text-white">
               <option>Custom Web Platform / SaaS</option>
               <option>Corporate Website</option>
               <option>Android / iOS Mobile App</option>
@@ -226,29 +237,39 @@ ${form.notes || "None specified."}
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">Business Category</label>
-            <input type="text" value={form.businessCategory} onChange={(e) => setForm({ ...form, businessCategory: e.target.value })} className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+            <label className="block text-xs font-medium text-neutral-300 mb-1.5">Business Category</label>
+            <input type="text" value={form.businessCategory} onChange={(e) => setForm({ ...form, businessCategory: e.target.value })} className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-base sm:text-xs text-white" />
           </div>
           <div>
-            <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">Target Platform</label>
-            <input type="text" value={form.targetPlatform} onChange={(e) => setForm({ ...form, targetPlatform: e.target.value })} className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+            <label className="block text-xs font-medium text-neutral-300 mb-1.5">Target Platform</label>
+            <input type="text" value={form.targetPlatform} onChange={(e) => setForm({ ...form, targetPlatform: e.target.value })} className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-base sm:text-xs text-white" />
           </div>
           <div>
-            <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">Technology Preferences</label>
-            <input type="text" value={form.techPreferences} onChange={(e) => setForm({ ...form, techPreferences: e.target.value })} className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+            <label className="block text-xs font-medium text-neutral-300 mb-1.5">Technology Preferences</label>
+            <input type="text" value={form.techPreferences} onChange={(e) => setForm({ ...form, techPreferences: e.target.value })} className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-base sm:text-xs text-white" />
           </div>
           <div>
-            <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">Estimated Budget</label>
-            <input type="text" value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })} className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+            <label className="block text-xs font-medium text-neutral-300 mb-1.5">Estimated Budget Range</label>
+            <select
+              value={tierOptions.includes(form.budget) ? form.budget : tierOptions[1]}
+              onChange={(e) => setForm({ ...form, budget: e.target.value })}
+              className="w-full bg-[#141414] border border-white/15 rounded-xl px-3 py-2 text-base sm:text-xs text-white"
+            >
+              {tierOptions.map((tier) => (
+                <option key={tier} value={tier}>
+                  {tier}
+                </option>
+              ))}
+            </select>
           </div>
           <div>
-            <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">Target Deadline</label>
-            <input type="text" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+            <label className="block text-xs font-medium text-neutral-300 mb-1.5">Target Deadline</label>
+            <input type="text" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-base sm:text-xs text-white" />
           </div>
         </div>
 
         <div>
-          <label className="block text-[11px] font-mono-tech text-neutral-400 mb-2">Required Capabilities</label>
+          <label className="block text-xs font-medium text-neutral-300 mb-2">Required Capabilities</label>
           <div className="flex flex-wrap gap-2">
             {FEATURE_OPTIONS.map((f) => (
               <button
@@ -266,38 +287,42 @@ ${form.notes || "None specified."}
         </div>
 
         <div>
-          <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">Integrations &amp; Notes</label>
-          <textarea rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Describe workflows, user roles, or security goals..." className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-xs text-white" />
+          <label className="block text-xs font-medium text-neutral-300 mb-1.5">Integrations &amp; Notes</label>
+          <textarea rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Describe workflows, user roles, or security goals..." className="w-full bg-white/5 border border-white/15 rounded-xl p-3 text-base sm:text-xs text-white placeholder-neutral-400" />
         </div>
       </div>
 
       <div className="lg:col-span-5 space-y-5">
-        <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+        <div className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold tracking-tight text-white">Generated Project Brief</h2>
             <button type="button" onClick={downloadBrief} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass text-xs text-[#89AACC] cursor-pointer">
               <Download className="w-3.5 h-3.5" /> Download .MD
             </button>
           </div>
-          <pre className="p-4 rounded-2xl bg-black/60 border border-white/10 text-[11px] font-mono-tech text-neutral-200 whitespace-pre-wrap max-h-64 overflow-y-auto">
+          <pre className="p-4 rounded-xl bg-black/60 border border-white/10 text-[11px] font-mono-tech text-neutral-200 whitespace-pre-wrap max-h-64 overflow-y-auto">
             {briefMarkdown}
           </pre>
         </div>
 
-        <form onSubmit={submitToKarvion} className="liquid-glass-strong rounded-3xl p-6 border border-white/20 space-y-3">
+        <form onSubmit={submitToKarvion} className="liquid-glass-strong rounded-2xl p-6 border border-white/20 space-y-3">
           <h3 className="text-base font-semibold text-white">Submit Brief Directly to Karvion</h3>
           {submittedRef ? (
             <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-300 flex items-center gap-2">
-              <Check className="w-4 h-4" /> Brief submitted! Reference: {submittedRef}
+              <Check className="w-4 h-4 shrink-0" /> Brief submitted! Reference: {submittedRef}
             </div>
           ) : (
             <>
               {err ? <p className="text-xs text-red-400">{err}</p> : null}
-              <input type="text" required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="Your Name *" className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
-              <input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Business Email *" className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              <input type="text" required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="Your Name *" className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-base sm:text-xs text-white placeholder-neutral-400" />
+              <input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Business Email *" className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-base sm:text-xs text-white placeholder-neutral-400" />
               <button type="submit" className="w-full py-2.5 rounded-full accent-gradient text-black font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer">
                 Submit Project Brief <Send className="w-3.5 h-3.5" />
               </button>
+              <p className="text-[11px] text-neutral-400 flex items-start gap-1.5 pt-1 leading-relaxed">
+                <Info className="w-3.5 h-3.5 text-[#89AACC] shrink-0 mt-0.5" />
+                <span>Budget selections are indicative planning ranges—not a binding quotation until technical scoping is complete.</span>
+              </p>
             </>
           )}
         </form>

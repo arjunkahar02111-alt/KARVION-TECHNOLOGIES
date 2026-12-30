@@ -68,7 +68,7 @@ export default function FreeSeoToolsPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {SEO_CHECKLIST.map((item) => (
-              <div key={item.title} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
+              <div key={item.title} className="liquid-glass rounded-2xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-xs font-mono-tech text-emerald-400">
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
@@ -82,6 +82,20 @@ export default function FreeSeoToolsPage() {
                 </Link>
               </div>
             ))}
+          </div>
+
+          <div className="liquid-glass rounded-2xl p-6 sm:p-7 border border-white/10 space-y-4">
+            <h3 className="text-xl font-semibold tracking-tight text-white">How to Audit New Pages Before Publishing</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-neutral-300 leading-relaxed">
+              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5">
+                <h4 className="font-semibold text-white">1. Title &amp; Meta Description Discipline</h4>
+                <p>Keep page titles concise (typically 45–60 characters) with unique, intent-specific meta descriptions (120–160 characters) so search snippets never truncate mid-phrase or duplicate across routes.</p>
+              </div>
+              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5">
+                <h4 className="font-semibold text-white">2. Single H1 &amp; Clean Heading Hierarchy</h4>
+                <p>Render exactly one descriptive H1 matching the primary page topic, followed by logical H2/H3 sections and valid JSON-LD graphs grounded strictly in visible text.</p>
+              </div>
+            </div>
           </div>
         </section>
       </div>

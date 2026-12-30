@@ -22,7 +22,7 @@ export default function TermsPage() {
         ]}
       />
       <div className="max-w-4xl mx-auto px-6 md:px-12 pt-12 text-sm text-neutral-300 font-light leading-relaxed">
-        <div className="liquid-glass rounded-3xl p-7 sm:p-8 border border-white/10 space-y-5">
+        <div className="liquid-glass rounded-2xl p-7 sm:p-8 border border-white/10 space-y-5">
           <section className="space-y-2">
             <h2 className="text-xl font-semibold tracking-tight text-white">1. Website Use &amp; Acceptable Conduct</h2>
             <p>

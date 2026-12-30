@@ -22,7 +22,7 @@ export default function PrivacyPolicyPage() {
         ]}
       />
       <div className="max-w-4xl mx-auto px-6 md:px-12 pt-12 space-y-6 text-sm text-neutral-300 font-light leading-relaxed">
-        <div className="liquid-glass rounded-3xl p-7 sm:p-8 border border-white/10 space-y-5">
+        <div className="liquid-glass rounded-2xl p-7 sm:p-8 border border-white/10 space-y-5">
           <section className="space-y-2">
             <h2 className="text-xl font-semibold tracking-tight text-white">1. Data Controller &amp; Scope</h2>
             <p>
@@ -33,7 +33,7 @@ export default function PrivacyPolicyPage() {
           <section className="space-y-2">
             <h2 className="text-xl font-semibold tracking-tight text-white">2. Information We Collect</h2>
             <p>
-              When you submit an enquiry, quotation request, consultation form, support ticket, client portal login, or newsletter signup, we collect only the details you voluntarily provide—such as your name, business email, organization, country, phone number, project requirements, and uploaded scope documents.
+              When you submit an enquiry, quotation request, consultation form, support ticket, enquiry status check, or newsletter signup, we collect only the details you voluntarily provide—such as your name, business email, organization, country, phone number, project requirements, and uploaded scope documents.
             </p>
             <p>
               We also collect minimal technical telemetry required for security, abuse prevention, and optional first-party analytics (such as page paths, device category, referrer, and rate-limiting IP hashes). We never sell, rent, or trade client contact details or uploaded documents to third-party data brokers.
@@ -46,7 +46,7 @@ export default function PrivacyPolicyPage() {
               We use <strong className="text-white">Google AdSense</strong> to display advertising on eligible public pages. Third-party vendors, including Google, use cookies to serve ads based on a visitor&apos;s prior visits to this website or other websites on the Internet.
             </p>
             <p>
-              Google&apos;s use of advertising cookies enables it and its partners to serve ads to visitors based on their visits to our site and/or other sites across the Internet. These third-party cookies do not give Google or advertisers access to private enquiry submissions, client portal records, or support ticket data.
+              Google&apos;s use of advertising cookies enables it and its partners to serve ads to visitors based on their visits to our site and/or other sites across the Internet. These third-party cookies do not give Google or advertisers access to private enquiry submissions, project tracking lookups, or support ticket data.
             </p>
             <p>
               Visitors may opt out of personalized advertising at any time by visiting{" "}
@@ -78,7 +78,7 @@ export default function PrivacyPolicyPage() {
           <section className="space-y-2">
             <h2 className="text-xl font-semibold tracking-tight text-white">4. How We Use Information</h2>
             <p>
-              Submitted business information is used strictly to evaluate project scope, respond to enquiries, prepare proposals and Statements of Work, operate authenticated Client Portal workspaces, provide technical support, send double-opt-in engineering newsletters, and protect our infrastructure against automated abuse.
+              Submitted business information is used strictly to evaluate project scope, respond to enquiries, prepare proposals and Statements of Work, verify support ticket and enquiry status lookups, provide technical support, send double-opt-in engineering newsletters, and protect our infrastructure against automated abuse.
             </p>
           </section>
 

@@ -96,15 +96,36 @@ export default async function BlogPage({
           initialQuery={initialQuery}
         />
 
-        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
-          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-white">
-            Explore Related Engineering Hubs
-          </h2>
-          <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed max-w-3xl">
-            Every article in the Karvion Technologies hub connects directly to our production engineering services,
-            authorized security practices, and open developer documentation.
-          </p>
-          <div className="flex flex-wrap gap-2.5 text-xs">
+        <section className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-5">
+          <div className="space-y-2">
+            <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-white">
+              Editorial Standards &amp; Engineering Coverage
+            </h2>
+            <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed max-w-3xl">
+              Every technical publication on KARVION TECHNOLOGIES is written and reviewed by our systems, cloud, and application security engineers—focusing on reproducible production patterns, real failure modes, verified SQL/TypeScript/Nginx examples, and lawful defensive security governance.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-neutral-300">
+            <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5">
+              <h3 className="text-sm font-semibold text-white">API, Database &amp; SaaS Systems</h3>
+              <p className="leading-relaxed">
+                Zero-downtime PostgreSQL migrations, Zod runtime validation, idempotent payment webhooks, and authoritative game backends.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5">
+              <h3 className="text-sm font-semibold text-white">Applied AI &amp; Guardrails</h3>
+              <p className="leading-relaxed">
+                Citation-backed RAG architectures with pgvector, prompt-injection defense, SSRF-safe agent sandboxes, and tenant token ledgers.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5">
+              <h3 className="text-sm font-semibold text-white">Cloud, Linux VPS &amp; AppSec</h3>
+              <p className="leading-relaxed">
+                Ubuntu hardening checklists, Docker container isolation, Restic backups, OWASP API Top 10 defenses, and Next.js Core Web Vitals.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2.5 text-xs pt-1">
             <Link href="/services/penetration-testing/" className="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-neutral-200 hover:border-[#89AACC]">
               Penetration Testing Services
             </Link>

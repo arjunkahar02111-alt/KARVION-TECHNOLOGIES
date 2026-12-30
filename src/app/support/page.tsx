@@ -68,7 +68,7 @@ export default function SupportPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {SUPPORT_CHANNELS.map((ch) => (
-              <div key={ch.title} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
+              <div key={ch.title} className="liquid-glass rounded-2xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
                   <h3 className="text-lg font-semibold tracking-tight text-white">{ch.title}</h3>
                   <p className="text-xs text-neutral-300 font-light leading-relaxed">{ch.detail}</p>

@@ -123,7 +123,7 @@ export function BlogDirectoryClient({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter articles by topic, technology, or keyword..."
-            className="w-full bg-[#141414] border border-white/15 rounded-full pl-11 pr-9 py-2 text-xs text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#89AACC]"
+            className="w-full bg-[#141414] border border-white/15 rounded-full pl-11 pr-9 py-2 text-base sm:text-xs text-white placeholder:text-neutral-400 focus:outline-none focus:border-[#89AACC]"
           />
           {query ? (
             <button

@@ -162,7 +162,7 @@ export function createDefaultPopupCampaign(overrides?: Partial<PopupCampaign>): 
       visitorType: "all",
       devices: ["desktop", "mobile", "tablet"],
       pagePatterns: ["*"],
-      excludePatterns: ["/admin/*", "/portal/*"],
+      excludePatterns: ["/admin/*", "/portal/*", "/kv-console-94x7/*"],
       sectionSelector: "",
       triggerType: "delay",
       delaySeconds: 4,

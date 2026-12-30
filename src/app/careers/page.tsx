@@ -47,7 +47,7 @@ export default function CareersPage() {
         ]}
       />
       <div className="max-w-[1100px] mx-auto px-6 md:px-12 pt-12 space-y-10">
-        <div className="liquid-glass rounded-3xl p-7 sm:p-8 border border-white/10 space-y-4">
+        <div className="liquid-glass rounded-2xl p-7 sm:p-8 border border-white/10 space-y-4">
           <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2">
             <Terminal className="w-3.5 h-3.5" /> Open Collaboration &amp; Applications
           </div>
@@ -76,7 +76,7 @@ export default function CareersPage() {
           <h2 className="text-2xl font-semibold tracking-tight text-white">Core Engineering Disciplines</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {TRACKS.map((t) => (
-              <div key={t.title} className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-2">
+              <div key={t.title} className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-2">
                 <h3 className="text-lg font-semibold tracking-tight text-white flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                   <span>{t.title}</span>

@@ -72,7 +72,7 @@ export function KarvionAILauncher({
               type="button"
               onClick={onDismissIntro}
               aria-label="Dismiss support prompt"
-              className="p-0.5 rounded text-neutral-500 hover:text-white cursor-pointer"
+              className="p-0.5 rounded text-neutral-400 hover:text-white cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>

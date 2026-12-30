@@ -338,14 +338,18 @@ async function main() {
     const p = fullUrl.replace(PREFERRED_ORIGIN, "");
     if (!p.startsWith("/blog/") || p === "/blog/") continue;
     const bHtml = await (await fetchRaw(`${BASE}${p}`)).text();
-    const mainTxt = (bHtml.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1] || bHtml)
+    const articleTxt = (
+      bHtml.match(/<article[^>]*>([\s\S]*?)<\/article>/i)?.[1] ||
+      bHtml.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1] ||
+      bHtml
+    )
       .replace(/<script[\s\S]*?<\/script>/gi, " ")
       .replace(/<style[\s\S]*?<\/style>/gi, " ")
       .replace(/<[^>]+>/g, " ")
       .replace(/\s+/g, " ")
       .trim();
-    const wCount = mainTxt ? mainTxt.split(" ").length : 0;
-    if (wCount < 500) thinBlogPosts.push(`${p} (${wCount}w)`);
+    const wCount = articleTxt ? articleTxt.split(" ").length : 0;
+    if (wCount < 650) thinBlogPosts.push(`${p} (${wCount}w)`);
   }
   const adsenseOk =
     adsTxtRes.status === 200 &&

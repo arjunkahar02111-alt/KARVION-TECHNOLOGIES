@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
@@ -44,10 +44,18 @@ export function SiteShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [isAdminDom, setIsAdminDom] = useState(false);
+  const [isAdminDom, setIsAdminDom] = useState(
+    () => typeof document !== "undefined" && Boolean(document.querySelector('[data-karvion-admin-root="1"]'))
+  );
 
-  useEffect(() => {
-    setIsAdminDom(Boolean(document.querySelector('[data-karvion-admin-root="1"]')));
+  useLayoutEffect(() => {
+    const syncAdminFlag = () => {
+      setIsAdminDom(Boolean(document.querySelector('[data-karvion-admin-root="1"]')));
+    };
+    syncAdminFlag();
+    const observer = new MutationObserver(syncAdminFlag);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
   }, [pathname]);
 
   const isAdminSurface = Boolean(pathname?.startsWith("/kv-console-94x7")) || isAdminDom;
@@ -231,7 +239,7 @@ export function SiteShell({
                 >
                   <Search className="w-3.5 h-3.5 text-[#89AACC]" />
                   <span className="hidden 2xl:inline">Search</span>
-                  <kbd className="text-[10px] font-mono-tech text-neutral-500 hidden 2xl:inline">Ctrl+K</kbd>
+                  <kbd className="text-[10px] font-mono-tech text-neutral-400 hidden 2xl:inline">Ctrl+K</kbd>
                 </button>
 
                 {config.socialLinks.linkedin ? (
@@ -803,7 +811,7 @@ function CommandPaletteModal({
                   }
                 }}
                 placeholder="Search pages or type > for quick commands..."
-                className="flex-1 bg-transparent outline-none text-sm text-white placeholder-neutral-500"
+                className="flex-1 bg-transparent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#89AACC]/60 rounded px-1 text-sm text-white placeholder-neutral-400"
               />
               {query.length > 0 ? (
                 <button
@@ -910,7 +918,7 @@ function CommandPaletteModal({
                       </div>
                       <span className="inline-flex items-center gap-1.5 text-[10px] font-mono-tech text-neutral-400 shrink-0">
                         {isHighlighted ? <span className="hidden sm:inline text-[#89AACC]">↵</span> : null}
-                        <ArrowRight className={`w-3.5 h-3.5 ${isHighlighted ? "text-white" : "text-neutral-500"}`} />
+                        <ArrowRight className={`w-3.5 h-3.5 ${isHighlighted ? "text-white" : "text-neutral-400"}`} />
                       </span>
                     </button>
                   );
@@ -1114,7 +1122,7 @@ function KarvionTerminalModal({
 
               <div className="flex items-center text-white pt-1">
                 <span className="text-emerald-400">guest@karvion</span>
-                <span className="text-neutral-500">:~$ </span>
+                <span className="text-neutral-400">:~$ </span>
                 <input
                   ref={inputRef}
                   type="text"
@@ -1127,7 +1135,7 @@ function KarvionTerminalModal({
                     }
                   }}
                   aria-label="Terminal command input"
-                  className="flex-1 bg-transparent outline-none text-white font-mono-tech"
+                  className="flex-1 bg-transparent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#89AACC]/60 rounded px-1 text-white font-mono-tech"
                 />
               </div>
             </div>

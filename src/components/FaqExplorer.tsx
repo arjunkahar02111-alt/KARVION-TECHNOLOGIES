@@ -34,7 +34,7 @@ export function FaqExplorer({ faqs, initialQuery = "" }: { faqs: FaqItem[]; init
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search questions (e.g. penetration testing, API, mobile, quotes)..."
-            className="w-full bg-[#141414] border border-white/15 rounded-full pl-11 pr-4 py-2.5 text-xs text-white placeholder-neutral-500"
+            className="w-full bg-[#141414] border border-white/15 rounded-full pl-11 pr-4 py-2.5 text-base sm:text-xs text-white placeholder-neutral-400 focus:border-[#89AACC]"
           />
         </div>
         <div className="flex flex-wrap gap-2">

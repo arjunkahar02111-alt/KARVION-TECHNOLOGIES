@@ -939,7 +939,7 @@ export function HomeClient({
                       </Link>
                     ) : null}
                   </div>
-                  <p className="text-[11px] font-medium text-neutral-500">
+                  <p className="text-[11px] font-medium text-neutral-400">
                     Hover deck to pause · Click any card to advance
                   </p>
                 </div>

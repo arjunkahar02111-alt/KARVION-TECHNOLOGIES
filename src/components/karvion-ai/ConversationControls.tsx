@@ -92,7 +92,7 @@ export function ConversationControls({
         ) : null}
       </div>
 
-      <span className="font-mono-tech text-[10px] text-neutral-500 truncate">
+      <span className="font-mono-tech text-[10px] text-neutral-400 truncate">
         {storeConversations ? `${retentionDays}d session retention` : "Stateless · Not stored"}
       </span>
     </div>

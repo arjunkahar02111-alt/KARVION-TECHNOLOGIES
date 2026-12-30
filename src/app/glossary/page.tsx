@@ -113,7 +113,7 @@ export default function GlossaryPage() {
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-10 space-y-10">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {TERMS.map((t) => (
-            <article key={t.term} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between">
+            <article key={t.term} className="liquid-glass rounded-2xl p-6 border border-white/10 flex flex-col justify-between">
               <div>
                 <div className="text-[10px] font-mono-tech uppercase text-[#89AACC] mb-1.5">{t.category}</div>
                 <h2 className="text-xl font-semibold tracking-tight text-white mb-2">{t.term}</h2>
@@ -126,7 +126,7 @@ export default function GlossaryPage() {
           ))}
         </div>
 
-        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2">
               <BookOpen className="w-3.5 h-3.5" /> Deeper Engineering Reference

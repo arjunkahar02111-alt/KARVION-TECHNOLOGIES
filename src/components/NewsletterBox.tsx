@@ -161,7 +161,7 @@ export function NewsletterBox() {
                 />
               </div>
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[11px] text-neutral-500 font-mono-tech">
+                <span className="text-[11px] text-neutral-400">
                   {TOPIC_OPTIONS.find((item) => item.value === topics)?.hint}
                 </span>
                 <motion.button

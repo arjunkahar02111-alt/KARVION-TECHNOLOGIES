@@ -125,10 +125,25 @@ export default async function VpsCloudPage() {
       <VpsOperationsShowcase showLiveChecker />
 
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-8 space-y-12">
+        <div className="liquid-glass rounded-2xl p-5 sm:p-6 border border-white/10 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <div>
+            <div className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC] mb-1">In Simple Terms</div>
+            <p className="text-neutral-300 font-light leading-relaxed">
+              Need a reliable server for your app, website, or automation bot without managing Linux security updates yourself? We either set up a fast NVMe server for you or take care of your existing Ubuntu/Debian server with automated backups and monitoring.
+            </p>
+          </div>
+          <div>
+            <div className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC] mb-1">Technical Implementation</div>
+            <p className="text-neutral-300 font-light leading-relaxed">
+              Ed25519 key-only SSH, UFW/nftables firewalls, Docker private bridge isolation for PostgreSQL/Redis, Nginx TLS 1.3 reverse proxies, and scheduled Restic encrypted snapshots.
+            </p>
+          </div>
+        </div>
+
         <section className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2 mb-1">
+              <div className="text-xs font-medium uppercase tracking-wider text-[#89AACC] flex items-center gap-2 mb-1">
                 <Server className="w-3.5 h-3.5" /> Infrastructure Architecture Standard
               </div>
               <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
@@ -137,7 +152,7 @@ export default async function VpsCloudPage() {
             </div>
             <Link
               href="/blog/deploying-secure-nextjs-apps-ubuntu-vps-docker-nginx/"
-              className="text-xs font-mono-tech text-[#89AACC] hover:underline shrink-0"
+              className="text-xs font-medium text-[#89AACC] hover:underline shrink-0"
             >
               Read Ubuntu VPS Docker Guide →
             </Link>
@@ -145,7 +160,7 @@ export default async function VpsCloudPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             {VPS_ARCHITECTURE_PILLARS.map((pillar) => (
-              <div key={pillar.title} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
+              <div key={pillar.title} className="liquid-glass rounded-2xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
                 <div className="space-y-3">
                   <h3 className="text-lg font-semibold tracking-tight text-white">{pillar.title}</h3>
                   <ul className="space-y-2 text-xs text-neutral-300 leading-relaxed">
@@ -157,7 +172,7 @@ export default async function VpsCloudPage() {
                     ))}
                   </ul>
                 </div>
-                <Link href={pillar.href} className="inline-flex items-center gap-1 text-xs font-mono-tech text-[#89AACC] hover:underline">
+                <Link href={pillar.href} className="inline-flex items-center gap-1 text-xs font-medium text-[#89AACC] hover:underline">
                   {pillar.label} <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -185,7 +200,7 @@ export default async function VpsCloudPage() {
           </div>
         </section>
 
-        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+        <section className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-4">
           <h2 className="text-2xl font-semibold tracking-tight text-white">VPS &amp; Cloud Infrastructure FAQ</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {VPS_FAQS.map((item) => (
@@ -215,7 +230,7 @@ export default async function VpsCloudPage() {
               <Link
                 key={proj.slug}
                 href={`/projects/${proj.slug}/`}
-                className="liquid-glass rounded-3xl overflow-hidden border border-white/10 hover:border-[#89AACC]/50 transition-all flex flex-col"
+                className="liquid-glass rounded-2xl overflow-hidden border border-white/10 hover:border-[#89AACC]/50 transition-all flex flex-col"
               >
                 <div className="h-44 bg-[#0b0d12]">
                   <img

@@ -45,7 +45,7 @@ export default function WhyChooseUsPage() {
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {WHY_CHOOSE_POINTS.map((p) => (
-            <div key={p.title} className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3">
+            <div key={p.title} className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-3">
               <CheckCircle2 className="w-6 h-6 text-[#89AACC]" />
               <h2 className="text-lg font-semibold text-white">{p.title}</h2>
               <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">{p.description}</p>
@@ -53,7 +53,7 @@ export default function WhyChooseUsPage() {
           ))}
         </div>
 
-        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-5">
+        <section className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h2 className="text-2xl font-semibold tracking-tight text-white flex items-center gap-2">
               <Shield className="w-5 h-5 text-[#89AACC]" /> Client Governance Commitments

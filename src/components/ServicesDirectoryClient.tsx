@@ -122,7 +122,7 @@ export function ServicesDirectoryClient({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter divisions by capability, technology, or domain (e.g. FastAPI, Pentest, Docker, RAG)..."
-            className="w-full bg-black/50 border border-white/15 rounded-full pl-11 pr-10 py-2.5 text-xs text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#89AACC]"
+            className="w-full bg-black/50 border border-white/15 rounded-full pl-11 pr-10 py-2.5 text-base sm:text-xs text-white placeholder:text-neutral-400 focus:outline-none focus:border-[#89AACC]"
           />
           {query ? (
             <button

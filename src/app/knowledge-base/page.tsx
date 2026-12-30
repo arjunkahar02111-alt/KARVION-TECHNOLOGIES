@@ -96,7 +96,7 @@ export default function KnowledgeBasePage() {
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-10">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {sections.map((sec) => (
-            <div key={sec.title} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
+            <div key={sec.title} className="liquid-glass rounded-2xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
               <div className="space-y-3">
                 <h2 className="text-xl font-semibold tracking-tight text-white">{sec.title}</h2>
                 <p className="text-xs text-neutral-400 leading-relaxed">{sec.summary}</p>
@@ -116,7 +116,7 @@ export default function KnowledgeBasePage() {
           ))}
         </div>
 
-        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+        <section className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h2 className="text-2xl font-semibold tracking-tight text-white flex items-center gap-2">
               <BookOpen className="w-5 h-5 text-[#89AACC]" /> Recommended Engineering Guides

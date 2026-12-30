@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Loader2, Sparkles } from "lucide-react";
+import { ArrowRight, Loader2, ShieldCheck } from "lucide-react";
 
 interface RemediationFix {
   title: string;
@@ -58,8 +58,8 @@ export function ToolAiAdvisorBox({
   return (
     <div className="rounded-2xl border border-[#89AACC]/25 bg-[#141414]/80 p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs font-mono-tech text-[#89AACC] flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5" />
+        <div className="text-xs font-medium text-[#89AACC] flex items-center gap-1.5">
+          <ShieldCheck className="w-3.5 h-3.5" />
           Remediation &amp; Fix Guide
         </div>
         <button
@@ -68,7 +68,7 @@ export function ToolAiAdvisorBox({
           onClick={() => void analyze()}
           className="px-4 py-1.5 rounded-full accent-gradient text-[#0a0a0a] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
         >
-          {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+          {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
           {result ? "Refresh Fix Steps" : "Generate Fix Steps"}
         </button>
       </div>

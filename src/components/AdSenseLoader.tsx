@@ -5,8 +5,8 @@ import Script from "next/script";
 
 /**
  * Policy-safe AdSense loader:
- * - Never injects adsbygoogle.js on admin, portal, legal, form-only utility,
- *   coming-soon product, sensitive security-testing, or unknown 404 routes.
+ * - Never injects adsbygoogle.js on admin, portal, legal, form/utility,
+ *   coming-soon product, pricing, security-testing, or unknown 404 routes.
  * - Restricts ad script execution to verified, content-rich editorial and engineering pages.
  */
 const AD_ALLOWED_EXACT = new Set([
@@ -18,27 +18,19 @@ const AD_ALLOWED_EXACT = new Set([
   "/services/",
   "/solutions/",
   "/industries/",
-  "/products/",
   "/projects/",
   "/case-studies/",
   "/technologies/",
   "/how-we-work/",
   "/why-choose-us/",
-  "/trust-center/",
-  "/pricing/",
   "/blog/",
   "/insights/",
   "/guides/",
   "/knowledge-base/",
   "/docs/",
   "/faq/",
-  "/free-tools/",
-  "/free-seo-tools/",
   "/resources/",
-  "/security-center/",
   "/glossary/",
-  "/project-planner/",
-  "/project-estimator/",
   "/vps-cloud/",
 ]);
 
@@ -65,9 +57,6 @@ const AD_ALLOWED_SERVICE_SLUGS = new Set([
   "/services/vps-management/",
   "/services/vps-selling-hosting/",
   "/services/business-automation/",
-  "/services/telegram-bot-development/",
-  "/services/discord-bot-development/",
-  "/services/digital-commerce-reselling/",
   "/services/database-development/",
   "/services/ui-ux-engineering/",
   "/services/technology-consulting/",

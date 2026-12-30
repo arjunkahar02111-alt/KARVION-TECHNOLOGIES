@@ -64,7 +64,7 @@ export default function SecurityCenterPage() {
         ]}
       />
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-10 space-y-8">
-        <div className="p-5 rounded-3xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm text-amber-100 flex items-start gap-3">
+        <div className="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm text-amber-100 flex items-start gap-3">
           <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
           <div>
             <strong className="block text-amber-300 mb-1">Authorized Testing &amp; Responsible Disclosure Policy</strong>
@@ -75,7 +75,7 @@ export default function SecurityCenterPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {pillars.map((p) => (
-            <div key={p.title} className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+            <div key={p.title} className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-4">
               <h2 className="text-xl font-semibold tracking-tight text-white flex items-center gap-2">
                 <Shield className="w-5 h-5 text-[#89AACC]" /> {p.title}
               </h2>
@@ -91,7 +91,7 @@ export default function SecurityCenterPage() {
           ))}
         </div>
 
-        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+        <section className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-4">
           <h2 className="text-2xl font-semibold tracking-tight text-white">Pre-Assessment Readiness &amp; Defensive Guides</h2>
           <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
             Effective application security combines automated regression checks with manual logic review. Before scheduling an authorized web or API assessment, engineering teams should prepare isolated staging accounts, map multi-tenant role boundaries, and verify HTTP response headers. Explore our detailed defensive engineering publications for step-by-step remediation patterns:
@@ -112,7 +112,7 @@ export default function SecurityCenterPage() {
           </div>
         </section>
 
-        <div className="liquid-glass-strong rounded-3xl p-8 border border-white/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="liquid-glass-strong rounded-2xl p-8 border border-white/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight text-white">Request an Authorized Security Assessment</h2>
             <p className="text-xs sm:text-sm text-neutral-300 mt-1 max-w-xl">

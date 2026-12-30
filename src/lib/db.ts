@@ -1385,7 +1385,7 @@ function syncCatalogDefaults(db: DatabaseSync) {
     );
   }
 
-  const CATALOG_REVISION_TS = "2026-12-24T07:00:00.000Z";
+  const CATALOG_REVISION_TS = "2026-12-30T12:40:00.000Z";
 
   const insSvc = db.prepare(
     `INSERT INTO services (slug, division_slug, title, is_published, is_featured, data_json, updated_at)

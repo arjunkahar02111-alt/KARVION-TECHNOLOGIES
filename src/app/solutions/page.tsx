@@ -30,18 +30,21 @@ export default function SolutionsPage() {
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-12 space-y-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {SOLUTIONS_FOR_EVERY_NEED.map((sol) => (
-            <div key={sol.need} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between">
+            <div key={sol.need} className="liquid-glass rounded-2xl p-6 border border-white/10 flex flex-col justify-between">
               <div>
-                <h2 className="text-lg font-medium text-white mb-2">&ldquo;{sol.need}&rdquo;</h2>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC] mb-1.5">
+                  {sol.enquiryService}
+                </div>
+                <h2 className="text-lg font-semibold text-white mb-2 leading-snug">{sol.need}</h2>
                 <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed mb-5">{sol.summary}</p>
               </div>
               <div className="flex items-center justify-between gap-3 pt-4 border-t border-white/10">
-                <Link href={`/services/${sol.targetServiceSlug}/`} className="text-xs text-[#89AACC] hover:underline">
-                  View Service Details
+                <Link href={`/services/${sol.targetServiceSlug}/`} className="text-xs font-medium text-[#89AACC] hover:underline">
+                  View Service Scope →
                 </Link>
                 <Link
                   href={contactHref({ service: sol.enquiryService })}
-                  className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-white text-black text-xs font-semibold"
+                  className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-white text-black text-xs font-semibold hover:bg-neutral-200 transition-colors"
                 >
                   Enquire <ArrowUpRight className="w-3 h-3" />
                 </Link>
@@ -50,7 +53,7 @@ export default function SolutionsPage() {
           ))}
         </div>
 
-        <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-xl font-semibold tracking-tight text-white">Looking by Business Sector?</h2>
             <p className="text-xs text-neutral-300 mt-1">

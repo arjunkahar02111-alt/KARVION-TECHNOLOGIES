@@ -76,7 +76,7 @@ export default async function InsightsPage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {RESEARCH_THEMES.map((item) => (
-              <div key={item.area} className="liquid-glass rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
+              <div key={item.area} className="liquid-glass rounded-2xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
                 <div>
                   <h2 className="text-lg font-semibold tracking-tight text-white mb-2">{item.area}</h2>
                   <p className="text-xs text-neutral-300 font-light leading-relaxed">{item.note}</p>
@@ -93,7 +93,7 @@ export default async function InsightsPage() {
           <h2 className="text-2xl font-semibold tracking-tight text-white">Engineering Notes &amp; Security Briefings</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {posts.map((p) => (
-              <Link key={p.slug} href={`/blog/${p.slug}/`} className="liquid-glass rounded-3xl overflow-hidden border border-white/10 hover:border-white/25 transition-all group flex flex-col">
+              <Link key={p.slug} href={`/blog/${p.slug}/`} className="liquid-glass rounded-2xl overflow-hidden border border-white/10 hover:border-white/25 transition-all group flex flex-col">
                 {p.imageUrl ? (
                   <div className="h-44 bg-[#0b0d12] overflow-hidden border-b border-white/10">
                     <img

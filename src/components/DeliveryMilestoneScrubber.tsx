@@ -247,8 +247,8 @@ export function DeliveryMilestoneScrubber({ compact = false }: { compact?: boole
                 }`}
               >
                 <div className="flex items-center justify-between gap-1 text-[10px] font-mono-tech mb-1">
-                  <span className={active ? "text-[#89AACC]" : "text-neutral-400"}>{st.step}</span>
-                  <span className="text-neutral-500">{st.windowLabel}</span>
+                  <span className={active ? "text-[#89AACC]" : "text-neutral-300"}>{st.step}</span>
+                  <span className="text-neutral-400">{st.windowLabel}</span>
                 </div>
                 <div className="text-xs font-semibold text-white line-clamp-1">{st.title}</div>
               </button>

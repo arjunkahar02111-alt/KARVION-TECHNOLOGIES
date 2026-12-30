@@ -78,7 +78,7 @@ const STUDIO_STARTERS: Array<{
           visitorType: "first_time",
           devices: ["desktop", "mobile", "tablet"],
           pagePatterns: ["/"],
-          excludePatterns: ["/admin/*", "/portal/*"],
+          excludePatterns: ["/admin/*", "/portal/*", "/kv-console-94x7/*"],
           sectionSelector: "",
           triggerType: "delay",
           delaySeconds: 4,

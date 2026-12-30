@@ -55,7 +55,7 @@ export default async function ServicesDirectoryPage() {
       />
       <ServicesDirectoryClient divisions={SERVICE_DIVISIONS} services={allServices} />
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-4">
-        <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-xl font-semibold tracking-tight text-white">Explore Industry-Specific Engineering</h2>
             <p className="text-xs text-neutral-300 mt-1">

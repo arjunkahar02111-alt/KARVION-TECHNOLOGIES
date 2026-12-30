@@ -122,7 +122,7 @@ export default async function AssistantPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {ASSISTANT_TOPICS.map((topic) => (
-              <div key={topic.title} className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-3 flex flex-col justify-between">
+              <div key={topic.title} className="liquid-glass rounded-2xl p-6 border border-white/10 space-y-3 flex flex-col justify-between">
                 <div className="space-y-2">
                   <h3 className="text-lg font-semibold tracking-tight text-white">{topic.title}</h3>
                   <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">{topic.summary}</p>
@@ -143,7 +143,7 @@ export default async function AssistantPage() {
           </div>
         </section>
 
-        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+        <section className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-4">
           <h2 className="text-2xl font-semibold tracking-tight text-white">Virtual Assistant FAQ</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {ASSISTANT_FAQS.map((item) => (
@@ -155,7 +155,7 @@ export default async function AssistantPage() {
           </div>
         </section>
 
-        <section className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+        <section className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div className="md:col-span-8 space-y-3">
             <div className="text-[11px] font-mono-tech uppercase text-[#89AACC] flex items-center gap-2">
               <Shield className="w-3.5 h-3.5" /> Direct Engineering Escalation

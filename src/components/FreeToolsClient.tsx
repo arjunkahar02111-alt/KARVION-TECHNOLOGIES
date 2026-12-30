@@ -38,6 +38,19 @@ const TOOL_TABS: Array<{ id: ToolId; label: string }> = [
   { id: "dns", label: "Public DNS Lookup" },
 ];
 
+const SECURITY_NETWORK_IDS: ToolId[] = ["security-headers", "dns", "password", "subnet"];
+
+const TOOL_GROUPS: Array<{ title: string; items: Array<{ id: ToolId; label: string }> }> = [
+  {
+    title: "Security & Network Diagnostics",
+    items: TOOL_TABS.filter((t) => SECURITY_NETWORK_IDS.includes(t.id)),
+  },
+  {
+    title: "Developer Formatters & Cryptography",
+    items: TOOL_TABS.filter((t) => !SECURITY_NETWORK_IDS.includes(t.id)),
+  },
+];
+
 function evaluatePassword(pw: string) {
   let score = 0;
   const checks = {
@@ -215,24 +228,33 @@ export function FreeToolsClient() {
         </span>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {TOOL_TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => selectTool(t.id)}
-            className={`px-3.5 py-2 rounded-full text-xs cursor-pointer transition-colors ${
-              active === t.id
-                ? "bg-white text-black font-semibold"
-                : "liquid-glass text-neutral-300 hover:text-white"
-            }`}
-          >
-            {t.label}
-          </button>
+      <div className="space-y-4">
+        {TOOL_GROUPS.map((grp) => (
+          <div key={grp.title} className="space-y-2">
+            <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">
+              {grp.title}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {grp.items.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => selectTool(t.id)}
+                  className={`px-3.5 py-2 rounded-full text-xs cursor-pointer transition-colors ${
+                    active === t.id
+                      ? "bg-white text-black font-semibold"
+                      : "liquid-glass text-neutral-300 hover:text-white"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
         ))}
       </div>
 
-      <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-5">
+      <div className="liquid-glass rounded-2xl p-6 sm:p-8 border border-white/10 space-y-5">
         {active === "password" && (
           <div className="space-y-4">
             <h2 className="text-xl font-semibold tracking-tight text-white flex items-center gap-2">
@@ -245,7 +267,7 @@ export function FreeToolsClient() {
                 value={pw}
                 onChange={(e) => setPw(e.target.value)}
                 placeholder="Type or generate a password (stays local)..."
-                className="flex-1 bg-white/5 border border-white/15 rounded-xl px-4 py-2.5 text-xs font-mono-tech text-white min-w-[240px]"
+                className="flex-1 bg-white/5 border border-white/15 rounded-xl px-4 py-2.5 text-base sm:text-xs font-mono-tech text-white placeholder-neutral-400 min-w-[240px]"
               />
               <input
                 type="number"
@@ -254,7 +276,7 @@ export function FreeToolsClient() {
                 max={64}
                 value={pwLen}
                 onChange={(e) => setPwLen(Number(e.target.value))}
-                className="w-20 bg-white/5 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"
+                className="w-20 bg-white/5 border border-white/15 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white"
               />
               <button type="button" onClick={generatePassword} className="px-4 py-2.5 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer">
                 Generate CSPRNG
@@ -265,13 +287,13 @@ export function FreeToolsClient() {
                 </button>
               ) : null}
             </div>
-            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 text-xs space-y-2">
+            <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 text-xs space-y-2">
               <div>
                 Strength Rating: <strong className="text-[#89AACC]">{pwEval.label}</strong> ({pw.length} characters)
               </div>
               <div className="flex flex-wrap gap-2 text-[11px]">
                 {Object.entries(pwEval.checks).map(([k, ok]) => (
-                  <span key={k} className={`px-2.5 py-1 rounded-full border ${ok ? "border-emerald-500/40 text-emerald-300" : "border-white/10 text-neutral-500"}`}>
+                  <span key={k} className={`px-2.5 py-1 rounded-full border ${ok ? "border-emerald-500/40 text-emerald-300" : "border-white/10 text-neutral-400"}`}>
                     {k}: {ok ? "Yes" : "No"}
                   </span>
                 ))}
@@ -283,7 +305,7 @@ export function FreeToolsClient() {
         {active === "json" && (
           <div className="space-y-4">
             <h2 className="text-xl font-semibold tracking-tight text-white">JSON Formatter, Validator &amp; Minifier</h2>
-            <textarea rows={6} aria-label="JSON input" value={jsonIn} onChange={(e) => setJsonIn(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3.5 text-xs font-mono-tech text-white" />
+            <textarea rows={6} aria-label="JSON input" value={jsonIn} onChange={(e) => setJsonIn(e.target.value)} className="w-full bg-white/5 border border-white/15 rounded-xl p-3.5 text-base sm:text-xs font-mono-tech text-white" />
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
