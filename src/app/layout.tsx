@@ -120,7 +120,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <meta name="google-adsense-account" content="ca-pub-9744017436012154" />
       </head>
-      <body className="bg-[#06080d] text-white antialiased overflow-x-hidden">
+      <body className="bg-[#06080d] text-white antialiased overflow-x-clip">
         <AdSenseLoader />
         {gaMeasurementId ? (
           <>

@@ -293,7 +293,7 @@ export function SupportCenterClient() {
               aria-label="Ticket Number"
               value={lookup.ticketNumber}
               onChange={(e) => setLookup({ ...lookup, ticketNumber: e.target.value })}
-              placeholder="Ticket Number (e.g. KT-TKT-2026-0001)"
+              placeholder="Ticket # (KT-TKT-...)"
               className="input-surface w-full rounded-xl px-3.5 py-2.5 text-base sm:text-xs font-mono-tech"
             />
             <input

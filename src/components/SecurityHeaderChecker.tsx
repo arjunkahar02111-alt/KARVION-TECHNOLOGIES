@@ -128,7 +128,7 @@ export function SecurityHeaderChecker({ compact = false }: { compact?: boolean }
             aria-label="Target public domain"
             value={target}
             onChange={(e) => setTarget(e.target.value)}
-            placeholder="Enter domain (e.g. example.com)"
+            placeholder="Domain (example.com)"
             className="input-surface w-full rounded-full pl-10 pr-4 py-2.5 text-base sm:text-xs font-mono-tech"
           />
         </div>

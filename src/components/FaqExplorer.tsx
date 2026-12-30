@@ -34,7 +34,7 @@ export function FaqExplorer({ faqs, initialQuery = "" }: { faqs: FaqItem[]; init
             aria-label="Search frequently asked questions"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search FAQs, APIs, security, quotes..."
+            placeholder="Search FAQs..."
             className="input-surface w-full rounded-full pl-11 pr-10 py-3 text-base sm:text-sm"
           />
           {query ? (
