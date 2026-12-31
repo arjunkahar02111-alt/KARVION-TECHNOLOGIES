@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowDown,
   ArrowUp,
@@ -12,14 +12,19 @@ import {
   Copy,
   Edit3,
   Eye,
+  EyeOff,
+  Gauge,
   Gift,
+  Lock,
   Mail,
   Megaphone,
+  Monitor,
   Pause,
   Play,
   Plus,
   Rocket,
   ShieldAlert,
+  Smartphone,
   Sparkles,
   Tag,
   Trash2,
@@ -165,6 +170,7 @@ export function AdminAnnouncementsPanel({
   const [filterStatus, setFilterStatus] = useState<"all" | AnnouncementLifecycleStatus>("all");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [showPreview, setShowPreview] = useState(true);
+  const [previewViewport, setPreviewViewport] = useState<"desktop" | "mobile">("desktop");
 
   const nowMs = Date.now();
 
@@ -492,35 +498,247 @@ export function AdminAnnouncementsPanel({
             ))}
           </div>
 
-          {/* Live Preview Panel */}
-          <div className="liquid-glass rounded-3xl p-6 border border-[#4E85BF]/30 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base font-semibold text-white flex items-center gap-2">
-                  <Eye className="w-4 h-4 text-[#89AACC]" />
-                  Live Homepage Hero Preview
-                </h2>
-                <p className="text-xs text-neutral-400 mt-0.5">
-                  Exact visual preview including priority tier, live countdown, ticker, and CTA button.
+          {/* Live Homepage Hero Preview Studio */}
+          <div className="relative rounded-3xl p-5 sm:p-6 bg-[#0b101b]/90 border border-sky-400/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_20px_50px_rgba(2,6,18,0.55)] overflow-hidden space-y-5">
+            <div className="laser-divider absolute top-0 inset-x-0 pointer-events-none" aria-hidden="true" />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-[180px] rounded-full bg-sky-500/[0.07] blur-3xl"
+            />
+
+            {/* Studio Header & Controls */}
+            <div className="relative flex flex-wrap items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="font-tech text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-sky-400/15 border border-sky-400/30 text-sky-300">
+                      <Eye className="w-3.5 h-3.5" />
+                    </span>
+                    Live Homepage Hero Preview
+                  </h2>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/12 border border-emerald-400/30 text-[10px] font-mono-tech uppercase tracking-[0.14em] text-emerald-300">
+                    <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" />
+                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
+                    </span>
+                    Live Stage
+                  </span>
+                </div>
+                <p className="text-xs text-slate-400">
+                  Real-time studio preview of priority tier, live countdown, calm ticker pace, and CTA button.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowPreview((v) => !v)}
-                className="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs font-mono-tech text-neutral-300 hover:text-white cursor-pointer"
-              >
-                {showPreview ? "Hide Preview" : "Show Preview"}
-              </button>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {showPreview ? (
+                  <>
+                    {/* Viewport Toggle */}
+                    <div className="inline-flex items-center gap-0.5 p-1 rounded-full bg-[#06080d] border border-white/[0.09]">
+                      {(
+                        [
+                          { id: "desktop", label: "Desktop", Icon: Monitor },
+                          { id: "mobile", label: "Mobile", Icon: Smartphone },
+                        ] as const
+                      ).map(({ id, label, Icon }) => {
+                        const active = previewViewport === id;
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            onClick={() => setPreviewViewport(id)}
+                            className={`relative inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono-tech transition-colors cursor-pointer ${
+                              active ? "text-white font-semibold" : "text-slate-400 hover:text-white"
+                            }`}
+                          >
+                            {active ? (
+                              <motion.span
+                                layoutId="ann-preview-viewport"
+                                transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                                className="absolute inset-0 rounded-full bg-sky-400/20 border border-sky-400/35"
+                              />
+                            ) : null}
+                            <Icon className="relative w-3 h-3" />
+                            <span className="relative">{label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Quick Ticker Speed Control */}
+                    <div className="inline-flex items-center gap-0.5 p-1 rounded-full bg-[#06080d] border border-white/[0.09]" title="Preview & set ticker scroll speed">
+                      <Gauge className="w-3 h-3 text-sky-300 ml-2 mr-1 shrink-0" aria-hidden="true" />
+                      {ANNOUNCEMENT_SCROLL_SPEEDS.map((sp) => {
+                        const active = form.scrollSpeed === sp;
+                        return (
+                          <button
+                            key={sp}
+                            type="button"
+                            onClick={() => setForm((f) => ({ ...f, scrollSpeed: sp }))}
+                            className={`relative px-2.5 py-1 rounded-full text-[10.5px] font-mono-tech capitalize transition-colors cursor-pointer ${
+                              active ? "text-white font-semibold" : "text-slate-400 hover:text-white"
+                            }`}
+                          >
+                            {active ? (
+                              <motion.span
+                                layoutId="ann-preview-speed"
+                                transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                                className="absolute inset-0 rounded-full bg-indigo-400/20 border border-indigo-400/35"
+                              />
+                            ) : null}
+                            <span className="relative">{sp}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                ) : null}
+
+                <button
+                  type="button"
+                  onClick={() => setShowPreview((v) => !v)}
+                  className="interactive-press inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.12] hover:border-sky-400/45 text-xs font-mono-tech text-slate-200 hover:text-white cursor-pointer transition-colors"
+                >
+                  {showPreview ? <EyeOff className="w-3.5 h-3.5 text-sky-300" /> : <Eye className="w-3.5 h-3.5 text-sky-300" />}
+                  {showPreview ? "Hide Preview" : "Show Preview"}
+                </button>
+              </div>
             </div>
 
-            {showPreview ? (
-              <div className="rounded-2xl bg-[#06080d] border border-sky-400/20 pt-3 overflow-hidden">
-                <HeroAnnouncementBar initialAnnouncements={[]} previewItems={[previewAnnouncement]} />
-                <div className="px-5 py-4 text-lg sm:text-xl font-tech font-bold tracking-tight text-white/45 select-none">
-                  Custom Software, AI &amp; Security built to scale.
-                </div>
-              </div>
-            ) : null}
+            <AnimatePresence initial={false}>
+              {showPreview ? (
+                <motion.div
+                  key="hero-preview-stage"
+                  initial={{ opacity: 0, height: 0, y: -6 }}
+                  animate={{ opacity: 1, height: "auto", y: 0 }}
+                  exit={{ opacity: 0, height: 0, y: -6 }}
+                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden space-y-3"
+                >
+                  {/* Realistic Obsidian Browser / Device Frame */}
+                  <div
+                    className={`transition-all duration-300 ease-out overflow-hidden bg-[#05080f] shadow-[0_24px_60px_rgba(0,0,0,0.65)] ${
+                      previewViewport === "mobile"
+                        ? "max-w-[375px] mx-auto rounded-[28px] border-[3px] border-white/[0.16]"
+                        : "w-full rounded-2xl border border-white/[0.11]"
+                    }`}
+                  >
+                    {/* Browser Chrome Bar */}
+                    <div className="flex items-center justify-between gap-3 px-3.5 py-2 bg-[#090e18] border-b border-white/[0.08]">
+                      <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+                        <span className="h-2.5 w-2.5 rounded-full bg-rose-400/60" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-amber-400/60" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/60" />
+                      </div>
+                      <div className="flex items-center justify-center gap-1.5 flex-1 min-w-0 max-w-[340px] mx-auto px-3 py-1 rounded-full bg-[#05080f] border border-white/[0.07] text-[10.5px] font-mono-tech text-slate-400 truncate">
+                        <Lock className="w-2.5 h-2.5 text-emerald-400/80 shrink-0" aria-hidden="true" />
+                        <span className="truncate">
+                          {previewViewport === "mobile" ? "karviontechnologies.in" : "https://www.karviontechnologies.in/"}
+                        </span>
+                      </div>
+                      <span className="hidden sm:inline-flex items-center gap-1 text-[9.5px] font-mono-tech text-slate-400 shrink-0">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400/80" aria-hidden="true" />
+                        {previewViewport === "mobile" ? "375px" : "100%"}
+                      </span>
+                    </div>
+
+                    {/* Mini Simulated Site Navbar */}
+                    <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-2.5 bg-[#060911]/95 border-b border-white/[0.06]" aria-hidden="true">
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-gradient-to-br from-sky-400/30 to-indigo-500/30 border border-sky-400/40 text-[9px] font-tech font-bold text-white">
+                          K
+                        </span>
+                        <span className="font-tech text-[11px] font-bold tracking-[0.14em] text-white/90">
+                          KARVION
+                        </span>
+                      </div>
+                      {previewViewport === "desktop" ? (
+                        <div className="hidden md:flex items-center gap-4 text-[10.5px] text-slate-400/80">
+                          <span>Services</span>
+                          <span>Solutions</span>
+                          <span>Work</span>
+                          <span>Blog</span>
+                        </div>
+                      ) : null}
+                      <span className="px-2.5 py-1 rounded-full bg-sky-400/15 border border-sky-400/35 text-[9.5px] font-mono-tech text-sky-200 whitespace-nowrap">
+                        Start Project
+                      </span>
+                    </div>
+
+                    {/* Real Live Hero Announcement Bar */}
+                    <HeroAnnouncementBar
+                      initialAnnouncements={[]}
+                      previewItems={[previewAnnouncement]}
+                      forceMobile={previewViewport === "mobile"}
+                    />
+
+                    {/* Atmospheric Simulated Hero Canvas */}
+                    <div
+                      className={`relative overflow-hidden ${previewViewport === "mobile" ? "px-4 py-7 text-center" : "px-6 sm:px-8 py-8 sm:py-9"}`}
+                    >
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0"
+                        style={{
+                          backgroundImage:
+                            "radial-gradient(ellipse 65% 80% at 22% 10%, rgba(56,189,248,0.12), transparent 65%), radial-gradient(ellipse 55% 70% at 85% 90%, rgba(99,102,241,0.10), transparent 65%), linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)",
+                          backgroundSize: "100% 100%, 100% 100%, 28px 28px, 28px 28px",
+                        }}
+                      />
+                      <div className={`relative z-10 max-w-xl ${previewViewport === "mobile" ? "mx-auto" : ""} space-y-2.5`}>
+                        <div className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.1] text-[9.5px] font-mono-tech uppercase tracking-[0.16em] text-sky-300/90`}>
+                          <Sparkles className="w-2.5 h-2.5" aria-hidden="true" />
+                          Engineering Studio · India &amp; Global
+                        </div>
+                        <div
+                          className={`font-tech font-bold tracking-tight leading-[1.12] bg-gradient-to-r from-white via-slate-100 to-sky-200/80 bg-clip-text text-transparent select-none ${
+                            previewViewport === "mobile" ? "text-lg" : "text-xl sm:text-2xl"
+                          }`}
+                        >
+                          Custom Software, AI &amp; Security built to scale.
+                        </div>
+                        <p className="text-[11.5px] text-slate-400/90 leading-relaxed select-none">
+                          Full-stack platforms, LLM automation, and authorized penetration testing engineered for reliability.
+                        </p>
+                        <div className={`flex flex-wrap items-center gap-2 pt-1 ${previewViewport === "mobile" ? "justify-center" : ""}`} aria-hidden="true">
+                          <span className="px-3 py-1 rounded-full bg-sky-400/90 text-[#05080f] text-[10px] font-semibold">
+                            Launch a Project
+                          </span>
+                          <span className="px-3 py-1 rounded-full bg-white/[0.05] border border-white/[0.14] text-slate-300 text-[10px]">
+                            Explore Services
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Live Preview Telemetry Footer */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[10.5px] font-mono-tech text-slate-400">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`px-2 py-0.5 rounded-full border ${
+                          form.priorityLevel === "Critical"
+                            ? "bg-amber-500/15 border-amber-400/35 text-amber-300"
+                            : form.priorityLevel === "High"
+                              ? "bg-sky-400/15 border-sky-400/30 text-sky-200"
+                              : "bg-white/[0.05] border-white/[0.12] text-slate-300"
+                        }`}
+                      >
+                        {form.priorityLevel} ({form.priority})
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.09] text-slate-300">
+                        Pace: {form.scrollSpeed === "slow" ? "Slow (~20s/pass)" : form.scrollSpeed === "fast" ? "Fast (~9s/pass)" : "Normal (~14s/pass)"}
+                      </span>
+                      {form.countdownEnabled && form.expiresLocal ? (
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/12 border border-emerald-400/25 text-emerald-300 inline-flex items-center gap-1">
+                          <Clock className="w-2.5 h-2.5" aria-hidden="true" /> Countdown Live
+                        </span>
+                      ) : null}
+                    </div>
+                    <span className="text-slate-400/90">Hover bar to pause &amp; inspect</span>
+                  </div>
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
           </div>
 
           {/* Create / Edit Announcement Form */}
@@ -848,7 +1066,11 @@ export function AdminAnnouncementsPanel({
                 >
                   {ANNOUNCEMENT_SCROLL_SPEEDS.map((sp) => (
                     <option key={sp} value={sp}>
-                      {sp.charAt(0).toUpperCase() + sp.slice(1)}
+                      {sp === "slow"
+                        ? "Slow — Calm & Readable"
+                        : sp === "fast"
+                          ? "Fast — Energetic"
+                          : "Normal — Balanced"}
                     </option>
                   ))}
                 </select>

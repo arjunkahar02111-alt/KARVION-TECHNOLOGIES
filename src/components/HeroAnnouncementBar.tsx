@@ -10,6 +10,8 @@ import {
   Clock,
   Gift,
   Megaphone,
+  Pause,
+  Radio,
   Rocket,
   ShieldAlert,
   Sparkles,
@@ -52,87 +54,129 @@ const ICON_COMPONENTS: Record<AnnouncementIcon, React.ComponentType<{ className?
 
 interface CategoryAccent {
   tagColor: string;
+  pillBg: string;
+  pillBorder: string;
   dotColor: string;
-  ctaColor: string;
+  ctaCls: string;
 }
 
 const CATEGORY_ACCENTS: Record<AnnouncementCategory, CategoryAccent> = {
   "Special Offer": {
-    tagColor: "text-[#a8c6e5]",
+    tagColor: "text-sky-200",
+    pillBg: "bg-sky-400/[0.11]",
+    pillBorder: "border-sky-400/30",
     dotColor: "bg-emerald-400",
-    ctaColor: "text-[#89AACC] hover:text-white",
+    ctaCls:
+      "border-sky-400/35 bg-sky-400/[0.11] text-sky-200 hover:bg-sky-400/[0.22] hover:border-sky-300/60 hover:text-white",
   },
   "Limited-Time Deal": {
-    tagColor: "text-cyan-300",
+    tagColor: "text-cyan-200",
+    pillBg: "bg-cyan-400/[0.11]",
+    pillBorder: "border-cyan-400/30",
     dotColor: "bg-cyan-400",
-    ctaColor: "text-cyan-300 hover:text-white",
+    ctaCls:
+      "border-cyan-400/35 bg-cyan-400/[0.11] text-cyan-200 hover:bg-cyan-400/[0.22] hover:border-cyan-300/60 hover:text-white",
   },
   "New Service": {
-    tagColor: "text-[#89AACC]",
+    tagColor: "text-sky-200",
+    pillBg: "bg-sky-500/[0.12]",
+    pillBorder: "border-sky-400/30",
     dotColor: "bg-emerald-400",
-    ctaColor: "text-[#a8c6e5] hover:text-white",
+    ctaCls:
+      "border-sky-400/35 bg-sky-400/[0.12] text-sky-200 hover:bg-sky-400/[0.24] hover:border-sky-300/60 hover:text-white",
   },
   "Important Notice": {
-    tagColor: "text-amber-300",
+    tagColor: "text-amber-200",
+    pillBg: "bg-amber-400/[0.12]",
+    pillBorder: "border-amber-400/35",
     dotColor: "bg-amber-400",
-    ctaColor: "text-amber-300 hover:text-white",
+    ctaCls:
+      "border-amber-400/40 bg-amber-400/[0.12] text-amber-200 hover:bg-amber-400/[0.24] hover:border-amber-300/60 hover:text-white",
   },
   Maintenance: {
     tagColor: "text-amber-200",
+    pillBg: "bg-amber-400/[0.12]",
+    pillBorder: "border-amber-400/35",
     dotColor: "bg-amber-400",
-    ctaColor: "text-amber-200 hover:text-white",
+    ctaCls:
+      "border-amber-400/40 bg-amber-400/[0.12] text-amber-200 hover:bg-amber-400/[0.24] hover:border-amber-300/60 hover:text-white",
   },
   "Company News": {
-    tagColor: "text-[#89AACC]",
-    dotColor: "bg-[#89AACC]",
-    ctaColor: "text-[#a8c6e5] hover:text-white",
+    tagColor: "text-indigo-200",
+    pillBg: "bg-indigo-400/[0.12]",
+    pillBorder: "border-indigo-400/30",
+    dotColor: "bg-sky-400",
+    ctaCls:
+      "border-indigo-400/35 bg-indigo-400/[0.12] text-indigo-200 hover:bg-indigo-400/[0.24] hover:border-indigo-300/60 hover:text-white",
   },
   "General Update": {
-    tagColor: "text-neutral-300",
+    tagColor: "text-slate-200",
+    pillBg: "bg-white/[0.06]",
+    pillBorder: "border-white/[0.16]",
     dotColor: "bg-emerald-400",
-    ctaColor: "text-[#89AACC] hover:text-white",
+    ctaCls:
+      "border-sky-400/30 bg-sky-400/[0.09] text-sky-200 hover:bg-sky-400/[0.2] hover:border-sky-300/55 hover:text-white",
   },
   "Custom Announcement": {
-    tagColor: "text-[#a8c6e5]",
-    dotColor: "bg-[#89AACC]",
-    ctaColor: "text-[#89AACC] hover:text-white",
+    tagColor: "text-sky-200",
+    pillBg: "bg-sky-400/[0.11]",
+    pillBorder: "border-sky-400/30",
+    dotColor: "bg-sky-400",
+    ctaCls:
+      "border-sky-400/35 bg-sky-400/[0.11] text-sky-200 hover:bg-sky-400/[0.22] hover:border-sky-300/60 hover:text-white",
   },
 };
 
+/**
+ * Calibrated for calm, effortless readability across 6 repeated items per half:
+ * slow ≈ 19.7s/pass, normal ≈ 14.0s/pass, fast ≈ 9.3s/pass.
+ */
 const BASE_SECONDS_PER_LOOP: Record<AnnouncementScrollSpeed, number> = {
-  slow: 46,
-  normal: 32,
-  fast: 20,
+  slow: 118,
+  normal: 84,
+  fast: 56,
 };
 
 function InlineCta({
   ctaText,
   ctaUrl,
-  colorClass,
+  ctaClass,
+  isPreview,
   onNavigate,
 }: {
   ctaText: string;
   ctaUrl: string;
-  colorClass: string;
+  ctaClass: string;
+  isPreview?: boolean;
   onNavigate?: () => void;
 }) {
   const checked = sanitizeSafeCtaUrl(ctaUrl);
   if (!checked.ok || !checked.url) return null;
   const cleanLabel = (ctaText.trim() || "Explore").replace(/\s*[→↗]+$/g, "").trim();
   const external = isExternalCtaUrl(checked.url);
-  const cls = `group/cta inline-flex items-center gap-1 text-xs font-medium tracking-wide transition-colors duration-200 py-0.5 px-1 rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#89AACC] ${colorClass}`;
+  const cls = `group/cta relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border px-2.5 py-[3px] text-[11px] font-medium tracking-wide whitespace-nowrap transition-all duration-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sky-400 ${ctaClass}`;
 
   const inner = (
     <>
-      <span className="underline decoration-white/20 underline-offset-4 group-hover/cta:decoration-[#89AACC]/80 transition-colors">
-        {cleanLabel}
-      </span>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-500 ease-out group-hover/cta:translate-x-full"
+      />
+      <span className="relative">{cleanLabel}</span>
       <ArrowRight
-        className="w-3 h-3 shrink-0 transition-transform duration-200 group-hover/cta:translate-x-0.5"
+        className="relative w-3 h-3 shrink-0 transition-transform duration-200 group-hover/cta:translate-x-0.5"
         aria-hidden="true"
       />
     </>
   );
+
+  if (isPreview) {
+    return (
+      <span className={`${cls} cursor-default`} title={`Preview CTA → ${checked.url}`}>
+        {inner}
+      </span>
+    );
+  }
 
   if (external) {
     return (
@@ -152,9 +196,11 @@ function InlineCta({
 export function HeroAnnouncementBar({
   initialAnnouncements,
   previewItems,
+  forceMobile = false,
 }: {
   initialAnnouncements: AnnouncementItem[];
   previewItems?: AnnouncementItem[];
+  forceMobile?: boolean;
 }) {
   const isPreview = Array.isArray(previewItems);
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>(() =>
@@ -366,7 +412,7 @@ export function HeroAnnouncementBar({
   const repeatsPerHalf = Math.max(2, Math.ceil(6 / visibleAnnouncements.length));
   const speedBase = BASE_SECONDS_PER_LOOP[primary.scrollSpeed || "normal"];
   const loopDurationSec = Math.max(
-    18,
+    46,
     Math.round(speedBase * (Math.max(2, visibleAnnouncements.length * repeatsPerHalf) / 6))
   );
 
@@ -387,75 +433,71 @@ export function HeroAnnouncementBar({
         return (
           <div
             key={`${halfIndex}-${repIdx}-${item.id}`}
-            className="inline-flex items-center gap-3 shrink-0 px-4 sm:px-6"
+            className={`inline-flex items-center gap-3 shrink-0 ${forceMobile ? "px-3.5" : "px-4 sm:px-7"}`}
           >
-            {/* Status pulse dot */}
-            <span className="relative flex h-1.5 w-1.5 shrink-0" aria-hidden="true">
-              <span
-                className={`karvion-dot-pulse absolute inline-flex h-full w-full rounded-full ${accent.dotColor}`}
-              />
-              <span className={`relative inline-flex rounded-full h-1.5 w-1.5 ${accent.dotColor}`} />
-            </span>
-
-            {/* Optional Icon + Category Label */}
+            {/* Frosted Category Capsule */}
             <span
-              className={`inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-mono-tech uppercase tracking-[0.18em] font-semibold whitespace-nowrap ${accent.tagColor}`}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[3px] text-[10px] font-mono-tech uppercase tracking-[0.14em] font-semibold whitespace-nowrap shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] ${accent.pillBg} ${accent.pillBorder} ${accent.tagColor}`}
             >
-              {IconComp ? <IconComp className="w-3 h-3 shrink-0" aria-hidden="true" /> : null}
+              <span className="relative flex h-1.5 w-1.5 shrink-0" aria-hidden="true">
+                <span
+                  className={`karvion-dot-pulse absolute inline-flex h-full w-full rounded-full ${accent.dotColor}`}
+                />
+                <span className={`relative inline-flex rounded-full h-1.5 w-1.5 ${accent.dotColor}`} />
+              </span>
+              {IconComp ? <IconComp className="w-3 h-3 shrink-0 opacity-90" aria-hidden="true" /> : null}
               <span>{isCriticalItem ? `CRITICAL · ${item.category}` : item.category}</span>
             </span>
 
-            <span className="text-white/30 text-xs" aria-hidden="true">
-              —
-            </span>
-
             {/* Title & Message */}
-            <span className="text-xs sm:text-[13px] font-body whitespace-nowrap">
-              <strong className="font-medium text-white">{item.title}</strong>
+            <span className={`${forceMobile ? "text-[12px]" : "text-xs sm:text-[13px]"} font-body whitespace-nowrap tracking-[0.005em]`}>
+              <strong className="font-tech font-semibold text-white">{item.title}</strong>
               {item.message ? (
-                <span className="text-neutral-300 font-light ml-2">{item.message}</span>
+                <span className="text-slate-300/90 font-normal ml-2">{item.message}</span>
               ) : null}
             </span>
 
             {/* Live Server-Synced Countdown */}
             {countdownText ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/10 text-[10px] font-mono-tech text-[#a8c6e5] tabular-nums whitespace-nowrap">
-                <Clock className="w-2.5 h-2.5 text-[#89AACC] shrink-0" aria-hidden="true" />
-                <span className="text-neutral-400">{item.countdownLabel}</span>
-                <span className="text-white font-medium">{countdownText}</span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-[3px] rounded-full bg-[#0b1424]/90 border border-sky-400/25 text-[10px] font-mono-tech text-sky-200 tabular-nums whitespace-nowrap shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                <Clock className="w-2.5 h-2.5 text-sky-300 shrink-0" aria-hidden="true" />
+                <span className="text-slate-400">{item.countdownLabel}</span>
+                <span className="text-white font-semibold">{countdownText}</span>
               </span>
             ) : null}
 
-            {/* Small Optional Inline CTA */}
+            {/* Luminous Pill Inline CTA */}
             {hasCta ? (
               <InlineCta
                 ctaText={item.ctaText}
                 ctaUrl={item.ctaUrl}
-                colorClass={accent.ctaColor}
+                ctaClass={accent.ctaCls}
+                isPreview={isPreview}
                 onNavigate={() => handleCtaClick(item)}
               />
             ) : null}
 
-            {/* Subtle Separator */}
-            <span className="text-[10px] font-mono-tech text-neutral-400 pl-3" aria-hidden="true">
-              ·
-            </span>
+            {/* Subtle Geometric Diamond Separator */}
+            <span
+              aria-hidden="true"
+              className="mx-1 h-1 w-1 rotate-45 rounded-[1px] bg-sky-400/35 shrink-0"
+            />
           </div>
         );
       })
     );
 
   return (
-    <AnimatePresence>
+    <AnimatePresence mode="wait">
       <motion.section
         key={hasCritical ? "critical-ticker" : "standard-ticker"}
-        initial={{ opacity: 0, y: -10 }}
+        initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -10 }}
-        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        exit={{ opacity: 0, y: -8 }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         aria-label="Live announcements ticker"
         aria-live="polite"
-        className="karvion-ticker-root relative w-full overflow-hidden bg-[#06080d]/92 backdrop-blur-xl select-none"
+        className="karvion-ticker-root group/ticker relative w-full overflow-hidden bg-[#05080f]/95 backdrop-blur-xl select-none"
       >
         <style>{`
           @keyframes karvion-marquee {
@@ -463,32 +505,32 @@ export function HeroAnnouncementBar({
             100% { transform: translate3d(-50%, 0, 0); }
           }
           @keyframes karvion-beam-ltr {
-            0% { transform: translateX(-100%); opacity: 0; }
-            15% { opacity: 1; }
-            85% { opacity: 1; }
-            100% { transform: translateX(460%); opacity: 0; }
+            0% { transform: translate3d(-100%, 0, 0); opacity: 0; }
+            16% { opacity: 0.95; }
+            84% { opacity: 0.95; }
+            100% { transform: translate3d(460%, 0, 0); opacity: 0; }
           }
           @keyframes karvion-beam-rtl {
-            0% { transform: translateX(460%); opacity: 0; }
-            15% { opacity: 1; }
-            85% { opacity: 1; }
-            100% { transform: translateX(-100%); opacity: 0; }
+            0% { transform: translate3d(460%, 0, 0); opacity: 0; }
+            16% { opacity: 0.9; }
+            84% { opacity: 0.9; }
+            100% { transform: translate3d(-100%, 0, 0); opacity: 0; }
           }
           @keyframes karvion-sheen-pan {
-            0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
-            25% { opacity: 0.55; }
-            55% { transform: translateX(340%) skewX(-18deg); opacity: 0; }
-            100% { transform: translateX(340%) skewX(-18deg); opacity: 0; }
+            0% { transform: translate3d(-140%, 0, 0) skewX(-18deg); opacity: 0; }
+            20% { opacity: 0.45; }
+            48% { transform: translate3d(380%, 0, 0) skewX(-18deg); opacity: 0; }
+            100% { transform: translate3d(380%, 0, 0) skewX(-18deg); opacity: 0; }
           }
           @keyframes karvion-dot-ring {
-            0% { transform: scale(1); opacity: 0.75; }
-            75% { transform: scale(2.4); opacity: 0; }
-            100% { transform: scale(2.4); opacity: 0; }
+            0% { transform: scale(1); opacity: 0.72; }
+            72% { transform: scale(2.45); opacity: 0; }
+            100% { transform: scale(2.45); opacity: 0; }
           }
           .karvion-ticker-track {
             display: flex;
             width: max-content;
-            animation: karvion-marquee var(--karvion-ticker-duration, 32s) linear infinite;
+            animation: karvion-marquee var(--karvion-ticker-duration, 84s) linear infinite;
             will-change: transform;
           }
           .karvion-ticker-root:hover .karvion-ticker-track,
@@ -496,19 +538,19 @@ export function HeroAnnouncementBar({
             animation-play-state: paused;
           }
           .karvion-border-beam-top {
-            animation: karvion-beam-ltr 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+            animation: karvion-beam-ltr 8.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
             will-change: transform, opacity;
           }
           .karvion-border-beam-bottom {
-            animation: karvion-beam-rtl 5.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+            animation: karvion-beam-rtl 10.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
             will-change: transform, opacity;
           }
           .karvion-ticker-sheen {
-            animation: karvion-sheen-pan 6.5s ease-in-out infinite;
+            animation: karvion-sheen-pan 11.5s ease-in-out infinite;
             will-change: transform, opacity;
           }
           .karvion-dot-pulse {
-            animation: karvion-dot-ring 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+            animation: karvion-dot-ring 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
             will-change: transform, opacity;
           }
           @media (prefers-reduced-motion: reduce) {
@@ -531,70 +573,102 @@ export function HeroAnnouncementBar({
           }
         `}</style>
 
-        {/* Subtle Top & Bottom Obsidian Gradient Wash */}
+        {/* Subtle Atmospheric Obsidian Gradient Wash */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-75 transition-opacity duration-300 group-hover:opacity-100"
+          className="pointer-events-none absolute inset-0 opacity-80 transition-opacity duration-500 group-hover/ticker:opacity-100"
           style={{
             background: hasCritical
-              ? "linear-gradient(90deg, rgba(245,158,11,0.06) 0%, rgba(137,170,204,0.08) 50%, rgba(245,158,11,0.06) 100%)"
-              : "linear-gradient(90deg, rgba(78,133,191,0.06) 0%, rgba(137,170,204,0.09) 35%, rgba(52,211,153,0.06) 70%, rgba(78,133,191,0.06) 100%)",
+              ? "linear-gradient(90deg, rgba(245,158,11,0.09) 0%, rgba(15,23,42,0.12) 48%, rgba(245,158,11,0.08) 100%)"
+              : "linear-gradient(90deg, rgba(56,189,248,0.08) 0%, rgba(99,102,241,0.07) 40%, rgba(16,185,129,0.06) 72%, rgba(56,189,248,0.08) 100%)",
           }}
         />
 
         {/* Ambient Light Sheen Sweep */}
         <span
           aria-hidden="true"
-          className="karvion-ticker-sheen pointer-events-none absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent"
+          className="karvion-ticker-sheen pointer-events-none absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-transparent via-white/[0.05] to-transparent"
         />
 
-        {/* Top Animated Hairline Border */}
-        <div className="relative w-full h-[1px] bg-white/10 overflow-hidden" aria-hidden="true">
+        {/* Top Specular Animated Hairline Border */}
+        <div className="relative w-full h-[1px] bg-white/[0.09] overflow-hidden" aria-hidden="true">
           <div
-            className="karvion-border-beam-top h-full w-[28%]"
+            className="karvion-border-beam-top h-full w-[26%]"
             style={{
               background: hasCritical
-                ? "linear-gradient(90deg, transparent, #fbbf24, #89aacc, #fbbf24, transparent)"
-                : "linear-gradient(90deg, transparent, #4e85bf, #89aacc, #34d399, transparent)",
+                ? "linear-gradient(90deg, transparent, #f59e0b, #fde68a, #f97316, transparent)"
+                : "linear-gradient(90deg, transparent, #38bdf8, #a5b4fc, #34d399, transparent)",
               boxShadow: hasCritical
-                ? "0 0 8px rgba(251, 191, 36, 0.35)"
-                : "0 0 8px rgba(137, 170, 204, 0.38)",
+                ? "0 0 10px rgba(251, 191, 36, 0.45)"
+                : "0 0 10px rgba(56, 189, 248, 0.45)",
             }}
           />
         </div>
 
-        {/* Continuous Edge-to-Edge Horizontal Marquee */}
-        <div
-          className="relative z-10 w-full py-2 overflow-hidden"
-          style={
-            {
-              "--karvion-ticker-duration": `${loopDurationSec}s`,
-              maskImage:
-                "linear-gradient(to right, transparent, black 2.5%, black 97.5%, transparent)",
-              WebkitMaskImage:
-                "linear-gradient(to right, transparent, black 2.5%, black 97.5%, transparent)",
-            } as React.CSSProperties
-          }
-        >
-          <div className="karvion-ticker-track items-center">
-            <div className="flex items-center shrink-0">{renderItemGroup(0)}</div>
-            <div className="karvion-ticker-dup flex items-center shrink-0" aria-hidden="true">
-              {renderItemGroup(1)}
+        {/* Main Ticker Row with Optional Pinned Left Broadcast Rail & Hover Pause Chip */}
+        <div className="relative z-10 flex items-center w-full">
+          {!forceMobile ? (
+            <div
+              className={`hidden sm:flex items-center gap-2 pl-4 pr-3.5 py-2 shrink-0 border-r z-20 ${
+                hasCritical
+                  ? "bg-[#09070a]/95 border-amber-400/20 text-amber-300"
+                  : "bg-[#05080f]/95 border-white/[0.09] text-sky-300"
+              }`}
+              aria-hidden="true"
+            >
+              <Radio className="w-3 h-3 shrink-0" />
+              <span className="text-[10px] font-mono-tech font-semibold uppercase tracking-[0.2em] whitespace-nowrap">
+                {hasCritical ? "Critical" : "Live"}
+              </span>
+            </div>
+          ) : null}
+
+          {/* Continuous Edge-to-Edge Horizontal Marquee */}
+          <div
+            className={`relative flex-1 min-w-0 ${forceMobile ? "py-2" : "py-2.5"} overflow-hidden`}
+            style={
+              {
+                "--karvion-ticker-duration": `${loopDurationSec}s`,
+                maskImage:
+                  "linear-gradient(to right, transparent, black 3%, black 97%, transparent)",
+                WebkitMaskImage:
+                  "linear-gradient(to right, transparent, black 3%, black 97%, transparent)",
+              } as React.CSSProperties
+            }
+          >
+            <div className="karvion-ticker-track items-center">
+              <div className="flex items-center shrink-0">{renderItemGroup(0)}</div>
+              <div className="karvion-ticker-dup flex items-center shrink-0" aria-hidden="true">
+                {renderItemGroup(1)}
+              </div>
             </div>
           </div>
+
+          {/* Subtle Hover-Pause Indicator (Desktop Only) */}
+          {!forceMobile ? (
+            <div
+              aria-hidden="true"
+              className="hidden sm:flex items-center pr-3.5 pl-6 absolute right-0 inset-y-0 z-20 pointer-events-none opacity-0 group-hover/ticker:opacity-100 transition-opacity duration-300 bg-gradient-to-l from-[#05080f] via-[#05080f]/90 to-transparent"
+            >
+              <span className="inline-flex items-center gap-1 rounded-full border border-white/[0.14] bg-[#0b1220]/95 px-2 py-0.5 text-[9.5px] font-mono-tech uppercase tracking-[0.14em] text-slate-300">
+                <Pause className="w-2.5 h-2.5 text-sky-300" />
+                Paused
+              </span>
+            </div>
+          ) : null}
         </div>
 
-        {/* Bottom Animated Hairline Border */}
-        <div className="relative w-full h-[1px] bg-white/10 overflow-hidden" aria-hidden="true">
+        {/* Bottom Specular Animated Hairline Border */}
+        <div className="relative w-full h-[1px] bg-white/[0.09] overflow-hidden" aria-hidden="true">
           <div
-            className="karvion-border-beam-bottom h-full w-[28%]"
+            className="karvion-border-beam-bottom h-full w-[26%]"
             style={{
               background: hasCritical
-                ? "linear-gradient(90deg, transparent, #89aacc, #fbbf24, #89aacc, transparent)"
-                : "linear-gradient(90deg, transparent, #34d399, #06b6d4, #89aacc, transparent)",
+                ? "linear-gradient(90deg, transparent, #fde68a, #f59e0b, #fb923c, transparent)"
+                : "linear-gradient(90deg, transparent, #34d399, #38bdf8, #818cf8, transparent)",
               boxShadow: hasCritical
-                ? "0 0 8px rgba(251, 191, 36, 0.3)"
-                : "0 0 8px rgba(52, 211, 153, 0.3)",
+                ? "0 0 10px rgba(251, 191, 36, 0.4)"
+                : "0 0 10px rgba(52, 211, 153, 0.4)",
             }}
           />
         </div>

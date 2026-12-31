@@ -583,7 +583,7 @@ h4,
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 34s linear infinite;
+  animation: marquee-scroll 56s linear infinite;
 }
 
 .animate-marquee:hover {
