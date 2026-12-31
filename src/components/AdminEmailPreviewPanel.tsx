@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Eye, Monitor, Moon, RefreshCw, Send, ShieldAlert, Smartphone, Sun } from "lucide-react";
+import { formatIstDateTime } from "@/components/crm/crm-utils";
 
 const TEMPLATE_OPTIONS = [
   { key: "enquiry_admin_alert", label: "01 · Admin Enquiry Notification" },
@@ -400,8 +401,8 @@ export function AdminEmailPreviewPanel({
                     {l.attempt_count ? ` · Attempts: ${String(l.attempt_count)}` : ""}
                   </div>
                 </div>
-                <span className="text-neutral-500 font-mono-tech">
-                  {String(l.created_at || "").slice(0, 19).replace("T", " ")}
+                <span className="text-slate-400 font-mono-tech tabular-nums">
+                  {formatIstDateTime(String(l.created_at || ""))}
                 </span>
               </div>
             ))

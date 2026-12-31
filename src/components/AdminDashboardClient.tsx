@@ -2,15 +2,20 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
   AlertTriangle,
   Archive,
+  ArrowRight,
   ArrowUpDown,
+  ArrowUpRight,
   Bot,
   Briefcase,
   Clock,
   Download,
+  Eye,
+  EyeOff,
   FileText,
   Flag,
   Globe,
@@ -26,6 +31,7 @@ import {
   Paperclip,
   Play,
   Plus,
+  RefreshCw,
   Search,
   Send,
   Settings,
@@ -100,9 +106,11 @@ export function AdminDashboardClient() {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPass, setLoginPass] = useState("");
+  const [showLoginPass, setShowLoginPass] = useState(false);
   const [loginTotp, setLoginTotp] = useState("");
   const [mfaPrompt, setMfaPrompt] = useState(false);
   const [loginErr, setLoginErr] = useState("");
+  const [navQuery, setNavQuery] = useState("");
 
   const [mfaSetup, setMfaSetup] = useState<{ secret: string; otpauthUri: string } | null>(null);
   const [mfaVerifyCode, setMfaVerifyCode] = useState("");
@@ -462,90 +470,168 @@ export function AdminDashboardClient() {
 
   if (checkingAuth) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] text-neutral-400 flex items-center justify-center text-xs font-mono-tech">
-        Verifying admin session...
+      <div
+        className="min-h-screen bg-[#06080d] text-slate-300 flex flex-col items-center justify-center gap-4 px-6"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(125,211,252,0.025) 1px, transparent 1px), linear-gradient(to bottom, rgba(125,211,252,0.025) 1px, transparent 1px)",
+          backgroundSize: "32px 32px",
+        }}
+      >
+        <div className="relative w-12 h-12 flex items-center justify-center">
+          <div className="absolute inset-0 rounded-full border border-sky-400/20" />
+          <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-sky-300 border-r-sky-400/60 animate-spin" />
+          <Lock className="w-4 h-4 text-sky-300" />
+        </div>
+        <div className="text-center space-y-1">
+          <div className="font-tech text-xs font-bold tracking-[0.2em] uppercase text-white">
+            KARVION CONSOLE
+          </div>
+          <div className="text-[11px] font-mono-tech text-slate-400">
+            Verifying administrator session...
+          </div>
+        </div>
       </div>
     );
   }
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center px-6">
-        <form
+      <div
+        className="min-h-screen bg-[#06080d] text-white flex items-center justify-center px-5 py-10 relative overflow-hidden"
+        style={{
+          backgroundImage:
+            "radial-gradient(56% 44% at 50% 0%, rgba(56,189,248,0.12) 0%, rgba(15,23,42,0) 70%), linear-gradient(to right, rgba(125,211,252,0.028) 1px, transparent 1px), linear-gradient(to bottom, rgba(125,211,252,0.028) 1px, transparent 1px)",
+          backgroundSize: "100% 100%, 36px 36px, 36px 36px",
+        }}
+      >
+        <motion.form
           onSubmit={handleLogin}
-          className="liquid-glass-strong w-full max-w-md rounded-3xl p-8 border border-white/15 space-y-5"
+          initial={{ opacity: 0, y: 16, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="relative w-full max-w-[430px] rounded-2xl bg-[#090e18]/92 backdrop-blur-2xl p-7 sm:p-8 border border-sky-300/[0.16] shadow-[0_32px_90px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.08)] space-y-5 overflow-hidden"
         >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl accent-gradient flex items-center justify-center text-black">
-              <Lock className="w-5 h-5" />
+          <div className="laser-divider absolute top-0 inset-x-0 pointer-events-none" aria-hidden="true" />
+
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-300/20 to-blue-500/10 border border-sky-300/30 flex items-center justify-center text-sky-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]">
+              <Shield className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-xl font-display italic text-white">Karvion Admin Console</h1>
-              <p className="text-[11px] font-mono-tech text-neutral-400">Authorized Personnel Only</p>
+              <div className="text-[10px] font-tech font-semibold uppercase tracking-[0.2em] text-sky-300">
+                Enterprise Operations
+              </div>
+              <h1 className="font-tech text-xl font-bold tracking-tight text-white">
+                Karvion Admin Console
+              </h1>
             </div>
           </div>
 
-          {loginErr ? (
-            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-xs text-red-300">
-              {loginErr}
-            </div>
-          ) : null}
+          <p className="text-xs text-slate-400 leading-relaxed">
+            Authorized personnel only. All authentication events and administrative actions are logged with IP telemetry.
+          </p>
 
-          <div>
-            <label htmlFor="admin-login-email" className="block text-[11px] font-mono-tech uppercase text-neutral-400 mb-1.5">Admin Email</label>
-            <input
-              id="admin-login-email"
-              type="email"
-              required
-              value={loginEmail}
-              onChange={(e) => setLoginEmail(e.target.value)}
-              placeholder="admin@karviontechnologies.in"
-              className="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white"
-            />
-          </div>
+          <AnimatePresence>
+            {loginErr ? (
+              <motion.div
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="p-3 rounded-xl bg-red-500/10 border border-red-400/30 text-xs text-red-200 flex items-center gap-2"
+                role="alert"
+              >
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-red-300" />
+                <span>{loginErr}</span>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
 
-          <div>
-            <label htmlFor="admin-login-pass" className="block text-[11px] font-mono-tech uppercase text-neutral-400 mb-1.5">Password</label>
-            <input
-              id="admin-login-pass"
-              type="password"
-              required
-              value={loginPass}
-              onChange={(e) => setLoginPass(e.target.value)}
-              placeholder="Enter password"
-              className="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white"
-            />
-          </div>
-
-          {mfaPrompt ? (
+          <div className="space-y-4">
             <div>
-              <label htmlFor="admin-login-totp" className="block text-[11px] font-mono-tech uppercase text-[#89AACC] mb-1.5">
-                Authenticator 6-Digit Code (TOTP MFA)
+              <label htmlFor="admin-login-email" className="block text-[11px] font-mono-tech uppercase tracking-wider text-slate-300 mb-1.5">
+                Admin Email
               </label>
               <input
-                id="admin-login-totp"
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]{6}"
+                id="admin-login-email"
+                type="email"
+                autoComplete="username"
                 required
-                value={loginTotp}
-                onChange={(e) => setLoginTotp(e.target.value)}
-                placeholder="123456"
-                className="w-full bg-white/5 border border-[#89AACC]/40 rounded-xl px-4 py-2.5 text-xs font-mono-tech text-white tracking-widest"
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                placeholder="admin@karviontechnologies.in"
+                className="input-surface w-full rounded-xl px-4 py-2.5 text-sm sm:text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/60 focus:ring-2 focus:ring-sky-400/15 transition-all"
               />
             </div>
-          ) : null}
 
-          <button type="submit" className="w-full py-3 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer">
-            Sign In to Dashboard
+            <div>
+              <label htmlFor="admin-login-pass" className="block text-[11px] font-mono-tech uppercase tracking-wider text-slate-300 mb-1.5">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="admin-login-pass"
+                  type={showLoginPass ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  value={loginPass}
+                  onChange={(e) => setLoginPass(e.target.value)}
+                  placeholder="Enter password"
+                  className="input-surface w-full rounded-xl pl-4 pr-11 py-2.5 text-sm sm:text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/60 focus:ring-2 focus:ring-sky-400/15 transition-all"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowLoginPass((v) => !v)}
+                  aria-label={showLoginPass ? "Hide password" : "Show password"}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+                >
+                  {showLoginPass ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+            </div>
+
+            {mfaPrompt ? (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                className="overflow-hidden"
+              >
+                <label htmlFor="admin-login-totp" className="block text-[11px] font-mono-tech uppercase tracking-wider text-sky-300 mb-1.5">
+                  Authenticator 6-Digit Code (TOTP MFA)
+                </label>
+                <input
+                  id="admin-login-totp"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]{6}"
+                  required
+                  value={loginTotp}
+                  onChange={(e) => setLoginTotp(e.target.value)}
+                  placeholder="123456"
+                  className="input-surface w-full rounded-xl px-4 py-2.5 text-sm font-mono-tech text-white tracking-[0.35em] text-center focus:outline-none focus:border-sky-400/70 focus:ring-2 focus:ring-sky-400/20"
+                />
+              </motion.div>
+            ) : null}
+          </div>
+
+          <button
+            type="submit"
+            className="group interactive-press w-full py-3 rounded-xl accent-gradient text-slate-950 font-semibold text-xs tracking-wide cursor-pointer inline-flex items-center justify-center gap-2 shadow-[0_8px_28px_rgba(56,189,248,0.28)] hover:opacity-95 transition-all"
+          >
+            <span>Sign In to Dashboard</span>
+            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
           </button>
 
-          <div className="text-center">
-            <Link href="/" className="text-xs text-neutral-400 hover:text-white">
+          <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between text-[11px]">
+            <Link href="/" className="text-slate-400 hover:text-sky-300 transition-colors">
               ← Return to Public Website
             </Link>
+            <span className="font-mono-tech text-slate-500 flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+              TLS Protected
+            </span>
           </div>
-        </form>
+        </motion.form>
       </div>
     );
   }
@@ -618,52 +704,88 @@ export function AdminDashboardClient() {
     (a) => getAnnouncementLifecycleStatus(a) === "active"
   ).length;
 
-  const navTabs: Array<{ id: TabKey; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }> = [
-    { id: "overview", label: "Overview", icon: Activity },
-    { id: "enquiries", label: "Enquiry CRM", icon: Inbox, badge: unreadInboxCount > 0 ? unreadInboxCount : undefined },
-    { id: "tickets", label: "Support Tickets", icon: LifeBuoy, badge: openTicketsCount > 0 ? openTicketsCount : undefined },
-    { id: "announcements", label: "Announcements", icon: Megaphone, badge: activeAnnouncementsCount > 0 ? activeAnnouncementsCount : undefined },
-    { id: "popups", label: "Smart Popup Studio", icon: Layers },
-    { id: "ai_control", label: "AI Control Center", icon: Bot },
-    { id: "portal", label: "Portal & Delivery", icon: Briefcase },
-    { id: "services", label: "Services & SEO", icon: Shield },
-    { id: "products", label: "Products & Projects", icon: Globe },
-    { id: "content", label: "Blog, FAQs & Reviews", icon: FileText },
-    { id: "newsletter", label: "Subscribers & Alerts", icon: Send },
-    { id: "seo", label: "SEO Audit & Keywords", icon: Search },
-    { id: "config", label: "Business & Security", icon: Settings },
+  const navTabs: Array<{ id: TabKey; label: string; group: "WORKSPACE" | "GROWTH & AI" | "CONTENT & DELIVERY" | "SYSTEM"; icon: React.ComponentType<{ className?: string }>; badge?: number }> = [
+    { id: "overview", label: "Overview", group: "WORKSPACE", icon: Activity },
+    { id: "enquiries", label: "Enquiry CRM", group: "WORKSPACE", icon: Inbox, badge: unreadInboxCount > 0 ? unreadInboxCount : undefined },
+    { id: "tickets", label: "Support Tickets", group: "WORKSPACE", icon: LifeBuoy, badge: openTicketsCount > 0 ? openTicketsCount : undefined },
+    { id: "announcements", label: "Announcements", group: "GROWTH & AI", icon: Megaphone, badge: activeAnnouncementsCount > 0 ? activeAnnouncementsCount : undefined },
+    { id: "popups", label: "Smart Popup Studio", group: "GROWTH & AI", icon: Layers },
+    { id: "ai_control", label: "AI Control Center", group: "GROWTH & AI", icon: Bot },
+    { id: "newsletter", label: "Subscribers & Alerts", group: "GROWTH & AI", icon: Send },
+    { id: "portal", label: "Portal & Delivery", group: "CONTENT & DELIVERY", icon: Briefcase },
+    { id: "services", label: "Services & SEO", group: "CONTENT & DELIVERY", icon: Shield },
+    { id: "products", label: "Products & Projects", group: "CONTENT & DELIVERY", icon: Globe },
+    { id: "content", label: "Blog, FAQs & Reviews", group: "CONTENT & DELIVERY", icon: FileText },
+    { id: "seo", label: "SEO Audit & Keywords", group: "CONTENT & DELIVERY", icon: Search },
+    { id: "config", label: "Business & Security", group: "SYSTEM", icon: Settings },
   ];
 
+  const navGroups: Array<"WORKSPACE" | "GROWTH & AI" | "CONTENT & DELIVERY" | "SYSTEM"> = [
+    "WORKSPACE",
+    "GROWTH & AI",
+    "CONTENT & DELIVERY",
+    "SYSTEM",
+  ];
+  const filteredNavTabs = navQuery.trim()
+    ? navTabs.filter((t) => t.label.toLowerCase().includes(navQuery.trim().toLowerCase()))
+    : navTabs;
+
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white font-body flex flex-col lg:flex-row">
-      {/* Sidebar */}
-      <aside className="lg:w-64 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0f0f11] p-5 flex flex-col justify-between shrink-0">
-        <div>
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <div className="font-display italic text-2xl text-white tracking-tight">Karvion Admin</div>
-              <div className="text-[11px] font-mono-tech text-[#89AACC] mt-0.5">{user.email}</div>
+    <div className="min-h-screen bg-[#06080d] text-white font-body flex flex-col lg:flex-row">
+      {/* Sticky Obsidian Glass Sidebar */}
+      <aside className="lg:w-[272px] lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto border-b lg:border-b-0 lg:border-r border-white/[0.08] bg-[#090e18]/95 backdrop-blur-xl p-4 sm:p-5 flex flex-col justify-between shrink-0 z-40">
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-300/20 to-blue-500/10 border border-sky-300/30 flex items-center justify-center shrink-0">
+                <Shield className="w-4 h-4 text-sky-300" />
+              </div>
+              <div className="min-w-0">
+                <div className="font-tech text-[15px] font-bold tracking-[0.04em] text-white leading-none">
+                  KARVION
+                </div>
+                <div className="text-[9.5px] font-mono-tech uppercase tracking-[0.18em] text-sky-300/90 mt-1">
+                  Ops Console
+                </div>
+              </div>
             </div>
+            <span className="hidden lg:inline-flex px-2 py-0.5 rounded-full bg-sky-400/10 border border-sky-400/25 text-[9.5px] font-mono-tech font-semibold text-sky-200 shrink-0">
+              {user.role.replace("_", " ")}
+            </span>
           </div>
 
-          <nav className="flex lg:flex-col gap-1.5 overflow-x-auto pb-2 lg:pb-0">
+          <div className="hidden lg:block relative">
+            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              value={navQuery}
+              onChange={(e) => setNavQuery(e.target.value)}
+              placeholder="Filter modules..."
+              aria-label="Filter console modules"
+              className="w-full bg-white/[0.03] border border-white/[0.09] focus:border-sky-400/45 rounded-xl pl-8 pr-3 py-1.5 text-[11.5px] text-white placeholder-slate-500 focus:outline-none transition-colors"
+            />
+          </div>
+
+          {/* Mobile / Tablet horizontal scroll pills */}
+          <nav aria-label="Admin console navigation" className="flex lg:hidden gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {navTabs.map((t) => {
               const Icon = t.icon;
+              const isActive = tab === t.id;
               return (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => setTab(t.id)}
-                  className={`flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-[13px] whitespace-nowrap cursor-pointer transition-colors ${
-                    tab === t.id ? "bg-white/15 text-white font-semibold" : "text-neutral-400 hover:text-white hover:bg-white/5"
+                  className={`flex items-center gap-2 px-3 py-2 rounded-xl text-[12px] whitespace-nowrap cursor-pointer transition-all shrink-0 border ${
+                    isActive
+                      ? "bg-sky-400/[0.14] border-sky-400/35 text-white font-semibold"
+                      : "bg-white/[0.02] border-white/[0.07] text-slate-400 hover:text-white"
                   }`}
                 >
-                  <span className="flex items-center gap-2.5">
-                    <Icon className="w-4 h-4 text-[#89AACC]" />
-                    <span>{t.label}</span>
-                  </span>
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? "text-sky-300" : "text-slate-400"}`} />
+                  <span>{t.label}</span>
                   {t.badge ? (
-                    <span className="px-2 py-0.5 rounded-full bg-[#89AACC]/25 text-[#a8c6e5] font-mono-tech text-[11px] tabular-nums">
+                    <span className="px-1.5 py-0.5 rounded-full bg-sky-400/20 text-sky-200 font-mono-tech text-[10px] tabular-nums">
                       {t.badge}
                     </span>
                   ) : null}
@@ -671,50 +793,134 @@ export function AdminDashboardClient() {
               );
             })}
           </nav>
+
+          {/* Desktop grouped navigation with layoutId gliding pill */}
+          <nav aria-label="Admin console sidebar navigation" className="hidden lg:block space-y-5">
+            {navGroups.map((group) => {
+              const items = filteredNavTabs.filter((t) => t.group === group);
+              if (items.length === 0) return null;
+              return (
+                <div key={group} className="space-y-1">
+                  <div className="px-2.5 text-[10px] font-mono-tech font-semibold uppercase tracking-[0.16em] text-slate-500 mb-1.5">
+                    {group}
+                  </div>
+                  {items.map((t) => {
+                    const Icon = t.icon;
+                    const isActive = tab === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setTab(t.id)}
+                        className={`relative w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-[12.5px] whitespace-nowrap cursor-pointer transition-colors group ${
+                          isActive ? "text-white font-semibold" : "text-slate-400 hover:text-slate-100"
+                        }`}
+                      >
+                        {isActive ? (
+                          <motion.span
+                            layoutId="admin-active-nav"
+                            transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                            className="absolute inset-0 rounded-xl bg-gradient-to-r from-sky-400/[0.16] via-sky-400/[0.08] to-transparent border border-sky-400/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                          />
+                        ) : null}
+                        <span className="relative flex items-center gap-2.5 min-w-0">
+                          <Icon className={`w-4 h-4 shrink-0 transition-colors ${isActive ? "text-sky-300" : "text-slate-500 group-hover:text-sky-300/80"}`} />
+                          <span className="truncate">{t.label}</span>
+                        </span>
+                        {t.badge ? (
+                          <span className={`relative px-2 py-0.5 rounded-full font-mono-tech text-[10.5px] tabular-nums ${
+                            isActive ? "bg-sky-300 text-slate-950 font-semibold" : "bg-sky-400/15 text-sky-200 border border-sky-400/20"
+                          }`}>
+                            {t.badge}
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </nav>
         </div>
 
-        <div className="hidden lg:block pt-6 border-t border-white/10 space-y-2.5">
-          <Link href="/" className="block text-[13px] text-neutral-400 hover:text-white">
-            View Live Website ↗
+        <div className="hidden lg:block pt-4 mt-4 border-t border-white/[0.08] space-y-2.5">
+          <div className="text-[10.5px] font-mono-tech text-slate-500 truncate px-1" title={user.email}>
+            {user.email}
+          </div>
+          <Link
+            href="/"
+            className="flex items-center justify-between px-2.5 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] hover:border-sky-400/35 text-[12px] text-slate-300 hover:text-white transition-colors"
+          >
+            <span>View Live Website</span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-sky-300" />
           </Link>
           <button
             type="button"
             onClick={handleLogout}
-            className="flex items-center gap-2 text-[13px] text-red-300 hover:text-red-200 cursor-pointer"
+            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-[12px] text-red-300 hover:text-red-200 hover:bg-red-500/10 cursor-pointer transition-colors"
           >
-            <LogOut className="w-4 h-4" /> Sign Out
+            <LogOut className="w-3.5 h-3.5" /> Sign Out
           </button>
         </div>
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-5 sm:p-8 lg:p-10 space-y-8 overflow-y-auto">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-white/10">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
-              {navTabs.find((n) => n.id === tab)?.label}
-            </h1>
-            <p className="text-xs text-neutral-400 mt-1">
-              Karvion Technologies Enterprise Administration &amp; CRM Console
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            {statusMsg ? (
-              <span className="px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-300">
-                {statusMsg}
-              </span>
-            ) : null}
-            <button
-              type="button"
-              disabled={dashboardLoading}
-              onClick={() => void loadAll(user.role)}
-              className="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-xs text-neutral-200 cursor-pointer disabled:opacity-50"
-            >
-              {dashboardLoading ? "Refreshing..." : "Refresh"}
-            </button>
-            <button onClick={handleLogout} className="lg:hidden px-3.5 py-1.5 rounded-full bg-white/10 text-xs">
-              Sign Out
-            </button>
+      <main
+        className="flex-1 min-w-0 p-5 sm:p-8 lg:p-9 space-y-7 overflow-y-auto"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(125,211,252,0.018) 1px, transparent 1px), linear-gradient(to bottom, rgba(125,211,252,0.018) 1px, transparent 1px)",
+          backgroundSize: "40px 40px",
+        }}
+      >
+        <div className="sticky top-0 z-30 -mx-5 sm:-mx-8 lg:-mx-9 -mt-5 sm:-mt-8 lg:-mt-9 px-5 sm:px-8 lg:px-9 py-4 bg-[#06080d]/85 backdrop-blur-xl border-b border-white/[0.08] relative">
+          <div className="laser-divider absolute bottom-0 inset-x-0 pointer-events-none" aria-hidden="true" />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2.5">
+                <h1 className="font-tech text-xl sm:text-2xl font-bold tracking-tight text-white truncate">
+                  {navTabs.find((n) => n.id === tab)?.label}
+                </h1>
+                <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-[10px] font-mono-tech text-emerald-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
+                  Live
+                </span>
+              </div>
+              <p className="text-[11.5px] text-slate-400 mt-0.5 truncate">
+                Karvion Technologies · Enterprise Administration &amp; CRM Console
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <AnimatePresence>
+                {statusMsg ? (
+                  <motion.span
+                    initial={{ opacity: 0, y: -4, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    className="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[11px] font-medium text-emerald-200"
+                  >
+                    {statusMsg}
+                  </motion.span>
+                ) : null}
+              </AnimatePresence>
+              <button
+                type="button"
+                disabled={dashboardLoading}
+                onClick={() => void loadAll(user.role)}
+                className="interactive-press inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/[0.12] hover:border-sky-400/45 hover:bg-sky-400/[0.08] text-xs font-medium text-slate-100 cursor-pointer disabled:opacity-50 transition-colors"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 text-sky-300 ${dashboardLoading ? "animate-spin" : ""}`} />
+                <span>{dashboardLoading ? "Syncing..." : "Refresh"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-500/10 border border-red-400/25 text-xs text-red-200 cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Sign Out</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -732,10 +938,26 @@ export function AdminDashboardClient() {
         ) : null}
 
         {dashboardLoading && !overview && !cms ? (
-          <div className="liquid-glass rounded-2xl p-8 border border-white/10 text-xs font-mono-tech text-neutral-300">
-            Loading telemetry, enquiries, and CMS data...
+          <div className="space-y-5 animate-pulse" aria-label="Loading dashboard telemetry">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="h-28 rounded-2xl bg-[#0b101b]/90 border border-white/[0.08]" />
+              ))}
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div className="h-56 rounded-3xl bg-[#0b101b]/90 border border-white/[0.08]" />
+              <div className="h-56 rounded-3xl bg-[#0b101b]/90 border border-white/[0.08]" />
+            </div>
           </div>
         ) : null}
+
+        <motion.div
+          key={tab}
+          initial={{ opacity: 0.92, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+          className="space-y-7"
+        >
 
         {/* TAB 1: OVERVIEW */}
         {tab === "overview" && !overview && !dashboardLoading ? (
@@ -770,9 +992,9 @@ export function AdminDashboardClient() {
                 { label: "Active Projects", val: overview.activeProjects },
                 { label: "Published Articles", val: overview.publishedArticles },
               ].map((kpi) => (
-                <div key={kpi.label} className="liquid-glass rounded-2xl p-5 border border-white/10">
-                  <div className="text-xs font-medium text-neutral-400">{kpi.label}</div>
-                  <div className="text-2xl font-semibold tabular-nums text-white mt-2">{String(kpi.val ?? 0)}</div>
+                <div key={kpi.label} className="kinetic-card rounded-2xl p-5 bg-[#0b101b]/90 border border-white/[0.09] hover:border-sky-400/35 transition-all">
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">{kpi.label}</div>
+                  <div className="font-tech text-2xl sm:text-3xl font-bold tabular-nums text-white mt-2">{String(kpi.val ?? 0)}</div>
                 </div>
               ))}
             </div>
@@ -3332,6 +3554,7 @@ export function AdminDashboardClient() {
             />
           </div>
         )}
+        </motion.div>
       </main>
 
       <Customer360Drawer

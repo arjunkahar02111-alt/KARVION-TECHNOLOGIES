@@ -22,6 +22,7 @@ import {
   Trash2,
   UploadCloud,
 } from "lucide-react";
+import { formatIstDateTime } from "@/components/crm/crm-utils";
 import type {
   AiConciergeConfig,
   AiControlCenterOverview,
@@ -663,7 +664,7 @@ export function AdminAiControlPanel({
                   <div key={u.messageId} className="rounded-xl bg-black/40 border border-white/10 p-3 flex flex-wrap justify-between gap-2 items-center">
                     <div>
                       <div className="text-white font-medium">&ldquo;{u.question}&rdquo;</div>
-                      <div className="text-[11px] text-neutral-400">Asked: {u.askedAt}</div>
+                      <div className="text-[11px] text-slate-400 tabular-nums">Asked: {formatIstDateTime(u.askedAt)}</div>
                     </div>
                     <button
                       type="button"

@@ -123,16 +123,18 @@ export function CrmAnalyticsSection({
               key={card.label}
               type="button"
               onClick={card.onClick}
-              className="text-left liquid-glass rounded-2xl p-5 border border-white/10 hover:border-[#89AACC]/40 transition-colors cursor-pointer group"
+              className="text-left kinetic-card rounded-2xl p-5 bg-[#0b101b]/90 border border-white/[0.09] hover:border-sky-400/40 transition-all cursor-pointer group shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-neutral-400 tracking-wide">{card.label}</span>
-                <Icon className="w-4 h-4 text-[#89AACC] opacity-80 group-hover:opacity-100 transition-opacity" />
+                <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">{card.label}</span>
+                <span className="w-7 h-7 rounded-lg bg-sky-400/[0.08] border border-sky-400/20 flex items-center justify-center group-hover:bg-sky-400/[0.14] group-hover:border-sky-400/40 transition-colors">
+                  <Icon className="w-3.5 h-3.5 text-sky-300" />
+                </span>
               </div>
-              <div className={`text-2xl sm:text-3xl font-semibold tabular-nums mt-2.5 ${card.accent}`}>
+              <div className={`font-tech text-2xl sm:text-3xl font-bold tabular-nums mt-3 ${card.accent}`}>
                 {card.value}
               </div>
-              <div className="text-xs text-neutral-400 mt-1.5">{card.sub}</div>
+              <div className="text-[11.5px] text-slate-400 mt-1.5">{card.sub}</div>
             </button>
           );
         })}
@@ -140,15 +142,15 @@ export function CrmAnalyticsSection({
 
       {/* Charts Row 1: Inquiry Trends & Monthly Lead Generation */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+        <div className="rounded-3xl p-6 bg-[#0b101b]/90 border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h3 className="text-base font-semibold text-white flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-[#89AACC]" /> Inquiry Trends (14 Days · IST)
+              <h3 className="font-tech text-base font-semibold text-white flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-sky-300" /> Inquiry Trends (14 Days · IST)
               </h3>
-              <p className="text-xs text-neutral-400 mt-0.5">Daily incoming contact &amp; quote submissions</p>
+              <p className="text-xs text-slate-400 mt-0.5">Daily incoming contact &amp; quote submissions</p>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-mono-tech tabular-nums text-[#89AACC]">
+            <span className="px-2.5 py-1 rounded-full bg-sky-400/10 border border-sky-400/25 text-xs font-mono-tech tabular-nums text-sky-200">
               {analytics.inquiryTrends.reduce((a, b) => a + b.count, 0)} total
             </span>
           </div>
