@@ -172,7 +172,7 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
             </span>
             <span className="text-[11px] font-mono-tech text-[#89AACC]">TLS 1.3 · Bridge Isolation · Restic Vault</span>
           </div>
-          <div className="relative grid grid-cols-2 sm:grid-cols-5 gap-3 items-center text-center">
+          <div className="relative grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 items-stretch text-center">
             {[
               { title: "Global Edge", sub: "Cloudflare WAF / DNS", color: "border-[#89AACC]/40 text-[#89AACC]" },
               { title: "Reverse Proxy", sub: "Nginx TLS 1.3 + Headers", color: "border-white/20 text-white" },
@@ -187,10 +187,10 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
                 whileHover={{ y: -2 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.36, delay: i * 0.07 }}
-                className={`p-3.5 rounded-2xl bg-[#0c0e13]/95 border ${node.color}`}
+                className={`p-3.5 rounded-2xl bg-[#090e18]/95 border flex flex-col justify-center ${node.color}`}
               >
                 <div className="text-xs font-semibold text-white">{node.title}</div>
-                <div className="text-[11px] font-mono-tech opacity-85 mt-0.5">{node.sub}</div>
+                <div className="text-[11px] font-mono-tech opacity-85 mt-0.5 leading-snug">{node.sub}</div>
               </motion.div>
             ))}
           </div>
@@ -239,7 +239,7 @@ export function VpsOperationsShowcase({ showLiveChecker = false }: { showLiveChe
                   </div>
                   <div className="min-w-0">
                     <div className="text-sm font-semibold text-white">{m.label}</div>
-                    <div className="text-[11px] text-neutral-400 truncate">{m.headline}</div>
+                    <div className="text-[11px] text-slate-400 leading-snug mt-0.5 line-clamp-2">{m.headline}</div>
                   </div>
                 </motion.button>
               );

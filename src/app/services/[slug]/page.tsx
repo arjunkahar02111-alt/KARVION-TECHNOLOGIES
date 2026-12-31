@@ -105,7 +105,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
             </div>
             <div>
               <div className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC]">Core Stack</div>
-              <div className="text-xs sm:text-sm text-neutral-200 mt-0.5 truncate">
+              <div className="text-xs sm:text-sm text-neutral-200 mt-0.5 leading-snug">
                 {svc.technologies.slice(0, 3).join(" · ")}
               </div>
             </div>

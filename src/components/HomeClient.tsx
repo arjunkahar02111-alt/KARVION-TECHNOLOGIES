@@ -1063,7 +1063,7 @@ export function HomeClient({
                           key={proj.slug}
                           className="p-0 overflow-hidden cursor-pointer border border-white/20 hover:border-[#89AACC]/70 transition-colors flex flex-col justify-between bg-[#101115]"
                         >
-                          <div className="h-36 bg-[#0b0d12] border-b border-white/10 overflow-hidden relative">
+                          <div className="h-36 bg-[#06080d] border-b border-white/10 overflow-hidden relative">
                             <img
                               src={proj.imageUrl.startsWith("/images/projects/") ? `${proj.imageUrl}?v=2` : proj.imageUrl}
                               alt={`${proj.title} architecture diagram`}
@@ -1073,14 +1073,16 @@ export function HomeClient({
                               decoding="async"
                               className="w-full h-full object-cover"
                             />
-                            <span className={`absolute top-3 left-3 px-2.5 py-0.5 rounded-full font-mono-tech text-[10px] border ${statusBadgeClass(proj.status)}`}>
-                              /0{pIdx + 1} · {proj.status}
-                            </span>
                           </div>
                           <div className="p-5 flex-1 flex flex-col justify-between">
                             <div>
-                              <div className="font-medium text-[10px] uppercase tracking-wider text-[#89AACC] mb-1">
-                                {proj.category}
+                              <div className="flex items-center justify-between gap-2 mb-1.5">
+                                <span className="font-medium text-[10px] uppercase tracking-wider text-sky-300 truncate">
+                                  {proj.category}
+                                </span>
+                                <span className={`px-2 py-0.5 rounded-full font-mono-tech text-[9.5px] border shrink-0 whitespace-nowrap ${statusBadgeClass(proj.status)}`}>
+                                  /0{pIdx + 1} · {proj.status}
+                                </span>
                               </div>
                               <h4 className="text-lg font-semibold tracking-tight text-white line-clamp-2">
                                 {proj.title}
@@ -1114,7 +1116,7 @@ export function HomeClient({
                   href={`/projects/${proj.slug}/`}
                   className="liquid-glass rounded-2xl overflow-hidden border border-white/10 hover:border-[#89AACC]/50 transition-all flex flex-col h-full group"
                 >
-                  <div className="h-44 bg-[#0b0d12] relative overflow-hidden">
+                  <div className="h-44 bg-[#06080d] relative overflow-hidden border-b border-white/[0.08]">
                     <img
                       src={proj.imageUrl.startsWith("/images/projects/") ? `${proj.imageUrl}?v=2` : proj.imageUrl}
                       alt={`${proj.title} architecture diagram`}
@@ -1124,14 +1126,16 @@ export function HomeClient({
                       decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <span className={`absolute top-3 right-3 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${statusBadgeClass(proj.status)}`}>
-                      {proj.status}
-                    </span>
                   </div>
                   <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
                     <div>
-                      <div className="text-[11px] font-medium uppercase tracking-wider text-[#89AACC] mb-1">{proj.category}</div>
-                      <h3 className="text-base font-semibold text-white group-hover:text-[#a8c6e5] transition-colors">
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <span className="text-[11px] font-medium uppercase tracking-wider text-sky-300 truncate">{proj.category}</span>
+                        <span className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-medium border shrink-0 whitespace-nowrap ${statusBadgeClass(proj.status)}`}>
+                          {proj.status}
+                        </span>
+                      </div>
+                      <h3 className="text-base font-semibold text-white group-hover:text-sky-200 transition-colors">
                         {proj.title}
                       </h3>
                       <p className="text-[13px] text-neutral-400 mt-1 leading-relaxed">{proj.subtitle}</p>

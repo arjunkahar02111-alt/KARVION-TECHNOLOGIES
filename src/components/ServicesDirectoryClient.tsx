@@ -65,7 +65,7 @@ export function ServicesDirectoryClient({
       {/* Filter Bar, Search & Actions */}
       <div className="liquid-glass rounded-2xl p-4 sm:p-5 border border-white/10 space-y-3.5">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-          <div className="flex flex-nowrap overflow-x-auto pb-1 sm:pb-0 sm:flex-wrap sm:overflow-visible items-center gap-1.5 min-w-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex flex-nowrap overflow-x-auto pb-1 pr-6 sm:pr-0 sm:pb-0 sm:flex-wrap sm:overflow-visible items-center gap-1.5 min-w-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,black_88%,transparent)] sm:[mask-image:none]">
             {DIVISION_CATEGORIES.map((cat) => {
               const isSelected = category === cat.id;
               return (
@@ -73,7 +73,7 @@ export function ServicesDirectoryClient({
                   key={cat.id}
                   type="button"
                   onClick={() => setCategory(cat.id)}
-                  className={`relative isolate px-3.5 py-2 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  className={`relative isolate px-3 py-1.5 rounded-full text-[11.5px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     isSelected
                       ? "text-slate-950 font-semibold"
                       : "bg-white/5 border border-white/10 text-neutral-300 hover:text-white hover:border-[#89AACC]/50"

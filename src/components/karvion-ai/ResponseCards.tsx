@@ -69,7 +69,7 @@ function renderInlineTokens(line: string, onNavigate?: () => void): React.ReactN
       return (
         <span
           key={idx}
-          className="inline-block px-2 py-0.5 rounded bg-[#13161d] border border-white/10 font-mono-tech text-[11.5px] font-semibold text-[#89AACC] whitespace-nowrap"
+          className="inline-block px-2 py-0.5 rounded bg-[#0b101b] border border-sky-400/20 font-mono-tech text-[11.5px] font-semibold text-sky-300 whitespace-nowrap"
         >
           {part}
         </span>
@@ -83,8 +83,8 @@ function CodeBlock({ language, code }: { language?: string; code: string }) {
   const [copied, setCopied] = useState(false);
 
   return (
-    <div className="my-2.5 rounded-lg bg-[#0c0e13] border border-white/10 overflow-hidden">
-      <div className="flex items-center justify-between px-3 py-1.5 bg-[#13161d] border-b border-white/10">
+    <div className="my-2.5 rounded-xl bg-[#080c14] border border-white/[0.1] overflow-hidden">
+      <div className="flex items-center justify-between px-3 py-1.5 bg-[#0b101b] border-b border-white/[0.08]">
         <span className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-wider text-[#94A3B8]">
           <Terminal className="w-3 h-3 text-[#89AACC]" />
           {language || "code"}

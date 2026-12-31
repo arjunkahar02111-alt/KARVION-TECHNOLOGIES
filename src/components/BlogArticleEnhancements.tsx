@@ -161,7 +161,7 @@ export function BlogStickyToc({ headings }: { headings: string[] }) {
                     : "border-transparent text-neutral-400 hover:text-neutral-200"
                 }`}
               >
-                {idx + 1}. {heading}
+                {idx + 1}. {heading.replace(/^\d+\.\s*/, "")}
               </a>
             </li>
           );
