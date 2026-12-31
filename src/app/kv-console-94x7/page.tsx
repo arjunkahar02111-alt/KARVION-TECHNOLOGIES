@@ -14,7 +14,7 @@ export const metadata = buildMetadata({
 
 export default function AdminConsolePage() {
   return (
-    <div data-karvion-admin-root="1" className="fixed inset-0 z-[95] bg-[#0a0a0a] overflow-y-auto">
+    <div data-karvion-admin-root="1" className="min-h-screen w-full bg-[#0a0a0a] relative z-[95]">
       <AdminDashboardClient />
     </div>
   );

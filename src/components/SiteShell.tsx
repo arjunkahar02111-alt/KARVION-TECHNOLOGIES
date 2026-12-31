@@ -142,11 +142,7 @@ export function SiteShell({
     return () => window.clearTimeout(timer);
   }, [pathname, cookieChoice, isAdminSurface]);
 
-  if (isAdminSurface) {
-    return <>{children}</>;
-  }
-
-  if (config.maintenanceMode) {
+  if (config.maintenanceMode && !isAdminSurface) {
     return (
       <div className="min-h-screen bg-[#06080d] text-white flex items-center justify-center px-6">
         <div className="liquid-glass-strong rounded-2xl p-8 sm:p-10 border border-white/15 max-w-lg text-center space-y-4">
@@ -189,27 +185,29 @@ export function SiteShell({
   return (
     <MotionConfig reducedMotion="user">
       <div className="bg-[#06080d] text-white font-body selection:bg-sky-400/30 selection:text-white relative min-h-screen flex flex-col overflow-x-clip">
-        <CursorAura />
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[90] focus:px-4 focus:py-2 focus:rounded-full focus:bg-white focus:text-black focus:text-xs focus:font-semibold"
-        >
-          Skip to main content
-        </a>
+        {!isAdminSurface ? (
+          <>
+            <CursorAura />
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[90] focus:px-4 focus:py-2 focus:rounded-full focus:bg-white focus:text-black focus:text-xs focus:font-semibold"
+            >
+              Skip to main content
+            </a>
 
-        {/* Spring-Smoothed Scroll Progress Bar (GPU scaleX) */}
-        <div className="fixed top-0 left-0 right-0 z-[75] h-[2px] pointer-events-none bg-transparent" aria-hidden="true">
-          <motion.div
-            className="h-full w-full origin-left accent-gradient"
-            style={{
-              scaleX: smoothScrollProgress,
-              boxShadow: "0 0 14px rgba(96, 165, 250, 0.78)",
-            }}
-          />
-        </div>
+            {/* Spring-Smoothed Scroll Progress Bar (GPU scaleX) */}
+            <div className="fixed top-0 left-0 right-0 z-[75] h-[2px] pointer-events-none bg-transparent" aria-hidden="true">
+              <motion.div
+                className="h-full w-full origin-left accent-gradient"
+                style={{
+                  scaleX: smoothScrollProgress,
+                  boxShadow: "0 0 14px rgba(96, 165, 250, 0.78)",
+                }}
+              />
+            </div>
 
-        {/* Floating Obsidian Pill Header Powered by GSAP PillNav */}
-        <header className="fixed top-0 left-0 right-0 z-[60] px-4 md:px-8 pt-3.5 md:pt-4 pointer-events-none">
+            {/* Floating Obsidian Pill Header Powered by GSAP PillNav */}
+            <header className="fixed top-0 left-0 right-0 z-[60] px-4 md:px-8 pt-3.5 md:pt-4 pointer-events-none">
           <div className="lg:hidden pointer-events-none absolute inset-x-0 top-0 h-[72px] -z-10 bg-gradient-to-b from-[#06080d]/95 via-[#06080d]/72 to-transparent backdrop-blur-md" aria-hidden="true" />
           {config.announcementText ? (
             <div className="pointer-events-auto max-w-[1320px] mx-auto mb-2 bg-[#0b101b]/95 backdrop-blur-xl border border-white/10 rounded-full text-center py-1.5 px-4 text-[11px] text-slate-300">
@@ -381,12 +379,16 @@ export function SiteShell({
             )}
           </AnimatePresence>
         </header>
+          </>
+        ) : null}
 
         <main id="main-content" className="flex-1">
           {children}
         </main>
 
         {/* Enterprise Footer */}
+        {!isAdminSurface ? (
+          <>
         <footer className="relative w-full bg-[#06080d] text-white border-t border-white/[0.08] pt-12 pb-28 sm:pb-24 overflow-hidden">
           <div className="laser-divider absolute top-0 inset-x-0 z-10 pointer-events-none" aria-hidden="true" />
           <AmbientBackdrop variant="subtle" />
@@ -827,10 +829,8 @@ export function SiteShell({
         />
 
         {/* Karvion Smart Popup Studio Runtime & Global AI Concierge */}
-        {!isAdminSurface ? (
-          <>
-            <SmartPopupRuntime />
-            <GlobalAiCopilot />
+        <SmartPopupRuntime />
+        <GlobalAiCopilot />
           </>
         ) : null}
       </div>
