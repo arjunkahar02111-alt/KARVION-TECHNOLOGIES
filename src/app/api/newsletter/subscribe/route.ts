@@ -3,6 +3,7 @@ import { z } from "zod";
 import { checkRateLimit, getClientIp } from "@/lib/auth";
 import { getSiteConfig, subscribeNewsletter } from "@/lib/db";
 import { sendTemplatedEmail } from "@/lib/email";
+import { isReservedTestEmailDomain } from "@/lib/email-design";
 import { ensureMongoHydrated, syncNewsletterToMongo } from "@/lib/mongodb";
 import { sendWelcomeDigestToSubscriber } from "@/lib/newsletter-broadcast";
 
@@ -23,6 +24,13 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return NextResponse.json(
       { ok: false, error: { code: "VALIDATION_ERROR", message: parsed.error.issues[0]?.message || "Invalid email." } },
+      { status: 400 }
+    );
+  }
+
+  if (isReservedTestEmailDomain(parsed.data.email)) {
+    return NextResponse.json(
+      { ok: false, error: { code: "VALIDATION_ERROR", message: "Please use a real email address (reserved test/example domains cannot receive briefings)." } },
       { status: 400 }
     );
   }

@@ -57,6 +57,38 @@ export function isValidEmailAddress(email: string): boolean {
   return /^[^\s@<>()[\]\\,;:"']+@[^\s@<>()[\]\\,;:"']+\.[^\s@<>()[\]\\,;:"']{2,}$/.test(clean);
 }
 
+/**
+ * RFC 2606 / RFC 6761 reserved dummy/test domains that cannot accept real mail.
+ * Skipping these prevents permanent MTA bounces (e.g., GoDaddy 530 via 127.0.0.1)
+ * and protects domain sender reputation.
+ */
+export function isReservedTestEmailDomain(email: string): boolean {
+  const clean = sanitizeHeaderValue(email, 160).toLowerCase();
+  const atIdx = clean.lastIndexOf("@");
+  if (atIdx < 0) return false;
+  const domain = clean.slice(atIdx + 1).replace(/\.+$/, "");
+  if (!domain) return false;
+  if (
+    domain === "example.com" ||
+    domain === "example.org" ||
+    domain === "example.net" ||
+    domain === "localhost" ||
+    domain === "test" ||
+    domain === "invalid"
+  ) {
+    return true;
+  }
+  return (
+    domain.endsWith(".example") ||
+    domain.endsWith(".example.com") ||
+    domain.endsWith(".example.org") ||
+    domain.endsWith(".example.net") ||
+    domain.endsWith(".test") ||
+    domain.endsWith(".invalid") ||
+    domain.endsWith(".localhost")
+  );
+}
+
 export function sanitizeUrl(rawUrl: unknown, fallbackOrigin = "https://www.karviontechnologies.in"): string {
   const cleanFallback = fallbackOrigin.replace(/\/+$/, "");
   const raw = safeString(rawUrl, 1000);

@@ -5,6 +5,7 @@ import { getDb, getSiteConfig } from "@/lib/db";
 import {
   buildEnterpriseEmailHtml,
   buildEnterpriseEmailText,
+  isReservedTestEmailDomain,
   isValidEmailAddress,
   safeString,
   sanitizeHeaderValue,
@@ -49,7 +50,7 @@ function classifySmtpFailure(err: unknown): {
       : 0;
 
   const lower = msg.toLowerCase();
-  if (respCode === 535 || lower.includes("auth") || lower.includes("invalid login") || lower.includes("credentials")) {
+  if (respCode === 530 || respCode === 535 || lower.includes("auth") || lower.includes("invalid login") || lower.includes("credentials")) {
     return { category: "AUTH_ERROR", retryable: false, safeMessage: "SMTP authentication failed." };
   }
   if (respCode === 550 || respCode === 551 || respCode === 553 || lower.includes("recipient") || lower.includes("no recipients")) {
@@ -284,6 +285,18 @@ export async function sendRichEmailBatch(
           detail: "Invalid recipient email address.",
           triggerEvent: "BROADCAST_BATCH",
           failureCategory: "INVALID_RECIPIENT",
+        });
+        continue;
+      }
+
+      if (isReservedTestEmailDomain(r.email)) {
+        recordEmailLog({
+          templateKey,
+          recipientEmail: r.email,
+          subject: safeSubject,
+          status: "DEDUPLICATED",
+          detail: "Skipped RFC 2606 reserved test/example domain to prevent SMTP bounce.",
+          triggerEvent: "BROADCAST_BATCH",
         });
         continue;
       }
@@ -550,6 +563,19 @@ export async function sendTemplatedEmail(
       failureCategory: "INVALID_RECIPIENT",
     });
     return { sent: false, error: "Invalid recipient email address.", failureCategory: "INVALID_RECIPIENT", recipient: targetEmail };
+  }
+
+  if (isReservedTestEmailDomain(targetEmail)) {
+    recordEmailLog({
+      templateKey,
+      recipientEmail: targetEmail,
+      subject: rendered.subject,
+      status: "DEDUPLICATED",
+      detail: "Skipped RFC 2606 reserved test/example domain to prevent SMTP bounce.",
+      referenceCode: refCode || null,
+      triggerEvent,
+    });
+    return { sent: false, skippedTestDomain: true, recipient: targetEmail };
   }
 
   const idempotencyKey =

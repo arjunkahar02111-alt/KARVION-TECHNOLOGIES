@@ -9,6 +9,7 @@ import {
   type NewsletterTopicPreference,
 } from "@/lib/db";
 import { sendRichEmailBatch, type RichBroadcastEmailPayload } from "@/lib/email";
+import { isReservedTestEmailDomain } from "@/lib/email-design";
 import { syncNewsletterToMongo } from "@/lib/mongodb";
 import type { AnnouncementItem, BlogPost } from "@/lib/types";
 
@@ -167,7 +168,7 @@ export async function notifySubscribersOfBlogPost(
     };
   }
 
-  const subscribers = getConfirmedSubscribersForTopic("blog");
+  const subscribers = getConfirmedSubscribersForTopic("blog").filter((s) => !isReservedTestEmailDomain(s.email));
   if (subscribers.length === 0) {
     return {
       dispatched: false,
@@ -273,7 +274,7 @@ export async function notifySubscribersOfAnnouncement(
     };
   }
 
-  const subscribers = getConfirmedSubscribersForTopic("updates");
+  const subscribers = getConfirmedSubscribersForTopic("updates").filter((s) => !isReservedTestEmailDomain(s.email));
   if (subscribers.length === 0) {
     return {
       dispatched: false,
@@ -353,7 +354,7 @@ export async function sendCustomSubscriberBroadcast(input: {
   ctaUrl?: string;
   topicFilter?: "all" | "blog" | "updates";
 }) {
-  const subscribers = getConfirmedSubscribersForTopic(input.topicFilter || "all");
+  const subscribers = getConfirmedSubscribersForTopic(input.topicFilter || "all").filter((s) => !isReservedTestEmailDomain(s.email));
   if (subscribers.length === 0) {
     return { dispatched: false, skippedReason: "No confirmed subscribers available.", recipientCount: 0, sentCount: 0, failedCount: 0 };
   }
