@@ -150,7 +150,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
           {post.imageUrl ? (
             <figure className="liquid-glass rounded-2xl overflow-hidden border border-white/15 bg-[#0b0d12]">
               <img
-                src={post.imageUrl}
+                src={post.imageUrl.startsWith("/images/projects/") ? `${post.imageUrl}?v=2` : post.imageUrl}
                 alt={post.imageAlt || `${post.title} — Karvion Technologies editorial visual`}
                 width={1200}
                 height={675}

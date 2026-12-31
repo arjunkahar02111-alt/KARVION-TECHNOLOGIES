@@ -40,7 +40,7 @@ export default async function ProjectsPage() {
               >
                 <div className="h-48 w-full bg-[#0b0f18] overflow-hidden relative border-b border-white/[0.08]">
                   <img
-                    src={p.imageUrl}
+                    src={p.imageUrl.startsWith("/images/projects/") ? `${p.imageUrl}?v=2` : p.imageUrl}
                     alt={`${p.title} architecture diagram`}
                     width={800}
                     height={450}

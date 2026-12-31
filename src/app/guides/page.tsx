@@ -158,7 +158,7 @@ export default async function GuidesPage() {
                 {p.imageUrl ? (
                   <div className="h-44 bg-[#0b0d12] overflow-hidden border-b border-white/10">
                     <img
-                      src={p.imageUrl}
+                      src={p.imageUrl.startsWith("/images/projects/") ? `${p.imageUrl}?v=2` : p.imageUrl}
                       alt={p.imageAlt || `${p.title} visual`}
                       width={800}
                       height={450}

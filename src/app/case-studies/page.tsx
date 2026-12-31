@@ -37,7 +37,7 @@ export default function CaseStudiesPage() {
             >
             <div className="md:col-span-4 rounded-xl overflow-hidden bg-[#0c0e12] h-44 border border-white/10">
               <img
-                src={p.imageUrl}
+                src={p.imageUrl.startsWith("/images/projects/") ? `${p.imageUrl}?v=2` : p.imageUrl}
                 alt={`${p.title} architecture diagram`}
                 width={800}
                 height={450}

@@ -234,7 +234,7 @@ export default async function VpsCloudPage() {
               >
                 <div className="h-44 bg-[#0b0d12]">
                   <img
-                    src={proj.imageUrl}
+                    src={proj.imageUrl.startsWith("/images/projects/") ? `${proj.imageUrl}?v=2` : proj.imageUrl}
                     alt={`${proj.title} architecture diagram`}
                     width={800}
                     height={450}

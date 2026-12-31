@@ -86,7 +86,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
         <div className="liquid-glass rounded-2xl overflow-hidden border border-white/10">
           <img
-            src={proj.imageUrl}
+            src={proj.imageUrl.startsWith("/images/projects/") ? `${proj.imageUrl}?v=2` : proj.imageUrl}
             alt={diagramAlt(proj.title)}
             width={1200}
             height={675}

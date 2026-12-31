@@ -1065,7 +1065,7 @@ export function HomeClient({
                         >
                           <div className="h-36 bg-[#0b0d12] border-b border-white/10 overflow-hidden relative">
                             <img
-                              src={proj.imageUrl}
+                              src={proj.imageUrl.startsWith("/images/projects/") ? `${proj.imageUrl}?v=2` : proj.imageUrl}
                               alt={`${proj.title} architecture diagram`}
                               width={800}
                               height={450}
@@ -1116,7 +1116,7 @@ export function HomeClient({
                 >
                   <div className="h-44 bg-[#0b0d12] relative overflow-hidden">
                     <img
-                      src={proj.imageUrl}
+                      src={proj.imageUrl.startsWith("/images/projects/") ? `${proj.imageUrl}?v=2` : proj.imageUrl}
                       alt={`${proj.title} architecture diagram`}
                       width={800}
                       height={450}
@@ -1354,7 +1354,7 @@ export function HomeClient({
                     {post.imageUrl ? (
                       <div className="h-40 bg-[#0b0d12] overflow-hidden border-b border-white/10">
                         <img
-                          src={post.imageUrl}
+                          src={post.imageUrl.startsWith("/images/projects/") ? `${post.imageUrl}?v=2` : post.imageUrl}
                           alt={post.imageAlt || `${post.title} visual`}
                           width={800}
                           height={450}

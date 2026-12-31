@@ -188,7 +188,7 @@ export function BlogDirectoryClient({
                 {post.imageUrl ? (
                   <div className="h-48 sm:h-52 bg-[#0b0d12] overflow-hidden border-b border-white/10 relative">
                     <img
-                      src={post.imageUrl}
+                      src={post.imageUrl.startsWith("/images/projects/") ? `${post.imageUrl}?v=2` : post.imageUrl}
                       alt={post.imageAlt || `${post.title} visual`}
                       width={800}
                       height={450}

@@ -389,7 +389,7 @@ export default async function TrustCenterPage() {
                 <div>
                   <div className="h-40 bg-[#0c0e12] overflow-hidden">
                     <img
-                      src={proj.imageUrl}
+                      src={proj.imageUrl.startsWith("/images/projects/") ? `${proj.imageUrl}?v=2` : proj.imageUrl}
                       alt={`${proj.title} showcase`}
                       width={800}
                       height={450}
