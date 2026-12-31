@@ -115,7 +115,7 @@ export function AIResponse({
       initial={reducedMotion ? undefined : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-      className="space-y-2.5"
+      className="space-y-2.5 min-w-0"
       aria-label={`${assistantName} response`}
     >
       <div className="flex items-center justify-between gap-2">

@@ -187,7 +187,7 @@ export function CommandComposer({
           onClick={() => setEmojiOpen((v) => !v)}
           aria-label="Insert emoji"
           title="Insert emoji"
-          className="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-lg text-neutral-400 hover:text-white hover:bg-white/[0.05] disabled:opacity-40 cursor-pointer transition-colors"
+          className="hidden sm:inline-flex shrink-0 items-center justify-center w-9 h-9 rounded-lg text-neutral-400 hover:text-white hover:bg-white/[0.05] disabled:opacity-40 cursor-pointer transition-colors"
         >
           <Smile className="w-4 h-4" />
         </button>
@@ -206,8 +206,8 @@ export function CommandComposer({
           onBlur={() => setFocused(false)}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={disabled ? "Concierge is in maintenance mode" : "Ask Karvion Engineering..."}
-          className={`flex-1 bg-transparent resize-none text-base sm:text-[13px] leading-[1.45] text-white placeholder-neutral-400 focus-visible:outline-none py-1.5 px-1 max-h-[112px] ${value.length > 0 ? "overflow-y-auto" : "overflow-hidden"}`}
+          placeholder={disabled ? "Maintenance mode" : "Ask a question..."}
+          className={`flex-1 min-w-0 bg-transparent resize-none text-base sm:text-[13px] leading-[1.45] text-white placeholder-neutral-400 focus-visible:outline-none py-1.5 px-1 max-h-[112px] ${value.length > 0 ? "overflow-y-auto" : "overflow-hidden"}`}
         />
 
         <button

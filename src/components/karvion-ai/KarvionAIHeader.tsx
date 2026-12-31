@@ -85,21 +85,19 @@ export function KarvionAIHeader({
           />
 
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-              <h2 className="font-tech text-[12.5px] sm:text-[13.5px] font-bold tracking-[0.03em] sm:tracking-[0.04em] text-white leading-none truncate">
+            <div className="flex items-center gap-2 min-w-0">
+              <h2 className="font-tech text-[12.5px] sm:text-[13.5px] font-bold tracking-[0.03em] sm:tracking-[0.04em] text-white leading-none whitespace-nowrap">
                 KARVION CONCIERGE
               </h2>
               <span
-                className="inline-flex items-center justify-center gap-1.5 text-[10px] sm:text-[10.5px] font-medium text-slate-300 shrink-0 px-1.5 sm:px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08]"
+                className={`w-2 h-2 rounded-full shrink-0 ${statusColor} shadow-[0_0_8px_currentColor]`}
                 title={statusLabel}
-              >
-                <span className={`w-1.5 h-1.5 rounded-full ${statusColor}`} aria-hidden="true" />
-                <span className="hidden sm:inline">{statusLabel}</span>
-                <span className="sr-only sm:hidden">{statusLabel}</span>
-              </span>
+                aria-label={statusLabel}
+              />
             </div>
             <p className="mt-1 text-[10.5px] sm:text-[11px] text-slate-400 truncate">
-              {deskStatus.subtitle}
+              <span className="text-slate-300">{statusLabel}</span>
+              <span className="hidden sm:inline"> · Engineering Desk</span>
             </p>
           </div>
         </div>
