@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { getAnnouncementLifecycleStatus } from "@/lib/announcements";
 import {
   getAllAnnouncements,
   getAllBlogPosts,
@@ -260,6 +261,16 @@ export async function notifySubscribersOfAnnouncement(
 }> {
   if (!ann.isActive) {
     return { dispatched: false, skippedReason: "Announcement is inactive.", recipientCount: 0, sentCount: 0, failedCount: 0 };
+  }
+
+  if (!options?.force && getAnnouncementLifecycleStatus(ann) !== "active") {
+    return {
+      dispatched: false,
+      skippedReason: "Announcement is expired or scheduled for the future (not currently live).",
+      recipientCount: 0,
+      sentCount: 0,
+      failedCount: 0,
+    };
   }
 
   const eventKey = `announcement:${ann.id}`;

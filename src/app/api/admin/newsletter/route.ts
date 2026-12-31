@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
+import { getAnnouncementLifecycleStatus } from "@/lib/announcements";
 import { getAdminSession, getClientIp, verifySameOrigin } from "@/lib/auth";
 import {
+  clearFailedNewsletterDeliveries,
   confirmNewsletterSubscriberByAdmin,
+  deleteNewsletterDelivery,
   deleteNewsletterSubscriber,
   getAllAnnouncements,
   getAllBlogPosts,
@@ -13,6 +16,8 @@ import {
 } from "@/lib/db";
 import { getSmtpStatus } from "@/lib/email";
 import {
+  clearFailedNewsletterDeliveriesFromMongo,
+  deleteNewsletterDeliveryFromMongo,
   deleteNewsletterSubscriberFromMongo,
   ensureMongoHydrated,
   syncNewsletterToMongo,
@@ -53,7 +58,7 @@ export async function GET() {
         publishedAt: p.publishedAt,
       })),
       announcements: getAllAnnouncements()
-        .filter((a) => a.isActive)
+        .filter((a) => getAnnouncementLifecycleStatus(a) === "active")
         .map((a) => ({
           id: a.id,
           title: a.title,
@@ -144,6 +149,24 @@ export async function POST(req: Request) {
       await deleteNewsletterSubscriberFromMongo(id);
       logAudit(session.userId, "NEWSLETTER_SUBSCRIBER_DELETED", "Newsletter", id, undefined, ip);
       return NextResponse.json({ ok: true });
+    }
+    case "deleteDelivery": {
+      const id = typeof body.id === "string" ? body.id.trim() : "";
+      if (!id || !deleteNewsletterDelivery(id)) {
+        return NextResponse.json({ ok: false, error: { message: "Delivery record not found." } }, { status: 404 });
+      }
+      await deleteNewsletterDeliveryFromMongo(id);
+      logAudit(session.userId, "NEWSLETTER_DELIVERY_DELETED", "Newsletter", id, undefined, ip);
+      return NextResponse.json({ ok: true, data: { message: "Delivery log removed." } });
+    }
+    case "clearFailedDeliveries": {
+      const removed = clearFailedNewsletterDeliveries();
+      await clearFailedNewsletterDeliveriesFromMongo();
+      logAudit(session.userId, "NEWSLETTER_FAILED_CLEARED", "Newsletter", "failed", { removed }, ip);
+      return NextResponse.json({
+        ok: true,
+        data: { removed, message: `Cleared ${removed} failed broadcast log${removed === 1 ? "" : "s"}.` },
+      });
     }
     default:
       return NextResponse.json({ ok: false, error: { message: "Unknown action." } }, { status: 400 });

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { emitAnnouncementChange } from "@/lib/announcement-events";
 import {
   CRITICAL_ALLOWED_CATEGORIES,
+  getAnnouncementLifecycleStatus,
   validateAndNormalizeAnnouncement,
 } from "@/lib/announcements";
 import { getAdminSession, getClientIp, verifySameOrigin } from "@/lib/auth";
@@ -67,7 +68,11 @@ export async function POST(req: Request) {
   revalidatePath("/", "layout");
 
   let notification: Record<string, unknown> | null = null;
-  if (saved.isActive && body?.notifySubscribers !== false) {
+  if (
+    saved.isActive &&
+    body?.notifySubscribers !== false &&
+    (getAnnouncementLifecycleStatus(saved) === "active" || Boolean(body?.forceNotify))
+  ) {
     notification = await notifySubscribersOfAnnouncement(saved, {
       force: Boolean(body?.forceNotify),
     });
@@ -162,7 +167,11 @@ export async function PATCH(req: Request) {
   revalidatePath("/", "layout");
 
   let notification: Record<string, unknown> | null = null;
-  if (saved.isActive && body.notifySubscribers === true) {
+  if (
+    saved.isActive &&
+    body.notifySubscribers === true &&
+    (getAnnouncementLifecycleStatus(saved) === "active" || Boolean(body.forceNotify))
+  ) {
     notification = await notifySubscribersOfAnnouncement(saved, {
       force: Boolean(body.forceNotify),
     });

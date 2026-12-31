@@ -2871,6 +2871,18 @@ export function listNewsletterDeliveries(limit = 40): NewsletterDeliveryRow[] {
     .all(limit) as unknown as NewsletterDeliveryRow[];
 }
 
+export function deleteNewsletterDelivery(id: string): boolean {
+  const res = getDb().prepare("DELETE FROM newsletter_deliveries WHERE id = ?").run(id);
+  return Number(res.changes || 0) > 0;
+}
+
+export function clearFailedNewsletterDeliveries(): number {
+  const res = getDb()
+    .prepare("DELETE FROM newsletter_deliveries WHERE status = 'FAILED'")
+    .run();
+  return Number(res.changes || 0);
+}
+
 // --- Team Users & Client Portal ---
 export function listUsersForAdmin() {
   return getDb()

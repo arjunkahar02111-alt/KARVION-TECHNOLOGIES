@@ -1689,6 +1689,28 @@ export async function deleteNewsletterSubscriberFromMongo(id: string): Promise<v
   }
 }
 
+export async function deleteNewsletterDeliveryFromMongo(id: string): Promise<void> {
+  if (!isMongoConfigured() || !id) return;
+  try {
+    const mongoDb = await getMongoDb();
+    if (!mongoDb) return;
+    await mongoDb.collection("newsletter_deliveries").deleteOne({ id });
+  } catch (err) {
+    console.error("MongoDB delivery delete sync warning:", err instanceof Error ? err.message : "unknown error");
+  }
+}
+
+export async function clearFailedNewsletterDeliveriesFromMongo(): Promise<void> {
+  if (!isMongoConfigured()) return;
+  try {
+    const mongoDb = await getMongoDb();
+    if (!mongoDb) return;
+    await mongoDb.collection("newsletter_deliveries").deleteMany({ status: "FAILED" });
+  } catch (err) {
+    console.error("MongoDB failed delivery clear sync warning:", err instanceof Error ? err.message : "unknown error");
+  }
+}
+
 export async function syncCrmSnapshotToMongo(): Promise<void> {
   if (!isMongoConfigured()) return;
   if (globalThis.__karvionMongoRetryAfter && Date.now() < globalThis.__karvionMongoRetryAfter) return;
