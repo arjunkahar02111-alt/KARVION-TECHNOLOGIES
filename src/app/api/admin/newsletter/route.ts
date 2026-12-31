@@ -30,11 +30,13 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: Request) {
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ ok: false }, { status: 401 });
 
-  await ensureMongoHydrated({ forceRefresh: true });
+  const url = new URL(req.url);
+  const hardRefresh = url.searchParams.get("fresh") === "1";
+  await ensureMongoHydrated({ forceRefresh: true, hardRefresh });
   const subscribers = listNewsletterSubscribers();
   const deliveries = listNewsletterDeliveries(40);
   const smtp = getSmtpStatus();

@@ -944,6 +944,15 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean; ha
               String(sub.updated_at || sub.confirmed_at || sub.consented_at || "")
             );
           }
+          if (!isInitial) {
+            const mongoSubIds = new Set(newsletterSubscribers.map((sub) => String(sub.id)));
+            const localSubRows = db.prepare("SELECT id FROM newsletter_subscribers").all() as Array<{ id: string }>;
+            for (const row of localSubRows) {
+              if (!mongoSubIds.has(row.id)) {
+                db.prepare("DELETE FROM newsletter_subscribers WHERE id = ?").run(row.id);
+              }
+            }
+          }
 
           const delDelivById = db.prepare("DELETE FROM newsletter_deliveries WHERE id = ? AND event_key != ?");
           const upDeliv = db.prepare(
@@ -974,6 +983,15 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean; ha
               String(d.status || "SENT"),
               String(d.created_at || new Date().toISOString())
             );
+          }
+          if (!isInitial && newsletterDeliveries.length < 250) {
+            const mongoDelivIds = new Set(newsletterDeliveries.map((d) => String(d.id)));
+            const localDelivRows = db.prepare("SELECT id FROM newsletter_deliveries").all() as Array<{ id: string }>;
+            for (const row of localDelivRows) {
+              if (!mongoDelivIds.has(row.id)) {
+                db.prepare("DELETE FROM newsletter_deliveries WHERE id = ?").run(row.id);
+              }
+            }
           }
 
           const delUserById = db.prepare("DELETE FROM users WHERE id = ? AND email != ?");

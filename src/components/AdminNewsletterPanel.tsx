@@ -102,10 +102,10 @@ export function AdminNewsletterPanel({
     [onStatusMessage]
   );
 
-  const loadOverview = useCallback(async () => {
+  const loadOverview = useCallback(async (fresh = false) => {
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/newsletter/", { cache: "no-store" });
+      const res = await fetch(fresh ? "/api/admin/newsletter/?fresh=1" : "/api/admin/newsletter/", { cache: "no-store" });
       const json = await res.json().catch(() => null);
       if (res.ok && json?.ok) {
         const next: NewsletterOverviewData = json.data;
@@ -152,7 +152,7 @@ export function AdminNewsletterPanel({
         } else {
           notifyStatus(result.message || "Action completed.");
         }
-        await loadOverview();
+        await loadOverview(true);
       }
     } catch {
       notifyStatus("Network error executing broadcast action.");
