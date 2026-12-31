@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Archive,
   BarChart3,
@@ -193,6 +194,13 @@ const STUDIO_STARTERS: Array<{
       }),
   },
 ];
+
+function formatLayoutLabel(layout: string): string {
+  return layout
+    .split("_")
+    .map((part) => (part ? part[0].toUpperCase() + part.slice(1) : ""))
+    .join(" ");
+}
 
 function isoToLocalInput(iso: string | null): string {
   if (!iso) return "";
@@ -475,39 +483,48 @@ export function AdminPopupStudioPanel({
         </div>
 
         {/* Starter Blueprint Pills */}
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
-          <span className="text-[11px] font-mono-tech text-neutral-400 mr-1">Quick Templates:</span>
+        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-white/[0.08]">
+          <span className="text-[10.5px] font-mono-tech uppercase tracking-[0.14em] text-slate-400 mr-1">
+            Quick Templates:
+          </span>
           {STUDIO_STARTERS.map((starter) => (
-            <button
+            <motion.button
               key={starter.label}
               type="button"
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.97 }}
               onClick={() => {
                 setDraft(starter.build());
                 setEditorTab("content");
                 setEditorOpen(true);
               }}
-              className="px-3 py-1.5 rounded-full bg-[#14161B] border border-white/15 hover:border-[#89AACC]/60 text-xs text-neutral-200 hover:text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="px-3.5 py-1.5 rounded-full bg-[#090e18] border border-white/[0.11] hover:border-sky-400/50 hover:bg-sky-400/[0.08] text-xs text-slate-200 hover:text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
             >
-              <Sparkles className="w-3 h-3 text-[#89AACC]" />
+              <Sparkles className="w-3 h-3 text-sky-300" />
               {starter.label}
-            </button>
+            </motion.button>
           ))}
         </div>
       </div>
 
-      {/* KPI Metrics & Lightweight SVG Trend Chart */}
+      {/* KPI Metrics & Animated Obsidian Trend Chart */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         {[
-          { label: "Active Campaigns", value: analytics?.activeCampaigns ?? 0, tone: "text-[#89AACC]" },
+          { label: "Active Campaigns", value: analytics?.activeCampaigns ?? 0, tone: "text-sky-300" },
           { label: "Total Impressions", value: analytics?.totalImpressions ?? 0, tone: "text-white" },
-          { label: "Unique Visitors", value: analytics?.uniqueVisitors ?? 0, tone: "text-[#C8D1DC]" },
+          { label: "Unique Visitors", value: analytics?.uniqueVisitors ?? 0, tone: "text-slate-200" },
           { label: "CTA Clicks", value: analytics?.totalClicks ?? 0, tone: "text-emerald-300" },
-          { label: "Overall CTR", value: `${analytics?.overallCtrPct ?? 0}%`, tone: "text-[#4E85BF]" },
+          { label: "Overall CTR", value: `${analytics?.overallCtrPct ?? 0}%`, tone: "text-indigo-300" },
         ].map((kpi) => (
-          <div key={kpi.label} className="kinetic-card rounded-2xl p-4 bg-[#0b101b]/90 border border-white/[0.09] hover:border-sky-400/35 transition-all">
+          <motion.div
+            key={kpi.label}
+            whileHover={{ y: -2 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="kinetic-card rounded-2xl p-4 sm:p-5 bg-[#0b101b]/90 border border-white/[0.09] hover:border-sky-400/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors"
+          >
             <div className="text-[10.5px] font-mono-tech uppercase tracking-wider text-slate-400">{kpi.label}</div>
-            <div className={`font-tech text-2xl font-bold tabular-nums mt-1.5 ${kpi.tone}`}>{kpi.value}</div>
-          </div>
+            <div className={`font-tech text-2xl sm:text-3xl font-bold tabular-nums mt-1.5 ${kpi.tone}`}>{kpi.value}</div>
+          </motion.div>
         ))}
       </div>
 
@@ -528,45 +545,91 @@ export function AdminPopupStudioPanel({
       />
 
       {analytics && analytics.dailyTrend.length > 0 ? (
-        <div className="liquid-glass rounded-3xl p-5 border border-white/10 space-y-3">
-          <div className="flex items-center justify-between text-xs font-mono-tech text-[#89AACC]">
-            <span className="inline-flex items-center gap-1.5">
-              <BarChart3 className="w-4 h-4" />
-              30-Day Popup Performance Trend (Impressions vs Clicks)
+        <div className="relative rounded-3xl p-6 bg-[#0b101b]/90 border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] space-y-4 overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-2 font-tech text-sm font-bold tracking-tight text-white">
+              <BarChart3 className="w-4 h-4 text-sky-300" />
+              30-Day Popup Performance Trend
             </span>
-            <span className="text-neutral-400">Conversions: {analytics.totalConversions}</span>
+            <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono-tech">
+              <span className="inline-flex items-center gap-1.5 text-slate-300">
+                <span className="w-2.5 h-2.5 rounded-sm bg-gradient-to-t from-sky-500/50 to-sky-300" aria-hidden="true" />
+                Impressions
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-slate-300">
+                <span className="w-2.5 h-2.5 rounded-sm bg-gradient-to-t from-emerald-500/60 to-emerald-300" aria-hidden="true" />
+                Clicks
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.1] text-slate-300 tabular-nums">
+                Conversions: {analytics.totalConversions}
+              </span>
+            </div>
           </div>
-          <div className="flex items-end gap-2 h-24 pt-2 overflow-x-auto">
-            {(() => {
-              const slice = analytics.dailyTrend.slice(-14);
-              const maxVal = Math.max(1, ...slice.map((d) => d.impressions));
-              return slice.map((d) => {
-                const impH = Math.max(6, Math.round((d.impressions / maxVal) * 72));
-                const clkH = Math.max(d.clicks > 0 ? 6 : 0, Math.round((d.clicks / maxVal) * 72));
-                return (
-                  <div key={d.date} className="flex flex-col items-center gap-1 min-w-[36px] flex-1" title={`${d.date}: ${d.impressions} impressions, ${d.clicks} clicks`}>
-                    <div className="flex items-end gap-1 h-[76px]">
-                      <div style={{ height: `${impH}px` }} className="w-2.5 rounded-t bg-[#4E85BF]/65" />
-                      <div style={{ height: `${clkH}px` }} className="w-2.5 rounded-t bg-[#89AACC]" />
+          <div className="relative rounded-2xl bg-[#060911] border border-white/[0.07] p-4">
+            <div className="pointer-events-none absolute inset-x-4 top-4 bottom-8 flex flex-col justify-between" aria-hidden="true">
+              <div className="border-t border-dashed border-white/[0.06]" />
+              <div className="border-t border-dashed border-white/[0.06]" />
+              <div className="border-t border-white/[0.08]" />
+            </div>
+            <div className="relative flex items-end gap-2.5 h-28 pt-2 overflow-x-auto">
+              {(() => {
+                const slice = analytics.dailyTrend.slice(-14);
+                const maxVal = Math.max(1, ...slice.map((d) => d.impressions));
+                return slice.map((d, idx) => {
+                  const impH = Math.max(8, Math.round((d.impressions / maxVal) * 80));
+                  const clkH = Math.max(d.clicks > 0 ? 8 : 0, Math.round((d.clicks / maxVal) * 80));
+                  return (
+                    <div
+                      key={d.date}
+                      className="group/bar flex flex-col items-center gap-1.5 min-w-[40px] flex-1"
+                      title={`${d.date}: ${d.impressions} impressions, ${d.clicks} clicks`}
+                    >
+                      <div className="flex items-end gap-1 h-[84px]">
+                        <motion.div
+                          initial={{ scaleY: 0, opacity: 0.4 }}
+                          animate={{ scaleY: 1, opacity: 1 }}
+                          transition={{ duration: 0.7, delay: idx * 0.04, ease: [0.16, 1, 0.3, 1] }}
+                          style={{ height: `${impH}px`, transformOrigin: "bottom" }}
+                          className="w-3 rounded-t-md bg-gradient-to-t from-sky-500/45 to-sky-300 group-hover/bar:from-sky-400/70 group-hover/bar:to-white transition-colors"
+                        />
+                        {clkH > 0 ? (
+                          <motion.div
+                            initial={{ scaleY: 0, opacity: 0.4 }}
+                            animate={{ scaleY: 1, opacity: 1 }}
+                            transition={{ duration: 0.7, delay: 0.08 + idx * 0.04, ease: [0.16, 1, 0.3, 1] }}
+                            style={{ height: `${clkH}px`, transformOrigin: "bottom" }}
+                            className="w-3 rounded-t-md bg-gradient-to-t from-emerald-500/60 to-emerald-300"
+                          />
+                        ) : null}
+                      </div>
+                      <span className="text-[10px] font-mono-tech text-slate-400 tabular-nums">{d.date.slice(5)}</span>
                     </div>
-                    <span className="text-[9px] font-mono-tech text-neutral-500">{d.date.slice(5)}</span>
-                  </div>
-                );
-              });
-            })()}
+                  );
+                });
+              })()}
+            </div>
           </div>
         </div>
       ) : null}
 
       {/* Visual Builder + Live Preview Split Workspace */}
+      <AnimatePresence initial={false}>
       {editorOpen ? (
-        <div className="liquid-glass-strong rounded-3xl border border-[#89AACC]/30 bg-[#0A0A0A] overflow-hidden shadow-2xl">
-          <div className="px-6 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 bg-[#14161B]/70">
+        <motion.div
+          key="popup-builder-workspace"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 10 }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          className="relative rounded-3xl border border-sky-400/25 bg-[#090e18] overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.06)]"
+        >
+          <div className="laser-divider absolute top-0 inset-x-0 pointer-events-none" aria-hidden="true" />
+          <div className="px-6 py-4 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3 bg-[#0b101b]/95">
             <div className="flex items-center gap-2.5">
-              <span className="text-sm font-semibold text-white">
+              <span className="font-tech text-sm sm:text-[15px] font-bold tracking-tight text-white">
                 {campaigns.some((c) => c.id === draft.id) ? `Editing: ${draft.name}` : "New Popup Campaign"}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono-tech bg-[#4E85BF]/20 text-[#89AACC] border border-[#89AACC]/40">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono-tech bg-sky-400/15 text-sky-200 border border-sky-400/35">
                 {draft.status}
               </span>
             </div>
@@ -575,7 +638,7 @@ export function AdminPopupStudioPanel({
                 type="button"
                 disabled={saving}
                 onClick={() => void handleSaveCampaign("Draft")}
-                className="px-4 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs text-neutral-200 hover:text-white cursor-pointer disabled:opacity-50"
+                className="interactive-press px-4 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.14] text-xs text-slate-200 hover:text-white cursor-pointer disabled:opacity-50"
               >
                 Save Draft
               </button>
@@ -583,7 +646,7 @@ export function AdminPopupStudioPanel({
                 type="button"
                 disabled={saving}
                 onClick={() => void handleSaveCampaign("Published")}
-                className="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#4E85BF] to-[#89AACC] text-[#0A0A0A] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="interactive-press px-4 py-1.5 rounded-full accent-gradient text-slate-950 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-[0_6px_20px_rgba(56,189,248,0.28)]"
               >
                 {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
                 Publish Live
@@ -592,7 +655,7 @@ export function AdminPopupStudioPanel({
                 type="button"
                 onClick={() => setEditorOpen(false)}
                 aria-label="Close popup builder"
-                className="p-1.5 rounded-full bg-white/5 text-neutral-400 hover:text-white cursor-pointer"
+                className="p-1.5 rounded-full bg-white/[0.05] border border-white/[0.08] text-slate-400 hover:text-white hover:border-white/20 cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1492,17 +1555,23 @@ export function AdminPopupStudioPanel({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-mono-tech text-neutral-400 mb-1">
-                        Duration ({draft.animationDurationMs}ms)
+                      <label className="block text-[11px] font-mono-tech text-slate-400 mb-1">
+                        Entrance Pace ({Math.round(draft.animationDurationMs * 1.38)}ms effective ·{" "}
+                        {draft.animationDurationMs >= 750
+                          ? "Slow Luxury"
+                          : draft.animationDurationMs >= 450
+                            ? "Balanced"
+                            : "Crisp"}
+                        )
                       </label>
                       <input
                         type="range"
-                        min={150}
-                        max={800}
-                        step={20}
+                        min={250}
+                        max={1000}
+                        step={25}
                         value={draft.animationDurationMs}
                         onChange={(e) => setDraft({ ...draft, animationDurationMs: Number(e.target.value) })}
-                        className="w-full accent-[#89AACC] mt-2"
+                        className="w-full accent-sky-400 mt-2 cursor-pointer"
                       />
                     </div>
                     <div>
@@ -1532,47 +1601,55 @@ export function AdminPopupStudioPanel({
             {/* RIGHT: Real-Time Responsive Preview Canvas */}
             <div className="xl:col-span-6 p-6 bg-[#050810] flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs font-mono-tech text-[#89AACC]">
+                <div className="flex items-center gap-2 font-tech text-xs font-semibold text-sky-300 uppercase tracking-[0.12em]">
                   <Eye className="w-4 h-4" />
                   Live Interactive Preview
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {[
-                    { id: "desktop" as const, icon: Monitor, label: "Desktop" },
-                    { id: "tablet" as const, icon: Tablet, label: "Tablet" },
-                    { id: "mobile" as const, icon: Smartphone, label: "Mobile" },
-                  ].map((vp) => {
-                    const Icon = vp.icon;
-                    return (
-                      <button
-                        key={vp.id}
-                        type="button"
-                        onClick={() => setPreviewViewport(vp.id)}
-                        className={`px-2.5 py-1 rounded-full text-[11px] inline-flex items-center gap-1 border cursor-pointer ${
-                          previewViewport === vp.id
-                            ? "bg-[#4E85BF]/25 text-white border-[#89AACC]"
-                            : "bg-white/5 text-neutral-400 border-white/10"
-                        }`}
-                      >
-                        <Icon className="w-3 h-3" />
-                        {vp.label}
-                      </button>
-                    );
-                  })}
+                  <div className="inline-flex items-center gap-0.5 p-1 rounded-full bg-[#090e18] border border-white/[0.09]">
+                    {[
+                      { id: "desktop" as const, icon: Monitor, label: "Desktop" },
+                      { id: "tablet" as const, icon: Tablet, label: "Tablet" },
+                      { id: "mobile" as const, icon: Smartphone, label: "Mobile" },
+                    ].map((vp) => {
+                      const Icon = vp.icon;
+                      const active = previewViewport === vp.id;
+                      return (
+                        <button
+                          key={vp.id}
+                          type="button"
+                          onClick={() => setPreviewViewport(vp.id)}
+                          className={`relative px-2.5 py-1 rounded-full text-[11px] font-mono-tech inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                            active ? "text-white font-semibold" : "text-slate-400 hover:text-white"
+                          }`}
+                        >
+                          {active ? (
+                            <motion.span
+                              layoutId="popup-builder-viewport"
+                              transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                              className="absolute inset-0 rounded-full bg-sky-400/20 border border-sky-400/35"
+                            />
+                          ) : null}
+                          <Icon className="relative w-3 h-3" />
+                          <span className="relative">{vp.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                   <button
                     type="button"
                     onClick={() => setAnimationReplayKey((k) => k + 1)}
-                    className="px-2.5 py-1 rounded-full text-[11px] bg-white/5 border border-white/15 text-neutral-200 hover:text-white inline-flex items-center gap-1 cursor-pointer"
+                    className="interactive-press px-3 py-1.5 rounded-full text-[11px] bg-white/[0.05] border border-white/[0.14] text-slate-200 hover:text-white hover:border-sky-400/45 inline-flex items-center gap-1 cursor-pointer transition-colors"
                   >
-                    <RotateCcw className="w-3 h-3" />
+                    <RotateCcw className="w-3 h-3 text-sky-300" />
                     Replay
                   </button>
                   <button
                     type="button"
                     onClick={() => setFullScreenPreview(true)}
-                    className="px-2.5 py-1 rounded-full text-[11px] bg-white/5 border border-white/15 text-neutral-200 hover:text-white inline-flex items-center gap-1 cursor-pointer"
+                    className="interactive-press px-3 py-1.5 rounded-full text-[11px] bg-white/[0.05] border border-white/[0.14] text-slate-200 hover:text-white hover:border-sky-400/45 inline-flex items-center gap-1 cursor-pointer transition-colors"
                   >
-                    <Expand className="w-3 h-3" />
+                    <Expand className="w-3 h-3 text-sky-300" />
                     Fullscreen
                   </button>
                 </div>
@@ -1607,15 +1684,16 @@ export function AdminPopupStudioPanel({
                   {lastPreviewEvent}
                 </div>
               ) : (
-                <div className="text-[11px] font-mono-tech text-neutral-500 flex items-center gap-2">
-                  <Sliders className="w-3.5 h-3.5" />
+                <div className="text-[11px] font-mono-tech text-slate-400 flex items-center gap-2">
+                  <Sliders className="w-3.5 h-3.5 text-sky-300" />
                   Changes update in real time. Click CTA buttons or close above to test interactions.
                 </div>
               )}
             </div>
           </div>
-        </div>
+        </motion.div>
       ) : null}
+      </AnimatePresence>
 
       {/* Fullscreen Live Overlay Preview */}
       {fullScreenPreview ? (
@@ -1632,38 +1710,49 @@ export function AdminPopupStudioPanel({
       ) : null}
 
       {/* Campaigns Directory */}
-      <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
+      <div className="relative rounded-3xl p-6 bg-[#0b101b]/90 border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] space-y-4 overflow-hidden">
+        <div className="laser-divider absolute top-0 inset-x-0 pointer-events-none" aria-hidden="true" />
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-lg font-semibold text-white">
+          <h3 className="font-tech text-lg font-bold tracking-tight text-white">
             Popup Campaigns ({filteredCampaigns.length})
           </h3>
           <div className="flex flex-wrap items-center gap-2">
-            {(["ALL", "Published", "Scheduled", "Paused", "Draft", "Archived"] as const).map((st) => (
-              <button
-                key={st}
-                type="button"
-                onClick={() => setStatusFilter(st)}
-                className={`px-3 py-1 rounded-full text-[11px] font-mono-tech border cursor-pointer ${
-                  statusFilter === st
-                    ? "bg-[#4E85BF]/20 text-white border-[#89AACC]"
-                    : "bg-white/5 text-neutral-400 border-white/10 hover:text-white"
-                }`}
-              >
-                {st}
-              </button>
-            ))}
+            <div className="inline-flex flex-wrap items-center gap-0.5 p-1 rounded-full bg-[#06080d] border border-white/[0.08]">
+              {(["ALL", "Published", "Scheduled", "Paused", "Draft", "Archived"] as const).map((st) => {
+                const active = statusFilter === st;
+                return (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setStatusFilter(st)}
+                    className={`relative px-3 py-1 rounded-full text-[10.5px] font-mono-tech transition-colors cursor-pointer ${
+                      active ? "text-white font-semibold" : "text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    {active ? (
+                      <motion.span
+                        layoutId="popup-status-filter-pill"
+                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                        className="absolute inset-0 rounded-full bg-sky-400/20 border border-sky-400/35"
+                      />
+                    ) : null}
+                    <span className="relative">{st}</span>
+                  </button>
+                );
+              })}
+            </div>
             <input
               type="search"
               placeholder="Search campaigns..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="bg-white/5 border border-white/15 rounded-full px-3.5 py-1 text-xs text-white placeholder-neutral-500"
+              className="input-surface rounded-full px-3.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/55"
             />
           </div>
         </div>
 
         {filteredCampaigns.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-white/15 p-8 text-center text-xs text-neutral-400">
+          <div className="rounded-2xl border border-dashed border-white/15 p-8 text-center text-xs text-slate-400">
             No popup campaigns match your filter. Use a Quick Template or click &ldquo;Create Blank Popup&rdquo; above.
           </div>
         ) : (
@@ -1672,46 +1761,53 @@ export function AdminPopupStudioPanel({
               const m = metricsMap.get(c.id);
               const runtime = getPopupRuntimeStatus(c);
               return (
-                <div
+                <motion.div
                   key={c.id}
-                  className="rounded-2xl bg-[#14161B]/70 border border-white/10 p-4 flex flex-wrap items-center justify-between gap-4"
+                  whileHover={{ y: -2 }}
+                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                  className="rounded-2xl bg-[#090e18]/90 border border-white/[0.08] hover:border-sky-400/35 p-4 flex flex-wrap items-center justify-between gap-4 transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]"
                 >
                   <div className="flex items-start gap-3.5 min-w-0 flex-1">
                     {c.media.desktopImageUrl ? (
-                      <img
-                        src={c.media.desktopImageUrl}
-                        alt={c.media.imageAlt || c.name}
-                        className="w-16 h-12 rounded-xl object-cover border border-white/15 shrink-0 bg-black/40"
-                      />
+                      <div className="w-16 h-12 rounded-xl overflow-hidden border border-white/[0.15] shrink-0 bg-[#05080f]">
+                        <img
+                          src={c.media.desktopImageUrl}
+                          alt={c.media.imageAlt || c.name}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
                     ) : (
-                      <div className="w-16 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
-                        <Laptop className="w-5 h-5 text-[#89AACC]" />
+                      <div className="w-16 h-12 rounded-xl bg-sky-400/[0.08] border border-sky-400/20 flex items-center justify-center shrink-0">
+                        <Laptop className="w-5 h-5 text-sky-300" />
                       </div>
                     )}
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-semibold text-white truncate">{c.name}</span>
+                        <span className="font-tech text-sm font-bold text-white truncate">{c.name}</span>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-mono-tech border ${
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono-tech border ${
                             runtime === "live"
-                              ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                              ? "bg-emerald-500/15 text-emerald-300 border-emerald-400/30"
                               : runtime === "scheduled"
-                                ? "bg-[#89AACC]/15 text-[#89AACC] border-[#89AACC]/30"
-                                : "bg-white/5 text-neutral-400 border-white/15"
+                                ? "bg-sky-400/15 text-sky-200 border-sky-400/30"
+                                : "bg-white/[0.05] text-slate-400 border-white/[0.12]"
                           }`}
                         >
+                          {runtime === "live" ? (
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
+                          ) : null}
                           {c.status}
                         </span>
-                        <span className="text-[10px] font-mono-tech text-[#89AACC]">
-                          {c.layout} · P{c.priority}
+                        <span className="px-2 py-0.5 rounded-full bg-sky-400/[0.08] border border-sky-400/20 text-[10px] font-mono-tech text-sky-200">
+                          {formatLayoutLabel(c.layout)} · P{c.priority}
                         </span>
                       </div>
-                      <div className="text-[11px] font-mono-tech text-neutral-400 mt-1 flex flex-wrap gap-x-3 gap-y-1">
-                        <span>Audience: {c.targeting.visitorType}</span>
-                        <span>Devices: {c.targeting.devices.join("/")}</span>
-                        <span>Impressions: {m?.impressions ?? 0}</span>
-                        <span>Unique: {m?.uniqueVisitors ?? 0}</span>
-                        <span>Clicks: {m?.totalClicks ?? 0} ({m?.ctrPct ?? 0}% CTR)</span>
+                      <div className="text-[11px] font-mono-tech text-slate-400 mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1 tabular-nums">
+                        <span>Audience: <strong className="text-slate-200 font-medium capitalize">{c.targeting.visitorType.replace("_", " ")}</strong></span>
+                        <span>Devices: <strong className="text-slate-200 font-medium capitalize">{c.targeting.devices.join(" / ")}</strong></span>
+                        <span>Impressions: <strong className="text-white">{m?.impressions ?? 0}</strong></span>
+                        <span>Unique: <strong className="text-white">{m?.uniqueVisitors ?? 0}</strong></span>
+                        <span>Clicks: <strong className="text-emerald-300">{m?.totalClicks ?? 0}</strong> ({m?.ctrPct ?? 0}% CTR)</span>
                       </div>
                     </div>
                   </div>
@@ -1721,7 +1817,7 @@ export function AdminPopupStudioPanel({
                       <button
                         type="button"
                         onClick={() => void handleStatusTransition(c, "Paused")}
-                        className="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-200 text-xs inline-flex items-center gap-1 cursor-pointer"
+                        className="interactive-press px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200 hover:bg-amber-500/25 text-xs inline-flex items-center gap-1 cursor-pointer transition-colors"
                       >
                         <Pause className="w-3.5 h-3.5" /> Pause
                       </button>
@@ -1729,7 +1825,7 @@ export function AdminPopupStudioPanel({
                       <button
                         type="button"
                         onClick={() => void handleStatusTransition(c, "Published")}
-                        className="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-200 text-xs inline-flex items-center gap-1 cursor-pointer"
+                        className="interactive-press px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 hover:bg-emerald-500/25 text-xs inline-flex items-center gap-1 cursor-pointer transition-colors"
                       >
                         <Play className="w-3.5 h-3.5" /> Publish
                       </button>
@@ -1741,15 +1837,15 @@ export function AdminPopupStudioPanel({
                         setEditorTab("content");
                         setEditorOpen(true);
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/15 text-xs text-white hover:border-[#89AACC] inline-flex items-center gap-1 cursor-pointer"
+                      className="interactive-press px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.14] text-xs text-white hover:border-sky-400/50 hover:bg-sky-400/10 inline-flex items-center gap-1 cursor-pointer transition-colors"
                     >
-                      <Edit3 className="w-3.5 h-3.5" /> Edit
+                      <Edit3 className="w-3.5 h-3.5 text-sky-300" /> Edit
                     </button>
                     <button
                       type="button"
                       onClick={() => void handleDuplicate(c)}
                       title="Duplicate campaign"
-                      className="p-2 rounded-xl bg-white/5 border border-white/10 text-neutral-300 hover:text-white cursor-pointer"
+                      className="p-2 rounded-full bg-white/[0.04] border border-white/[0.1] text-slate-300 hover:text-white hover:border-white/25 cursor-pointer transition-colors"
                     >
                       <Copy className="w-3.5 h-3.5" />
                     </button>
@@ -1757,7 +1853,7 @@ export function AdminPopupStudioPanel({
                       type="button"
                       onClick={() => void handleStatusTransition(c, "Archived")}
                       title="Archive campaign"
-                      className="p-2 rounded-xl bg-white/5 border border-white/10 text-neutral-300 hover:text-white cursor-pointer"
+                      className="p-2 rounded-full bg-white/[0.04] border border-white/[0.1] text-slate-300 hover:text-white hover:border-white/25 cursor-pointer transition-colors"
                     >
                       <Archive className="w-3.5 h-3.5" />
                     </button>
@@ -1766,14 +1862,14 @@ export function AdminPopupStudioPanel({
                         <button
                           type="button"
                           onClick={() => void handleDeleteCampaign(c.id)}
-                          className="px-2.5 py-1.5 rounded-xl bg-red-500 text-white text-xs font-semibold cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-full bg-rose-500 text-white text-xs font-semibold cursor-pointer"
                         >
                           Confirm
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
-                          className="px-2 py-1.5 rounded-xl bg-white/5 text-neutral-300 text-xs cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-full bg-white/10 text-slate-300 text-xs cursor-pointer"
                         >
                           Cancel
                         </button>
@@ -1783,13 +1879,13 @@ export function AdminPopupStudioPanel({
                         type="button"
                         onClick={() => setConfirmDeleteId(c.id)}
                         aria-label={`Delete campaign ${c.name}`}
-                        className="p-2 rounded-xl bg-red-500/10 border border-red-500/25 text-red-300 hover:bg-red-500/20 cursor-pointer"
+                        className="p-2 rounded-full bg-rose-500/10 border border-rose-400/25 text-rose-300 hover:bg-rose-500/20 cursor-pointer transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     )}
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>

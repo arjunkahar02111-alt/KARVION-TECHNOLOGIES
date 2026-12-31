@@ -132,7 +132,7 @@ export function createDefaultPopupCampaign(overrides?: Partial<PopupCampaign>): 
     trackingId: "welcome-studio",
     enableNewsletterCapture: false,
     animation: "scale_in",
-    animationDurationMs: 280,
+    animationDurationMs: 550,
     animationIntensity: "balanced",
     style: {
       bgColor: KARVION_COLOR_PRESETS.midnightBlack,

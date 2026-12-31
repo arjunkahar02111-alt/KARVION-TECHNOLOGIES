@@ -118,7 +118,7 @@ function normalizePopupInput(raw: Record<string, unknown>, existing?: PopupCampa
     enableNewsletterCapture:
       typeof raw.enableNewsletterCapture === "boolean" ? raw.enableNewsletterCapture : base.enableNewsletterCapture,
     animation,
-    animationDurationMs: clampNumber(raw.animationDurationMs ?? base.animationDurationMs, 150, 800, base.animationDurationMs),
+    animationDurationMs: clampNumber(raw.animationDurationMs ?? base.animationDurationMs, 150, 1200, base.animationDurationMs),
     animationIntensity:
       raw.animationIntensity === "subtle" || raw.animationIntensity === "bold" || raw.animationIntensity === "balanced"
         ? raw.animationIntensity

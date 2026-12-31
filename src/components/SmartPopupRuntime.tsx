@@ -191,7 +191,8 @@ export function SmartPopupRuntime() {
       observer.observe(sectionEl);
       cleanups.push(() => observer.disconnect());
     } else if (candidate.targeting.triggerType === "immediate") {
-      const timer = setTimeout(triggerOnce, 350);
+      // Gentle grace delay so hero paint settles smoothly before the popup glides in
+      const timer = setTimeout(triggerOnce, 1200);
       cleanups.push(() => clearTimeout(timer));
     } else if (candidate.targeting.triggerType === "delay") {
       const delayMs = Math.max(0, candidate.targeting.delaySeconds) * 1000;
