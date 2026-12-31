@@ -68,19 +68,21 @@ export function CyberMeshCanvas({ theme = "cyber-mesh" }: { theme?: CanvasThemeI
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let width = canvas.offsetWidth;
     let height = canvas.offsetHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let isCompact = width < 768;
+    let dpr = Math.min(window.devicePixelRatio || 1, isCompact ? 1.5 : 2);
 
     const resizeCanvas = () => {
       if (!canvas) return;
       width = canvas.offsetWidth;
       height = canvas.offsetHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      isCompact = width < 768;
+      dpr = Math.min(window.devicePixelRatio || 1, isCompact ? 1.5 : 2);
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("resize", resizeCanvas, { passive: true });
 
     const nodeCount = Math.min(34, Math.max(18, Math.floor((width * height) / 42000)));
     const nodes = Array.from({ length: nodeCount }, () => ({
@@ -95,6 +97,7 @@ export function CyberMeshCanvas({ theme = "cyber-mesh" }: { theme?: CanvasThemeI
     const mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999 };
 
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
       const rect = canvas.getBoundingClientRect();
       mouse.tx = e.clientX - rect.left;
       mouse.ty = e.clientY - rect.top;
@@ -119,7 +122,8 @@ export function CyberMeshCanvas({ theme = "cyber-mesh" }: { theme?: CanvasThemeI
     const drawFrame = (now = 0) => {
       raf = 0;
       if (!reduceMotion && (!isVisible || !isTabVisible)) return;
-      if (!reduceMotion && lastFrameMs !== 0 && now - lastFrameMs < 32) {
+      const minFrameMs = isCompact ? 32 : 15;
+      if (!reduceMotion && lastFrameMs !== 0 && now - lastFrameMs < minFrameMs) {
         raf = requestAnimationFrame(drawFrame);
         return;
       }
@@ -154,7 +158,7 @@ export function CyberMeshCanvas({ theme = "cyber-mesh" }: { theme?: CanvasThemeI
       ctx.fillRect(0, 0, width, height);
 
       // 2. Crisp architectural dot matrix with subtle cursor illumination
-      const spacing = 44;
+      const spacing = isCompact ? 56 : 44;
       const cols = Math.ceil(width / spacing);
       const rows = Math.ceil(height / spacing);
       const offsetX = (width - (cols - 1) * spacing) / 2;

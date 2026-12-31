@@ -440,9 +440,11 @@ export function HomeClient({
         <div className="hero-beam-ray absolute inset-0 pointer-events-none" aria-hidden="true" />
         <motion.div
           style={disableHeroParallax ? undefined : { y: heroGridY }}
-          className="hero-perspective-grid absolute inset-0 pointer-events-none"
+          className="absolute inset-0 pointer-events-none will-change-transform"
           aria-hidden="true"
-        />
+        >
+          <div className="hero-perspective-grid absolute inset-0" />
+        </motion.div>
         <CyberMeshCanvas theme="cyber-mesh" />
         <div className="relative z-20 w-full pt-[74px] md:pt-[80px]">
           <HeroAnnouncementBar initialAnnouncements={announcements} />
@@ -1204,29 +1206,29 @@ export function HomeClient({
                 <div className="text-2xl sm:text-3xl font-semibold tracking-tight text-white tabular-nums">
                   <CountUpMetric value={divisions.length} />
                 </div>
-                <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider mt-1">Specialized Divisions</div>
+                <div className="text-[10px] sm:text-[11px] font-medium text-neutral-400 uppercase tracking-[0.04em] sm:tracking-wider leading-snug mt-1">Specialized Divisions</div>
               </div>
             </SpotlightTiltCard>
             <SpotlightTiltCard maxTilt={6}>
-              <div className="liquid-glass rounded-2xl p-4 sm:p-5 border border-white/10 h-full">
+              <div className="liquid-glass rounded-2xl p-3.5 sm:p-5 border border-white/10 h-full">
                 <div className="text-2xl sm:text-3xl font-semibold tracking-tight text-white tabular-nums">
                   <CountUpMetric value={projects.length} />
                 </div>
-                <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider mt-1">Documented Architectures</div>
+                <div className="text-[10px] sm:text-[11px] font-medium text-neutral-400 uppercase tracking-[0.04em] sm:tracking-wider leading-snug mt-1">Documented Architectures</div>
               </div>
             </SpotlightTiltCard>
             <SpotlightTiltCard maxTilt={6}>
-              <div className="liquid-glass rounded-2xl p-4 sm:p-5 border border-white/10 h-full">
+              <div className="liquid-glass rounded-2xl p-3.5 sm:p-5 border border-white/10 h-full">
                 <div className="text-2xl sm:text-3xl font-semibold tracking-tight text-white tabular-nums">
                   <CountUpMetric value={products.length} />
                 </div>
-                <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider mt-1">Proprietary Platforms</div>
+                <div className="text-[10px] sm:text-[11px] font-medium text-neutral-400 uppercase tracking-[0.04em] sm:tracking-wider leading-snug mt-1">Proprietary Platforms</div>
               </div>
             </SpotlightTiltCard>
             <SpotlightTiltCard maxTilt={6}>
-              <div className="liquid-glass rounded-2xl p-4 sm:p-5 border border-white/10 h-full">
+              <div className="liquid-glass rounded-2xl p-3.5 sm:p-5 border border-white/10 h-full">
                 <div className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#a8c6e5] tabular-nums">4–12h</div>
-                <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider mt-1">Typical Enquiry Response</div>
+                <div className="text-[10px] sm:text-[11px] font-medium text-neutral-400 uppercase tracking-[0.04em] sm:tracking-wider leading-snug mt-1">Typical Enquiry Response</div>
               </div>
             </SpotlightTiltCard>
           </div>

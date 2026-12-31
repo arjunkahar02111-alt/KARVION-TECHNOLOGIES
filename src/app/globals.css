@@ -37,6 +37,28 @@ body {
   touch-action: manipulation;
   overflow-x: clip;
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(125, 211, 252, 0.28) #06080d;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #06080d;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(148, 163, 184, 0.28), rgba(56, 189, 248, 0.34));
+  border-radius: 9999px;
+  border: 2px solid #06080d;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(186, 230, 253, 0.5), rgba(56, 189, 248, 0.55));
 }
 
 h1,
@@ -126,18 +148,33 @@ h4,
     background-size: 56px 56px;
     mask-image: radial-gradient(ellipse 78% 68% at 50% 35%, black 22%, transparent 82%);
     -webkit-mask-image: radial-gradient(ellipse 78% 68% at 50% 35%, black 22%, transparent 82%);
-    transform: perspective(760px) rotateX(12deg) scale(1.08);
     transform-origin: 50% 0%;
-    animation: hero-grid-drift-3d 22s linear infinite;
-    will-change: background-position;
+    animation: hero-grid-drift-3d 20s linear infinite;
+    will-change: transform;
   }
 
   @keyframes hero-grid-drift-3d {
     from {
-      background-position: 0px 0px;
+      transform: perspective(760px) rotateX(12deg) scale(1.1) translate3d(0, 0, 0);
     }
     to {
-      background-position: 0px 56px;
+      transform: perspective(760px) rotateX(12deg) scale(1.1) translate3d(0, 56px, 0);
+    }
+  }
+
+  .page-glide-in {
+    animation: page-glide-enter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+  }
+
+  @keyframes page-glide-enter {
+    from {
+      opacity: 0.92;
+      transform: translate3d(0, 8px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
     }
   }
 
@@ -159,9 +196,15 @@ h4,
       transparent 44deg,
       transparent 360deg
     );
-    filter: blur(28px);
+    filter: blur(16px);
     animation: beam-sway 13s ease-in-out infinite alternate;
     will-change: transform, opacity;
+  }
+
+  @media (min-width: 640px) {
+    .hero-beam-ray {
+      filter: blur(28px);
+    }
   }
 
   .kinetic-card {
@@ -821,6 +864,7 @@ h4,
   .hero-aurora,
   .hero-beam-ray,
   .hero-perspective-grid,
+  .page-glide-in,
   .telemetry-rail::after,
   .cta-orbit-ring,
   .cta-orbit-ring-reverse,

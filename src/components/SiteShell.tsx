@@ -64,8 +64,9 @@ export function SiteShell({
 
   const { scrollYProgress } = useScroll();
   const smoothScrollProgress = useSpring(scrollYProgress, {
-    stiffness: 220,
-    damping: 32,
+    stiffness: 170,
+    damping: 28,
+    mass: 0.6,
     restDelta: 0.001,
   });
   const [scrolled, setScrolled] = useState(false);
