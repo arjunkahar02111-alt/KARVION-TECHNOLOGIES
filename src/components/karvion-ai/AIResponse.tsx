@@ -48,8 +48,34 @@ export function AIResponse({
   const [expandedText, setExpandedText] = useState(false);
 
   const isLong = message.text.length > 680;
-  const displayedText =
-    isLong && !expandedText ? `${message.text.slice(0, 620).trimEnd()}...` : message.text;
+  const displayedText = useMemo(() => {
+    if (!isLong || expandedText) return message.text;
+    const maxLen = 620;
+    const slice = message.text.slice(0, maxLen);
+    // Prefer cutting cleanly at a paragraph break, newline, or sentence end so markdown never slices mid-token.
+    const paraBreak = slice.lastIndexOf("\n\n");
+    const lineBreak = slice.lastIndexOf("\n");
+    const sentenceBreak = Math.max(slice.lastIndexOf(". "), slice.lastIndexOf("? "), slice.lastIndexOf("! "));
+    let cut = slice.length;
+    if (paraBreak > maxLen * 0.45) {
+      cut = paraBreak;
+    } else if (lineBreak > maxLen * 0.55) {
+      cut = lineBreak;
+    } else if (sentenceBreak > maxLen * 0.55) {
+      cut = sentenceBreak + 1;
+    } else {
+      const lastSpace = slice.lastIndexOf(" ");
+      if (lastSpace > maxLen * 0.5) cut = lastSpace;
+    }
+    let trimmed = message.text.slice(0, cut).trimEnd();
+    // Avoid leaving an unclosed bold marker like "**C..."
+    const boldMatches = trimmed.match(/\*\*/g);
+    if (boldMatches && boldMatches.length % 2 === 1) {
+      const lastOpen = trimmed.lastIndexOf("**");
+      trimmed = trimmed.slice(0, lastOpen).replace(/[•\-*]\s*$/, "").trimEnd();
+    }
+    return `${trimmed}…`;
+  }, [isLong, expandedText, message.text]);
 
   // Detect any genuine reference code embedded in the assistant message
   const detectedRef = useMemo(() => {

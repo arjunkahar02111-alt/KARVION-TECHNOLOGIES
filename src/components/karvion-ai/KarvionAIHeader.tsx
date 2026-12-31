@@ -73,10 +73,10 @@ export function KarvionAIHeader({
   }, [menuOpen]);
 
   return (
-    <header className="relative px-4 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3.5 bg-[#090e18]/95 backdrop-blur-xl border-b border-white/[0.08] shrink-0">
+    <header className="relative px-3.5 sm:px-4 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3 sm:pb-3.5 bg-[#090e18]/95 backdrop-blur-xl border-b border-white/[0.08] shrink-0">
       <div className="laser-divider absolute bottom-0 inset-x-0 pointer-events-none" aria-hidden="true" />
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <KarvionBrandEmblem
             size={34}
             state={thinkingState}
@@ -85,16 +85,20 @@ export function KarvionAIHeader({
           />
 
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="font-tech text-[13.5px] font-bold tracking-[0.04em] text-white leading-none truncate">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <h2 className="font-tech text-[12.5px] sm:text-[13.5px] font-bold tracking-[0.03em] sm:tracking-[0.04em] text-white leading-none truncate">
                 KARVION CONCIERGE
               </h2>
-              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-medium text-slate-300 shrink-0 px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08]">
+              <span
+                className="inline-flex items-center justify-center gap-1.5 text-[10px] sm:text-[10.5px] font-medium text-slate-300 shrink-0 px-1.5 sm:px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08]"
+                title={statusLabel}
+              >
                 <span className={`w-1.5 h-1.5 rounded-full ${statusColor}`} aria-hidden="true" />
-                <span>{statusLabel}</span>
+                <span className="hidden sm:inline">{statusLabel}</span>
+                <span className="sr-only sm:hidden">{statusLabel}</span>
               </span>
             </div>
-            <p className="mt-1 text-[11px] text-slate-400 truncate">
+            <p className="mt-1 text-[10.5px] sm:text-[11px] text-slate-400 truncate">
               {deskStatus.subtitle}
             </p>
           </div>
@@ -197,7 +201,7 @@ export function KarvionAIHeader({
             onClick={onMinimize}
             aria-label="Minimize concierge"
             title="Minimize"
-            className="inline-flex items-center justify-center min-w-[34px] min-h-[34px] sm:w-8 sm:h-8 sm:min-w-0 sm:min-h-0 rounded-lg bg-white/[0.04] border border-white/10 hover:border-white/25 text-neutral-300 hover:text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#89AACC]"
+            className="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/[0.04] border border-white/10 hover:border-white/25 text-neutral-300 hover:text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#89AACC]"
           >
             <Minus className="w-3.5 h-3.5" />
           </button>

@@ -78,12 +78,17 @@ export function ConversationViewport({
   };
 
   useEffect(() => {
+    if (messages.length === 0 && !loading && drawerMode === "none" && !guidedFlow) {
+      if (scrollContainerRef.current) scrollContainerRef.current.scrollTop = 0;
+      shouldAutoScrollRef.current = true;
+      return;
+    }
     if (!shouldAutoScrollRef.current) return;
     bottomAnchorRef.current?.scrollIntoView({
       behavior: reducedMotion ? "auto" : "smooth",
       block: "end",
     });
-  }, [messages.length, loading, drawerMode, guidedFlow?.stepIndex, reducedMotion]);
+  }, [messages.length, loading, drawerMode, guidedFlow, reducedMotion]);
 
   const latestAssistantIndex = (() => {
     for (let i = messages.length - 1; i >= 0; i--) {

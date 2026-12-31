@@ -206,8 +206,8 @@ export function CommandComposer({
           onBlur={() => setFocused(false)}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={disabled ? "Concierge is in maintenance mode" : "Ask us about your next project..."}
-          className="flex-1 bg-transparent resize-none text-base sm:text-[13px] leading-[1.45] text-white placeholder-neutral-400 focus-visible:outline-none py-1.5 px-1 max-h-[112px] overflow-y-auto"
+          placeholder={disabled ? "Concierge is in maintenance mode" : "Ask Karvion Engineering..."}
+          className={`flex-1 bg-transparent resize-none text-base sm:text-[13px] leading-[1.45] text-white placeholder-neutral-400 focus-visible:outline-none py-1.5 px-1 max-h-[112px] ${value.length > 0 ? "overflow-y-auto" : "overflow-hidden"}`}
         />
 
         <button

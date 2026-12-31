@@ -601,7 +601,7 @@ export function KarvionAIWidget() {
           <motion.aside
             role="dialog"
             aria-modal="false"
-            aria-label="KARVION AI CONCIERGE — Your Engineering Support Desk"
+            aria-label="KARVION CONCIERGE — Your Engineering Support Desk"
             initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 18, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.96 }}
@@ -730,13 +730,13 @@ export function KarvionAIWidget() {
                     setGuidedFlow(null);
                     setDrawerMode(drawerMode === "human_handoff" ? "none" : "human_handoff");
                   }}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`interactive-press px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                     drawerMode === "human_handoff"
-                      ? "bg-white border-white text-black"
-                      : "bg-white/[0.04] border-white/10 hover:border-white/25 text-neutral-200 hover:text-white"
+                      ? "bg-white border-white text-slate-950 font-semibold"
+                      : "bg-white/[0.04] border-white/10 hover:border-sky-400/45 text-slate-200 hover:text-white"
                   }`}
                 >
-                  Talk to Our Engineering Team
+                  Talk to Our Team
                 </button>
               </div>
             </div>

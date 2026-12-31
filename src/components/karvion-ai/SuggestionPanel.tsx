@@ -269,7 +269,7 @@ export function SuggestionPanel({
       if (low.includes("project brief")) {
         add({ category: "Discovery", label: "Discuss a Project", action: "project_discovery" });
       } else if (low.includes("human")) {
-        add({ category: "Team", label: "Talk to Our Engineering Team", action: "human_support" });
+        add({ category: "Team", label: "Talk to Our Team", action: "human_support" });
       } else {
         add({ category: "Related", label: f, prompt: f });
       }
@@ -278,7 +278,7 @@ export function SuggestionPanel({
     if (items.length < 2) {
       add({
         category: "Team",
-        label: "Talk to Our Engineering Team",
+        label: "Talk to Our Team",
         action: "human_support",
       });
     }
