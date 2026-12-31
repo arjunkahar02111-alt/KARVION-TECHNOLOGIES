@@ -486,75 +486,75 @@ export function SiteShell({
               <div className="md:col-span-1 lg:col-span-2">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-4">Company</h3>
                 <ul className="space-y-2.5 text-xs text-neutral-400">
-                  <li><Link href="/about/" className="hover:text-white transition-colors">About Us</Link></li>
-                  <li><Link href="/company-profile/" className="hover:text-white transition-colors">Company Profile</Link></li>
-                  <li><Link href="/about/arjun-kahar/" className="hover:text-white transition-colors">Founder &amp; CEO</Link></li>
-                  <li><Link href="/mission-vision/" className="hover:text-white transition-colors">Mission &amp; Vision</Link></li>
-                  <li><Link href="/why-choose-us/" className="hover:text-white transition-colors">Why Choose Us</Link></li>
-                  <li><Link href="/trust-center/" className="hover:text-white transition-colors">Trust Center</Link></li>
-                  <li><Link href="/how-we-work/" className="hover:text-white transition-colors">How We Work</Link></li>
-                  <li><Link href="/industries/" className="hover:text-white transition-colors">Industries</Link></li>
-                  <li><Link href="/technologies/" className="hover:text-white transition-colors">Technologies</Link></li>
-                  <li><Link href="/projects/" className="hover:text-white transition-colors">Our Projects</Link></li>
-                  <li><Link href="/case-studies/" className="hover:text-white transition-colors">Case Studies</Link></li>
-                  <li><Link href="/careers/" className="hover:text-white transition-colors">Careers</Link></li>
-                  <li><Link href="/partnerships/" className="hover:text-white transition-colors">Partnerships</Link></li>
-                  <li><Link href="/contact/" className="hover:text-white transition-colors">Contact Us</Link></li>
+                  <li><Link href="/about/" className="footer-col-link">About Us</Link></li>
+                  <li><Link href="/company-profile/" className="footer-col-link">Company Profile</Link></li>
+                  <li><Link href="/about/arjun-kahar/" className="footer-col-link">Founder &amp; CEO</Link></li>
+                  <li><Link href="/mission-vision/" className="footer-col-link">Mission &amp; Vision</Link></li>
+                  <li><Link href="/why-choose-us/" className="footer-col-link">Why Choose Us</Link></li>
+                  <li><Link href="/trust-center/" className="footer-col-link">Trust Center</Link></li>
+                  <li><Link href="/how-we-work/" className="footer-col-link">How We Work</Link></li>
+                  <li><Link href="/industries/" className="footer-col-link">Industries</Link></li>
+                  <li><Link href="/technologies/" className="footer-col-link">Technologies</Link></li>
+                  <li><Link href="/projects/" className="footer-col-link">Our Projects</Link></li>
+                  <li><Link href="/case-studies/" className="footer-col-link">Case Studies</Link></li>
+                  <li><Link href="/careers/" className="footer-col-link">Careers</Link></li>
+                  <li><Link href="/partnerships/" className="footer-col-link">Partnerships</Link></li>
+                  <li><Link href="/contact/" className="footer-col-link">Contact Us</Link></li>
                 </ul>
               </div>
 
               <div className="md:col-span-1 lg:col-span-2">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-4">Services</h3>
                 <ul className="space-y-2.5 text-xs text-neutral-400">
-                  <li><Link href="/services/" className="hover:text-white transition-colors">All 14 Divisions</Link></li>
-                  <li><Link href="/services/cybersecurity/" className="hover:text-white transition-colors">Cybersecurity</Link></li>
-                  <li><Link href="/services/penetration-testing/" className="hover:text-white transition-colors">Penetration Testing</Link></li>
-                  <li><Link href="/services/software-development/" className="hover:text-white transition-colors">Software Development</Link></li>
-                  <li><Link href="/services/web-development/" className="hover:text-white transition-colors">Web Development</Link></li>
-                  <li><Link href="/services/mobile-app-development/" className="hover:text-white transition-colors">Mobile Apps</Link></li>
-                  <li><Link href="/services/ai-development/" className="hover:text-white transition-colors">AI Engineering</Link></li>
-                  <li><Link href="/services/api-development/" className="hover:text-white transition-colors">API Development</Link></li>
-                  <li><Link href="/services/database-development/" className="hover:text-white transition-colors">Database Engineering</Link></li>
-                  <li><Link href="/services/game-development/" className="hover:text-white transition-colors">Game Development</Link></li>
-                  <li><Link href="/services/game-backend-development/" className="hover:text-white transition-colors">Game Backends &amp; APIs</Link></li>
-                  <li><Link href="/services/reverse-engineering/" className="hover:text-white transition-colors">Reverse Engineering</Link></li>
-                  <li><Link href="/services/vps-management/" className="hover:text-white transition-colors">VPS Management</Link></li>
-                  <li><Link href="/vps-cloud/" className="hover:text-white transition-colors">VPS &amp; Cloud Hub</Link></li>
+                  <li><Link href="/services/" className="footer-col-link">All 14 Divisions</Link></li>
+                  <li><Link href="/services/cybersecurity/" className="footer-col-link">Cybersecurity</Link></li>
+                  <li><Link href="/services/penetration-testing/" className="footer-col-link">Penetration Testing</Link></li>
+                  <li><Link href="/services/software-development/" className="footer-col-link">Software Development</Link></li>
+                  <li><Link href="/services/web-development/" className="footer-col-link">Web Development</Link></li>
+                  <li><Link href="/services/mobile-app-development/" className="footer-col-link">Mobile Apps</Link></li>
+                  <li><Link href="/services/ai-development/" className="footer-col-link">AI Engineering</Link></li>
+                  <li><Link href="/services/api-development/" className="footer-col-link">API Development</Link></li>
+                  <li><Link href="/services/database-development/" className="footer-col-link">Database Engineering</Link></li>
+                  <li><Link href="/services/game-development/" className="footer-col-link">Game Development</Link></li>
+                  <li><Link href="/services/game-backend-development/" className="footer-col-link">Game Backends &amp; APIs</Link></li>
+                  <li><Link href="/services/reverse-engineering/" className="footer-col-link">Reverse Engineering</Link></li>
+                  <li><Link href="/services/vps-management/" className="footer-col-link">VPS Management</Link></li>
+                  <li><Link href="/vps-cloud/" className="footer-col-link">VPS &amp; Cloud Hub</Link></li>
                 </ul>
               </div>
 
               <div className="md:col-span-1 lg:col-span-2">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-4">Tools &amp; Hubs</h3>
                 <ul className="space-y-2.5 text-xs text-neutral-400">
-                  <li><Link href="/free-tools/" className="hover:text-white transition-colors">Free Dev Tools</Link></li>
-                  <li><Link href="/free-seo-tools/" className="hover:text-white transition-colors">Free SEO Tools</Link></li>
-                  <li><Link href="/project-planner/" className="hover:text-white transition-colors">Project Planner</Link></li>
-                  <li><Link href="/project-estimator/" className="hover:text-white transition-colors">Cost Estimator</Link></li>
-                  <li><Link href="/pricing/" className="hover:text-white transition-colors">Pricing &amp; Models</Link></li>
-                  <li><Link href="/consultation/" className="hover:text-white transition-colors">Consultation</Link></li>
-                  <li><Link href="/assistant/" className="hover:text-white transition-colors">Company Assistant</Link></li>
-                  <li><Link href="/track-enquiry/" className="hover:text-white transition-colors">Track Enquiry</Link></li>
-                  <li><Link href="/support/" className="hover:text-white transition-colors">Support Center</Link></li>
-                  <li><Link href="/security-center/" className="hover:text-white transition-colors">Security Center</Link></li>
+                  <li><Link href="/free-tools/" className="footer-col-link">Free Dev Tools</Link></li>
+                  <li><Link href="/free-seo-tools/" className="footer-col-link">Free SEO Tools</Link></li>
+                  <li><Link href="/project-planner/" className="footer-col-link">Project Planner</Link></li>
+                  <li><Link href="/project-estimator/" className="footer-col-link">Cost Estimator</Link></li>
+                  <li><Link href="/pricing/" className="footer-col-link">Pricing &amp; Models</Link></li>
+                  <li><Link href="/consultation/" className="footer-col-link">Consultation</Link></li>
+                  <li><Link href="/assistant/" className="footer-col-link">Company Assistant</Link></li>
+                  <li><Link href="/track-enquiry/" className="footer-col-link">Track Enquiry</Link></li>
+                  <li><Link href="/support/" className="footer-col-link">Support Center</Link></li>
+                  <li><Link href="/security-center/" className="footer-col-link">Security Center</Link></li>
                 </ul>
               </div>
 
               <div className="md:col-span-1 lg:col-span-2">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-4">Docs &amp; Legal</h3>
                 <ul className="space-y-2.5 text-xs text-neutral-400">
-                  <li><Link href="/blog/" className="hover:text-white transition-colors">Blog &amp; Insights</Link></li>
-                  <li><Link href="/guides/" className="hover:text-white transition-colors">Technical Guides</Link></li>
-                  <li><Link href="/insights/" className="hover:text-white transition-colors">Research Insights</Link></li>
-                  <li><Link href="/docs/" className="hover:text-white transition-colors">Documentation</Link></li>
-                  <li><Link href="/knowledge-base/" className="hover:text-white transition-colors">Knowledge Base</Link></li>
-                  <li><Link href="/resources/" className="hover:text-white transition-colors">Code Templates</Link></li>
-                  <li><Link href="/glossary/" className="hover:text-white transition-colors">Glossary</Link></li>
-                  <li><Link href="/faq/" className="hover:text-white transition-colors">FAQs</Link></li>
-                  <li><Link href="/privacy-policy/" className="hover:text-white transition-colors">Privacy Policy</Link></li>
-                  <li><Link href="/terms/" className="hover:text-white transition-colors">Terms &amp; Conditions</Link></li>
-                  <li><Link href="/cookie-policy/" className="hover:text-white transition-colors">Cookie Policy</Link></li>
-                  <li><Link href="/refund-policy/" className="hover:text-white transition-colors">Refund Policy</Link></li>
-                  <li><Link href="/service-agreement/" className="hover:text-white transition-colors">Service Agreement</Link></li>
+                  <li><Link href="/blog/" className="footer-col-link">Blog &amp; Insights</Link></li>
+                  <li><Link href="/guides/" className="footer-col-link">Technical Guides</Link></li>
+                  <li><Link href="/insights/" className="footer-col-link">Research Insights</Link></li>
+                  <li><Link href="/docs/" className="footer-col-link">Documentation</Link></li>
+                  <li><Link href="/knowledge-base/" className="footer-col-link">Knowledge Base</Link></li>
+                  <li><Link href="/resources/" className="footer-col-link">Code Templates</Link></li>
+                  <li><Link href="/glossary/" className="footer-col-link">Glossary</Link></li>
+                  <li><Link href="/faq/" className="footer-col-link">FAQs</Link></li>
+                  <li><Link href="/privacy-policy/" className="footer-col-link">Privacy Policy</Link></li>
+                  <li><Link href="/terms/" className="footer-col-link">Terms &amp; Conditions</Link></li>
+                  <li><Link href="/cookie-policy/" className="footer-col-link">Cookie Policy</Link></li>
+                  <li><Link href="/refund-policy/" className="footer-col-link">Refund Policy</Link></li>
+                  <li><Link href="/service-agreement/" className="footer-col-link">Service Agreement</Link></li>
                 </ul>
               </div>
             </div>
@@ -603,18 +603,42 @@ export function SiteShell({
               </div>
             </motion.div>
 
-            {/* Subtle Monumental Brand Wordmark */}
+            {/* Interactive Monumental Brand Wordmark */}
             <motion.div
               aria-hidden="true"
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, y: 18, scale: 0.985 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={{ once: true, amount: 0.05 }}
-              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-10 select-none pointer-events-none text-center overflow-hidden"
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              className="footer-wordmark-wrap relative mt-10 sm:mt-12 pt-4 pb-2 select-none text-center overflow-hidden"
             >
-              <span className="block font-tech font-bold uppercase tracking-[0.22em] text-[clamp(2.4rem,10.5vw,7.5rem)] leading-[0.86] bg-gradient-to-b from-white/[0.075] via-white/[0.03] to-transparent bg-clip-text text-transparent">
-                KARVION
-              </span>
+              <div
+                className="footer-wordmark-aura pointer-events-none absolute left-1/2 top-1/2 w-[min(92vw,880px)] h-[140px] sm:h-[190px] rounded-full blur-3xl -z-0"
+                aria-hidden="true"
+              />
+              <div
+                onPointerMove={(e) => {
+                  if (e.pointerType !== "mouse") return;
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  e.currentTarget.style.setProperty("--wm-x", `${e.clientX - rect.left}px`);
+                  e.currentTarget.style.setProperty("--wm-y", `${e.clientY - rect.top}px`);
+                }}
+                className="relative inline-grid place-items-center max-w-full cursor-default"
+              >
+                <span className="col-start-1 row-start-1 block font-tech font-bold uppercase tracking-[0.14em] sm:tracking-[0.22em] text-[clamp(2.5rem,11.2vw,8.6rem)] leading-[0.95] py-1 footer-wordmark-text">
+                  KARVION
+                </span>
+                <span className="col-start-1 row-start-1 hidden sm:block font-tech font-bold uppercase tracking-[0.14em] sm:tracking-[0.22em] text-[clamp(2.5rem,11.2vw,8.6rem)] leading-[0.95] py-1 pointer-events-none footer-wordmark-spotlight">
+                  KARVION
+                </span>
+              </div>
+              <div className="relative z-10 mt-2.5 flex items-center justify-center gap-3">
+                <span className="h-px w-8 sm:w-16 bg-gradient-to-r from-transparent to-sky-400/50" />
+                <span className="text-[9.5px] sm:text-[11px] font-tech font-medium uppercase tracking-[0.28em] text-sky-200/80 whitespace-nowrap">
+                  Software · AI · Security · Cloud
+                </span>
+                <span className="h-px w-8 sm:w-16 bg-gradient-to-l from-transparent to-sky-400/50" />
+              </div>
             </motion.div>
           </div>
         </footer>
