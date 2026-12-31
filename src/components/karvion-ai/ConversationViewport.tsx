@@ -104,7 +104,12 @@ export function ConversationViewport({
       role="log"
       aria-live="polite"
       aria-relevant="additions"
-      className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-5 bg-[#0c0e13]"
+      className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-5 bg-[#06080d]"
+      style={{
+        backgroundImage:
+          "linear-gradient(to right, rgba(125,211,252,0.025) 1px, transparent 1px), linear-gradient(to bottom, rgba(125,211,252,0.025) 1px, transparent 1px)",
+        backgroundSize: "32px 32px",
+      }}
     >
       {messages.length === 0 ? (
         <WelcomeExperience

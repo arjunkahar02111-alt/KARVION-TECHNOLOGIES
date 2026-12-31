@@ -125,65 +125,76 @@ export function WelcomeExperience({
       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       className="space-y-4"
     >
-      <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
-        <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#89AACC]">
-          KARVION AI CONCIERGE
+      <div className="p-4 rounded-2xl bg-gradient-to-b from-[#0d1424]/95 to-[#090d16]/90 border border-sky-400/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] space-y-2">
+        <div className="inline-flex items-center gap-2 text-[10.5px] font-tech font-semibold uppercase tracking-[0.18em] text-sky-300">
+          <span className="w-5 h-px bg-sky-400/60" aria-hidden="true" />
+          <span>KARVION CONCIERGE</span>
         </div>
-        <h3 className="text-[16px] leading-snug font-semibold tracking-tight text-white">
-          Welcome to Karvion Technologies. 👋
+        <h3 className="font-tech text-[17px] leading-snug font-semibold tracking-tight text-white">
+          How can our engineering team help?
         </h3>
-        <p className="text-[12.5px] leading-relaxed text-neutral-300">
+        <p className="text-[12.5px] leading-relaxed text-slate-300">
           {maintenanceMode
             ? maintenanceMessage
-            : "Looking for a technical solution, planning a project, or need assistance with an existing service? I'm here to help you find the right direction."}
+            : "Scope a new software build, check cybersecurity requirements, or get direct answers on APIs, AI systems, and VPS operations."}
         </p>
         {!maintenanceMode && routeHint ? (
-          <p className="text-[11.5px] text-[#c8def4] pt-1 border-t border-white/10 leading-relaxed">
+          <p className="text-[11.5px] text-sky-200/90 pt-2 border-t border-white/[0.08] leading-relaxed">
             {routeHint}
           </p>
         ) : null}
       </div>
 
       {/* Category 1: Solutions & Build */}
-      <div className="space-y-1.5">
-        <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-400 px-0.5">
+      <div className="space-y-2">
+        <div className="text-[10.5px] font-medium uppercase tracking-[0.14em] text-slate-400 px-0.5">
           Solutions &amp; Architecture
         </div>
-        <div className="grid grid-cols-2 gap-1.5">
-          {BUILD_GROUP.map((item) => (
-            <button
+        <div className="grid grid-cols-2 gap-2">
+          {BUILD_GROUP.map((item, idx) => (
+            <motion.button
               key={item.label}
               type="button"
+              initial={reducedMotion ? undefined : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.22, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={reducedMotion ? undefined : { y: -2 }}
+              whileTap={reducedMotion ? undefined : { scale: 0.98 }}
               onClick={() => onSelectSuggestion(item)}
-              className="group flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#14171f] border border-white/10 hover:border-[#89AACC]/60 hover:bg-[#191d27] transition-colors cursor-pointer text-left min-h-[42px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#89AACC]"
+              className="group flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#0b101b]/90 border border-white/[0.1] hover:border-sky-400/50 hover:bg-[#0f172a] transition-colors cursor-pointer text-left min-h-[44px] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
             >
               {renderIcon(item.icon)}
-              <span className="text-[12px] font-medium text-neutral-100 group-hover:text-white leading-tight">
+              <span className="text-[12px] font-medium text-slate-100 group-hover:text-white leading-tight">
                 {item.label}
               </span>
-            </button>
+            </motion.button>
           ))}
         </div>
       </div>
 
       {/* Category 2: Security, Cloud & Support */}
-      <div className="space-y-1.5">
-        <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-400 px-0.5">
+      <div className="space-y-2">
+        <div className="text-[10.5px] font-medium uppercase tracking-[0.14em] text-slate-400 px-0.5">
           Security, Cloud &amp; Support
         </div>
-        <div className="grid grid-cols-2 gap-1.5">
-          {SUPPORT_GROUP.map((item) => (
-            <button
+        <div className="grid grid-cols-2 gap-2">
+          {SUPPORT_GROUP.map((item, idx) => (
+            <motion.button
               key={item.label}
               type="button"
+              initial={reducedMotion ? undefined : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.22, delay: 0.14 + idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={reducedMotion ? undefined : { y: -2 }}
+              whileTap={reducedMotion ? undefined : { scale: 0.98 }}
               onClick={() => onSelectSuggestion(item)}
-              className="group flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#14171f] border border-white/10 hover:border-[#89AACC]/60 hover:bg-[#191d27] transition-colors cursor-pointer text-left min-h-[42px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#89AACC]"
+              className="group flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#0b101b]/90 border border-white/[0.1] hover:border-sky-400/50 hover:bg-[#0f172a] transition-colors cursor-pointer text-left min-h-[44px] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
             >
               {renderIcon(item.icon)}
-              <span className="text-[12px] font-medium text-neutral-100 group-hover:text-white leading-tight">
+              <span className="text-[12px] font-medium text-slate-100 group-hover:text-white leading-tight">
                 {item.label}
               </span>
-            </button>
+            </motion.button>
           ))}
         </div>
       </div>
@@ -278,18 +289,18 @@ export function SuggestionPanel({
   if (suggestions.length === 0) return null;
 
   return (
-    <div className="px-3.5 py-2 bg-[#12141a] border-t border-white/10 flex items-center gap-2 overflow-x-auto">
+    <div className="px-3.5 py-2 bg-[#080c14]/95 border-t border-white/[0.08] flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {suggestions.map((item) => (
         <button
           key={item.label}
           type="button"
           onClick={() => onSelectSuggestion(item)}
-          className="group shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 hover:border-[#89AACC]/60 hover:bg-white/[0.07] text-left transition-colors cursor-pointer"
+          className="interactive-press group shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 hover:border-sky-400/50 hover:bg-sky-400/[0.07] text-left transition-colors cursor-pointer"
         >
-          <span className="text-[11.5px] font-medium text-neutral-200 group-hover:text-white whitespace-nowrap">
+          <span className="text-[11.5px] font-medium text-slate-200 group-hover:text-white whitespace-nowrap">
             {item.label}
           </span>
-          <ArrowRight className="w-3 h-3 text-neutral-400 group-hover:text-[#89AACC]" />
+          <ArrowRight className="w-3 h-3 text-slate-400 group-hover:text-sky-300 group-hover:translate-x-0.5 transition-transform" />
         </button>
       ))}
     </div>

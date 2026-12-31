@@ -602,10 +602,10 @@ export function KarvionAIWidget() {
             role="dialog"
             aria-modal="false"
             aria-label="KARVION AI CONCIERGE — Your Engineering Support Desk"
-            initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 14, scale: 0.97 }}
+            initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 18, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.97 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.96 }}
+            transition={{ type: "spring", stiffness: 380, damping: 32 }}
             style={
               expanded
                 ? undefined
@@ -622,7 +622,7 @@ export function KarvionAIWidget() {
                 : `fixed inset-0 sm:inset-auto sm:bottom-5 ${
                     isLeft ? "sm:left-5" : "sm:right-5"
                   } z-[76] sm:w-[min(calc(100vw-2.5rem),var(--karvion-ai-w,450px))] sm:h-[min(calc(100dvh-2.5rem),var(--karvion-ai-h,640px))] sm:rounded-2xl`
-            } h-[100dvh] flex flex-col bg-[#0c111b] border-0 sm:border sm:border-white/15 sm:rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.8)] overflow-hidden`}
+            } h-[100dvh] flex flex-col bg-[#06080d]/95 backdrop-blur-2xl border-0 sm:border sm:border-sky-300/[0.16] sm:rounded-2xl shadow-[0_32px_90px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.08)] overflow-hidden`}
           >
             {/* LAYER 1 — PRODUCT HEADER */}
             <KarvionAIHeader
@@ -700,15 +700,15 @@ export function KarvionAIWidget() {
             ) : null}
 
             {/* Quick Mode Bar */}
-            <div className="px-4 py-2 bg-[#12141a] border-t border-white/10 flex items-center justify-between gap-2 overflow-x-auto shrink-0">
+            <div className="px-3.5 py-2 bg-[#080c14]/95 border-t border-white/[0.08] flex items-center justify-between gap-2 overflow-x-auto shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => startGuidedFlow("project_discovery")}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`interactive-press px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                     guidedFlow?.kind === "project_discovery"
-                      ? "bg-white border-white text-black"
-                      : "bg-white/[0.04] border-white/10 hover:border-white/25 text-neutral-200 hover:text-white"
+                      ? "bg-white border-white text-slate-950 font-semibold"
+                      : "bg-white/[0.04] border-white/10 hover:border-sky-400/45 text-slate-200 hover:text-white"
                   }`}
                 >
                   Discuss a Project
@@ -716,10 +716,10 @@ export function KarvionAIWidget() {
                 <button
                   type="button"
                   onClick={() => startGuidedFlow("technical_support")}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`interactive-press px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                     guidedFlow?.kind === "technical_support"
-                      ? "bg-white border-white text-black"
-                      : "bg-white/[0.04] border-white/10 hover:border-white/25 text-neutral-200 hover:text-white"
+                      ? "bg-white border-white text-slate-950 font-semibold"
+                      : "bg-white/[0.04] border-white/10 hover:border-sky-400/45 text-slate-200 hover:text-white"
                   }`}
                 >
                   Support

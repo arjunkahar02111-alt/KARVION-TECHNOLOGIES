@@ -86,27 +86,27 @@ export function AIResponse({
 
   return (
     <motion.article
-      initial={reducedMotion ? undefined : { opacity: 0, y: 6 }}
+      initial={reducedMotion ? undefined : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-      className="space-y-3"
+      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+      className="space-y-2.5"
       aria-label={`${assistantName} response`}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <KarvionBrandEmblem size={22} state="complete" active={false} reducedMotion={reducedMotion} />
-          <span className="text-[12.5px] font-semibold tracking-tight text-white truncate">
-            KARVION AI CONCIERGE
+          <span className="font-tech text-[12px] font-bold tracking-[0.04em] text-white truncate">
+            KARVION CONCIERGE
           </span>
         </div>
         {message.createdAt ? (
-          <span className="text-[10.5px] text-neutral-400 shrink-0">
+          <span className="text-[10.5px] text-slate-400 shrink-0">
             {formatMessageTimestamp(message.createdAt)}
           </span>
         ) : null}
       </div>
 
-      <div className="pl-3.5 border-l border-white/10 space-y-3">
+      <div className="pl-3.5 py-2.5 pr-3 rounded-r-xl border-l-2 border-sky-400/45 bg-[#0b101b]/55 space-y-3">
         <EditorialMarkdown text={displayedText} onNavigate={onNavigate} />
 
         {isLong ? (

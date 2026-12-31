@@ -103,7 +103,7 @@ export function CommandComposer({
   const activeError = uploadError || errorMessage;
 
   return (
-    <div className="px-3.5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-[#0f1116] border-t border-white/10 shrink-0 relative">
+    <div className="px-3.5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-[#080c14]/98 border-t border-white/[0.08] shrink-0 relative">
       {activeError ? (
         <div
           role="alert"
@@ -129,7 +129,7 @@ export function CommandComposer({
       ) : null}
 
       {emojiOpen ? (
-        <div className="mb-2 flex items-center gap-1 p-1.5 rounded-xl bg-[#151821] border border-white/15 w-fit shadow-lg">
+        <div className="mb-2 flex items-center gap-1 p-1.5 rounded-xl bg-[#0b101b]/98 backdrop-blur-xl border border-sky-400/20 w-fit shadow-xl">
           {QUICK_EMOJIS.map((em) => (
             <button
               key={em}
@@ -152,8 +152,10 @@ export function CommandComposer({
           e.preventDefault();
           triggerSubmit();
         }}
-        className={`flex items-end gap-1.5 rounded-xl bg-white/[0.04] border px-2.5 py-2 transition-colors ${
-          focused ? "border-[#89AACC]/70" : "border-white/10"
+        className={`flex items-end gap-1.5 rounded-2xl bg-[#0d1320] border px-2.5 py-2 transition-all duration-200 ${
+          focused
+            ? "border-sky-400/65 shadow-[0_0_0_3px_rgba(56,189,248,0.12)]"
+            : "border-white/[0.12] hover:border-white/20"
         }`}
       >
         <input
@@ -212,10 +214,10 @@ export function CommandComposer({
           type="submit"
           disabled={!canSend}
           aria-label="Send message"
-          className={`shrink-0 inline-flex items-center justify-center min-w-[38px] min-h-[38px] rounded-lg transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#89AACC] ${
+          className={`shrink-0 inline-flex items-center justify-center min-w-[38px] min-h-[38px] rounded-xl transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${
             canSend
-              ? "bg-white hover:bg-neutral-200 active:scale-[0.97] text-black shadow-md"
-              : "bg-white/[0.04] text-neutral-400 border border-white/10 cursor-not-allowed"
+              ? "accent-gradient hover:opacity-95 active:scale-[0.95] text-slate-950 shadow-[0_0_20px_rgba(56,189,248,0.3)]"
+              : "bg-white/[0.04] text-slate-500 border border-white/10 cursor-not-allowed"
           }`}
         >
           {loading ? (

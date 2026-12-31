@@ -73,7 +73,8 @@ export function KarvionAIHeader({
   }, [menuOpen]);
 
   return (
-    <header className="relative px-4 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3.5 bg-[#12141a] border-b border-white/10 shrink-0">
+    <header className="relative px-4 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3.5 bg-[#090e18]/95 backdrop-blur-xl border-b border-white/[0.08] shrink-0">
+      <div className="laser-divider absolute bottom-0 inset-x-0 pointer-events-none" aria-hidden="true" />
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0">
           <KarvionBrandEmblem
@@ -85,15 +86,15 @@ export function KarvionAIHeader({
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-[13px] sm:text-[13.5px] font-semibold tracking-wide text-white leading-none truncate">
-                KARVION AI CONCIERGE
+              <h2 className="font-tech text-[13.5px] font-bold tracking-[0.04em] text-white leading-none truncate">
+                KARVION CONCIERGE
               </h2>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-neutral-300 shrink-0">
+              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-medium text-slate-300 shrink-0 px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08]">
                 <span className={`w-1.5 h-1.5 rounded-full ${statusColor}`} aria-hidden="true" />
                 <span>{statusLabel}</span>
               </span>
             </div>
-            <p className="mt-1 text-[11.5px] text-neutral-400 truncate">
+            <p className="mt-1 text-[11px] text-slate-400 truncate">
               {deskStatus.subtitle}
             </p>
           </div>
@@ -115,7 +116,7 @@ export function KarvionAIHeader({
             {menuOpen ? (
               <div
                 role="menu"
-                className="absolute right-0 mt-1.5 w-56 rounded-xl bg-[#151821] border border-white/15 shadow-2xl p-1.5 z-50 text-xs text-neutral-200"
+                className="absolute right-0 mt-1.5 w-56 rounded-xl bg-[#0b101b]/98 backdrop-blur-2xl border border-sky-400/20 shadow-[0_20px_50px_rgba(0,0,0,0.75)] p-1.5 z-50 text-xs text-slate-200"
               >
                 <button
                   type="button"
