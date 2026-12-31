@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { ArrowUpRight, Rss, Search, X } from "lucide-react";
 import type { BlogPost } from "@/lib/types";
 
@@ -61,36 +62,53 @@ export function BlogDirectoryClient({
     <div className="space-y-8">
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter articles by category">
+          <div className="flex flex-nowrap overflow-x-auto pb-1 sm:pb-0 sm:flex-wrap gap-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Filter articles by category">
             <button
               type="button"
               role="tab"
               aria-selected={activeCat === "All"}
               onClick={() => setActiveCat("All")}
-              className={`px-3.5 py-1.5 rounded-full text-xs cursor-pointer transition-colors ${
+              className={`relative isolate px-3.5 py-1.5 rounded-full text-xs cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                 activeCat === "All"
-                  ? "bg-white text-black font-semibold"
-                  : "liquid-glass text-neutral-300 hover:text-white"
+                  ? "text-slate-950 font-semibold"
+                  : "liquid-glass text-neutral-300 hover:text-white border border-white/10"
               }`}
             >
-              All Topics ({posts.length})
+              {activeCat === "All" ? (
+                <motion.span
+                  layoutId="blogCatPill"
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-full bg-white z-0"
+                />
+              ) : null}
+              <span className="relative z-10">{`All Topics (${posts.length})`}</span>
             </button>
-            {activeCategories.map((c) => (
-              <button
-                key={c}
-                type="button"
-                role="tab"
-                aria-selected={activeCat.toLowerCase() === c.toLowerCase()}
-                onClick={() => setActiveCat(c)}
-                className={`px-3.5 py-1.5 rounded-full text-xs cursor-pointer transition-colors ${
-                  activeCat.toLowerCase() === c.toLowerCase()
-                    ? "bg-white text-black font-semibold"
-                    : "liquid-glass text-neutral-300 hover:text-white"
-                }`}
-              >
-                {c}
-              </button>
-            ))}
+            {activeCategories.map((c) => {
+              const isSelected = activeCat.toLowerCase() === c.toLowerCase();
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setActiveCat(c)}
+                  className={`relative isolate px-3.5 py-1.5 rounded-full text-xs cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                    isSelected
+                      ? "text-slate-950 font-semibold"
+                      : "liquid-glass text-neutral-300 hover:text-white border border-white/10"
+                  }`}
+                >
+                  {isSelected ? (
+                    <motion.span
+                      layoutId="blogCatPill"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-white z-0"
+                    />
+                  ) : null}
+                  <span className="relative z-10">{c}</span>
+                </button>
+              );
+            })}
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -188,9 +206,10 @@ export function BlogDirectoryClient({
                     <span className="text-[#89AACC]">
                       {post.category} · {post.contentType}
                     </span>
+                    <span className="sr-only"> — </span>
                     <span>{post.readingTime}</span>
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-white group-hover:text-[#89AACC] transition-colors mb-2">
+                  <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-white group-hover:text-sky-300 transition-colors mb-2">
                     {post.title}
                   </h2>
                   <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
@@ -200,7 +219,8 @@ export function BlogDirectoryClient({
               </div>
               <div className="flex items-center justify-between mx-6 sm:mx-7 py-4 border-t border-white/10 text-xs text-neutral-400">
                 <span>{post.publishedAt}</span>
-                <span className="inline-flex items-center gap-1 text-white">
+                <span className="sr-only"> — </span>
+                <span className="inline-flex items-center gap-1 text-white whitespace-nowrap">
                   Read Article <ArrowUpRight className="w-3.5 h-3.5 text-[#89AACC]" />
                 </span>
               </div>

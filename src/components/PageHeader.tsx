@@ -52,7 +52,12 @@ export function PageHeader({
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-neutral-400 mb-6">
           {breadcrumbs.map((b, i) => (
             <span key={b.path} className="inline-flex items-center gap-1.5">
-              {i > 0 && <ChevronRight className="w-3.5 h-3.5 text-neutral-400" />}
+              {i > 0 && (
+                <>
+                  <ChevronRight className="w-3.5 h-3.5 text-neutral-400" aria-hidden="true" />
+                  <span className="sr-only">/</span>
+                </>
+              )}
               {i === breadcrumbs.length - 1 ? (
                 <span className="text-neutral-200">{b.name}</span>
               ) : (

@@ -10,6 +10,7 @@ import {
   ArrowUpRight,
   Building2,
   Check,
+  ChevronDown,
   Command,
   Compass,
   Copy,
@@ -74,6 +75,7 @@ export function SiteShell({
   const [cmdOpen, setCmdOpen] = useState(false);
   const [termOpen, setTermOpen] = useState(false);
   const [cookieChoice, setCookieChoice] = useState<string | null>("__pending__");
+  const [openFooterGroup, setOpenFooterGroup] = useState<string | null>(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -306,34 +308,54 @@ export function SiteShell({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -8, scale: 0.98 }}
                   transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                  className="pointer-events-auto relative z-20 mt-3 max-w-md mx-auto max-h-[calc(100dvh-96px)] overflow-y-auto bg-[#090d16]/[0.98] backdrop-blur-2xl border border-white/15 rounded-2xl p-5 shadow-2xl flex flex-col gap-1.5 lg:hidden"
+                  className="pointer-events-auto relative z-20 mt-3 max-w-md mx-auto max-h-[calc(100dvh-96px)] overflow-y-auto bg-[#090d16]/[0.98] backdrop-blur-2xl border border-white/15 rounded-2xl p-5 shadow-2xl flex flex-col gap-3 lg:hidden"
                 >
-                {[
-                  ...navItems,
-                  { label: "Company Profile", href: "/company-profile/" },
-                  { label: "Founder & CEO", href: "/about/arjun-kahar/" },
-                  { label: "Free Tools", href: "/free-tools/" },
-                  { label: "Case Studies", href: "/case-studies/" },
-                  { label: "Pricing & Engagement", href: "/pricing/" },
-                  { label: "Support Center", href: "/support/" },
-                  { label: "FAQ", href: "/faq/" },
-                ].map(
-                  (item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMobileOpen(false)}
-                      className={`text-sm font-medium py-2 px-4 rounded-xl transition-colors ${
-                        pathname === item.href
-                          ? "bg-white/15 text-white"
-                          : "text-neutral-300 hover:text-white hover:bg-white/5"
-                      }`}
+                  {[
+                    { heading: "Core", links: navItems },
+                    {
+                      heading: "Tools & Hubs",
+                      links: [
+                        { label: "Free Tools", href: "/free-tools/" },
+                        { label: "Pricing & Engagement", href: "/pricing/" },
+                        { label: "Support Center", href: "/support/" },
+                        { label: "FAQ", href: "/faq/" },
+                      ],
+                    },
+                    {
+                      heading: "Company",
+                      links: [
+                        { label: "Company Profile", href: "/company-profile/" },
+                        { label: "Founder & CEO", href: "/about/arjun-kahar/" },
+                        { label: "Case Studies", href: "/case-studies/" },
+                      ],
+                    },
+                  ].map((group, gIdx) => (
+                    <div
+                      key={group.heading}
+                      className={gIdx > 0 ? "pt-2.5 border-t border-white/[0.08] space-y-1" : "space-y-1"}
                     >
-                      {item.label}
-                    </Link>
-                  )
-                )}
-                <div className="flex gap-2 mt-2 pt-2 border-t border-white/10">
+                      <div className="px-3 pb-1 text-[10px] font-mono-tech uppercase tracking-[0.18em] text-sky-300/80">
+                        {group.heading}
+                      </div>
+                      <div className="flex flex-col gap-0.5">
+                        {group.links.map((item) => (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={() => setMobileOpen(false)}
+                            className={`text-sm font-medium py-2 px-3 rounded-xl transition-colors ${
+                              pathname === item.href
+                                ? "bg-white/12 text-white border border-sky-400/25"
+                                : "text-slate-300 hover:text-white hover:bg-white/[0.05] border border-transparent"
+                            }`}
+                          >
+                            {item.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                  <div className="flex gap-2 pt-3 border-t border-white/10">
                   <button
                     type="button"
                     onClick={() => {
@@ -484,79 +506,138 @@ export function SiteShell({
                 </div>
               </div>
 
-              <div className="md:col-span-1 lg:col-span-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-4">Company</h3>
-                <ul className="space-y-2.5 text-xs text-neutral-400">
-                  <li><Link href="/about/" className="footer-col-link">About Us</Link></li>
-                  <li><Link href="/company-profile/" className="footer-col-link">Company Profile</Link></li>
-                  <li><Link href="/about/arjun-kahar/" className="footer-col-link">Founder &amp; CEO</Link></li>
-                  <li><Link href="/mission-vision/" className="footer-col-link">Mission &amp; Vision</Link></li>
-                  <li><Link href="/why-choose-us/" className="footer-col-link">Why Choose Us</Link></li>
-                  <li><Link href="/trust-center/" className="footer-col-link">Trust Center</Link></li>
-                  <li><Link href="/how-we-work/" className="footer-col-link">How We Work</Link></li>
-                  <li><Link href="/industries/" className="footer-col-link">Industries</Link></li>
-                  <li><Link href="/technologies/" className="footer-col-link">Technologies</Link></li>
-                  <li><Link href="/projects/" className="footer-col-link">Our Projects</Link></li>
-                  <li><Link href="/case-studies/" className="footer-col-link">Case Studies</Link></li>
-                  <li><Link href="/careers/" className="footer-col-link">Careers</Link></li>
-                  <li><Link href="/partnerships/" className="footer-col-link">Partnerships</Link></li>
-                  <li><Link href="/contact/" className="footer-col-link">Contact Us</Link></li>
-                </ul>
-              </div>
-
-              <div className="md:col-span-1 lg:col-span-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-4">Services</h3>
-                <ul className="space-y-2.5 text-xs text-neutral-400">
-                  <li><Link href="/services/" className="footer-col-link">All 14 Divisions</Link></li>
-                  <li><Link href="/services/cybersecurity/" className="footer-col-link">Cybersecurity</Link></li>
-                  <li><Link href="/services/penetration-testing/" className="footer-col-link">Penetration Testing</Link></li>
-                  <li><Link href="/services/software-development/" className="footer-col-link">Software Development</Link></li>
-                  <li><Link href="/services/web-development/" className="footer-col-link">Web Development</Link></li>
-                  <li><Link href="/services/mobile-app-development/" className="footer-col-link">Mobile Apps</Link></li>
-                  <li><Link href="/services/ai-development/" className="footer-col-link">AI Engineering</Link></li>
-                  <li><Link href="/services/api-development/" className="footer-col-link">API Development</Link></li>
-                  <li><Link href="/services/database-development/" className="footer-col-link">Database Engineering</Link></li>
-                  <li><Link href="/services/game-development/" className="footer-col-link">Game Development</Link></li>
-                  <li><Link href="/services/game-backend-development/" className="footer-col-link">Game Backends &amp; APIs</Link></li>
-                  <li><Link href="/services/reverse-engineering/" className="footer-col-link">Reverse Engineering</Link></li>
-                  <li><Link href="/services/vps-management/" className="footer-col-link">VPS Management</Link></li>
-                  <li><Link href="/vps-cloud/" className="footer-col-link">VPS &amp; Cloud Hub</Link></li>
-                </ul>
-              </div>
-
-              <div className="md:col-span-1 lg:col-span-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-4">Tools &amp; Hubs</h3>
-                <ul className="space-y-2.5 text-xs text-neutral-400">
-                  <li><Link href="/free-tools/" className="footer-col-link">Free Dev Tools</Link></li>
-                  <li><Link href="/free-seo-tools/" className="footer-col-link">Free SEO Tools</Link></li>
-                  <li><Link href="/project-planner/" className="footer-col-link">Project Planner</Link></li>
-                  <li><Link href="/project-estimator/" className="footer-col-link">Cost Estimator</Link></li>
-                  <li><Link href="/pricing/" className="footer-col-link">Pricing &amp; Models</Link></li>
-                  <li><Link href="/consultation/" className="footer-col-link">Consultation</Link></li>
-                  <li><Link href="/assistant/" className="footer-col-link">Company Assistant</Link></li>
-                  <li><Link href="/track-enquiry/" className="footer-col-link">Track Enquiry</Link></li>
-                  <li><Link href="/support/" className="footer-col-link">Support Center</Link></li>
-                  <li><Link href="/security-center/" className="footer-col-link">Security Center</Link></li>
-                </ul>
-              </div>
-
-              <div className="md:col-span-1 lg:col-span-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-4">Docs &amp; Legal</h3>
-                <ul className="space-y-2.5 text-xs text-neutral-400">
-                  <li><Link href="/blog/" className="footer-col-link">Blog &amp; Insights</Link></li>
-                  <li><Link href="/guides/" className="footer-col-link">Technical Guides</Link></li>
-                  <li><Link href="/insights/" className="footer-col-link">Research Insights</Link></li>
-                  <li><Link href="/docs/" className="footer-col-link">Documentation</Link></li>
-                  <li><Link href="/knowledge-base/" className="footer-col-link">Knowledge Base</Link></li>
-                  <li><Link href="/resources/" className="footer-col-link">Code Templates</Link></li>
-                  <li><Link href="/glossary/" className="footer-col-link">Glossary</Link></li>
-                  <li><Link href="/faq/" className="footer-col-link">FAQs</Link></li>
-                  <li><Link href="/privacy-policy/" className="footer-col-link">Privacy Policy</Link></li>
-                  <li><Link href="/terms/" className="footer-col-link">Terms &amp; Conditions</Link></li>
-                  <li><Link href="/cookie-policy/" className="footer-col-link">Cookie Policy</Link></li>
-                  <li><Link href="/refund-policy/" className="footer-col-link">Refund Policy</Link></li>
-                  <li><Link href="/service-agreement/" className="footer-col-link">Service Agreement</Link></li>
-                </ul>
+              <div className="md:col-span-4 lg:col-span-8 grid grid-cols-1 md:grid-cols-4 gap-0 md:gap-8 divide-y divide-white/[0.08] md:divide-y-0 border-t border-white/[0.08] md:border-t-0 pt-2 md:pt-0">
+                {[
+                  {
+                    id: "company",
+                    title: "Company",
+                    links: [
+                      { label: "About Us", href: "/about/" },
+                      { label: "Company Profile", href: "/company-profile/" },
+                      { label: "Founder & CEO", href: "/about/arjun-kahar/" },
+                      { label: "Mission & Vision", href: "/mission-vision/" },
+                      { label: "Why Choose Us", href: "/why-choose-us/" },
+                      { label: "Trust Center", href: "/trust-center/" },
+                      { label: "How We Work", href: "/how-we-work/" },
+                      { label: "Industries", href: "/industries/" },
+                      { label: "Technologies", href: "/technologies/" },
+                      { label: "Our Projects", href: "/projects/" },
+                      { label: "Case Studies", href: "/case-studies/" },
+                      { label: "Careers", href: "/careers/" },
+                      { label: "Partnerships", href: "/partnerships/" },
+                      { label: "Contact Us", href: "/contact/" },
+                    ],
+                  },
+                  {
+                    id: "services",
+                    title: "Services",
+                    links: [
+                      { label: "All 14 Divisions", href: "/services/" },
+                      { label: "Cybersecurity", href: "/services/cybersecurity/" },
+                      { label: "Penetration Testing", href: "/services/penetration-testing/" },
+                      { label: "Software Development", href: "/services/software-development/" },
+                      { label: "Web Development", href: "/services/web-development/" },
+                      { label: "Mobile Apps", href: "/services/mobile-app-development/" },
+                      { label: "AI Engineering", href: "/services/ai-development/" },
+                      { label: "API Development", href: "/services/api-development/" },
+                      { label: "Database Engineering", href: "/services/database-development/" },
+                      { label: "Game Development", href: "/services/game-development/" },
+                      { label: "Game Backends & APIs", href: "/services/game-backend-development/" },
+                      { label: "Reverse Engineering", href: "/services/reverse-engineering/" },
+                      { label: "VPS Management", href: "/services/vps-management/" },
+                      { label: "VPS & Cloud Hub", href: "/vps-cloud/" },
+                    ],
+                  },
+                  {
+                    id: "tools",
+                    title: "Tools & Hubs",
+                    links: [
+                      { label: "Free Dev Tools", href: "/free-tools/" },
+                      { label: "Free SEO Tools", href: "/free-seo-tools/" },
+                      { label: "Project Planner", href: "/project-planner/" },
+                      { label: "Cost Estimator", href: "/project-estimator/" },
+                      { label: "Pricing & Models", href: "/pricing/" },
+                      { label: "Consultation", href: "/consultation/" },
+                      { label: "Company Assistant", href: "/assistant/" },
+                      { label: "Track Enquiry", href: "/track-enquiry/" },
+                      { label: "Support Center", href: "/support/" },
+                      { label: "Security Center", href: "/security-center/" },
+                    ],
+                  },
+                  {
+                    id: "legal",
+                    title: "Docs & Legal",
+                    links: [
+                      { label: "Blog & Insights", href: "/blog/" },
+                      { label: "Technical Guides", href: "/guides/" },
+                      { label: "Research Insights", href: "/insights/" },
+                      { label: "Documentation", href: "/docs/" },
+                      { label: "Knowledge Base", href: "/knowledge-base/" },
+                      { label: "Code Templates", href: "/resources/" },
+                      { label: "Glossary", href: "/glossary/" },
+                      { label: "FAQs", href: "/faq/" },
+                      { label: "Privacy Policy", href: "/privacy-policy/" },
+                      { label: "Terms & Conditions", href: "/terms/" },
+                      { label: "Cookie Policy", href: "/cookie-policy/" },
+                      { label: "Refund Policy", href: "/refund-policy/" },
+                      { label: "Service Agreement", href: "/service-agreement/" },
+                    ],
+                  },
+                ].map((group) => {
+                  const isOpen = openFooterGroup === group.id;
+                  return (
+                    <div key={group.id} className="min-w-0">
+                      {/* Mobile accordion toggle */}
+                      <button
+                        type="button"
+                        onClick={() => setOpenFooterGroup(isOpen ? null : group.id)}
+                        aria-expanded={isOpen}
+                        className="md:hidden w-full flex items-center justify-between py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-200 cursor-pointer"
+                      >
+                        <span>{group.title}</span>
+                        <ChevronDown
+                          className={`w-4 h-4 text-sky-300 transition-transform duration-200 ${
+                            isOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+                      {/* Desktop heading */}
+                      <h3 className="hidden md:block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-4">
+                        {group.title}
+                      </h3>
+                      {/* Mobile collapsible list */}
+                      <AnimatePresence initial={false}>
+                        {isOpen ? (
+                          <motion.ul
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                            className="md:hidden overflow-hidden space-y-2 pb-4 text-xs text-slate-300"
+                          >
+                            {group.links.map((l) => (
+                              <li key={l.href}>
+                                <Link href={l.href} className="footer-col-link py-0.5">
+                                  {l.label}
+                                </Link>
+                              </li>
+                            ))}
+                          </motion.ul>
+                        ) : null}
+                      </AnimatePresence>
+                      {/* Desktop expanded list */}
+                      <ul className="hidden md:block space-y-2.5 text-xs text-neutral-400">
+                        {group.links.map((l) => (
+                          <li key={l.href}>
+                            <Link href={l.href} className="footer-col-link">
+                              {l.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
@@ -1024,13 +1105,16 @@ function CommandPaletteModal({
                       type="button"
                       onMouseEnter={() => setActiveIdx(idx)}
                       onClick={() => executeItem(item)}
-                      className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border transition-colors text-left cursor-pointer ${
-                        isHighlighted
-                          ? "bg-white/[0.08] border-[#89AACC]/45"
-                          : "border-transparent hover:bg-white/[0.04]"
-                      }`}
+                      className="relative isolate w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-left cursor-pointer"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
+                      {isHighlighted ? (
+                        <motion.span
+                          layoutId="cmdPaletteActiveRow"
+                          transition={{ type: "spring", stiffness: 520, damping: 36 }}
+                          className="absolute inset-0 rounded-xl bg-white/[0.08] border border-sky-400/40 z-0"
+                        />
+                      ) : null}
+                      <div className="relative z-10 flex items-center gap-3 min-w-0">
                         <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-[#89AACC] shrink-0">
                           {item.actionId === "terminal" ? (
                             <Terminal className="w-4 h-4" />
@@ -1051,7 +1135,7 @@ function CommandPaletteModal({
                           </div>
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1.5 text-[10px] font-mono-tech text-neutral-400 shrink-0">
+                      <span className="relative z-10 inline-flex items-center gap-1.5 text-[10px] font-mono-tech text-neutral-400 shrink-0">
                         {isHighlighted ? <span className="hidden sm:inline text-[#89AACC]">↵</span> : null}
                         <ArrowRight className={`w-3.5 h-3.5 ${isHighlighted ? "text-white" : "text-neutral-400"}`} />
                       </span>
