@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { motion } from "framer-motion";
 import {
   ArrowDown,
   ArrowUp,
@@ -430,31 +431,41 @@ export function AdminAnnouncementsPanel({
   return (
     <div className="space-y-8">
       {/* Sub-navigation between Campaign Manager & Campaign Analytics */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl bg-[#090e18]/90 border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
         <button
           type="button"
           onClick={() => setSubView("campaigns")}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-            subView === "campaigns"
-              ? "bg-[#4E85BF]/20 text-white border-[#89AACC]/50"
-              : "bg-white/[0.03] text-neutral-400 border-white/10 hover:text-white"
+          className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+            subView === "campaigns" ? "text-white font-semibold" : "text-slate-400 hover:text-white"
           }`}
         >
-          <Megaphone className="w-3.5 h-3.5 text-[#89AACC]" />
-          Campaign Manager ({announcements.length})
+          {subView === "campaigns" ? (
+            <motion.span
+              layoutId="ann-subtab-pill"
+              transition={{ type: "spring", stiffness: 420, damping: 34 }}
+              className="absolute inset-0 rounded-xl bg-sky-400/[0.16] border border-sky-400/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+            />
+          ) : null}
+          <Megaphone className={`relative w-3.5 h-3.5 ${subView === "campaigns" ? "text-sky-300" : "text-slate-400"}`} />
+          <span className="relative">Campaign Manager ({announcements.length})</span>
         </button>
 
         <button
           type="button"
           onClick={() => setSubView("analytics")}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-            subView === "analytics"
-              ? "bg-[#4E85BF]/20 text-white border-[#89AACC]/50"
-              : "bg-white/[0.03] text-neutral-400 border-white/10 hover:text-white"
+          className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+            subView === "analytics" ? "text-white font-semibold" : "text-slate-400 hover:text-white"
           }`}
         >
-          <BarChart3 className="w-3.5 h-3.5 text-[#89AACC]" />
-          Campaign Analytics &amp; Conversions
+          {subView === "analytics" ? (
+            <motion.span
+              layoutId="ann-subtab-pill"
+              transition={{ type: "spring", stiffness: 420, damping: 34 }}
+              className="absolute inset-0 rounded-xl bg-sky-400/[0.16] border border-sky-400/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+            />
+          ) : null}
+          <BarChart3 className={`relative w-3.5 h-3.5 ${subView === "analytics" ? "text-sky-300" : "text-slate-400"}`} />
+          <span className="relative">Campaign Analytics &amp; Conversions</span>
         </button>
       </div>
 
@@ -503,10 +514,10 @@ export function AdminAnnouncementsPanel({
             </div>
 
             {showPreview ? (
-              <div className="rounded-2xl bg-[#0a0a0a] border border-white/10 pt-3 overflow-hidden">
+              <div className="rounded-2xl bg-[#06080d] border border-sky-400/20 pt-3 overflow-hidden">
                 <HeroAnnouncementBar initialAnnouncements={[]} previewItems={[previewAnnouncement]} />
-                <div className="px-5 py-4 text-lg sm:text-xl font-display italic text-white/45 select-none">
-                  Engineering Secure, Intelligent Digital Solutions
+                <div className="px-5 py-4 text-lg sm:text-xl font-tech font-bold tracking-tight text-white/45 select-none">
+                  Custom Software, AI &amp; Security built to scale.
                 </div>
               </div>
             ) : null}

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import {
   Bell,
   Briefcase,
@@ -212,7 +213,7 @@ export function AdminPortalEcosystemPanel({
 
       {/* Sub-Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
+        <div className="inline-flex flex-wrap gap-1 p-1 rounded-2xl bg-[#090e18]/90 border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
           {[
             { id: "clients" as const, label: `Portal Clients (${clients.length})`, icon: Users },
             { id: "projects" as const, label: `Projects (${engagements.length})`, icon: FolderKanban },
@@ -221,19 +222,25 @@ export function AdminPortalEcosystemPanel({
             { id: "notifications" as const, label: `Notifications (${notifications.length})`, icon: Bell },
           ].map((t) => {
             const Icon = t.icon;
+            const active = subTab === t.id;
             return (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => setSubTab(t.id)}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs border transition-colors cursor-pointer ${
-                  subTab === t.id
-                    ? "bg-white/15 text-white border-white/25 font-semibold"
-                    : "bg-white/[0.03] text-neutral-400 border-white/10 hover:text-white"
+                className={`relative inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
+                  active ? "text-white font-semibold" : "text-slate-400 hover:text-slate-100"
                 }`}
               >
-                <Icon className="w-3.5 h-3.5 text-[#89AACC]" />
-                {t.label}
+                {active ? (
+                  <motion.span
+                    layoutId="portal-subtab-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    className="absolute inset-0 rounded-xl bg-sky-400/[0.16] border border-sky-400/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                  />
+                ) : null}
+                <Icon className={`relative w-3.5 h-3.5 ${active ? "text-sky-300" : "text-slate-400"}`} />
+                <span className="relative">{t.label}</span>
               </button>
             );
           })}
@@ -243,9 +250,9 @@ export function AdminPortalEcosystemPanel({
           type="button"
           onClick={() => void loadData()}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/5 border border-white/15 text-xs text-neutral-300 hover:text-white cursor-pointer"
+          className="interactive-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0b101b]/90 border border-white/[0.12] hover:border-sky-400/45 text-xs text-slate-200 hover:text-white cursor-pointer transition-colors"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} /> Sync
+          <RefreshCw className={`w-3.5 h-3.5 text-sky-300 ${loading ? "animate-spin" : ""}`} /> Sync
         </button>
       </div>
 
@@ -271,10 +278,10 @@ export function AdminPortalEcosystemPanel({
               onNotify(d.data?.emailSent ? "Portal invitation emailed to client" : "Client account provisioned");
               void loadData();
             }}
-            className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4"
+            className="rounded-3xl p-6 bg-[#0b101b]/90 border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] space-y-4"
           >
-            <h2 className="text-lg font-semibold text-white flex items-center gap-2">
-              <UserPlus className="w-4 h-4 text-[#89AACC]" /> Provision &amp; Invite Client Portal Account
+            <h2 className="font-tech text-lg font-semibold text-white flex items-center gap-2">
+              <UserPlus className="w-4 h-4 text-sky-300" /> Provision &amp; Invite Client Portal Account
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <input
@@ -283,7 +290,7 @@ export function AdminPortalEcosystemPanel({
                 value={inviteForm.fullName}
                 onChange={(e) => setInviteForm({ ...inviteForm, fullName: e.target.value })}
                 placeholder="Client Full Name *"
-                className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                className="input-surface rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-400/55"
               />
               <input
                 type="email"
@@ -291,24 +298,24 @@ export function AdminPortalEcosystemPanel({
                 value={inviteForm.email}
                 onChange={(e) => setInviteForm({ ...inviteForm, email: e.target.value })}
                 placeholder="Client Email *"
-                className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                className="input-surface rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-400/55"
               />
               <input
                 type="text"
                 value={inviteForm.companyName}
                 onChange={(e) => setInviteForm({ ...inviteForm, companyName: e.target.value })}
                 placeholder="Company (optional)"
-                className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                className="input-surface rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-400/55"
               />
               <input
                 type="tel"
                 value={inviteForm.phone}
                 onChange={(e) => setInviteForm({ ...inviteForm, phone: e.target.value })}
                 placeholder="Phone (optional)"
-                className="bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                className="input-surface rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-400/55"
               />
             </div>
-            <button type="submit" className="px-5 py-2.5 rounded-full accent-gradient text-black font-semibold text-xs cursor-pointer">
+            <button type="submit" className="interactive-press px-5 py-2.5 rounded-full accent-gradient text-slate-950 font-semibold text-xs cursor-pointer shadow-[0_6px_22px_rgba(56,189,248,0.25)]">
               Create &amp; Send Portal Invitation
             </button>
             {lastInviteUrl ? (

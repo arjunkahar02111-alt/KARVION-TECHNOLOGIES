@@ -169,10 +169,10 @@ export function AdminNewsletterPanel({
       {/* Header & KPI Summary */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="text-xs font-mono-tech uppercase tracking-wider text-[#89AACC]">
+          <div className="text-[10.5px] font-tech font-semibold uppercase tracking-[0.18em] text-sky-300">
             Subscriber Alerts &amp; Instant Dispatches
           </div>
-          <h2 className="text-2xl font-display italic text-white">
+          <h2 className="font-tech text-xl sm:text-2xl font-bold tracking-tight text-white mt-0.5">
             Newsletter Subscribers &amp; Email Broadcasts
           </h2>
         </div>
@@ -204,9 +204,9 @@ export function AdminNewsletterPanel({
           { label: "Pending Opt-In", value: data?.counts.pending ?? 0, tone: "text-amber-300" },
           { label: "Unsubscribed", value: data?.counts.unsubscribed ?? 0, tone: "text-neutral-400" },
         ].map((stat) => (
-          <div key={stat.label} className="liquid-glass rounded-2xl p-5 border border-white/10">
-            <div className="text-xs font-mono-tech text-neutral-400">{stat.label}</div>
-            <div className={`text-3xl font-display italic mt-1 ${stat.tone}`}>{stat.value}</div>
+          <div key={stat.label} className="kinetic-card rounded-2xl p-5 bg-[#0b101b]/90 border border-white/[0.09] hover:border-sky-400/35 transition-all">
+            <div className="text-[10.5px] font-mono-tech uppercase tracking-wider text-slate-400">{stat.label}</div>
+            <div className={`font-tech text-3xl font-bold tabular-nums mt-1.5 ${stat.tone}`}>{stat.value}</div>
           </div>
         ))}
       </div>

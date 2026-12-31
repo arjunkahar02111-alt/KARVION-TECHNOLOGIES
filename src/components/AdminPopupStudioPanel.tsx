@@ -435,17 +435,18 @@ export function AdminPopupStudioPanel({
   return (
     <div className="space-y-8">
       {/* Header & Starter Blueprints */}
-      <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-5">
+      <div className="relative rounded-3xl p-6 bg-[#0b101b]/90 border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] space-y-5 overflow-hidden">
+        <div className="laser-divider absolute top-0 inset-x-0 pointer-events-none" aria-hidden="true" />
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="text-xs font-mono-tech uppercase tracking-wider text-[#89AACC] flex items-center gap-1.5">
+            <div className="text-[10.5px] font-tech font-semibold uppercase tracking-[0.18em] text-sky-300 flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5" />
               KARVION SMART POPUP STUDIO
             </div>
-            <h2 className="text-2xl font-display italic text-white mt-0.5">
+            <h2 className="font-tech text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
               Custom Popups, Persistent Image Manager &amp; Targeting Engine
             </h2>
-            <p className="text-xs text-neutral-400 mt-1">
+            <p className="text-xs text-slate-400 mt-1">
               Upload &amp; crop custom images, customize typography and animations, target first-time or returning visitors, and publish safely.
             </p>
           </div>
@@ -453,9 +454,9 @@ export function AdminPopupStudioPanel({
             <button
               type="button"
               onClick={() => void loadAll()}
-              className="px-3.5 py-2 rounded-full bg-white/5 border border-white/15 text-xs text-neutral-200 hover:text-white inline-flex items-center gap-1.5 cursor-pointer"
+              className="interactive-press px-3.5 py-2 rounded-full bg-white/[0.05] border border-white/[0.12] hover:border-sky-400/45 text-xs text-slate-200 hover:text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 text-sky-300 ${loading ? "animate-spin" : ""}`} />
               Refresh
             </button>
             <button
@@ -465,7 +466,7 @@ export function AdminPopupStudioPanel({
                 setEditorTab("content");
                 setEditorOpen(true);
               }}
-              className="px-5 py-2 rounded-full bg-gradient-to-r from-[#4E85BF] to-[#89AACC] text-[#0A0A0A] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer shadow-lg"
+              className="interactive-press px-5 py-2 rounded-full accent-gradient text-slate-950 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer shadow-[0_6px_22px_rgba(56,189,248,0.28)]"
             >
               <Plus className="w-3.5 h-3.5" />
               Create Blank Popup
@@ -503,9 +504,9 @@ export function AdminPopupStudioPanel({
           { label: "CTA Clicks", value: analytics?.totalClicks ?? 0, tone: "text-emerald-300" },
           { label: "Overall CTR", value: `${analytics?.overallCtrPct ?? 0}%`, tone: "text-[#4E85BF]" },
         ].map((kpi) => (
-          <div key={kpi.label} className="liquid-glass rounded-2xl p-4 border border-white/10">
-            <div className="text-[11px] font-mono-tech text-neutral-400">{kpi.label}</div>
-            <div className={`text-2xl font-display italic mt-1 ${kpi.tone}`}>{kpi.value}</div>
+          <div key={kpi.label} className="kinetic-card rounded-2xl p-4 bg-[#0b101b]/90 border border-white/[0.09] hover:border-sky-400/35 transition-all">
+            <div className="text-[10.5px] font-mono-tech uppercase tracking-wider text-slate-400">{kpi.label}</div>
+            <div className={`font-tech text-2xl font-bold tabular-nums mt-1.5 ${kpi.tone}`}>{kpi.value}</div>
           </div>
         ))}
       </div>

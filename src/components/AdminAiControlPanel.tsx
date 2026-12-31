@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { motion } from "framer-motion";
 import {
   Activity,
   AlertTriangle,
@@ -246,16 +247,17 @@ export function AdminAiControlPanel({
   return (
     <div className="space-y-6">
       {/* Studio Banner */}
-      <div className="liquid-glass rounded-3xl p-6 border border-[#89AACC]/25 bg-gradient-to-br from-[#14161B]/90 to-[#0A0A0A] flex flex-wrap items-center justify-between gap-4">
+      <div className="relative rounded-3xl p-6 border border-sky-400/20 bg-gradient-to-br from-[#0b101b] to-[#06080d] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] flex flex-wrap items-center justify-between gap-4 overflow-hidden">
+        <div className="laser-divider absolute top-0 inset-x-0 pointer-events-none" aria-hidden="true" />
         <div>
-          <div className="text-xs font-mono-tech uppercase tracking-wider text-[#89AACC] flex items-center gap-1.5">
+          <div className="text-[10.5px] font-tech font-semibold uppercase tracking-[0.18em] text-sky-300 flex items-center gap-1.5">
             <Bot className="w-4 h-4" />
             KARVION AI CONTROL CENTER &amp; KNOWLEDGE CENTER
           </div>
-          <h2 className="text-2xl font-display italic text-white mt-0.5">
+          <h2 className="font-tech text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
             Enterprise AI Concierge, Grounded RAG Docs &amp; Governance
           </h2>
-          <p className="text-xs text-neutral-400 mt-1">
+          <p className="text-xs text-slate-400 mt-1">
             Control assistant behavior, upload verified documents, inspect conversation sources, eliminate unanswered gaps, and manage AI leads.
           </p>
         </div>
@@ -284,7 +286,7 @@ export function AdminAiControlPanel({
       </div>
 
       {/* Sub-navigation */}
-      <div className="flex flex-wrap gap-2">
+      <div className="inline-flex flex-wrap gap-1 p-1 rounded-2xl bg-[#090e18]/90 border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
         {[
           { id: "overview" as const, label: "Overview & Telemetry", icon: Activity },
           { id: "knowledge" as const, label: `Knowledge Center (${kbEntries.length})`, icon: BookOpen },
@@ -293,19 +295,25 @@ export function AdminAiControlPanel({
           { id: "leads" as const, label: `AI Leads (${leads.length})`, icon: Briefcase },
         ].map((t) => {
           const Icon = t.icon;
+          const active = subTab === t.id;
           return (
             <button
               key={t.id}
               type="button"
               onClick={() => setSubTab(t.id)}
-              className={`px-4 py-2 rounded-full text-xs inline-flex items-center gap-1.5 border cursor-pointer ${
-                subTab === t.id
-                  ? "bg-[#4E85BF]/25 text-white border-[#89AACC]"
-                  : "bg-white/5 text-neutral-300 border-white/10 hover:text-white"
+              className={`relative px-3.5 py-2 rounded-xl text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                active ? "text-white font-semibold" : "text-slate-400 hover:text-slate-100"
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
-              {t.label}
+              {active ? (
+                <motion.span
+                  layoutId="ai-subtab-pill"
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  className="absolute inset-0 rounded-xl bg-sky-400/[0.16] border border-sky-400/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                />
+              ) : null}
+              <Icon className={`relative w-3.5 h-3.5 ${active ? "text-sky-300" : "text-slate-400"}`} />
+              <span className="relative">{t.label}</span>
             </button>
           );
         })}
@@ -327,9 +335,9 @@ export function AdminAiControlPanel({
               { label: "Leads Generated", value: overview.leadsGenerated, tone: "text-emerald-300" },
               { label: "Tokens (24h)", value: overview.tokens24h, tone: "text-[#89AACC]" },
             ].map((kpi) => (
-              <div key={kpi.label} className="liquid-glass rounded-2xl p-4 border border-white/10">
-                <div className="text-[11px] font-mono-tech text-neutral-400">{kpi.label}</div>
-                <div className={`text-2xl font-display italic mt-1 ${kpi.tone}`}>{kpi.value}</div>
+              <div key={kpi.label} className="kinetic-card rounded-2xl p-4 bg-[#0b101b]/90 border border-white/[0.09] hover:border-sky-400/35 transition-all">
+                <div className="text-[10.5px] font-mono-tech uppercase tracking-wider text-slate-400">{kpi.label}</div>
+                <div className={`font-tech text-2xl font-bold tabular-nums mt-1.5 ${kpi.tone}`}>{kpi.value}</div>
               </div>
             ))}
           </div>

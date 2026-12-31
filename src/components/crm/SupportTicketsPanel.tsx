@@ -213,15 +213,16 @@ export function SupportTicketsPanel({
   return (
     <div className="space-y-4">
       {/* Header & Live Sync Toolbar */}
-      <div className="liquid-glass rounded-3xl p-4 sm:p-5 border border-white/10 space-y-3.5">
+      <div className="relative rounded-3xl p-4 sm:p-5 bg-[#0b101b]/90 border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] space-y-3.5 overflow-hidden">
+        <div className="laser-divider absolute bottom-0 inset-x-0 pointer-events-none" aria-hidden="true" />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl accent-gradient flex items-center justify-center text-black shrink-0">
+            <div className="w-9 h-9 rounded-xl accent-gradient flex items-center justify-center text-slate-950 shrink-0 shadow-[0_6px_20px_rgba(56,189,248,0.28)]">
               <LifeBuoy className="w-4 h-4" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base sm:text-lg font-semibold text-white">
+                <h2 className="font-tech text-base sm:text-lg font-bold text-white">
                   Dedicated Support Tickets Desk
                 </h2>
                 <span className="px-2.5 py-0.5 rounded-full bg-[#89AACC]/15 border border-[#89AACC]/30 text-xs font-mono-tech tabular-nums text-[#a8c6e5]">

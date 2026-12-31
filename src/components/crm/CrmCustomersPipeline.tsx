@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import {
   Activity,
   Building2,
@@ -89,12 +90,12 @@ export function CrmLeadPipeline({
         {CRM_PIPELINE_STATUSES.map((stage) => {
           const cards = filtered.filter((e) => normalizeStage(String(e.status || "New")) === stage);
           return (
-            <div key={stage} className="liquid-glass rounded-3xl p-4 border border-white/10 space-y-3">
-              <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+            <div key={stage} className="rounded-3xl p-4 bg-[#0b101b]/90 border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] space-y-3">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
                 <span className={`px-2.5 py-0.5 rounded-full border text-xs font-medium ${getStatusBadgeClass(stage)}`}>
                   {stage}
                 </span>
-                <span className="font-mono-tech text-xs tabular-nums text-neutral-400">{cards.length}</span>
+                <span className="font-tech font-semibold text-xs tabular-nums text-slate-300">{cards.length}</span>
               </div>
 
               {cards.length === 0 ? (
@@ -105,9 +106,11 @@ export function CrmLeadPipeline({
                     const id = String(enq.id);
                     const email = String(enq.email || "");
                     return (
-                      <div
+                      <motion.div
                         key={id}
-                        className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#89AACC]/40 transition-colors space-y-2.5"
+                        whileHover={{ y: -2 }}
+                        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                        className="p-3.5 rounded-2xl bg-[#090e18]/95 border border-white/[0.09] hover:border-sky-400/45 transition-colors space-y-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
                       >
                         <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tech text-[#89AACC]">
                           <span>{String(enq.reference_code)}</span>
@@ -155,7 +158,7 @@ export function CrmLeadPipeline({
                             ))}
                           </select>
                         </div>
-                      </div>
+                      </motion.div>
                     );
                   })}
                 </div>
@@ -258,12 +261,12 @@ export function CrmCustomersDirectory({
             <div
               key={c.id}
               onClick={() => onOpenCustomer360(c.id)}
-              className="liquid-glass rounded-3xl p-5 border border-white/10 hover:border-[#89AACC]/40 transition-colors cursor-pointer space-y-3"
+              className="kinetic-card rounded-3xl p-5 bg-[#0b101b]/90 border border-white/[0.09] hover:border-sky-400/45 transition-all cursor-pointer space-y-3"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h4 className="text-base font-semibold text-white truncate">{c.fullName}</h4>
-                  <div className="text-xs font-mono-tech text-[#89AACC] truncate">{c.email}</div>
+                  <h4 className="font-tech text-base font-semibold text-white truncate">{c.fullName}</h4>
+                  <div className="text-xs font-mono-tech text-sky-300 truncate">{c.email}</div>
                   {c.companyName ? (
                     <div className="text-xs text-neutral-400 flex items-center gap-1 mt-1">
                       <Building2 className="w-3.5 h-3.5" /> {c.companyName}
@@ -352,18 +355,23 @@ export function Customer360Drawer({
   if (!customerKey) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex justify-end">
-      <div className="w-full max-w-3xl bg-[#0d0f14] border-l border-white/15 h-full overflow-y-auto p-6 sm:p-8 space-y-6">
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-white/10">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex justify-end">
+      <motion.div
+        initial={{ x: 48, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        className="w-full max-w-3xl bg-[#090e18]/98 backdrop-blur-2xl border-l border-sky-300/[0.16] shadow-[-24px_0_80px_rgba(0,0,0,0.7)] h-full overflow-y-auto p-6 sm:p-8 space-y-6"
+      >
+        <div className="flex items-start justify-between gap-4 pb-4 border-b border-white/[0.08]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl accent-gradient flex items-center justify-center text-black shrink-0">
+            <div className="w-10 h-10 rounded-xl accent-gradient flex items-center justify-center text-slate-950 shrink-0 shadow-[0_6px_22px_rgba(56,189,248,0.28)]">
               <UserCheck className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#89AACC]">
+              <div className="text-[10.5px] font-tech font-semibold uppercase tracking-[0.18em] text-sky-300">
                 Customer 360° Profile
               </div>
-              <h2 className="text-xl font-semibold text-white">
+              <h2 className="font-tech text-xl font-bold text-white">
                 {data?.customer.fullName || customerKey}
               </h2>
             </div>
@@ -662,7 +670,7 @@ export function Customer360Drawer({
             </div>
           </div>
         )}
-      </div>
+      </motion.div>
     </div>
   );
 }
