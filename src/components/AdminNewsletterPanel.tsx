@@ -12,6 +12,7 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
+import { formatIstDateTime } from "@/components/crm/crm-utils";
 
 interface SubscriberRow {
   id: string;
@@ -463,9 +464,9 @@ export function AdminNewsletterPanel({
                       {sub.status}
                     </span>
                   </div>
-                  <div className="text-[11px] font-mono-tech text-neutral-500 mt-1">
-                    Joined: {sub.consented_at}
-                    {sub.confirmed_at ? ` · Confirmed: ${sub.confirmed_at}` : ""}
+                  <div className="text-[11px] font-mono-tech text-neutral-400 mt-1 tabular-nums">
+                    Joined: {formatIstDateTime(sub.consented_at)}
+                    {sub.confirmed_at ? ` · Confirmed: ${formatIstDateTime(sub.confirmed_at)}` : ""}
                   </div>
                 </div>
 
@@ -524,8 +525,8 @@ export function AdminNewsletterPanel({
               >
                 <div>
                   <div className="font-medium text-white">{row.title}</div>
-                  <div className="text-[11px] font-mono-tech text-neutral-400 mt-0.5">
-                    {row.event_type.toUpperCase()} · {row.event_key} · {row.created_at} · {row.status}
+                  <div className="text-[11px] font-mono-tech text-neutral-400 mt-0.5 tabular-nums">
+                    {row.event_type.toUpperCase()} · {row.event_key} · {formatIstDateTime(row.created_at)} · {row.status}
                   </div>
                 </div>
                 <div className="font-mono-tech text-neutral-300">

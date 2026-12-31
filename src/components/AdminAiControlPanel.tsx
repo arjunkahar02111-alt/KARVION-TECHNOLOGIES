@@ -713,8 +713,8 @@ export function AdminAiControlPanel({
                         className="text-left flex-1 cursor-pointer"
                       >
                         <div className="font-semibold text-white truncate">{c.summary || c.pagePath}</div>
-                        <div className="text-[10px] font-mono-tech text-neutral-400 mt-1">
-                          {c.intent} · {c.messageCount} msgs · Lead: {c.leadStatus} {c.leadRef ? `(${c.leadRef})` : ""}
+                        <div className="text-[10px] font-mono-tech text-neutral-400 mt-1 tabular-nums">
+                          {c.intent} · {c.messageCount} {c.messageCount === 1 ? "msg" : "msgs"} · Lead: {c.leadStatus} {c.leadRef ? `(${c.leadRef})` : ""}
                         </div>
                       </button>
                       <button

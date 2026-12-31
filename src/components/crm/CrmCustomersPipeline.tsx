@@ -292,7 +292,7 @@ export function CrmCustomersDirectory({
                     </span>
                   ) : null}
                   <span className="inline-flex items-center gap-1 tabular-nums">
-                    <MessageSquare className="w-3 h-3 text-[#89AACC]" /> {c.totalMessages} msgs
+                    <MessageSquare className="w-3 h-3 text-[#89AACC]" /> {c.totalMessages} {c.totalMessages === 1 ? "msg" : "msgs"}
                   </span>
                 </div>
                 <span className="font-mono-tech text-[11px] tabular-nums">

@@ -1008,7 +1008,7 @@ export function AdminDashboardClient() {
                             setEnqSearch(e.target.value);
                             setEnqPage(1);
                           }}
-                          placeholder="Search ref, name, email, company, details..."
+                          placeholder="Search ref, name, email..."
                           className="w-full bg-[#121318] border border-white/15 rounded-full pl-9 pr-4 py-2 text-xs sm:text-sm text-white"
                         />
                       </div>
@@ -3110,8 +3110,8 @@ export function AdminDashboardClient() {
                           <span className="text-neutral-200">{log.entity_type}</span>
                           {log.entity_id ? <span className="text-neutral-400 ml-1">({log.entity_id})</span> : null}
                         </div>
-                        <span className="text-neutral-500 font-mono-tech">
-                          {log.created_at?.slice(0, 19).replace("T", " ")}
+                        <span className="text-neutral-400 font-mono-tech tabular-nums">
+                          {formatIstDateTime(log.created_at)}
                         </span>
                       </div>
                     ))}

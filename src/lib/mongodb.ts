@@ -457,7 +457,7 @@ export async function ensurePublicCmsHydrated(): Promise<void> {
   await globalThis.__karvionPublicCmsPromise;
 }
 
-export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }): Promise<void> {
+export async function ensureMongoHydrated(options?: { forceRefresh?: boolean; hardRefresh?: boolean }): Promise<void> {
   if (process.env.NEXT_PHASE === "phase-production-build") return;
   if (!isMongoConfigured()) return;
   if (globalThis.__karvionMongoRetryAfter && Date.now() < globalThis.__karvionMongoRetryAfter) return;
@@ -467,8 +467,9 @@ export async function ensureMongoHydrated(options?: { forceRefresh?: boolean }):
   const ageMs = Date.now() - lastSyncAt;
   const shouldRefresh =
     isInitial ||
-    Boolean(options?.forceRefresh) ||
-    (Boolean(process.env.VERCEL) && ageMs > 4000);
+    Boolean(options?.hardRefresh) ||
+    (Boolean(options?.forceRefresh) && ageMs > 15_000) ||
+    (Boolean(process.env.VERCEL) && ageMs > 20_000);
 
   if (!shouldRefresh) return;
 

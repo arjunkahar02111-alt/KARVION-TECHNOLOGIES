@@ -243,7 +243,9 @@ export function AdminAnnouncementAnalytics() {
       <div className="liquid-glass rounded-3xl p-6 border border-white/10 space-y-4">
         <h3 className="text-base font-semibold text-white">Campaign-Wise Performance</h3>
 
-        {(data?.byCampaign || []).length === 0 ? (
+        {loading && !data ? (
+          <p className="text-xs text-neutral-400 py-4">Loading campaign analytics...</p>
+        ) : (data?.byCampaign || []).length === 0 ? (
           <p className="text-xs text-neutral-400">
             No campaigns found yet. Create an announcement in Campaign Manager to start collecting metrics.
           </p>
