@@ -603,43 +603,59 @@ export function SiteShell({
               </div>
             </motion.div>
 
-            {/* Interactive Monumental Brand Wordmark */}
-            <motion.div
+            {/* Kinetic Monumental Brand Wordmark (pure text — no background aura) */}
+            <div
               aria-hidden="true"
-              initial={{ opacity: 0, y: 18, scale: 0.985 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.05 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               className="footer-wordmark-wrap relative mt-10 sm:mt-12 pt-4 pb-2 select-none text-center overflow-hidden"
             >
               <div
-                className="footer-wordmark-aura pointer-events-none absolute left-1/2 top-1/2 w-[min(92vw,880px)] h-[140px] sm:h-[190px] rounded-full blur-3xl -z-0"
-                aria-hidden="true"
-              />
-              <div
-                onPointerMove={(e) => {
-                  if (e.pointerType !== "mouse") return;
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  e.currentTarget.style.setProperty("--wm-x", `${e.clientX - rect.left}px`);
-                  e.currentTarget.style.setProperty("--wm-y", `${e.clientY - rect.top}px`);
-                }}
-                className="relative inline-grid place-items-center max-w-full cursor-default"
+                style={{ perspective: "900px" }}
+                className="flex items-center justify-center font-tech font-bold uppercase text-[clamp(2.5rem,11.2vw,8.6rem)] leading-[1.02] py-2 cursor-default"
               >
-                <span className="col-start-1 row-start-1 block font-tech font-bold uppercase tracking-[0.14em] sm:tracking-[0.22em] text-[clamp(2.5rem,11.2vw,8.6rem)] leading-[0.95] py-1 footer-wordmark-text">
-                  KARVION
-                </span>
-                <span className="col-start-1 row-start-1 hidden sm:block font-tech font-bold uppercase tracking-[0.14em] sm:tracking-[0.22em] text-[clamp(2.5rem,11.2vw,8.6rem)] leading-[0.95] py-1 pointer-events-none footer-wordmark-spotlight">
-                  KARVION
-                </span>
+                {"KARVION".split("").map((char, idx) => (
+                  <motion.span
+                    key={`${char}-${idx}`}
+                    initial={{ opacity: 0, y: 24, rotateX: -38 }}
+                    whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+                    viewport={{ once: true, amount: 0.05 }}
+                    transition={{
+                      duration: 0.5,
+                      delay: idx * 0.055,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    style={{ animationDelay: `${idx * -0.55}s` }}
+                    className="footer-wordmark-letter px-[0.06em] sm:px-[0.09em]"
+                  >
+                    {char}
+                  </motion.span>
+                ))}
               </div>
-              <div className="relative z-10 mt-2.5 flex items-center justify-center gap-3">
-                <span className="h-px w-8 sm:w-16 bg-gradient-to-r from-transparent to-sky-400/50" />
-                <span className="text-[9.5px] sm:text-[11px] font-tech font-medium uppercase tracking-[0.28em] text-sky-200/80 whitespace-nowrap">
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.05 }}
+                transition={{ duration: 0.45, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                className="mt-2.5 flex items-center justify-center gap-3"
+              >
+                <motion.span
+                  initial={{ scaleX: 0 }}
+                  whileInView={{ scaleX: 1 }}
+                  viewport={{ once: true, amount: 0.05 }}
+                  transition={{ duration: 0.5, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                  className="h-px w-8 sm:w-16 bg-gradient-to-r from-transparent to-sky-400/55 origin-right"
+                />
+                <span className="text-[9.5px] sm:text-[11px] font-tech font-medium uppercase tracking-[0.28em] text-sky-200/85 whitespace-nowrap">
                   Software · AI · Security · Cloud
                 </span>
-                <span className="h-px w-8 sm:w-16 bg-gradient-to-l from-transparent to-sky-400/50" />
-              </div>
-            </motion.div>
+                <motion.span
+                  initial={{ scaleX: 0 }}
+                  whileInView={{ scaleX: 1 }}
+                  viewport={{ once: true, amount: 0.05 }}
+                  transition={{ duration: 0.5, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                  className="h-px w-8 sm:w-16 bg-gradient-to-l from-transparent to-sky-400/55 origin-left"
+                />
+              </motion.div>
+            </div>
           </div>
         </footer>
 
