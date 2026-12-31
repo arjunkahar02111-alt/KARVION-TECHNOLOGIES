@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { getAdminPortalUrl } from "@/lib/admin-path";
 import { checkRateLimit, getClientIp, getPortalSession, verifySameOrigin } from "@/lib/auth";
 import { getSiteConfig, logAudit } from "@/lib/db";
 import { requestServiceRenewal } from "@/lib/ecosystem-db";
@@ -47,7 +48,7 @@ export async function POST(req: Request) {
     projectTitle: `Service Renewal Request: ${result.service.serviceName}`,
     requiredService: result.service.planTier,
     projectDescription: parsed.data.note || "Client submitted a renewal authorization request from the portal.",
-    adminUrl: `${cfg.domain.replace(/\/$/, "")}/admin/`,
+    adminUrl: getAdminPortalUrl(cfg.domain),
   });
 
   logAudit(session.userId, "PORTAL_SERVICE_RENEWAL_REQUESTED", "ClientService", result.service.id, undefined, ip);

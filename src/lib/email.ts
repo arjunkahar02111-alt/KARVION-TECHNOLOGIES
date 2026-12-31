@@ -312,6 +312,19 @@ export async function sendRichEmailBatch(
       });
 
       const msgId = `<${crypto.randomUUID()}@karviontechnologies.in>`;
+      const unsubUrl = sanitizeUrl(r.unsubscribeUrl, smtp.cfg.domain);
+      const isGoDaddyRelay = smtp.host.toLowerCase().includes("secureserver.net");
+      const mailtoUnsub = isValidEmailAddress(smtp.cfg.officialEmail)
+        ? `<mailto:${smtp.cfg.officialEmail.trim()}?subject=Unsubscribe>, `
+        : "";
+      const listHeaders: Record<string, string> = {
+        "List-Unsubscribe": `${mailtoUnsub}<${unsubUrl}>`,
+      };
+      // GoDaddy's secureserver1 DKIM signer signs List-Unsubscribe but omits List-Unsubscribe-Post;
+      // only emit RFC 8058 one-click header on relays configured to DKIM-sign it.
+      if (!isGoDaddyRelay || process.env.EMAIL_ENABLE_ONE_CLICK_UNSUB === "true") {
+        listHeaders["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click";
+      }
       try {
         const info = await transporter.sendMail({
           from: smtp.from,
@@ -321,10 +334,7 @@ export async function sendRichEmailBatch(
           text,
           html,
           messageId: msgId,
-          headers: {
-            "List-Unsubscribe": `<${sanitizeUrl(r.unsubscribeUrl, smtp.cfg.domain)}>`,
-            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-          },
+          headers: listHeaders,
         });
         sentCount += 1;
         recordEmailLog({
@@ -391,12 +401,20 @@ export async function inspectEmailDeliverabilityDns(domainInput = "karviontechno
     .replace(/^www\./, "")
     .split("/")[0];
 
-  const [mxRes, txtRes, dmarcRes, dkimDefaultRes, dkimSecureserverRes] = await Promise.allSettled([
+  const dkimSelectors = [
+    "secureserver1",
+    "secureserver2",
+    "default",
+    "secureserver",
+    "selector1",
+    "selector2",
+  ];
+
+  const [mxRes, txtRes, dmarcRes, ...dkimResults] = await Promise.allSettled([
     dns.resolveMx(cleanDomain),
     dns.resolveTxt(cleanDomain),
     dns.resolveTxt(`_dmarc.${cleanDomain}`),
-    dns.resolveTxt(`default._domainkey.${cleanDomain}`),
-    dns.resolveTxt(`secureserver._domainkey.${cleanDomain}`),
+    ...dkimSelectors.map((sel) => dns.resolveTxt(`${sel}._domainkey.${cleanDomain}`)),
   ]);
 
   const mxRecords =
@@ -411,12 +429,15 @@ export async function inspectEmailDeliverabilityDns(domainInput = "karviontechno
   const dmarcRecord = dmarcRecords.find((t) => t.toLowerCase().startsWith("v=dmarc1")) || null;
 
   const dkimFound: string[] = [];
-  if (dkimDefaultRes.status === "fulfilled" && dkimDefaultRes.value.length > 0) {
-    dkimFound.push("default._domainkey");
-  }
-  if (dkimSecureserverRes.status === "fulfilled" && dkimSecureserverRes.value.length > 0) {
-    dkimFound.push("secureserver._domainkey");
-  }
+  dkimSelectors.forEach((sel, idx) => {
+    const res = dkimResults[idx];
+    if (res && res.status === "fulfilled" && res.value.length > 0) {
+      const joined = res.value.map((parts) => parts.join("")).join(" ");
+      if (/v\s*=\s*dkim1/i.test(joined) || joined.length > 20) {
+        dkimFound.push(`${sel}._domainkey`);
+      }
+    }
+  });
 
   const dnsReachable =
     mxRes.status === "fulfilled" || txtRes.status === "fulfilled" || dmarcRes.status === "fulfilled";
@@ -434,12 +455,12 @@ export async function inspectEmailDeliverabilityDns(domainInput = "karviontechno
       record: dmarcRecord,
     },
     dkim: {
-      checkedSelectors: ["default._domainkey", "secureserver._domainkey"],
+      checkedSelectors: dkimSelectors.map((sel) => `${sel}._domainkey`),
       detectedSelectors: dkimFound,
       note:
         dkimFound.length > 0
-          ? "DKIM selector detected."
-          : "Verify your provider-specific DKIM selector (e.g., GoDaddy Workspace selector) in DNS.",
+          ? `DKIM active (${dkimFound.join(", ")}).`
+          : "Verify your provider-specific DKIM selector (e.g., secureserver1._domainkey) in DNS.",
     },
   };
 }

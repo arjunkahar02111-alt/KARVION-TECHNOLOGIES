@@ -14,7 +14,7 @@ import {
   listNewsletterSubscribers,
   logAudit,
 } from "@/lib/db";
-import { getSmtpStatus } from "@/lib/email";
+import { getSmtpStatus, inspectEmailDeliverabilityDns, sendRichEmailBatch } from "@/lib/email";
 import {
   clearFailedNewsletterDeliveriesFromMongo,
   deleteNewsletterDeliveryFromMongo,
@@ -40,6 +40,7 @@ export async function GET(req: Request) {
   const subscribers = listNewsletterSubscribers();
   const deliveries = listNewsletterDeliveries(40);
   const smtp = getSmtpStatus();
+  const dnsAudit = await inspectEmailDeliverabilityDns().catch(() => null);
 
   return NextResponse.json({
     ok: true,
@@ -53,6 +54,9 @@ export async function GET(req: Request) {
         unsubscribed: subscribers.filter((s) => s.status === "Unsubscribed").length,
       },
       smtpConfigured: smtp.configured,
+      smtpHost: smtp.host,
+      adminEmail: smtp.adminNotificationEmail,
+      dnsAudit,
       blogPosts: getAllBlogPosts().map((p) => ({
         slug: p.slug,
         title: p.title,
@@ -168,6 +172,54 @@ export async function POST(req: Request) {
       return NextResponse.json({
         ok: true,
         data: { removed, message: `Cleared ${removed} failed broadcast log${removed === 1 ? "" : "s"}.` },
+      });
+    }
+    case "sendTestBroadcast": {
+      const smtp = getSmtpStatus();
+      const rawTarget =
+        typeof body.toEmail === "string" && body.toEmail.trim()
+          ? body.toEmail.trim()
+          : smtp.adminNotificationEmail;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawTarget)) {
+        return NextResponse.json({ ok: false, error: { message: "Enter a valid test recipient email." } }, { status: 400 });
+      }
+      const res = await sendRichEmailBatch(
+        "newsletter_admin_test",
+        "Newsletter Relay Test — KARVION TECHNOLOGIES",
+        [
+          {
+            email: rawTarget,
+            name: session.fullName || "Administrator",
+            unsubscribeUrl: "https://www.karviontechnologies.in/blog/",
+          },
+        ],
+        {
+          eyebrow: "DELIVERABILITY VERIFICATION TEST",
+          badge: "SMTP DIAGNOSTIC",
+          title: "Newsletter Broadcast Relay Check",
+          subtitle: "Sent using the exact same HTML renderer, MIME structure, and GoDaddy SMTP relay as live subscriber alerts.",
+          summary:
+            "If this message landed in Spam, Promotions, or Updates instead of Primary Inbox, mark it as Not Spam and add admin@karviontechnologies.in to your contacts.",
+          highlights: [
+            "Sender authentication uses GoDaddy secureserver1 DKIM, SPF, and DMARC.",
+            "RFC 2606 test/example domains are automatically blocked to prevent bounce penalties.",
+          ],
+          ctaLabel: "Open Engineering Blog",
+          ctaUrl: "https://www.karviontechnologies.in/blog/",
+        }
+      );
+      logAudit(session.userId, "NEWSLETTER_TEST_SENT", "Newsletter", rawTarget, res, ip);
+      return NextResponse.json({
+        ok: true,
+        data: {
+          ...res,
+          recipient: rawTarget,
+          message: res.loggedOnly
+            ? "SMTP unconfigured — test logged only."
+            : res.sentCount > 0
+              ? `Test accepted by SMTP relay for ${rawTarget}. Check Inbox, Promotions, or Spam.`
+              : `Test failed for ${rawTarget}: ${res.errors[0] || "Check SMTP logs."}`,
+        },
       });
     }
     default:

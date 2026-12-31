@@ -112,7 +112,7 @@ export function renderEnterpriseTemplate(opts: {
       messageBody: vars.projectDescription || vars.message || undefined,
       primaryCta: {
         label: "View Enquiry in Admin Console",
-        url: sanitizeUrl(vars.adminUrl || `${cleanDomain}/admin/`, cleanDomain),
+        url: sanitizeUrl(vars.adminUrl || `${cleanDomain}/`, cleanDomain),
       },
       secondaryLink: {
         label: "Visit Official Website",
@@ -445,7 +445,7 @@ export function renderEnterpriseTemplate(opts: {
       messageBody: vars.message || undefined,
       primaryCta: {
         label: isAdmin ? "Open Admin Support Console" : "Open Support Center",
-        url: sanitizeUrl(isAdmin ? vars.adminUrl || `${cleanDomain}/admin/` : `${cleanDomain}/support/`, cleanDomain),
+        url: sanitizeUrl(isAdmin ? vars.adminUrl || `${cleanDomain}/` : `${cleanDomain}/support/`, cleanDomain),
       },
       companyName: opts.site.companyName,
       officialEmail: opts.site.officialEmail,
@@ -478,7 +478,7 @@ export function renderEnterpriseTemplate(opts: {
     const isReset = key === "password_reset";
     const isInvite = key === "portal_invitation";
     const actionUrl = sanitizeUrl(
-      vars.verifyUrl || vars.resetUrl || vars.inviteUrl || `${cleanDomain}/portal/`,
+      vars.verifyUrl || vars.resetUrl || vars.inviteUrl || `${cleanDomain}/`,
       cleanDomain
     );
     const infoRows: EmailInfoRow[] = [];

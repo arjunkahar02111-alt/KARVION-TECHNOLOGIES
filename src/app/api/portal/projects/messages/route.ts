@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { getAdminPortalUrl } from "@/lib/admin-path";
 import { checkRateLimit, getClientIp, getPortalSession, verifySameOrigin } from "@/lib/auth";
 import { getSiteConfig, logAudit } from "@/lib/db";
 import { addProjectMessage, getClientEngagementById } from "@/lib/ecosystem-db";
@@ -66,7 +67,7 @@ export async function POST(req: Request) {
       projectTitle: `Portal Message on ${eng.title}`,
       requiredService: eng.division,
       projectDescription: parsed.data.messageText,
-      adminUrl: `${cfg.domain.replace(/\/$/, "")}/admin/`,
+      adminUrl: getAdminPortalUrl(cfg.domain),
     },
     { replyTo: session.email }
   );

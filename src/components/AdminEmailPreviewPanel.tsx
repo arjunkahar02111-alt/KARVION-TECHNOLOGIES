@@ -194,6 +194,8 @@ export function AdminEmailPreviewPanel({
               <div>
                 SPF: <span className={dnsAudit.spf.present ? "text-emerald-300" : "text-amber-300"}>{dnsAudit.spf.present ? "Present" : "Missing"}</span>
                 {" · "}
+                DKIM: <span className={dnsAudit.dkim.detectedSelectors.length > 0 ? "text-emerald-300" : "text-amber-300"}>{dnsAudit.dkim.detectedSelectors.length > 0 ? "Active" : "Verify"}</span>
+                {" · "}
                 DMARC: <span className={dnsAudit.dmarc.present ? "text-emerald-300" : "text-amber-300"}>{dnsAudit.dmarc.present ? "Present" : "Missing"}</span>
                 {" · "}
                 MX: <span className={dnsAudit.mxRecords.length > 0 ? "text-emerald-300" : "text-amber-300"}>{dnsAudit.mxRecords.length} record(s)</span>

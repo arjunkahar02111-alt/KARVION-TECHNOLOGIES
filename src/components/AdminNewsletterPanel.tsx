@@ -49,6 +49,15 @@ interface NewsletterOverviewData {
     unsubscribed: number;
   };
   smtpConfigured: boolean;
+  smtpHost?: string | null;
+  adminEmail?: string | null;
+  dnsAudit?: {
+    domain: string;
+    dnsReachable: boolean;
+    spf: { present: boolean; record: string | null };
+    dmarc: { present: boolean; record: string | null };
+    dkim: { detectedSelectors: string[]; note: string };
+  } | null;
   blogPosts: Array<{ slug: string; title: string; category: string; publishedAt: string }>;
   announcements: Array<{ id: string; title: string; category: string }>;
 }
@@ -147,7 +156,7 @@ export function AdminNewsletterPanel({
           const skipText = result.skippedReason ? ` (${result.skippedReason})` : "";
           const modeNote = result.loggedOnly ? " [logged without live SMTP]" : "";
           notifyStatus(
-            `Broadcast completed: ${result.sentCount}/${result.recipientCount ?? 0} sent, ${result.failedCount ?? 0} failed${modeNote}${skipText}.`
+            `SMTP relay accepted ${result.sentCount}/${result.recipientCount ?? 0} (${result.failedCount ?? 0} failed)${modeNote}${skipText}. Note: recipients should check Spam/Promotions if not in Primary Inbox.`
           );
         } else {
           notifyStatus(result.message || "Action completed.");
@@ -231,7 +240,16 @@ export function AdminNewsletterPanel({
           </span>
           <button
             type="button"
-            onClick={() => void loadOverview()}
+            disabled={busyAction === "testSelf" || !data?.smtpConfigured}
+            onClick={() => void runAction("testSelf", { action: "sendTestBroadcast" })}
+            className="interactive-press px-3.5 py-1.5 rounded-full border border-sky-400/30 bg-sky-500/10 hover:bg-sky-500/20 text-xs text-sky-200 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-45 transition-colors"
+          >
+            {busyAction === "testSelf" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+            Send Test to Admin
+          </button>
+          <button
+            type="button"
+            onClick={() => void loadOverview(true)}
             disabled={loading}
             className="interactive-press px-3.5 py-1.5 rounded-full border border-white/[0.12] bg-white/[0.05] hover:border-sky-400/45 text-xs text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
           >
@@ -240,6 +258,27 @@ export function AdminNewsletterPanel({
           </button>
         </div>
       </div>
+
+      {/* Live DNS Auth & Inbox Placement Bar */}
+      {data?.dnsAudit?.dnsReachable ? (
+        <div className="rounded-2xl px-5 py-3.5 bg-[#090e18]/90 border border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex flex-wrap items-center gap-2 font-mono-tech text-[11px]">
+            <span className="text-slate-400 uppercase tracking-wider mr-1">Auth ({data.dnsAudit.domain}):</span>
+            <span className={`px-2 py-0.5 rounded-full border ${data.dnsAudit.spf.present ? "bg-emerald-500/15 text-emerald-300 border-emerald-400/30" : "bg-amber-500/15 text-amber-300 border-amber-400/30"}`}>
+              SPF {data.dnsAudit.spf.present ? "PASS" : "MISSING"}
+            </span>
+            <span className={`px-2 py-0.5 rounded-full border ${data.dnsAudit.dkim.detectedSelectors.length > 0 ? "bg-emerald-500/15 text-emerald-300 border-emerald-400/30" : "bg-amber-500/15 text-amber-300 border-amber-400/30"}`}>
+              DKIM {data.dnsAudit.dkim.detectedSelectors.length > 0 ? data.dnsAudit.dkim.detectedSelectors.map((s) => s.replace("._domainkey", "")).join("/") : "CHECK"}
+            </span>
+            <span className={`px-2 py-0.5 rounded-full border ${data.dnsAudit.dmarc.present ? "bg-emerald-500/15 text-emerald-300 border-emerald-400/30" : "bg-amber-500/15 text-amber-300 border-amber-400/30"}`}>
+              DMARC {data.dnsAudit.dmarc.present ? "ACTIVE" : "MISSING"}
+            </span>
+          </div>
+          <p className="text-[11px] text-slate-400">
+            Gmail may route HTML broadcasts to <span className="text-slate-200">Spam / Promotions</span> — mark <span className="text-slate-200">Not Spam</span> if missing from Primary.
+          </p>
+        </div>
+      ) : null}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
