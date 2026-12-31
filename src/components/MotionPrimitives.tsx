@@ -315,3 +315,44 @@ export function ScrollScaleReveal({
     </div>
   );
 }
+
+/**
+ * Scroll-driven 3D perspective pitch-in showcase (smoothly tilts from 8deg -> 0deg,
+ * scales 0.955 -> 1, and rises 26px -> 0 on GPU across phone, tablet, and desktop).
+ * Hydration-safe via mounted guard and honors `prefers-reduced-motion`.
+ */
+export function ScrollTiltShowcase({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const ref = useRef<HTMLDivElement>(null);
+  const prefersReduced = useReducedMotion();
+  const shouldReduce = mounted && Boolean(prefersReduced);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "start 0.56"],
+  });
+  const rotateX = useTransform(scrollYProgress, [0, 1], [8, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [0.955, 1]);
+  const y = useTransform(scrollYProgress, [0, 1], [26, 0]);
+  const opacity = useTransform(scrollYProgress, [0, 1], [0.74, 1]);
+
+  return (
+    <div ref={ref} style={{ perspective: "1200px" }} className={`relative ${className}`}>
+      <motion.div
+        style={shouldReduce ? undefined : { rotateX, scale, y, opacity, transformOrigin: "50% 100%" }}
+        className="will-change-transform"
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}

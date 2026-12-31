@@ -121,11 +121,24 @@ h4,
 
   .hero-perspective-grid {
     background-image:
-      linear-gradient(to right, rgba(147, 197, 253, 0.055) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(147, 197, 253, 0.055) 1px, transparent 1px);
+      linear-gradient(to right, rgba(147, 197, 253, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(147, 197, 253, 0.06) 1px, transparent 1px);
     background-size: 56px 56px;
-    mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, black 20%, transparent 80%);
-    -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, black 20%, transparent 80%);
+    mask-image: radial-gradient(ellipse 78% 68% at 50% 35%, black 22%, transparent 82%);
+    -webkit-mask-image: radial-gradient(ellipse 78% 68% at 50% 35%, black 22%, transparent 82%);
+    transform: perspective(760px) rotateX(12deg) scale(1.08);
+    transform-origin: 50% 0%;
+    animation: hero-grid-drift-3d 22s linear infinite;
+    will-change: background-position;
+  }
+
+  @keyframes hero-grid-drift-3d {
+    from {
+      background-position: 0px 0px;
+    }
+    to {
+      background-position: 0px 56px;
+    }
   }
 
   .hero-aurora {
@@ -807,6 +820,7 @@ h4,
   .hero-entrance-delay-3,
   .hero-aurora,
   .hero-beam-ray,
+  .hero-perspective-grid,
   .telemetry-rail::after,
   .cta-orbit-ring,
   .cta-orbit-ring-reverse,

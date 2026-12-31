@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -40,6 +40,7 @@ import {
   MotionReveal,
   ScrollDepthParallax,
   ScrollScaleReveal,
+  ScrollTiltShowcase,
   SplitTextSlideDown,
   StaggerGrid,
   StaggerItem,
@@ -222,6 +223,22 @@ export function HomeClient({
   const swapRef = useRef<CardSwapHandle>(null);
   const activeDeckProject = deckProjects[activeCardIdx] || deckProjects[0];
 
+  const [heroMounted, setHeroMounted] = useState(false);
+  useEffect(() => {
+    setHeroMounted(true);
+  }, []);
+  const heroRef = useRef<HTMLElement>(null);
+  const heroReduced = useReducedMotion();
+  const disableHeroParallax = heroMounted && Boolean(heroReduced);
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const heroGridY = useTransform(heroScroll, [0, 1], [0, 88]);
+  const heroCopyY = useTransform(heroScroll, [0, 1], [0, 42]);
+  const heroCardY = useTransform(heroScroll, [0, 1], [0, -28]);
+  const heroCardRotateX = useTransform(heroScroll, [0, 1], [0, 5]);
+
   useEffect(() => {
     const id = setInterval(() => setRoleIdx((i) => (i + 1) % ROTATING_PRACTICES.length), 2600);
     return () => clearInterval(id);
@@ -230,7 +247,10 @@ export function HomeClient({
   const heroContent = (
     <div className="relative z-10 max-w-[1200px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
       {/* Left Hero Column */}
-      <div className="lg:col-span-7 min-w-0 flex flex-col items-start text-left">
+      <motion.div
+        style={disableHeroParallax ? undefined : { y: heroCopyY }}
+        className="lg:col-span-7 min-w-0 flex flex-col items-start text-left will-change-transform"
+      >
         <div className="hero-entrance inline-flex items-center gap-2.5 sm:gap-3 text-[10px] sm:text-[11px] font-tech font-medium uppercase tracking-[0.12em] sm:tracking-[0.2em] text-sky-300/95 mb-6 max-w-full leading-snug">
           <span className="w-6 sm:w-7 h-px bg-sky-400/65 shrink-0" aria-hidden="true" />
           <span>KARVION TECHNOLOGIES · GLOBAL ENGINEERING</span>
@@ -304,11 +324,18 @@ export function HomeClient({
             </span>
           ))}
         </div>
-      </div>
+      </motion.div>
 
       {/* Right Hero Column: Executive Practice & Architecture Brief */}
-      <div className="hero-entrance-delay-2 lg:col-span-5 min-w-0 pointer-events-auto">
-        <SpotlightTiltCard maxTilt={3.5}>
+      <motion.div
+        style={
+          disableHeroParallax
+            ? undefined
+            : { y: heroCardY, rotateX: heroCardRotateX, transformPerspective: 1100 }
+        }
+        className="hero-entrance-delay-2 lg:col-span-5 min-w-0 pointer-events-auto will-change-transform"
+      >
+        <SpotlightTiltCard maxTilt={5.5}>
           <div className="liquid-glass-strong rounded-2xl p-6 border border-white/[0.13] space-y-5 shadow-[0_24px_60px_rgba(0,0,0,0.62)]">
             <div className="flex items-center justify-between border-b border-white/[0.09] pb-3.5">
               <span className="text-[11px] font-tech font-semibold text-sky-300 uppercase tracking-[0.14em] flex items-center gap-2">
@@ -396,14 +423,14 @@ export function HomeClient({
             </div>
           </div>
         </SpotlightTiltCard>
-      </div>
+      </motion.div>
     </div>
   );
 
   return (
     <>
       {/* 1. CYBER-CONSTELLATION HERO */}
-      <section className="relative w-full min-h-[88vh] bg-[#06080d] text-white overflow-hidden flex flex-col">
+      <section ref={heroRef} className="relative w-full min-h-[88vh] bg-[#06080d] text-white overflow-hidden flex flex-col">
         <div
           className="absolute inset-0 pointer-events-none"
           style={{ background: HERO_BACKDROP_GRADIENT }}
@@ -411,7 +438,11 @@ export function HomeClient({
         />
         <div className="hero-aurora absolute inset-0 pointer-events-none" aria-hidden="true" />
         <div className="hero-beam-ray absolute inset-0 pointer-events-none" aria-hidden="true" />
-        <div className="hero-perspective-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
+        <motion.div
+          style={disableHeroParallax ? undefined : { y: heroGridY }}
+          className="hero-perspective-grid absolute inset-0 pointer-events-none"
+          aria-hidden="true"
+        />
         <CyberMeshCanvas theme="cyber-mesh" />
         <div className="relative z-20 w-full pt-[74px] md:pt-[80px]">
           <HeroAnnouncementBar initialAnnouncements={announcements} />
@@ -1166,30 +1197,38 @@ export function HomeClient({
         </div>
 
         {/* Verified Delivery Proof & Client Reviews */}
-        <div className="relative z-10 max-w-[1200px] mx-auto mt-10 pt-10 border-t border-white/10 space-y-6">
+        <ScrollTiltShowcase className="relative z-10 max-w-[1200px] mx-auto mt-10 pt-10 border-t border-white/10 space-y-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="liquid-glass rounded-2xl p-4 border border-white/10">
-              <div className="text-2xl sm:text-3xl font-semibold tracking-tight text-white tabular-nums">
-                <CountUpMetric value={divisions.length} />
+            <SpotlightTiltCard maxTilt={6}>
+              <div className="liquid-glass rounded-2xl p-4 sm:p-5 border border-white/10 h-full">
+                <div className="text-2xl sm:text-3xl font-semibold tracking-tight text-white tabular-nums">
+                  <CountUpMetric value={divisions.length} />
+                </div>
+                <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider mt-1">Specialized Divisions</div>
               </div>
-              <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider mt-1">Specialized Divisions</div>
-            </div>
-            <div className="liquid-glass rounded-2xl p-4 border border-white/10">
-              <div className="text-2xl sm:text-3xl font-semibold tracking-tight text-white tabular-nums">
-                <CountUpMetric value={projects.length} />
+            </SpotlightTiltCard>
+            <SpotlightTiltCard maxTilt={6}>
+              <div className="liquid-glass rounded-2xl p-4 sm:p-5 border border-white/10 h-full">
+                <div className="text-2xl sm:text-3xl font-semibold tracking-tight text-white tabular-nums">
+                  <CountUpMetric value={projects.length} />
+                </div>
+                <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider mt-1">Documented Architectures</div>
               </div>
-              <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider mt-1">Documented Architectures</div>
-            </div>
-            <div className="liquid-glass rounded-2xl p-4 border border-white/10">
-              <div className="text-2xl sm:text-3xl font-semibold tracking-tight text-white tabular-nums">
-                <CountUpMetric value={products.length} />
+            </SpotlightTiltCard>
+            <SpotlightTiltCard maxTilt={6}>
+              <div className="liquid-glass rounded-2xl p-4 sm:p-5 border border-white/10 h-full">
+                <div className="text-2xl sm:text-3xl font-semibold tracking-tight text-white tabular-nums">
+                  <CountUpMetric value={products.length} />
+                </div>
+                <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider mt-1">Proprietary Platforms</div>
               </div>
-              <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider mt-1">Proprietary Platforms</div>
-            </div>
-            <div className="liquid-glass rounded-2xl p-4 border border-white/10">
-              <div className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#a8c6e5] tabular-nums">4–12h</div>
-              <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider mt-1">Typical Enquiry Response</div>
-            </div>
+            </SpotlightTiltCard>
+            <SpotlightTiltCard maxTilt={6}>
+              <div className="liquid-glass rounded-2xl p-4 sm:p-5 border border-white/10 h-full">
+                <div className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#a8c6e5] tabular-nums">4–12h</div>
+                <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider mt-1">Typical Enquiry Response</div>
+              </div>
+            </SpotlightTiltCard>
           </div>
 
           {testimonials.length > 0 ? (
@@ -1222,7 +1261,7 @@ export function HomeClient({
               </Link>
             </div>
           )}
-        </div>
+        </ScrollTiltShowcase>
       </section>
 
       {/* 8B. ENGINEERING UTILITIES & INTERACTIVE SCOPING */}
